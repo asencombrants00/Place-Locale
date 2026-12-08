@@ -1,37 +1,42 @@
-# PLACE LOCALE
+# PLACE LOCALE — version GitHub Pages
 
-Site vitrine interactif statique pour les petites annonces d'électroménager d'occasion en Auvergne-Rhône-Alpes.
+Cette version est un site **statique multi-pages**, conçu pour être publié directement dans le dépôt GitHub Pages `PLACE-LOCALE` (sans Next.js, Node ou serveur).
 
-## Publication sur GitHub Pages
+## Installation
 
-1. Décompresser l'archive et envoyer **tout son contenu** à la racine du dépôt `PLACE-LOCALE` (y compris le dossier caché `.github`).
-2. Dans GitHub : `Settings` → `Pages` → `Build and deployment` → choisir **GitHub Actions** comme source.
-3. Vérifier l'onglet `Actions`. Le workflow « Publier Place Locale sur GitHub Pages » publiera le site après le prochain push sur `main` ou `master`.
-4. Le site sera disponible à l'adresse `https://asencombrants00.github.io/PLACE-LOCALE/` après la fin du déploiement.
+1. Décompressez l'archive.
+2. Ouvrez le dossier `place-locale-gh`.
+3. Envoyez **tout le contenu** de ce dossier à la racine du dépôt GitHub, en conservant le dossier caché `.github`.
+4. Dans GitHub, ouvrez **Settings → Pages → Build and deployment**.
+5. Sélectionnez **GitHub Actions** comme source.
+6. Dans l'onglet **Actions**, attendez que le workflow « Publier Place Locale sur GitHub Pages » soit terminé.
 
-Aucune compilation ni installation de Node.js n'est nécessaire : cette version est un site HTML/CSS/JavaScript statique conçu pour GitHub Pages.
+Le site sera publié à l'adresse `https://asencombrants00.github.io/PLACE-LOCALE/`.
 
-## Fonctionnalités présentes dans cette version
+## Pages séparées
 
-- Accueil responsive et identité visuelle Place Locale.
-- Recherche par mot-clé et localisation.
-- Catégories et filtres (état, département, catégorie).
-- Cartes d'annonces et fiches détaillées.
-- Favoris mémorisés dans le navigateur.
-- Formulaire de dépôt de démonstration avec sauvegarde locale dans le navigateur.
-- Formulaires de connexion et d'inscription de démonstration.
-- Navigation mobile.
-- Publication automatique sur GitHub Pages via GitHub Actions.
+- `index.html` : accueil et fenêtre de bienvenue « Continuer sur le site ».
+- `annonces.html` : toutes les annonces et les filtres.
+- `categories.html` : catégories d'appareils.
+- `fonctionnement.html` : explication des étapes.
+- `professionnels.html` : espace de présentation des professionnels.
+- `favoris.html` : favoris enregistrés dans le navigateur.
+- `connexion.html` : formulaire de connexion de démonstration.
+- `inscription.html` : formulaire d'inscription de démonstration.
+- `deposer-une-annonce.html` : formulaire de dépôt de démonstration.
 
-## Important : limites de la version GitHub Pages
+Chaque onglet du menu ouvre maintenant une page distincte. Les catégories conduisent à la page des annonces avec le filtre correspondant.
 
-GitHub Pages héberge des fichiers statiques. Cette version est donc un **prototype frontend interactif** : les annonces ajoutées et favoris sont conservés dans le navigateur de l'utilisateur (localStorage), pas dans une base de données partagée. Les annonces exemples sont des données de démonstration. Les formulaires de connexion/inscription ne créent pas encore de comptes et la messagerie ne transmet pas de messages.
+## Identité visuelle
 
-Pour activer les comptes réels, la validation manuelle, les annonces partagées entre tous les visiteurs, le stockage photo, les e-mails et l'administration sécurisée, il faudra connecter un backend (par exemple Supabase) et déployer les fonctions serveur sur un hébergeur compatible. Ne jamais placer une clé secrète dans ce dépôt public.
+- Orange principal repris du visuel fourni : `#FE5E04`.
+- Noir : `#191919`.
+- Gris utilisé avec parcimonie pour les informations secondaires.
+- Le visuel « La seconde vie, c'est ici ! » fourni est intégré dans le bloc illustré de l'accueil.
+- Logo : `assets/logo-place-locale.png`.
 
-## Personnalisation
+## Limites à connaître
 
-- Logo : `assets/logo-place-locale.png`
-- Styles : `styles.css`
-- Annonces de démonstration et interactions : `app.js`
-- Structure de la page : `index.html`
+GitHub Pages héberge uniquement des fichiers statiques. Les annonces de démonstration sont intégrées au site ; les annonces ajoutées et favoris sont conservés dans le navigateur de l'utilisateur (`localStorage`). Les formulaires de connexion et d'inscription sont visuels et ne créent pas encore de comptes partagés. La messagerie, les e-mails, la modération, les paiements et l'administration sécurisée nécessitent un backend séparé (par exemple Supabase avec des fonctions serveur hébergées ailleurs).
+
+Ne placez jamais de clé secrète dans ce dépôt public.
