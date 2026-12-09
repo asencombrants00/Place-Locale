@@ -55,11 +55,16 @@ function render() {
   const cat = $('#categoryFilter')?.value || '';
   const state = $('#stateFilter')?.value || '';
   const dep = $('#departmentFilter')?.value || '';
+  const minPrice = $('#priceMin')?.value === '' || $('#priceMin')?.value == null ? null : Number($('#priceMin').value);
+  const maxPrice = $('#priceMax')?.value === '' || $('#priceMax')?.value == null ? null : Number($('#priceMax').value);
+  const sellerType = $('#sellerTypeFilter')?.value || '';
   const sort = $('#sortSelect')?.value || 'recent';
   let results = listings.filter(item =>
     (!q || normalize([item.title,item.brand,item.category,item.description].join(' ')).includes(q)) &&
     (!loc || normalize([item.city,item.postalCode,item.department].join(' ')).includes(loc)) &&
-    (!cat || item.category === cat) && (!state || item.state === state) && (!dep || item.department === dep)
+    (!cat || item.category === cat) && (!state || item.state === state) && (!dep || item.department === dep) &&
+    (minPrice === null || Number(item.price) >= minPrice) && (maxPrice === null || Number(item.price) <= maxPrice) &&
+    (!sellerType || (sellerType === 'pro' ? !!item.pro : !item.pro))
   );
   if (sort === 'priceAsc') results.sort((a,b) => Number(a.price)-Number(b.price));
   else if (sort === 'priceDesc') results.sort((a,b) => Number(b.price)-Number(a.price));
@@ -110,9 +115,15 @@ function openDetail(id) {
     <div class="detail-price">${Number(item.price).toLocaleString('fr-FR')} €</div>
     <div class="detail-meta"><span>${pinIcon()} ${escapeHTML(item.city)} (${escapeHTML(item.postalCode||'')})</span><span>État : ${escapeHTML(item.state)}</span><span>${item.pro?'Professionnel':'Particulier'}</span></div>
     <p>${escapeHTML(item.description)}</p><p><b>Vendeur :</b> ${escapeHTML(item.seller || 'Membre Place Locale')}</p>
-    <button class="btn btn-primary" id="contactSeller">Contacter le vendeur →</button>
-    <p class="form-note">La messagerie sera activée avec le backend sécurisé de Place Locale.</p>`);
-  $('#contactSeller')?.addEventListener('click',()=>notify('La messagerie nécessite la connexion au backend Place Locale.'));
+    <div class="detail-contact-actions"><button class="btn btn-primary" id="sendMessage">Envoyer un message</button><button class="btn btn-outline" id="makeOffer">Faire une offre</button>${item.phone && item.hidePhone !== true ? `<a class="btn btn-outline" href="tel:${escapeHTML(item.phone)}">Appeler le vendeur</a>` : ''}</div>
+    <p class="form-note">Échangez en privé. Le numéro n’est affiché que si le vendeur l’a autorisé.</p>`);
+  const startContact = intent => {
+    if (!currentSession()?.user?.id) { notify('Connectez-vous pour contacter ce vendeur.'); return; }
+    const params = new URLSearchParams({ listing: String(item.id), intent });
+    location.href = `messagerie.html?${params}`;
+  };
+  $('#sendMessage')?.addEventListener('click',()=>startContact('message'));
+  $('#makeOffer')?.addEventListener('click',()=>startContact('offer'));
 }
 function requireLogin() {
   if (currentSession()?.user?.id) return true;
@@ -153,6 +164,8 @@ function openPublish() {
       <div class="form-grid"><label>Prix (€)<input name="price" type="number" min="0" required placeholder="100"></label><label>État<select name="state" required><option>Fonctionnel</option><option>Fonctionnel avec défaut</option><option>À réparer</option><option>Pour pièces détachées</option><option>Reconditionné</option></select></label></div>
       <div class="form-grid"><label>Ville<input name="city" required value="${escapeHTML(user.city||'')}" readonly></label><label>Code postal<input name="postalCode" required value="${escapeHTML(user.postalCode||'')}" readonly></label></div>
       <label>Description<textarea name="description" required placeholder="Décrivez l'appareil, son état, ses défauts éventuels…"></textarea></label>
+      <label>Téléphone de contact<input name="phone" type="tel" value="${escapeHTML(user.phone||'')}" placeholder="06…" autocomplete="tel"></label>
+      <label class="privacy-choice"><input name="hidePhone" type="checkbox" checked> Masquer mon numéro de téléphone sur cette annonce</label>
       <label class="upload-label">Photos de l'appareil <span class="form-note">Jusqu'à 4 photos · JPG, PNG ou WEBP</span>
         <input id="photoUpload" name="photos" type="file" accept="image/*" multiple>
       </label><div id="photoPreview" class="photo-preview"></div>
@@ -176,11 +189,12 @@ function openPublish() {
       id: `local-${Date.now()}`, title:data.title, category:data.category, brand:data.brand,
       price:Number(data.price), state:data.state, city:user.city, postalCode:user.postalCode,
       department:user.department || '', description:data.description, images:photos,
+      phone:data.phone || user.phone || '', hidePhone:data.hidePhone === 'on', sellerId:user.id,
       date:new Date().toISOString(), seller:user.name || user.email, pro:user.type==='Professionnel'
     };
     listings.unshift(item);
     if (!storage.write('plListings',listings)) { listings.shift(); return; }
-    closeModal(); render(); notify('Annonce enregistrée dans ce navigateur.');
+    closeModal(); render(); notify('Annonce enregistrée dans ce navigateur. Le partage sécurisé sera actif après connexion du backend.');
   });
 }
 function openLogin() {
@@ -268,10 +282,10 @@ function showFavorites() {
   $('#emptyState')?.classList.toggle('hidden',filtered.length>0);
   if (!filtered.length) { const h=$('#emptyState h3'); const p=$('#emptyState p'); if(h)h.textContent='Aucun favori pour le moment'; if(p)p.textContent='Ajoutez une annonce à vos favoris pour la retrouver ici.'; }
 }
-$('#searchForm')?.addEventListener('submit',e=>{e.preventDefault();render();$('#annonces')?.scrollIntoView({behavior:'smooth'});});
-['#searchInput','#locationInput','#categoryFilter','#stateFilter','#departmentFilter','#sortSelect'].forEach(selector=>$(selector)?.addEventListener('input',render));
+$('#searchForm')?.addEventListener('submit',e=>{e.preventDefault();const params=new URLSearchParams();const q=$('#searchInput')?.value.trim();const lieu=$('#locationInput')?.value.trim();if(q)params.set('q',q);if(lieu)params.set('lieu',lieu);const cat=$('#categoryFilter')?.value;if(cat)params.set('categorie',cat);if(document.body.classList.contains('page-search')){render();$('#annonces')?.scrollIntoView({behavior:'smooth'});}else location.href=`recherche.html${params.toString()?'?'+params.toString():''}`;});
+['#searchInput','#locationInput','#categoryFilter','#stateFilter','#departmentFilter','#sortSelect','#priceMin','#priceMax','#sellerTypeFilter'].forEach(selector=>$(selector)?.addEventListener('input',render));
 $('#filterToggle')?.addEventListener('click',()=>$('#filters')?.classList.toggle('visible'));
-$('#clearFilters')?.addEventListener('click',()=>{['#categoryFilter','#stateFilter','#departmentFilter','#searchInput','#locationInput'].forEach(s=>{if($(s))$(s).value='';});render();});
+$('#clearFilters')?.addEventListener('click',()=>{['#categoryFilter','#stateFilter','#departmentFilter','#searchInput','#locationInput','#priceMin','#priceMax','#sellerTypeFilter'].forEach(s=>{if($(s))$(s).value='';});render();});
 $('#resetSearch')?.addEventListener('click',()=>$('#clearFilters')?.click());
 grid?.addEventListener('click',e=>{
   const favorite=e.target.closest('[data-fav]');
@@ -286,13 +300,15 @@ $('#modalBackdrop')?.addEventListener('click',e=>{if(e.target.id==='modalBackdro
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 $('#mobileMenu')?.addEventListener('click',()=>document.body.classList.toggle('mobile-nav-open'));
 $$('.main-nav a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('mobile-nav-open')));
-$$('.category-card').forEach(button=>button.addEventListener('click',()=>location.href='annonces.html?categorie='+encodeURIComponent(button.dataset.category)));
+$$('.category-card').forEach(button=>button.addEventListener('click',()=>location.href='recherche.html?categorie='+encodeURIComponent(button.dataset.category)));
 $('#favCount') && ($('#favCount').textContent=favorites.length);
 if (document.body.classList.contains('page-login')) openLogin();
 if (document.body.classList.contains('page-signup')) openSignup();
 if (document.body.classList.contains('page-publish')) openPublish();
 const params=new URLSearchParams(location.search);
-if(params.get('categorie') && $('#categoryFilter')) { $('#categoryFilter').value=params.get('categorie'); $('#filters')?.classList.add('visible'); render(); }
+if(params.get('q') && $('#searchInput')) $('#searchInput').value=params.get('q');
+if(params.get('lieu') && $('#locationInput')) $('#locationInput').value=params.get('lieu');
+if(params.get('categorie') && $('#categoryFilter')) { $('#categoryFilter').value=params.get('categorie'); $('#filters')?.classList.add('visible'); }
 render();
 if (document.body.classList.contains('page-favorites')) showFavorites();
 const welcome=$('#welcomeBackdrop');
