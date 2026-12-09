@@ -1,0 +1,852 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon compte | Place Locale</title>
+  <meta name="description" content="Gérez votre compte et vos annonces sur Place Locale.">
+
+  <style>
+    :root {
+      --green: #237a52;
+      --green-dark: #185b3c;
+      --background: #f5f7f5;
+      --text: #26332c;
+      --muted: #718078;
+      --border: #e2e9e3;
+      --white: #ffffff;
+      --orange: #fff3df;
+      --red: #fff0ef;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: var(--background);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .topbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      color: var(--green);
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .top-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 14px;
+    }
+
+    .top-links a:hover {
+      color: var(--green);
+    }
+
+    .logout {
+      border: 1px solid var(--border);
+      background: white;
+      border-radius: 9px;
+      padding: 10px 15px;
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 35px auto;
+      padding: 0 20px;
+    }
+
+    .welcome {
+      margin-bottom: 25px;
+    }
+
+    .welcome h1 {
+      font-size: 30px;
+      margin: 0 0 8px;
+    }
+
+    .welcome p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .notice {
+      display: none;
+      padding: 17px 20px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+
+    .notice.warning {
+      display: block;
+      background: var(--orange);
+      color: #80551b;
+    }
+
+    .notice.error {
+      display: block;
+      background: var(--red);
+      color: #9c302a;
+    }
+
+    .notice.success {
+      display: block;
+      background: #eaf6ee;
+      color: #23633e;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .sidebar,
+    .panel,
+    .stat {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+    }
+
+    .sidebar {
+      padding: 13px;
+    }
+
+    .sidebar a,
+    .sidebar button {
+      display: block;
+      width: 100%;
+      padding: 13px 14px;
+      border: 0;
+      background: transparent;
+      border-radius: 9px;
+      text-align: left;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .sidebar a:hover,
+    .sidebar button:hover,
+    .sidebar a.active {
+      background: #edf5ef;
+      color: var(--green-dark);
+      font-weight: 700;
+    }
+
+    .content {
+      min-width: 0;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat {
+      padding: 19px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .stat-number {
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .panel {
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .panel h2 {
+      font-size: 19px;
+      margin: 0 0 17px;
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field-value {
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 30px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #edf5ef;
+      color: var(--green-dark);
+    }
+
+    .status.pending {
+      background: var(--orange);
+      color: #80551b;
+    }
+
+    .status.rejected,
+    .status.suspended {
+      background: var(--red);
+      color: #9c302a;
+    }
+
+    .listing {
+      padding: 15px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .listing:first-of-type {
+      border-top: 0;
+    }
+
+    .listing h3 {
+      font-size: 16px;
+      margin: 0 0 7px;
+    }
+
+    .listing p {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 5px 0;
+      line-height: 1.5;
+    }
+
+    .listing-meta {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .button {
+      display: inline-block;
+      background: var(--green);
+      color: white;
+      border: 0;
+      border-radius: 9px;
+      padding: 11px 16px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .button:hover {
+      background: var(--green-dark);
+    }
+
+    .button.secondary {
+      color: var(--green-dark);
+      background: #edf5ef;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 14px;
+      padding: 10px 0;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 65px 20px;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px 15px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 760px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .profile-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .welcome h1 {
+        font-size: 25px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="topbar">
+    <a class="brand" href="index.html">Place Locale</a>
+
+    <nav class="top-links">
+      <a href="index.html">Accueil</a>
+      <a href="recherche.html">Voir les annonces</a>
+      <a href="deposer-une-annonce.html">Déposer une annonce</a>
+      <button class="logout" id="logoutButton">Déconnexion</button>
+    </nav>
+  </header>
+
+  <main class="container" id="mainContent">
+
+    <div class="loading" id="loading">
+      Chargement de votre espace personnel...
+    </div>
+
+    <div id="accountArea" hidden>
+
+      <div class="welcome">
+        <h1>Bonjour <span id="memberName">!</span></h1>
+        <p>Bienvenue dans votre espace personnel Place Locale.</p>
+      </div>
+
+      <div id="accountNotice" class="notice"></div>
+
+      <div class="layout">
+
+        <aside class="sidebar">
+          <a class="active" href="#profil">Mon profil</a>
+          <a href="#annonces">Mes annonces</a>
+          <a href="favoris.html">Mes favoris</a>
+          <a href="#messagerie">Messagerie</a>
+          <a href="#paiements">Mes paiements</a>
+          <a href="#parametres">Paramètres</a>
+          <a href="deposer-une-annonce.html">Déposer une annonce</a>
+        </aside>
+
+        <div class="content">
+
+          <section class="stats">
+            <div class="stat">
+              <div class="stat-label">Type de compte</div>
+              <div class="stat-number" id="accountType">—</div>
+            </div>
+
+            <div class="stat">
+              <div class="stat-label">Mes annonces</div>
+              <div class="stat-number" id="listingCount">0</div>
+            </div>
+
+            <div class="stat">
+              <div class="stat-label">État du compte</div>
+              <div class="stat-number" style="font-size:16px" id="accountStatus">—</div>
+            </div>
+          </section>
+
+          <section class="panel" id="profil">
+            <h2>Mon profil</h2>
+
+            <div class="profile-grid">
+              <div>
+                <div class="field-label">Nom affiché</div>
+                <div class="field-value" id="profileName">—</div>
+              </div>
+
+              <div>
+                <div class="field-label">Adresse e-mail</div>
+                <div class="field-value" id="profileEmail">—</div>
+              </div>
+
+              <div>
+                <div class="field-label">Téléphone</div>
+                <div class="field-value" id="profilePhone">—</div>
+              </div>
+
+              <div>
+                <div class="field-label">Ville</div>
+                <div class="field-value" id="profileCity">—</div>
+              </div>
+
+              <div>
+                <div class="field-label">Code postal</div>
+                <div class="field-value" id="profilePostalCode">—</div>
+              </div>
+
+              <div>
+                <div class="field-label">Département</div>
+                <div class="field-value" id="profileDepartment">—</div>
+              </div>
+
+              <div id="siretContainer" hidden>
+                <div class="field-label">SIRET</div>
+                <div class="field-value" id="profileSiret">—</div>
+              </div>
+
+              <div>
+                <div class="field-label">Validation du compte</div>
+                <div class="field-value" id="profileApproval">—</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" id="annonces">
+            <h2>Mes annonces</h2>
+            <div id="listingsContainer">
+              <p class="empty">Chargement de vos annonces...</p>
+            </div>
+            <a class="button" href="deposer-une-annonce.html">
+              + Déposer une annonce
+            </a>
+          </section>
+
+          <section class="panel" id="messagerie">
+            <h2>Ma messagerie</h2>
+            <p class="empty">
+              Votre espace de messagerie sera relié à vos conversations privées.
+            </p>
+          </section>
+
+          <section class="panel" id="paiements">
+            <h2>Mes paiements</h2>
+            <div id="paymentInfo">
+              <p class="empty">Chargement des informations de paiement...</p>
+            </div>
+          </section>
+
+          <section class="panel" id="parametres">
+            <h2>Paramètres du compte</h2>
+            <p class="empty">
+              Pour modifier votre adresse e-mail ou votre mot de passe,
+              utilisez la procédure de modification sécurisée.
+            </p>
+            <button class="button secondary" id="passwordButton">
+              Recevoir un lien de réinitialisation du mot de passe
+            </button>
+            <p id="passwordMessage" class="empty"></p>
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    © <span id="year"></span> Place Locale — Votre plateforme de proximité.
+  </footer>
+
+  <script type="module">
+    import { createClient } from
+      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+    const SUPABASE_URL =
+      "https://mrxcbtighrkgbcuyyrof.supabase.co";
+
+    const SUPABASE_ANON_KEY =
+      "sb_publishable_mbcD5s5iRE8HVyAYQql1-g_fm6SS8UF";
+
+    const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const loading = document.getElementById("loading");
+    const accountArea = document.getElementById("accountArea");
+    const notice = document.getElementById("accountNotice");
+
+    document.getElementById("year").textContent =
+      new Date().getFullYear();
+
+    function showNotice(message, type = "warning") {
+      notice.textContent = message;
+      notice.className = "notice " + type;
+    }
+
+    function hideLoading() {
+      loading.hidden = true;
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[char]);
+    }
+
+    function displayValue(value) {
+      return value ? escapeHTML(value) : "Non renseigné";
+    }
+
+    function approvalLabel(status) {
+      const labels = {
+        pending: "En attente de validation",
+        approved: "Compte validé",
+        rejected: "Compte refusé",
+        suspended: "Compte suspendu"
+      };
+
+      return labels[status] || "Statut inconnu";
+    }
+
+    async function loadAccount() {
+      try {
+        const { data: sessionData, error: sessionError } =
+          await db.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        const session = sessionData.session;
+
+        if (!session) {
+          window.location.href = "connexion.html";
+          return;
+        }
+
+        const user = session.user;
+
+        if (!user.email_confirmed_at) {
+          hideLoading();
+          accountArea.hidden = false;
+          showNotice(
+            "Votre adresse e-mail n'est pas encore confirmée. " +
+            "Veuillez confirmer votre adresse avant d'utiliser votre compte."
+          );
+          document.querySelector(".layout").hidden = true;
+          return;
+        }
+
+        const { data: profile, error: profileError } =
+          await db
+            .from("profiles")
+            .select("*")
+            .eq("id", user.id)
+            .maybeSingle();
+
+        if (profileError) throw profileError;
+
+        if (!profile) {
+          hideLoading();
+          accountArea.hidden = false;
+          showNotice(
+            "Votre profil n'a pas encore été créé. " +
+            "Veuillez vous déconnecter puis vous reconnecter. " +
+            "Si le problème persiste, contactez l'administrateur.",
+            "error"
+          );
+          document.querySelector(".layout").hidden = true;
+          return;
+        }
+
+        hideLoading();
+        accountArea.hidden = false;
+
+        const name =
+          profile.display_name ||
+          [profile.first_name, profile.last_name]
+            .filter(Boolean).join(" ") ||
+          user.email;
+
+        document.getElementById("memberName").textContent = name;
+        document.getElementById("profileName").textContent = name;
+        document.getElementById("profileEmail").textContent = user.email;
+        document.getElementById("profilePhone").textContent =
+          profile.phone || "Non renseigné";
+        document.getElementById("profileCity").textContent =
+          profile.city || "Non renseignée";
+        document.getElementById("profilePostalCode").textContent =
+          profile.postal_code || "Non renseigné";
+        document.getElementById("profileDepartment").textContent =
+          profile.department || "Non renseigné";
+
+        const isProfessional =
+          profile.account_type === "professionnel";
+
+        document.getElementById("accountType").textContent =
+          isProfessional ? "Professionnel" : "Particulier";
+
+        if (isProfessional) {
+          document.getElementById("siretContainer").hidden = false;
+          document.getElementById("profileSiret").textContent =
+            profile.siret || "Non renseigné";
+        }
+
+        const approval = profile.approval_status || "pending";
+        document.getElementById("accountStatus").textContent =
+          approvalLabel(approval);
+        document.getElementById("profileApproval").innerHTML =
+          '<span class="status ' + escapeHTML(approval) + '">' +
+          escapeHTML(approvalLabel(approval)) +
+          '</span>';
+
+        // L'accès aux fonctionnalités membres est réservé
+        // aux comptes confirmés, payés si professionnels,
+        // et approuvés par l'administrateur.
+        const paid = !isProfessional || !!profile.professional_paid_at;
+        const isApproved = approval === "approved";
+
+        if (approval === "pending") {
+          showNotice(
+            isProfessional && !paid
+              ? "Votre adresse e-mail est confirmée. Le paiement professionnel de 6,99 € reste à effectuer et votre compte devra ensuite être validé par l'administrateur."
+              : "Votre compte est en attente de validation par l'administrateur. Vous pourrez utiliser toutes les fonctionnalités après approbation."
+          );
+        } else if (approval === "rejected") {
+          showNotice(
+            "Votre demande de compte a été refusée. Contactez l'administrateur pour obtenir des informations.",
+            "error"
+          );
+        } else if (approval === "suspended") {
+          showNotice(
+            "Votre compte est actuellement suspendu. Les fonctionnalités réservées aux membres sont désactivées.",
+            "error"
+          );
+        } else if (isApproved && isProfessional && !paid) {
+          showNotice(
+            "Votre compte professionnel est approuvé, mais le paiement de 6,99 € n'est pas encore enregistré.",
+            "warning"
+          );
+        } else {
+          showNotice("Votre compte est actif. Bienvenue sur Place Locale !", "success");
+        }
+
+        if (!isApproved || !paid) {
+          document.getElementById("annonces").innerHTML =
+            "<h2>Mes annonces</h2>" +
+            '<p class="empty">Cette rubrique sera accessible après validation de votre compte et, pour les professionnels, confirmation du paiement.</p>';
+
+          document.getElementById("messagerie").innerHTML =
+            "<h2>Ma messagerie</h2>" +
+            '<p class="empty">La messagerie sera accessible après validation de votre compte.</p>';
+
+          document.getElementById("listingsContainer")?.remove();
+          document.getElementById("listingCount").textContent = "—";
+        } else {
+          await loadListings(user.id);
+        }
+
+        await loadPayments(user.id);
+
+      } catch (error) {
+        console.error("Erreur espace membre:", error);
+        hideLoading();
+        accountArea.hidden = false;
+        showNotice(
+          "Impossible de charger votre espace membre. " +
+          "Vérifiez votre connexion puis réessayez.",
+          "error"
+        );
+      }
+    }
+
+    async function loadListings(userId) {
+      const container = document.getElementById("listingsContainer");
+
+      if (!container) return;
+
+      // Essaie les noms de colonnes de propriétaire les plus courants.
+      // Le schéma exact de la table listings devra être confirmé
+      // pour garantir le raccordement définitif.
+      const ownerColumns = ["user_id", "owner_id", "seller_id"];
+      let listings = null;
+      let lastError = null;
+
+      for (const column of ownerColumns) {
+        const result = await db
+          .from("listings")
+          .select("*")
+          .eq(column, userId)
+          .order("created_at", { ascending: false });
+
+        if (!result.error) {
+          listings = result.data || [];
+          lastError = null;
+          break;
+        }
+
+        lastError = result.error;
+      }
+
+      if (lastError) {
+        console.error("Chargement annonces:", lastError);
+        container.innerHTML =
+          '<p class="empty">Impossible de récupérer vos annonces. ' +
+          "Le nom du champ reliant les annonces à leur propriétaire " +
+          "doit être vérifié dans la base Supabase.</p>";
+        document.getElementById("listingCount").textContent = "—";
+        return;
+      }
+
+      document.getElementById("listingCount").textContent =
+        listings.length;
+
+      if (!listings.length) {
+        container.innerHTML =
+          '<p class="empty">Vous n’avez pas encore publié d’annonce.</p>';
+        return;
+      }
+
+      container.innerHTML = listings.map(item => {
+        const title =
+          item.title || item.name || item.titre || "Annonce sans titre";
+
+        const description =
+          item.description || item.content || "";
+
+        const price =
+          item.price ?? item.prix;
+
+        const city =
+          item.city || item.ville || "";
+
+        const status =
+          item.status || item.statut || "En attente";
+
+        return `
+          <article class="listing">
+            <h3>${escapeHTML(title)}</h3>
+            <p>${escapeHTML(description).slice(0, 220)}</p>
+            <div class="listing-meta">
+              ${price !== undefined && price !== null
+                ? `<strong>${escapeHTML(price)} €</strong>`
+                : ""}
+              ${city ? `<span>${escapeHTML(city)}</span>` : ""}
+              <span class="status">${escapeHTML(status)}</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function loadPayments(userId) {
+      const container = document.getElementById("paymentInfo");
+
+      const { data, error } = await db
+        .from("payments")
+        .select("payment_type,amount_cents,currency,status,created_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error("Chargement paiements:", error);
+        container.innerHTML =
+          '<p class="empty">Impossible de charger vos paiements.</p>';
+        return;
+      }
+
+      if (!data || !data.length) {
+        container.innerHTML =
+          '<p class="empty">Aucun paiement enregistré pour le moment.</p>';
+        return;
+      }
+
+      container.innerHTML = data.map(payment => {
+        const amount =
+          (Number(payment.amount_cents || 0) / 100)
+            .toLocaleString("fr-FR", {
+              style: "currency",
+              currency: (payment.currency || "eur").toUpperCase()
+            });
+
+        const date = payment.created_at
+          ? new Date(payment.created_at).toLocaleDateString("fr-FR")
+          : "";
+
+        return `
+          <div class="listing">
+            <strong>${escapeHTML(payment.payment_type)}</strong>
+            <p>${escapeHTML(amount)} — ${escapeHTML(payment.status)}</p>
+            <p>${escapeHTML(date)}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("logoutButton")
+      .addEventListener("click", async () => {
+        const { error } = await db.auth.signOut();
+
+        if (error) {
+          alert("Impossible de vous déconnecter. Réessayez.");
+          return;
+        }
+
+        window.location.href = "index.html";
+      });
+
+    document.getElementById("passwordButton")
+      .addEventListener("click", async () => {
+        const { data } = await db.auth.getUser();
+        const email = data.user?.email;
+
+        if (!email) {
+          document.getElementById("passwordMessage").textContent =
+            "Adresse e-mail introuvable.";
+          return;
+        }
+
+        const { error } = await db.auth.resetPasswordForEmail(email, {
+          redirectTo: "https://www.place-local.fr/connexion.html"
+        });
+
+        document.getElementById("passwordMessage").textContent =
+          error
+            ? "Impossible d'envoyer le lien. Réessayez."
+            : "Un lien de réinitialisation vient d'être envoyé à votre adresse e-mail.";
+      });
+
+    loadAccount();
+  </script>
+
+</body>
+</html>
