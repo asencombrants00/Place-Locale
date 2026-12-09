@@ -194,6 +194,7 @@ async function initialiseSupabase() {
       SUPABASE_KEY
     );
     window.placeLocaleClient = db;
+    window.supabaseClient = db;
 
     const { data, error } = await db.auth.getSession();
 
@@ -226,6 +227,11 @@ async function initialiseSupabase() {
 
     await loadFavorites();
     await loadListings();
+
+    // Les annonces publiées depuis un autre onglet apparaissent sans recharger la page.
+    db.channel('place-locale-listings-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'listings' }, () => loadListings())
+      .subscribe();
 
     updateAccountInterface();
 
@@ -358,6 +364,10 @@ async function toggleFavorite(id) {
       value !== String(id)
     );
   } else {
+    if (favorites.length >= 99) {
+      notify('Vous avez atteint la limite de 99 favoris. Retirez-en un pour en ajouter un autre.');
+      return;
+    }
     const { error } = await db
       .from('favorites')
       .insert({
@@ -390,6 +400,7 @@ async function loadListings() {
   const { data, error } = await db
     .from('listings')
     .select('*')
+    .eq('status', 'active')
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -684,13 +695,19 @@ function openDetail(id) {
       </button>
 
       ${item.phone && !item.hidePhone
-        ? `<a class="btn btn-outline" href="tel:${escapeHTML(item.phone)}">Appeler le vendeur</a>`
+        ? `<button class="btn btn-outline" id="revealPhone" type="button">Voir le numéro</button><a class="btn btn-outline hidden" id="callSeller" href="tel:${escapeHTML(item.phone)}">Appeler le vendeur</a><span id="sellerPhone" class="seller-phone hidden">${escapeHTML(item.phone)}</span>`
         : ''}
     </div>
 
     <p class="form-note">
-      Le numéro n’est affiché que si le vendeur l’a autorisé.
+      ${item.phone && !item.hidePhone ? 'Le vendeur autorise l’affichage de son numéro.' : 'Le vendeur n’a pas autorisé l’affichage de son numéro.'}
     </p>`);
+
+  $('#revealPhone')?.addEventListener('click', () => {
+    $('#sellerPhone')?.classList.remove('hidden');
+    $('#callSeller')?.classList.remove('hidden');
+    $('#revealPhone')?.classList.add('hidden');
+  });
 
   const startContact = intent => {
     if (!requireApproved()) return;
@@ -1106,8 +1123,17 @@ function distanceKm(a, b) {
 
 function setupSearchCityAutocomplete() {
   const input = $('#locationInput');
-  const list = $('#searchCitySuggestions');
-  if (!input || !list) return;
+  if (!input) return;
+  let list = $('#searchCitySuggestions');
+  if (!list) {
+    list = document.createElement('div');
+    list.id = 'searchCitySuggestions';
+    list.className = 'search-city-suggestions hidden';
+    input.parentElement.parentElement.appendChild(list);
+  }
+  const autocompleteStyle = document.createElement('style');
+  autocompleteStyle.textContent = '.search-field.location-field{position:relative}.search-city-suggestions{position:absolute;z-index:1000;top:calc(100% + 8px);left:0;right:0;max-height:340px;overflow:auto;background:#fff;border:1px solid #e8e4df;border-radius:12px;box-shadow:0 12px 35px #1d1b191c;padding:6px}.search-city-suggestions.hidden{display:none}.search-city-suggestions .city-suggestion{display:flex;width:100%;gap:10px;align-items:center;text-align:left;padding:9px 11px;border:0;border-radius:8px;background:#fff;cursor:pointer;color:#292724}.search-city-suggestions .city-suggestion:hover{background:#fff3eb}.search-city-suggestions .city-suggestion span{flex:1}.search-city-suggestions .city-suggestion small{color:#777}';
+  document.head.appendChild(autocompleteStyle);
   let request = 0;
   input.addEventListener('input', async () => {
     selectedSearchCity = null;
@@ -1446,14 +1472,13 @@ function showFavorites() {
     count.textContent = `${filtered.length} favori(s)`;
   }
 
-  $('#emptyState')?.classList.toggle(
-    'hidden',
-    filtered.length > 0
-  );
+  const favoritesEmpty = $('#favoritesEmpty') || $('#emptyState');
+  favoritesEmpty?.classList.toggle('hidden', filtered.length > 0);
+  if (favoritesEmpty) favoritesEmpty.style.display = filtered.length ? 'none' : '';
 
   if (!filtered.length) {
-    const heading = $('#emptyState h3');
-    const paragraph = $('#emptyState p');
+    const heading = $('h2, h3', favoritesEmpty);
+    const paragraph = $('p', favoritesEmpty);
 
     if (heading) {
       heading.textContent = 'Aucun favori pour le moment';

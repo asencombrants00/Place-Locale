@@ -1,0 +1,38 @@
+PLACE LOCALE — CORRECTIFS DU 09/12/2026
+
+FICHIERS MODIFIÉS
+- app.js : connexion Supabase exposée pour la messagerie, affichage uniquement des annonces actives,
+  bouton Voir le numéro (si le vendeur autorise l'affichage), autocomplétion des villes/code postal,
+  favoris avec limite côté interface, rafraîchissement en temps réel des annonces.
+- messagerie.js : initialisation après app.js, ouverture de conversation depuis une annonce,
+  saisie de messages et envoi d'offres, gestion des erreurs.
+- favoris.html : conservé dans le paquet pour retrouver la page des favoris.
+
+À FAIRE DANS SUPABASE
+1. Ouvrir le tableau de bord Supabase du projet Place Locale.
+2. Aller dans SQL Editor > New query.
+3. Copier-coller le contenu de supabase-corrections.sql puis cliquer sur Run.
+4. Vérifier que les tables listings et favorites ont bien les colonnes utilisées par le site :
+   listings.seller_id, listings.status, favorites.user_id, favorites.listing_id.
+
+IMPORTANT — MESSAGERIE
+Le fichier backend/supabase-messaging.sql mentionné par le code de départ n'était pas dans les
+fichiers transmis. Le JavaScript de messagerie est corrigé, mais les fonctions SQL RPC suivantes
+doivent déjà exister dans Supabase pour que les messages/offres soient réellement enregistrés :
+pl_start_conversation, pl_send_message, pl_send_offer et pl_block_user, ainsi que les tables
+pl_conversations et pl_messages. Si elles ne sont pas présentes, la messagerie affichera l'erreur
+Supabase correspondante : il faudra le script SQL de messagerie pour terminer cette partie.
+
+IMPORTANT — FICHIERS MANQUANTS
+Le paquet contient les 13 fichiers fournis et les correctifs associés. Les fichiers index.html,
+recherche.html, annonces.html, styles.css, les dossiers assets/ et tout script SQL déjà présent
+sur votre hébergement n'ont pas été transmis. Le fichier categories.html fourni contient la page
+avec l'accueil, les catégories et les dernières annonces. Les suggestions de lieu sont injectées
+par app.js lorsque le champ #locationInput existe.
+
+La validation automatique mise en place concerne les ANNONCES (status = active). Elle ne supprime
+pas la validation des comptes utilisateurs, la confirmation e-mail ou le contrôle de paiement pro.
+
+Après mise en ligne, tester avec un compte utilisateur réel : publier une annonce, ouvrir une autre
+session pour la voir dans les dernières annonces, ajouter/retirer un favori, dépasser 99 favoris,
+contacter le vendeur et afficher son numéro uniquement s'il a décoché le masquage.
