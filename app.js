@@ -20,6 +20,7 @@ let listings = [];
 let favorites = [];
 let communes = [];
 let communesPromise = null;
+let selectedSearchCity = null;
 let selectedPhotos = [];
 let supabaseReady = false;
 
@@ -517,6 +518,7 @@ function render() {
     : Number($('#priceMax')?.value);
 
   const sellerType = $('#sellerTypeFilter')?.value || '';
+  const radius = $('#distanceFilter')?.value || '';
   const sort = $('#sortSelect')?.value || 'recent';
 
   let results = listings.filter(item =>
@@ -526,7 +528,7 @@ function render() {
       item.category,
       item.description
     ].join(' ')).includes(q)) &&
-    (!loc || normalize([
+    (!loc || selectedSearchCity || normalize([
       item.city,
       item.postalCode,
       item.department
@@ -537,7 +539,13 @@ function render() {
     (minPrice === null || item.price >= minPrice) &&
     (maxPrice === null || item.price <= maxPrice) &&
     (!sellerType ||
-      (sellerType === 'pro' ? item.pro : !item.pro))
+      (sellerType === 'pro' ? item.pro : !item.pro)) &&
+    (!selectedSearchCity || (() => {
+      const city = communes.find(c => c.postalCode === String(item.postalCode || '') && normalize(c.name) === normalize(item.city || ''));
+      if (!city || city.latitude == null || selectedSearchCity.latitude == null) return false;
+      const km = distanceKm(selectedSearchCity, city);
+      return radius ? km <= Number(radius) : km < 1;
+    })())
   );
 
   if (sort === 'priceAsc') {
@@ -976,6 +984,7 @@ function openLogin() {
         <input name="password" type="password" required autocomplete="current-password">
       </label>
 
+      <button class="btn btn-link" id="forgotModalPassword" type="button">Mot de passe oublié ?</button>
       <button class="btn btn-primary" type="submit">
         Se connecter →
       </button>
@@ -985,6 +994,15 @@ function openLogin() {
       Pas encore de compte ?
       <a href="inscription.html">Créer un compte</a>
     </p>`);
+
+  $('#forgotModalPassword')?.addEventListener('click', async () => {
+    const email = $('#loginForm input[name="email"]')?.value.trim();
+    if (!email) { notify('Saisissez votre adresse e-mail avant de demander un nouveau mot de passe.'); return; }
+    const button = $('#forgotModalPassword'); button.disabled = true;
+    const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/connexion.html?reset=1' });
+    button.disabled = false;
+    notify(error ? 'Envoi impossible : ' + error.message : 'Si cette adresse correspond à un compte, un e-mail de réinitialisation vient d’être envoyé.');
+  });
 
   $('#loginForm')?.addEventListener('submit', async event => {
     event.preventDefault();
@@ -1046,7 +1064,7 @@ async function loadCommunes() {
 
   if (!communesPromise) {
     communesPromise = fetch(
-      'https://geo.api.gouv.fr/communes?codeRegion=84&fields=nom,code,codesPostaux,codeDepartement&format=json'
+      'https://geo.api.gouv.fr/communes?codeRegion=84&fields=nom,code,codesPostaux,codeDepartement,centre&format=json'
     )
       .then(response => {
         if (!response.ok) {
@@ -1061,6 +1079,8 @@ async function loadCommunes() {
             name: c.nom,
             code: c.code,
             postalCode,
+            latitude: c.centre?.coordinates?.[1] ?? null,
+            longitude: c.centre?.coordinates?.[0] ?? null,
             department:
               departments[c.codeDepartement] ||
               c.codeDepartement
@@ -1075,6 +1095,56 @@ async function loadCommunes() {
 
   return communesPromise;
 }
+
+function distanceKm(a, b) {
+  const rad = value => value * Math.PI / 180;
+  const dLat = rad(b.latitude - a.latitude);
+  const dLon = rad(b.longitude - a.longitude);
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.latitude)) * Math.cos(rad(b.latitude)) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+}
+
+function setupSearchCityAutocomplete() {
+  const input = $('#locationInput');
+  const list = $('#searchCitySuggestions');
+  if (!input || !list) return;
+  let request = 0;
+  input.addEventListener('input', async () => {
+    selectedSearchCity = null;
+    const id = ++request;
+    const query = normalize(input.value);
+    if (!query) { list.classList.add('hidden'); render(); return; }
+    try {
+      const all = await loadCommunes();
+      if (id !== request) return;
+      const matches = all.filter(city => normalize(city.name).startsWith(query) || city.postalCode.startsWith(query));
+      list.innerHTML = '';
+      matches.forEach(city => {
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'city-suggestion';
+        const name = document.createElement('span'); name.textContent = city.name;
+        const postal = document.createElement('b'); postal.textContent = city.postalCode;
+        const dep = document.createElement('small'); dep.textContent = city.department;
+        button.append(name, postal, dep);
+        button.addEventListener('click', () => {
+          selectedSearchCity = city;
+          input.value = city.name;
+          list.classList.add('hidden');
+          render();
+        });
+        list.append(button);
+      });
+      if (!matches.length) list.textContent = 'Aucune commune trouvée en Auvergne-Rhône-Alpes.';
+      list.classList.remove('hidden');
+    } catch (error) { console.warn('Autocomplétion des communes :', error); }
+  });
+  document.addEventListener('click', event => { if (!event.target.closest('.search-city-autocomplete')) list.classList.add('hidden'); });
+}
+setupSearchCityAutocomplete();
+const searchParams = new URLSearchParams(location.search);
+if ($('#searchInput') && searchParams.has('q')) $('#searchInput').value = searchParams.get('q');
+if ($('#locationInput') && searchParams.has('lieu')) $('#locationInput').value = searchParams.get('lieu');
+if ($('#distanceFilter') && searchParams.has('distance')) $('#distanceFilter').value = searchParams.get('distance');
 
 /* AUTOCOMPLÉTION VILLE */
 
@@ -1410,6 +1480,8 @@ $('#searchForm')?.addEventListener('submit', event => {
   if (q) params.set('q', q);
   if (lieu) params.set('lieu', lieu);
   if (cat) params.set('categorie', cat);
+  const radius = $('#distanceFilter')?.value;
+  if (radius) params.set('distance', radius);
 
   if (document.body.classList.contains('page-search')) {
     render();
@@ -1434,9 +1506,19 @@ $('#searchForm')?.addEventListener('submit', event => {
   '#sortSelect',
   '#priceMin',
   '#priceMax',
-  '#sellerTypeFilter'
+  '#sellerTypeFilter',
+  '#distanceFilter'
 ].forEach(selector => {
   $(selector)?.addEventListener('input', render);
+  $(selector)?.addEventListener('change', render);
+});
+
+$('#distanceFilter')?.addEventListener('change', event => {
+  if (event.target.value && !selectedSearchCity) {
+    notify('Choisissez d’abord une commune dans les suggestions du champ « Où ? ».');
+    event.target.value = '';
+  }
+  render();
 });
 
 $('#filterToggle')?.addEventListener('click', () => {
@@ -1444,6 +1526,7 @@ $('#filterToggle')?.addEventListener('click', () => {
 });
 
 $('#clearFilters')?.addEventListener('click', () => {
+  selectedSearchCity = null;
   [
     '#categoryFilter',
     '#stateFilter',
@@ -1452,7 +1535,8 @@ $('#clearFilters')?.addEventListener('click', () => {
     '#locationInput',
     '#priceMin',
     '#priceMax',
-    '#sellerTypeFilter'
+    '#sellerTypeFilter',
+    '#distanceFilter'
   ].forEach(selector => {
     if ($(selector)) {
       $(selector).value = '';

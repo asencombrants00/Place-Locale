@@ -36,7 +36,9 @@
     .signup-price strong{font-size:1.35rem;color:#FE5E04}
     .signup-price small{display:block;color:#766b61;margin-top:3px}
     .signup-terms{display:flex!important;align-items:flex-start;gap:10px!important;font-weight:400!important;line-height:1.5;color:#777!important;font-size:.82rem!important}
-    .signup-terms input{width:17px;height:17px;margin-top:2px;accent-color:#FE5E04}
+    .signup-terms input{width:17px;height:17px;margin-top:2px;accent-color:#FE5E04;flex:0 0 17px}
+    .signup-terms a,.signup-privacy-note a{color:#d94f00;text-decoration:underline;text-underline-offset:2px}
+    .signup-privacy-note{font-size:.78rem;color:#817a72;line-height:1.55;margin:-8px 0 0}
     .signup-submit{width:100%;justify-content:center;min-height:52px;border:0;cursor:pointer;font:inherit;font-weight:750}
     .signup-submit:disabled{opacity:.6;cursor:wait}
     .signup-login{text-align:center;color:#777;font-size:.9rem;margin:22px 0 0}
@@ -193,8 +195,13 @@
 
           <label class="signup-terms">
             <input type="checkbox" name="terms" required>
-            <span>J'accepte les <a href="fonctionnement.html#cgu" target="_blank" rel="noopener">conditions d’utilisation</a> et la <a href="confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a> de Place Locale.</span>
+            <span>J’ai lu et j’accepte les <a href="fonctionnement.html#cgu" target="_blank" rel="noopener">Conditions générales d’utilisation (CGU)</a> de Place Locale. <strong>(Obligatoire)</strong></span>
           </label>
+          <label class="signup-terms">
+            <input type="checkbox" name="accuracy" required>
+            <span>Je certifie que les informations communiquées lors de mon inscription sont exactes, sincères et à jour. <strong>(Obligatoire)</strong></span>
+          </label>
+          <p class="signup-privacy-note">Consultez notre <a href="confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a> pour comprendre comment vos données personnelles sont utilisées.</p>
 
           <div id="signupMessage" class="signup-message" role="status" aria-live="polite"></div>
 
@@ -373,7 +380,7 @@
         const requestNumber = ++cityRequestNumber;
         const query = cityInput.value.trim().toLocaleLowerCase('fr');
 
-        if (query.length < 2) {
+        if (query.length < 1) {
           suggestions.classList.add('hidden');
           return;
         }
@@ -384,9 +391,9 @@
           if (requestNumber !== cityRequestNumber) return;
 
           const matches = data.filter(city =>
-            city.name.toLocaleLowerCase('fr').includes(query) ||
+            city.name.toLocaleLowerCase('fr').startsWith(query) ||
             city.postalCode.startsWith(query)
-          ).slice(0, 12);
+          );
 
           if (!matches.length) {
             suggestions.innerHTML =
@@ -547,8 +554,8 @@
           return;
         }
 
-        if (!data.terms) {
-          showMessage('Vous devez accepter les conditions d’utilisation.');
+        if (!data.terms || !data.accuracy) {
+          showMessage('Vous devez cocher les deux cases obligatoires pour créer votre compte.');
           return;
         }
 
@@ -571,7 +578,11 @@
                 city: data.city.trim(),
                 postal_code: data.postal_code,
                 department: data.department,
-                siret: professional ? data.siret : ''
+                siret: professional ? data.siret : '',
+                terms_accepted: true,
+                terms_accepted_at: new Date().toISOString(),
+                information_accuracy_confirmed: true,
+                information_accuracy_confirmed_at: new Date().toISOString()
               }
             }
           });

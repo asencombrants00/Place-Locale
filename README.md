@@ -71,3 +71,8 @@ La migration protège les messages par participant et empêche l'envoi après bl
 **À terminer avant mise en production :** la migration SQL `backend/supabase-messaging.sql` n’était pas incluse dans les fichiers fournis. Les tables et fonctions RPC `pl_conversations`, `pl_messages`, `pl_start_conversation`, `pl_send_message`, `pl_send_offer` et `pl_block_user` doivent donc être présentes et correctement sécurisées dans le projet Supabase pour activer les échanges. Aucun schéma de base ni donnée existante n’a été modifié par ces fichiers.
 
 Les CGU et la politique de confidentialité constituent un projet rédigé, mais les informations absentes des éléments transmis restent explicitement à compléter : forme juridique, ville/code postal, e-mail professionnel, coordonnées complètes de l’hébergeur, durées de conservation exactes et médiateur de la consommation si applicable. Une vérification juridique est nécessaire avant publication définitive.
+
+
+## Correctif Supabase pour la publication d'annonces
+
+Après avoir déployé les fichiers, exécuter le contenu de `supabase-fix-permissions.sql` dans **Supabase → SQL Editor**. Ce script accorde aux membres authentifiés la lecture de leur propre ligne `profiles`, nécessaire au contrôle du compte avant publication. Il ne modifie aucune donnée existante.

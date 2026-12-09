@@ -5,7 +5,7 @@
   <meta name="theme-color" content="#FE5E04"><meta name="description" content="Déposez votre annonce sur Place Locale.">
   <title>Déposer une annonce — Place Locale</title><link rel="stylesheet" href="styles.css">
   <style>
-    .publish-page{max-width:900px;margin:0 auto;padding:52px 20px 80px}.publish-intro{max-width:650px;margin-bottom:28px}.publish-intro h1{font:800 clamp(36px,6vw,54px)/1.05 Manrope,sans-serif;letter-spacing:-.06em;margin:13px 0}.publish-intro h1 em{font-style:normal;color:var(--orange)}.publish-intro p{color:#777;line-height:1.7;font-size:14px}.publish-card{border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,34px);box-shadow:0 12px 35px #2920180b}.publish-form{display:grid;gap:17px}.publish-form label{display:grid;gap:7px;font-size:13px;font-weight:700;color:#514e4a}.publish-form input,.publish-form select,.publish-form textarea{width:100%;min-width:0;padding:13px 14px;border:1px solid #e4dfd8;border-radius:8px;background:white;font:inherit;font-size:14px;color:var(--ink)}.publish-form textarea{min-height:145px;resize:vertical;line-height:1.6}.publish-form input:focus,.publish-form select:focus,.publish-form textarea:focus{outline:2px solid #fe5e0433;border-color:var(--orange)}.publish-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.publish-help{font-size:12px;color:#8b857e;line-height:1.6}.publish-check{display:flex!important;grid-template-columns:18px 1fr;align-items:start;gap:10px!important;font-weight:500!important;line-height:1.5}.publish-check input{width:17px;height:17px;margin-top:2px;accent-color:var(--orange)}.publish-submit{min-height:50px;width:100%;font-size:14px}.publish-message{padding:13px;border-radius:8px;background:#fff4eb;color:#75421e;font-size:13px;line-height:1.6}.publish-message:empty{display:none}.publish-footer-note{font-size:12px;color:#8a837b;line-height:1.6;margin-top:18px}
+    .city-autocomplete{position:relative;min-width:0}.city-suggestions{position:absolute;z-index:30;top:100%;left:0;right:0;max-height:230px;overflow:auto;background:#fff;border:1px solid #e8e1d8;border-radius:10px;box-shadow:0 10px 28px #21170f20}.city-suggestions.hidden{display:none}.city-suggestion{display:flex;width:100%;gap:10px;align-items:center;padding:12px;border:0;border-bottom:1px solid #f1ede8;background:#fff;text-align:left;cursor:pointer;color:#29241f}.city-suggestion:hover{background:#fff5ec}.city-suggestion b{margin-left:auto}.city-suggestion small{color:#888}.publish-page{max-width:900px;margin:0 auto;padding:52px 20px 80px}.publish-intro{max-width:650px;margin-bottom:28px}.publish-intro h1{font:800 clamp(36px,6vw,54px)/1.05 Manrope,sans-serif;letter-spacing:-.06em;margin:13px 0}.publish-intro h1 em{font-style:normal;color:var(--orange)}.publish-intro p{color:#777;line-height:1.7;font-size:14px}.publish-card{border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,34px);box-shadow:0 12px 35px #2920180b}.publish-form{display:grid;gap:17px}.publish-form label{display:grid;gap:7px;font-size:13px;font-weight:700;color:#514e4a}.publish-form input,.publish-form select,.publish-form textarea{width:100%;min-width:0;padding:13px 14px;border:1px solid #e4dfd8;border-radius:8px;background:white;font:inherit;font-size:14px;color:var(--ink)}.publish-form textarea{min-height:145px;resize:vertical;line-height:1.6}.publish-form input:focus,.publish-form select:focus,.publish-form textarea:focus{outline:2px solid #fe5e0433;border-color:var(--orange)}.publish-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.publish-help{font-size:12px;color:#8b857e;line-height:1.6}.publish-check{display:flex!important;grid-template-columns:18px 1fr;align-items:start;gap:10px!important;font-weight:500!important;line-height:1.5}.publish-check input{width:17px;height:17px;margin-top:2px;accent-color:var(--orange)}.publish-submit{min-height:50px;width:100%;font-size:14px}.publish-message{padding:13px;border-radius:8px;background:#fff4eb;color:#75421e;font-size:13px;line-height:1.6}.publish-message:empty{display:none}.publish-footer-note{font-size:12px;color:#8a837b;line-height:1.6;margin-top:18px}
     .brand-wordmark{font:800 25px Manrope,sans-serif;letter-spacing:-1.7px;color:#191919}.brand-wordmark strong,.brand-wordmark i{color:var(--orange)}.brand-wordmark i{font-style:normal}
     @media(max-width:620px){.publish-page{padding:35px 15px 55px}.publish-grid{grid-template-columns:1fr}.publish-card{padding:18px 15px}.publish-submit{position:sticky;bottom:10px;box-shadow:0 5px 18px #fe5e0440}}
   </style>
@@ -31,14 +31,19 @@
         </div>
         <label>Description<textarea name="description" maxlength="5000" placeholder="Décrivez l’appareil, son état, ses caractéristiques et les éventuels défauts…" required></textarea></label>
         <div class="publish-grid">
-          <label>Ville<input name="city" placeholder="Votre ville" required></label>
-          <label>Code postal<input name="postalCode" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="00000" required></label>
+          <div class="city-autocomplete publish-city-field">
+            <label for="publishCity">Ville</label>
+            <input id="publishCity" name="city" placeholder="Saisissez une ville" autocomplete="off" required>
+            <div id="publishCitySuggestions" class="city-suggestions hidden" role="listbox"></div>
+          </div>
+          <label>Code postal<input id="publishPostalCode" name="postalCode" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="Automatique" required readonly></label>
         </div>
+        <input type="hidden" id="publishDepartment" name="department">
         <div class="publish-grid">
-          <label>Téléphone de contact<input name="phone" type="tel" autocomplete="tel" placeholder="Facultatif"></label>
+          <label>Téléphone de contact<input name="phone" type="tel" autocomplete="tel" placeholder="06 00 00 00 00" required></label>
           <label>Photos <span class="publish-help">JPG, PNG ou WEBP · 4 maximum</span><input id="publishPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
         </div>
-        <label class="publish-check"><input name="hidePhone" type="checkbox" checked> Masquer mon numéro de téléphone sur l’annonce.</label>
+        <label class="publish-check"><input name="hidePhone" type="checkbox"> Masquer mon numéro de téléphone sur l’annonce (les acheteurs pourront vous contacter via la messagerie du site).</label>
         <div id="publishPageMessage" class="publish-message" role="status" aria-live="polite"></div>
         <button class="btn btn-primary publish-submit" type="submit">Publier mon annonce →</button>
       </form>
@@ -51,17 +56,23 @@
   (()=>{
     const form=document.getElementById('publishPageForm'), message=document.getElementById('publishPageMessage');
     const photos=document.getElementById('publishPhotos');
+    const cityInput=document.getElementById('publishCity'), postalInput=document.getElementById('publishPostalCode'), departmentInput=document.getElementById('publishDepartment'), cityList=document.getElementById('publishCitySuggestions');
+    const deptNames={'01':'Ain','03':'Allier','07':'Ardèche','15':'Cantal','26':'Drôme','38':'Isère','42':'Loire','43':'Haute-Loire','63':'Puy-de-Dôme','69':'Rhône','73':'Savoie','74':'Haute-Savoie'};
+    let communes=[], selectedCity=false, requestId=0;
+    async function getCommunes(){if(communes.length)return communes;const r=await fetch('https://geo.api.gouv.fr/communes?codeRegion=84&fields=nom,codesPostaux,codeDepartement&format=json');if(!r.ok)throw new Error('Liste des communes indisponible.');const data=await r.json();communes=data.flatMap(c=>(c.codesPostaux||[]).map(cp=>({name:c.nom,postalCode:cp,department:deptNames[c.codeDepartement]||c.codeDepartement})));return communes;}
+    cityInput.addEventListener('input',async()=>{selectedCity=false;postalInput.value='';departmentInput.value='';const id=++requestId;const q=cityInput.value.trim().toLocaleLowerCase('fr');if(q.length<1){cityList.classList.add('hidden');return;}try{const all=await getCommunes();if(id!==requestId)return;const found=all.filter(c=>c.name.toLocaleLowerCase('fr').startsWith(q)||c.postalCode.startsWith(q));cityList.innerHTML='';found.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='city-suggestion';const n=document.createElement('span');n.textContent=c.name;const cp=document.createElement('b');cp.textContent=c.postalCode;const d=document.createElement('small');d.textContent=c.department;b.append(n,cp,d);b.addEventListener('click',()=>{cityInput.value=c.name;postalInput.value=c.postalCode;departmentInput.value=c.department;selectedCity=true;cityList.classList.add('hidden');});cityList.append(b);});if(!found.length)cityList.textContent='Aucune commune trouvée en Auvergne-Rhône-Alpes.';cityList.classList.remove('hidden');}catch(e){message.textContent=e.message;}});
+    document.addEventListener('click',e=>{if(!e.target.closest('.publish-city-field'))cityList.classList.add('hidden');});
     form.addEventListener('submit',async e=>{
       e.preventDefault(); const button=form.querySelector('button[type="submit"]'); button.disabled=true; button.textContent='Publication en cours…'; message.textContent='';
       try{
         if(window.placeLocaleReady) await window.placeLocaleReady;
         const client=window.placeLocaleClient; if(!client) throw new Error('Le service est momentanément indisponible. Réessayez plus tard.');
         const {data:{user},error:authError}=await client.auth.getUser(); if(authError||!user) throw new Error('Connectez-vous avant de déposer une annonce.');
-        const {data:profile,error:profileError}=await client.from('profiles').select('*').eq('id',user.id).maybeSingle(); if(profileError) throw profileError;
+        const {data:profile,error:profileError}=await client.from('profiles').select('*').eq('id',user.id).maybeSingle(); if(profileError) throw new Error('Accès au profil refusé par Supabase. Appliquez le correctif SQL fourni dans le fichier supabase-fix-permissions.sql.');
         if(!profile||profile.approval_status!=='approved') throw new Error('Votre compte doit être validé avant de publier une annonce.');
         if(profile.account_type==='professionnel'&&!profile.professional_paid_at) throw new Error('Le paiement professionnel doit être confirmé avant la publication.');
-        const data=Object.fromEntries(new FormData(form)); const id=crypto.randomUUID();
-        const {error}=await client.from('listings').insert({id,seller_id:user.id,title:data.title,category:data.category,brand:data.brand,price:Number(data.price),state:data.state,city:data.city,postal_code:data.postalCode,department:profile.department||'',description:data.description,phone:data.phone||'',hide_phone:data.hidePhone==='on',status:'active',is_pro:profile.account_type==='professionnel'});
+        const data=Object.fromEntries(new FormData(form)); if(!selectedCity||!data.postalCode)throw new Error('Choisissez une ville dans les suggestions.'); if(!data.phone?.trim())throw new Error('Le téléphone de contact est obligatoire.'); const id=crypto.randomUUID();
+        const {error}=await client.from('listings').insert({id,seller_id:user.id,title:data.title,category:data.category,brand:data.brand,price:Number(data.price),state:data.state,city:data.city,postal_code:data.postalCode,department:data.department||profile.department||'',description:data.description,phone:data.phone.trim(),hide_phone:data.hidePhone==='on',status:'active',is_pro:profile.account_type==='professionnel'});
         if(error) throw error;
         const files=[...photos.files].slice(0,4);
         for(let i=0;i<files.length;i++){

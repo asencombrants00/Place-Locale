@@ -5,6 +5,10 @@
   <meta name="theme-color" content="#FE5E04"><meta name="description" content="Recherchez des appareils électroménagers d'occasion près de chez vous sur Place Locale.">
   <title>Recherche — Place Locale</title>
   <link rel="icon" href="assets/logo-place-locale.png"><link rel="stylesheet" href="styles.css">
+  <style>
+    .search-city-autocomplete{position:relative}.search-city-autocomplete .city-suggestions{position:absolute;z-index:40;top:100%;left:0;right:0;max-height:250px;overflow:auto;background:#fff;border:1px solid #e8e1d8;border-radius:10px;box-shadow:0 10px 28px #21170f20}.search-city-autocomplete .city-suggestion{display:flex;width:100%;gap:10px;align-items:center;padding:12px;border:0;border-bottom:1px solid #f1ede8;background:#fff;text-align:left;cursor:pointer;color:#29241f}.search-city-autocomplete .city-suggestion:hover{background:#fff5ec}.search-city-autocomplete .city-suggestion b{margin-left:auto}.search-city-autocomplete .city-suggestion small{color:#888}
+    @media(max-width:680px){.search-page-main{padding-left:15px;padding-right:15px}.search-page-panel{grid-template-columns:1fr!important;gap:12px}.search-page-panel .search-divider{display:none}.search-page-panel .search-submit{width:100%}.search-layout{grid-template-columns:1fr!important}.search-sidebar{width:100%}.search-results-content{min-width:0}.listing-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))!important}}
+  </style>
 </head>
 <body class="page-search">
   <div class="topline"><span>La seconde vie de vos appareils commence ici.</span><span>100 % Auvergne-Rhône-Alpes <b>↗</b></span></div>
@@ -21,7 +25,7 @@
       <form class="search-panel search-page-panel" id="searchForm">
         <div class="search-field"><label for="searchInput">QUE RECHERCHEZ-VOUS ?</label><div><span aria-hidden="true">⌕</span><input id="searchInput" name="q" placeholder="Ex. : lave-linge Bosch, réfrigérateur…" autocomplete="off"></div></div>
         <div class="search-divider"></div>
-        <div class="search-field location-field"><label for="locationInput">OÙ ?</label><div><span aria-hidden="true">⌖</span><input id="locationInput" name="lieu" placeholder="Ville ou code postal" autocomplete="postal-code"></div></div>
+        <div class="search-field location-field search-city-autocomplete"><label for="locationInput">OÙ ?</label><div><span aria-hidden="true">⌖</span><input id="locationInput" name="lieu" placeholder="Ville ou code postal" autocomplete="off"></div><div id="searchCitySuggestions" class="city-suggestions hidden" role="listbox"></div></div>
         <button class="btn btn-primary search-submit" type="submit">Rechercher <span>→</span></button>
       </form>
     </section>
@@ -34,6 +38,7 @@
           <label class="search-filter-label">État<select id="stateFilter"><option value="">Tous les états</option><option>Fonctionnel</option><option>Fonctionnel avec défaut</option><option>À réparer</option><option>Reconditionné</option></select></label>
           <label class="search-filter-label">Département<select id="departmentFilter"><option value="">Toute la région</option><option>Ain</option><option>Allier</option><option>Ardèche</option><option>Cantal</option><option>Drôme</option><option>Isère</option><option>Loire</option><option>Haute-Loire</option><option>Puy-de-Dôme</option><option>Rhône</option><option>Savoie</option><option>Haute-Savoie</option></select></label>
           <div class="search-filter-label"><span>Budget (€)</span><div class="price-range"><input id="priceMin" type="number" min="0" placeholder="Min" aria-label="Prix minimum"><span>—</span><input id="priceMax" type="number" min="0" placeholder="Max" aria-label="Prix maximum"></div></div>
+          <label class="search-filter-label">Distance autour de la ville<select id="distanceFilter"><option value="">Toutes distances</option><option value="5">5 km</option><option value="10">10 km</option><option value="15">15 km</option><option value="20">20 km</option><option value="50">+50 km</option></select></label>
           <label class="search-filter-label">Vendeur<select id="sellerTypeFilter"><option value="">Tous les vendeurs</option><option value="particulier">Particuliers</option><option value="pro">Professionnels</option></select></label>
           <div class="search-filter-note">Les filtres s'appliquent aux annonces publiées sur Place Locale.</div>
         </aside>
