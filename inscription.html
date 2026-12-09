@@ -1,56 +1,611 @@
+
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#FE5E04"><meta name="description" content="Place Locale : achetez et vendez de l'électroménager d'occasion près de chez vous en Auvergne-Rhône-Alpes.">
-  <title>Place Locale — L'électroménager près de chez vous</title>
-  <link rel="icon" href="assets/logo-place-locale.png"><link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FE5E04">
+  <meta name="description" content="Créez votre compte Place Locale et rejoignez la plateforme régionale de l'électroménager d'occasion.">
+  <title>Créer un compte — Place Locale</title>
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .signup-page{max-width:1160px;margin:auto;padding:55px 24px 85px}
+    .signup-intro{text-align:center;max-width:680px;margin:0 auto 38px}
+    .signup-intro h1{font-size:clamp(2.4rem,5vw,4.2rem);line-height:1.05;margin:15px 0}
+    .signup-intro h1 em{color:#FE5E04}
+    .signup-intro p{color:#777;line-height:1.7}
+    .signup-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:30px;align-items:start}
+    .signup-card{background:#fff;border:1px solid #eee8df;border-radius:22px;padding:clamp(22px,4vw,42px);box-shadow:0 15px 45px rgba(40,30,20,.06)}
+    .signup-card h2{font-size:1.55rem;margin:0 0 8px}
+    .signup-subtitle{color:#858078;font-size:.92rem;line-height:1.6;margin-bottom:25px}
+    .account-choice{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:27px}
+    .account-option{border:1px solid #e8e1d8;background:#fff;border-radius:14px;padding:17px;text-align:left;cursor:pointer;color:#28231f}
+    .account-option.active{border:2px solid #FE5E04;background:#fff7f1}
+    .account-option strong{display:block;margin:5px 0}
+    .account-option small{display:block;color:#827c75;line-height:1.4}
+    .option-icon{font-size:1.5rem}
+    .signup-form{display:grid;gap:17px}
+    .signup-form label{display:grid;gap:7px;font-size:.88rem;font-weight:650;color:#38332e}
+    .signup-form input{width:100%;min-width:0;padding:13px 14px;border:1px solid #e3ddd5;border-radius:10px;background:#fff;color:#28231f;font:inherit;outline:none}
+    .signup-form input:focus{border-color:#FE5E04;box-shadow:0 0 0 3px rgba(254,94,4,.10)}
+    .signup-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .signup-divider{height:1px;background:#eee8df;margin:8px 0}
+    .signup-section-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:#FE5E04;font-weight:800;margin:5px 0 0}
+    .signup-price{border-radius:13px;background:#fff5ec;padding:15px 17px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #ffe1ca}
+    .signup-price strong{font-size:1.35rem;color:#FE5E04}
+    .signup-price small{display:block;color:#766b61;margin-top:3px}
+    .signup-terms{display:flex!important;align-items:flex-start;gap:10px!important;font-weight:400!important;line-height:1.5;color:#777!important;font-size:.82rem!important}
+    .signup-terms input{width:17px;height:17px;margin-top:2px;accent-color:#FE5E04}
+    .signup-submit{width:100%;justify-content:center;min-height:52px;border:0;cursor:pointer;font:inherit;font-weight:750}
+    .signup-submit:disabled{opacity:.6;cursor:wait}
+    .signup-login{text-align:center;color:#777;font-size:.9rem;margin:22px 0 0}
+    .signup-login a{color:#FE5E04;font-weight:700}
+    .signup-aside{background:#29241f;color:#fff;border-radius:22px;padding:30px;position:sticky;top:25px}
+    .signup-aside h2{font-size:1.8rem;line-height:1.15;margin:15px 0}
+    .signup-aside h2 em{color:#ff9a5d}
+    .signup-aside>p{color:#d0c8bf;line-height:1.7;font-size:.93rem}
+    .signup-benefit{display:flex;gap:13px;margin-top:24px;align-items:flex-start}
+    .signup-benefit>span{color:#ff9a5d;font-size:1.2rem}
+    .signup-benefit b{display:block;margin-bottom:4px}
+    .signup-benefit small{color:#c9c1b8;line-height:1.5}
+    .signup-steps{border-top:1px solid #51483f;margin-top:28px;padding-top:22px;color:#d0c8bf;font-size:.85rem;line-height:1.8}
+    .signup-steps b{color:#fff}
+    .signup-message{display:none;padding:15px;border-radius:10px;background:#fff5ec;color:#71401f;line-height:1.6;font-size:.9rem;overflow-wrap:anywhere}
+    .signup-message.visible{display:block}
+    .city-autocomplete{position:relative}
+    .city-suggestions{position:absolute;z-index:20;top:100%;left:0;right:0;max-height:220px;overflow-y:auto;background:#fff;border:1px solid #e8e1d8;border-radius:10px;box-shadow:0 8px 25px rgba(0,0,0,.1)}
+    .city-suggestions.hidden,.hidden{display:none!important}
+    .city-suggestion{display:flex;width:100%;gap:10px;align-items:center;padding:12px;border:0;border-bottom:1px solid #f1ede8;background:#fff;text-align:left;cursor:pointer;color:#29241f}
+    .city-suggestion:hover{background:#fff5ec}
+    .city-suggestion b{margin-left:auto}
+    .city-suggestion small{color:#888}
+    .suggestion-empty{padding:13px;color:#777}
+    .signup-return{margin-top:15px}
+    @media(max-width:850px){.signup-layout{grid-template-columns:1fr}.signup-aside{position:static}}
+    @media(max-width:560px){.signup-page{padding:35px 15px 55px}.signup-grid{grid-template-columns:1fr}.account-choice{gap:8px}.account-option{padding:12px}.signup-card{padding:22px 17px}}
+  </style>
 </head>
+
 <body class="page-signup">
-  <div class="topline"><span>La seconde vie de vos appareils commence ici.</span><span>100 % Auvergne-Rhône-Alpes <b>↗</b></span></div>
-  <header class="header">
-    <a class="brand" href="index.html" aria-label="Place Locale, accueil"><img src="assets/logo-place-locale.png" alt="Place Locale"><span class="brand-tag">L'occasion, tout simplement.</span></a>
-    <nav class="main-nav"><a class="nav-search" href="recherche.html"><span aria-hidden="true">⌕</span> Recherche</a><a href="annonces.html">Les annonces</a><a href="messagerie.html">Ma messagerie</a><a href="categories.html">Catégories</a><a href="fonctionnement.html">Comment ça marche ?</a><a href="professionnels.html">Professionnels</a></nav>
-    <div class="header-actions"><a class="header-search-shortcut" href="recherche.html" aria-label="Recherche"><span aria-hidden="true">⌕</span><b>Recherche</b></a><a class="icon-btn" id="favoritesShortcut" href="favoris.html" aria-label="Mes favoris">♡ <span class="fav-count" id="favCount">0</span></a><a class="btn btn-outline" href="connexion.html">Se connecter</a><a class="btn btn-outline signup-header" href="inscription.html">Créer un compte</a><a class="btn btn-primary" href="deposer-une-annonce.html">＋ Déposer une annonce</a><button class="mobile-menu" id="mobileMenu" aria-label="Ouvrir le menu">☰</button></div>
-  </header>
-  <main>
-    <div class="page-heading"><div class="eyebrow">PLACE LOCALE · AUVERGNE-RHÔNE-ALPES</div><h1>Créer un compte</h1><p>Particulier ou professionnel : rejoignez Place Locale.</p></div>
-    <section class="hero" id="accueil">
-      <div class="hero-copy"><div class="eyebrow"><span class="pulse"></span> LE BON APPAREIL EST PEUT-ÊTRE TOUT PRÈS</div><h1>La bonne affaire.<br><em>Juste à côté.</em></h1><p class="hero-intro">Achetez, vendez et donnez une seconde vie à vos appareils électroménagers. Simplement, près de chez vous.</p>
-        <form class="search-panel" id="searchForm"><div class="search-field"><label for="searchInput">QU'EST-CE QUE VOUS CHERCHEZ ?</label><div><span>⌕</span><input id="searchInput" placeholder="Ex. : lave-linge Bosch" autocomplete="off"></div></div><div class="search-divider"></div><div class="search-field location-field"><label for="locationInput">OÙ ÇA ?</label><div><span>⌖</span><input id="locationInput" placeholder="Ville ou code postal"></div></div><button class="btn btn-primary search-submit">Rechercher <span>→</span></button></form>
-        <div class="hero-meta"><span>✓ Annonces locales</span><span>✓ Particuliers & pros</span><span>✓ Électroménager uniquement</span></div>
-      </div>
-      <div class="hero-art campaign-art"><img src="assets/seconde-vie-appareils.png" alt="La seconde vie, c’est ici ! On leur offre une deuxième vie. Si on faisait du bien à la planète ?"></div>
-    </section>
-    <section class="trust-strip"><div><b>12</b><span>départements couverts</span></div><div><b>100 %</b><span>spécialisé électroménager</span></div><div><b>Près de vous</b><span>des annonces autour de chez vous</span></div><div><b>Seconde vie</b><span>moins de gaspillage, plus d'économies</span></div></section>
-    <section class="section categories-section" id="categories"><div class="section-heading"><div><div class="eyebrow">TROUVEZ VOTRE BONHEUR</div><h2>On cherche dans<br><em>quelle catégorie ?</em></h2></div><a class="text-link" href="annonces.html">Toutes les annonces <span>→</span></a></div><div class="category-grid">
-      <button class="category-card cat-orange" data-category="Lavage"><span class="cat-icon">◉</span><b>Lavage</b><small>Lave-linge, sèche-linge…</small><span class="cat-arrow">↗</span></button>
-      <button class="category-card cat-cream" data-category="Froid"><span class="cat-icon">❄</span><b>Froid</b><small>Frigos, congélateurs…</small><span class="cat-arrow">↗</span></button>
-      <button class="category-card cat-blue" data-category="Lave-vaisselle"><span class="cat-icon">▤</span><b>Lave-vaisselle</b><small>Pose libre, encastrable…</small><span class="cat-arrow">↗</span></button>
-      <button class="category-card cat-yellow" data-category="Cuisson"><span class="cat-icon">♨</span><b>Cuisson</b><small>Fours, plaques, hottes…</small><span class="cat-arrow">↗</span></button>
-      <button class="category-card cat-green" data-category="Petit électroménager"><span class="cat-icon">✳</span><b>Petit électroménager</b><small>Café, cuisine, entretien…</small><span class="cat-arrow">↗</span></button>
-      <button class="category-card cat-lilac" data-category="Pièces détachées"><span class="cat-icon">⚙</span><b>Pièces détachées</b><small>Moteurs, pompes, cartes…</small><span class="cat-arrow">↗</span></button>
-    </div></section>
-    <section class="section listings-section" id="annonces"><div class="section-heading listings-heading"><div><div class="eyebrow">LES TROUVAILLES DU COIN</div><h2>Les dernières <em>annonces.</em></h2><p>Des appareils qui attendent une nouvelle maison.</p></div><div class="listing-controls"><select id="sortSelect" aria-label="Trier les annonces"><option value="recent">Plus récentes</option><option value="priceAsc">Prix croissant</option><option value="priceDesc">Prix décroissant</option></select><button class="filter-toggle" id="filterToggle">☷ Filtres</button></div></div>
-      <div class="filters" id="filters"><select id="categoryFilter"><option value="">Toutes les catégories</option><option>Lavage</option><option>Froid</option><option>Lave-vaisselle</option><option>Cuisson</option><option>Petit électroménager</option><option>Pièces détachées</option></select><select id="stateFilter"><option value="">Tous les états</option><option>Fonctionnel</option><option>Fonctionnel avec défaut</option><option>À réparer</option><option>Reconditionné</option></select><select id="departmentFilter"><option value="">Toute la région</option><option>Ain</option><option>Allier</option><option>Ardèche</option><option>Cantal</option><option>Drôme</option><option>Isère</option><option>Loire</option><option>Haute-Loire</option><option>Puy-de-Dôme</option><option>Rhône</option><option>Savoie</option><option>Haute-Savoie</option></select><button class="clear-filters" id="clearFilters">Effacer</button></div>
-      <div class="results-line"><span id="resultsCount">6 annonces</span><span>Exemples de présentation · annonces de démonstration</span></div><div class="listing-grid" id="listingGrid"></div><div class="empty-state hidden" id="emptyState"><span>⌕</span><h3>Pas de résultat pour cette recherche</h3><p>Essayez un autre mot-clé ou élargissez la zone.</p><button class="btn btn-outline" id="resetSearch">Réinitialiser la recherche</button></div>
-    </section>
-    <section class="pro-banner" id="pros"><div class="pro-shape">PL.</div><div><div class="eyebrow">VOUS ÊTES UN PROFESSIONNEL ?</div><h2>Votre stock mérite<br><em>d'être vu.</em></h2><p>Rejoignez une plateforme dédiée à l'électroménager d'occasion et faites connaître vos appareils aux acheteurs de la région.</p><a class="btn btn-dark" href="fonctionnement.html" data-open="pro">Découvrir l'espace pro <span>→</span></a></div><div class="pro-benefits"><div><b>01</b><span>Une vitrine locale pour votre activité</span></div><div><b>02</b><span>Un espace pour gérer vos annonces</span></div><div><b>03</b><span>Une offre de lancement à 10 € envisagée</span></div></div></section>
-    <section class="how-section section" id="fonctionnement"><div class="section-heading"><div><div class="eyebrow">C'EST TOUT SIMPLE</div><h2>Trois étapes.<br><em>Et c'est parti.</em></h2></div><p class="heading-note">Pas besoin d'être un expert du web. Place Locale va droit au but.</p></div><div class="steps"><article><span class="step-number">01</span><div class="step-icon">⌕</div><h3>Je trouve</h3><p>Je recherche l'appareil qu'il me faut près de chez moi.</p></article><article><span class="step-number">02</span><div class="step-icon">♡</div><h3>Je contacte</h3><p>J'échange directement avec le vendeur pour avoir les infos.</p></article><article><span class="step-number">03</span><div class="step-icon">♻</div><h3>Je lui offre une vie</h3><p>On se met d'accord et l'appareil repart pour un tour.</p></article></div></section>
-    <section class="cta-band"><div><span class="cta-icon">＋</span><div><h2>Un appareil à vendre ?</h2><p>Il peut faire le bonheur de quelqu'un près de chez vous.</p></div></div><a class="btn btn-dark" href="deposer-une-annonce.html">Déposer mon annonce <span>→</span></a></section>
-  </main>
-  <footer class="footer"><div class="footer-main"><div><img src="assets/logo-place-locale.png" alt="Place Locale" class="footer-logo"><p>L'électroménager d'occasion,<br>près de chez vous.</p></div><div><b>Explorer</b><a href="annonces.html">Toutes les annonces</a><a href="categories.html">Catégories</a><a href="professionnels.html">Espace professionnel</a></div><div><b>Place Locale</b><a href="fonctionnement.html">Comment ça marche ?</a><a href="connexion.html">Mon compte</a><a href="deposer-une-annonce.html">Déposer une annonce</a></div><div><b>Une question ?</b><p>Une plateforme régionale en cours de lancement.</p><a href="mailto:contact@placelocale.fr">Nous contacter ↗</a></div></div><div class="footer-bottom"><span>© 2026 Place Locale · Projet en lancement</span><span>Auvergne-Rhône-Alpes <b>♥</b></span></div></footer>
-  <div class="welcome-backdrop" id="welcomeBackdrop">
-    <section class="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
-      <img class="welcome-logo" src="assets/logo-place-locale.png" alt="Logo Place Locale">
-      <div class="welcome-kicker">BIENVENUE CHEZ PLACE LOCALE</div>
-      <h2 id="welcomeTitle">La seconde vie commence ici.</h2>
-      <p>Bienvenue sur votre plateforme régionale dédiée à l’électroménager d’occasion. Trouvez, vendez et donnez une nouvelle vie aux appareils près de chez vous.</p>
-      <button class="btn btn-primary" id="continueSite">Continuer sur le site <span>→</span></button>
-      <small class="welcome-note">L’électroménager d’occasion, près de chez vous.</small>
-    </section>
+
+  <div class="topline">
+    <span>La seconde vie de vos appareils commence ici.</span>
+    <span>100 % Auvergne-Rhône-Alpes <b>↗</b></span>
   </div>
-  <div class="modal-backdrop hidden" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="Fermer">×</button><div id="modalContent"></div></section></div>
-  <div class="toast" id="toast" role="status"></div>
-  <script src="app.js"></script>
-</body></html>
+
+  <header class="header">
+    <a class="brand" href="index.html">
+      <img src="assets/logo-place-locale.png" alt="Place Locale">
+      <span class="brand-tag">L'occasion, tout simplement.</span>
+    </a>
+    <nav class="main-nav">
+      <a href="recherche.html">Recherche</a>
+      <a href="annonces.html">Les annonces</a>
+      <a href="categories.html">Catégories</a>
+      <a href="fonctionnement.html">Comment ça marche ?</a>
+      <a href="professionnels.html">Professionnels</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn btn-outline" href="connexion.html">Se connecter</a>
+      <a class="btn btn-primary" href="index.html">Accueil</a>
+    </div>
+  </header>
+
+  <main class="signup-page">
+    <div class="signup-intro">
+      <div class="eyebrow">PLACE LOCALE · AUVERGNE-RHÔNE-ALPES</div>
+      <h1>Bienvenue dans<br><em>la seconde vie.</em></h1>
+      <p>Créez votre compte pour acheter, vendre et échanger autour de l'électroménager d'occasion près de chez vous.</p>
+    </div>
+
+    <div class="signup-layout">
+      <section class="signup-card">
+        <h2 id="signupHeading">Créer mon compte</h2>
+        <p class="signup-subtitle" id="signupSubtitle">Quelques informations suffisent pour rejoindre Place Locale.</p>
+
+        <div class="account-choice" id="accountChoice">
+          <button type="button" class="account-option active" id="chooseIndividual">
+            <span class="option-icon">🏠</span>
+            <strong>Particulier</strong>
+            <small>Pour acheter et vendre gratuitement.</small>
+          </button>
+          <button type="button" class="account-option" id="chooseProfessional">
+            <span class="option-icon">🏪</span>
+            <strong>Professionnel</strong>
+            <small>Pour présenter votre activité et votre stock.</small>
+          </button>
+        </div>
+
+        <form class="signup-form" id="fullSignupForm">
+          <input type="hidden" name="type" id="signupType" value="Particulier">
+
+          <div class="signup-section-title">Mes informations</div>
+
+          <label>
+            Nom et prénom / Nom de l'entreprise
+            <input name="name" type="text" required maxlength="120" autocomplete="name" placeholder="Votre nom ou votre entreprise">
+          </label>
+
+          <label>
+            Adresse e-mail
+            <input name="email" type="email" required autocomplete="email" placeholder="vous@exemple.fr">
+          </label>
+
+          <label>
+            Téléphone
+            <input name="phone" type="tel" required autocomplete="tel" placeholder="06 00 00 00 00">
+          </label>
+
+          <div class="signup-divider"></div>
+          <div class="signup-section-title">Ma localisation</div>
+
+          <div class="city-autocomplete">
+            <label for="signupCity">Commune</label>
+            <input id="signupCity" name="city" type="text" required autocomplete="off" placeholder="Saisissez votre commune">
+            <div id="citySuggestions" class="city-suggestions hidden" role="listbox"></div>
+          </div>
+
+          <div class="signup-grid">
+            <label>
+              Code postal
+              <input id="signupPostalCode" name="postal_code" required readonly placeholder="Automatique">
+            </label>
+            <label>
+              Département
+              <input id="signupDepartment" name="department" required readonly placeholder="Automatique">
+            </label>
+          </div>
+
+          <div id="professionalFields" class="hidden">
+            <div class="signup-divider"></div>
+            <div class="signup-section-title">Mon activité professionnelle</div>
+            <label>
+              Numéro SIRET
+              <input name="siret" id="signupSiret" type="text" inputmode="numeric" pattern="[0-9]{14}" maxlength="14" placeholder="14 chiffres">
+            </label>
+            <div class="signup-price">
+              <div>
+                <b>Activation du compte professionnel</b>
+                <small>Paiement unique, sans abonnement.</small>
+              </div>
+              <strong>6,99 €</strong>
+            </div>
+          </div>
+
+          <div class="signup-divider"></div>
+          <div class="signup-section-title">Sécuriser mon compte</div>
+
+          <label>
+            Mot de passe
+            <input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="8 caractères minimum">
+          </label>
+
+          <label>
+            Confirmer le mot de passe
+            <input name="passwordConfirm" type="password" required minlength="8" autocomplete="new-password" placeholder="Retapez votre mot de passe">
+          </label>
+
+          <label class="signup-terms">
+            <input type="checkbox" name="terms" required>
+            <span>J'accepte les conditions d'utilisation et la politique de confidentialité de Place Locale.</span>
+          </label>
+
+          <div id="signupMessage" class="signup-message" role="status" aria-live="polite"></div>
+
+          <button class="btn btn-primary signup-submit" type="submit" id="signupSubmit">
+            Créer mon compte gratuitement →
+          </button>
+        </form>
+
+        <p class="signup-login" id="signupLogin">
+          Vous avez déjà un compte ? <a href="connexion.html">Connectez-vous</a>
+        </p>
+      </section>
+
+      <aside class="signup-aside">
+        <div class="eyebrow">BIENVENUE CHEZ PLACE LOCALE</div>
+        <h2>La bonne affaire.<br><em>Juste à côté.</em></h2>
+        <p>Une plateforme régionale dédiée à l'électroménager d'occasion, pour donner une nouvelle vie aux appareils.</p>
+
+        <div class="signup-benefit">
+          <span>✓</span>
+          <div><b>Des annonces locales</b><small>Des appareils près de chez vous en Auvergne-Rhône-Alpes.</small></div>
+        </div>
+        <div class="signup-benefit">
+          <span>✓</span>
+          <div><b>Un compte particulier gratuit</b><small>Inscription sans frais pour les particuliers.</small></div>
+        </div>
+        <div class="signup-benefit">
+          <span>✓</span>
+          <div><b>Une offre professionnelle simple</b><small>6,99 € en paiement unique, sans abonnement.</small></div>
+        </div>
+
+        <div class="signup-steps">
+          <b>Comment ça se passe ?</b><br>
+          01 · Vous créez votre compte.<br>
+          02 · Vous confirmez votre adresse e-mail.<br>
+          03 · Le professionnel règle les 6,99 €.<br>
+          04 · Place Locale valide votre compte.<br>
+          05 · Vous accédez aux fonctionnalités membres.
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-main">
+      <div>
+        <img src="assets/logo-place-locale.png" alt="Place Locale" class="footer-logo">
+        <p>L'électroménager d'occasion,<br>près de chez vous.</p>
+      </div>
+      <div>
+        <b>Explorer</b>
+        <a href="annonces.html">Toutes les annonces</a>
+        <a href="categories.html">Catégories</a>
+        <a href="professionnels.html">Espace professionnel</a>
+      </div>
+      <div>
+        <b>Place Locale</b>
+        <a href="fonctionnement.html">Comment ça marche ?</a>
+        <a href="connexion.html">Mon compte</a>
+        <a href="index.html">Accueil</a>
+      </div>
+      <div>
+        <b>Une question ?</b>
+        <p>Une plateforme régionale en cours de lancement.</p>
+        <a href="mailto:placelocal@proton.me">Nous contacter ↗</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Place Locale · Projet en lancement</span>
+      <span>Auvergne-Rhône-Alpes <b>♥</b></span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const SUPABASE_URL = 'https://mrxcbtighrkgbcuyyrof.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_mbcD5s5iRE8HVyAYQql1-g_fm6SS8UF';
+      const PRICE_LABEL = '6,99 €';
+
+      const departments = {
+        '01':'Ain','03':'Allier','07':'Ardèche','15':'Cantal',
+        '26':'Drôme','38':'Isère','42':'Loire','43':'Haute-Loire',
+        '63':'Puy-de-Dôme','69':'Rhône','73':'Savoie','74':'Haute-Savoie'
+      };
+
+      const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+      const form = document.getElementById('fullSignupForm');
+      const message = document.getElementById('signupMessage');
+      const submit = document.getElementById('signupSubmit');
+      const heading = document.getElementById('signupHeading');
+      const subtitle = document.getElementById('signupSubtitle');
+      const loginText = document.getElementById('signupLogin');
+      const accountChoice = document.getElementById('accountChoice');
+
+      const individualButton = document.getElementById('chooseIndividual');
+      const professionalButton = document.getElementById('chooseProfessional');
+      const professionalFields = document.getElementById('professionalFields');
+      const signupType = document.getElementById('signupType');
+      const siretInput = document.getElementById('signupSiret');
+
+      const cityInput = document.getElementById('signupCity');
+      const postalInput = document.getElementById('signupPostalCode');
+      const departmentInput = document.getElementById('signupDepartment');
+      const suggestions = document.getElementById('citySuggestions');
+
+      let selectedCity = false;
+      let communes = [];
+      let cityRequestNumber = 0;
+
+      function isProfessional() {
+        return signupType.value === 'Professionnel';
+      }
+
+      function showMessage(text) {
+        message.textContent = text;
+        message.classList.add('visible');
+      }
+
+      function chooseType(type) {
+        const professional = type === 'Professionnel';
+
+        signupType.value = type;
+        individualButton.classList.toggle('active', !professional);
+        professionalButton.classList.toggle('active', professional);
+        professionalFields.classList.toggle('hidden', !professional);
+        siretInput.required = professional;
+
+        submit.textContent = professional
+          ? 'Créer mon compte et payer ' + PRICE_LABEL + ' après confirmation →'
+          : 'Créer mon compte gratuitement →';
+
+        message.classList.remove('visible');
+      }
+
+      individualButton.addEventListener('click', () => chooseType('Particulier'));
+      professionalButton.addEventListener('click', () => chooseType('Professionnel'));
+
+      async function loadCommunes() {
+        if (communes.length) return communes;
+
+        const response = await fetch(
+          'https://geo.api.gouv.fr/communes?codeRegion=84&fields=nom,code,codesPostaux,codeDepartement&format=json'
+        );
+
+        if (!response.ok) {
+          throw new Error('Impossible de charger la liste des communes.');
+        }
+
+        const data = await response.json();
+
+        communes = data.flatMap(city =>
+          (city.codesPostaux || []).map(postalCode => ({
+            name: city.nom,
+            postalCode,
+            department: departments[city.codeDepartement] || city.codeDepartement
+          }))
+        );
+
+        return communes;
+      }
+
+      cityInput.addEventListener('input', async () => {
+        selectedCity = false;
+        postalInput.value = '';
+        departmentInput.value = '';
+
+        const requestNumber = ++cityRequestNumber;
+        const query = cityInput.value.trim().toLocaleLowerCase('fr');
+
+        if (query.length < 2) {
+          suggestions.classList.add('hidden');
+          return;
+        }
+
+        try {
+          const data = await loadCommunes();
+
+          if (requestNumber !== cityRequestNumber) return;
+
+          const matches = data.filter(city =>
+            city.name.toLocaleLowerCase('fr').includes(query) ||
+            city.postalCode.startsWith(query)
+          ).slice(0, 12);
+
+          if (!matches.length) {
+            suggestions.innerHTML =
+              '<div class="suggestion-empty">Aucune commune trouvée en Auvergne-Rhône-Alpes.</div>';
+            suggestions.classList.remove('hidden');
+            return;
+          }
+
+          suggestions.innerHTML = '';
+
+          matches.forEach(city => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'city-suggestion';
+
+            const cityName = document.createElement('span');
+            cityName.textContent = city.name;
+
+            const postal = document.createElement('b');
+            postal.textContent = city.postalCode;
+
+            const department = document.createElement('small');
+            department.textContent = city.department;
+
+            button.append(cityName, postal, department);
+
+            button.addEventListener('click', () => {
+              cityInput.value = city.name;
+              postalInput.value = city.postalCode;
+              departmentInput.value = city.department;
+              selectedCity = true;
+              suggestions.classList.add('hidden');
+            });
+
+            suggestions.appendChild(button);
+          });
+
+          suggestions.classList.remove('hidden');
+
+        } catch (error) {
+          showMessage(error.message);
+        }
+      });
+
+      document.addEventListener('click', event => {
+        if (!event.target.closest('.city-autocomplete')) {
+          suggestions.classList.add('hidden');
+        }
+      });
+
+      async function launchProfessionalCheckout() {
+        const params = new URLSearchParams(window.location.search);
+
+        if (params.get('paiement') !== 'professionnel') return;
+
+        heading.textContent = 'Votre e-mail est confirmé';
+        subtitle.textContent = 'Nous préparons maintenant votre paiement professionnel.';
+        accountChoice.classList.add('hidden');
+        form.classList.add('hidden');
+        loginText.classList.add('hidden');
+
+        showMessage('Vérification de votre session et préparation du paiement sécurisé de 6,99 €…');
+
+        try {
+          const { data: sessionData, error: sessionError } =
+            await db.auth.getSession();
+
+          if (sessionError) throw sessionError;
+
+          if (!sessionData.session) {
+            throw new Error(
+              'Votre session n’est pas active. Connectez-vous avec l’adresse utilisée lors de votre inscription pour reprendre le paiement.'
+            );
+          }
+
+          const { data: userData, error: userError } =
+            await db.auth.getUser();
+
+          if (userError) throw userError;
+
+          if (!userData.user || !userData.user.email_confirmed_at) {
+            throw new Error('Votre adresse e-mail doit être confirmée avant le paiement.');
+          }
+
+          const { data, error } = await db.functions.invoke(
+            'create-checkout-session'
+          );
+
+          if (error) {
+            let details = error.message || 'Erreur lors de la création du paiement.';
+
+            try {
+              const response = error.context;
+              if (response && typeof response.json === 'function') {
+                const body = await response.json();
+                if (body && body.error) details = body.error;
+                else if (body && body.message) details = body.message;
+              }
+            } catch (_) {}
+
+            throw new Error(details);
+          }
+
+          if (!data || !data.url) {
+            throw new Error('Stripe n’a pas retourné de lien de paiement.');
+          }
+
+          showMessage('Redirection vers le paiement sécurisé Stripe…');
+          window.location.assign(data.url);
+
+        } catch (error) {
+          showMessage(
+            'Le paiement n’a pas pu être lancé : ' +
+            (error.message || 'Erreur inconnue.') +
+            ' Connectez-vous pour réessayer.'
+          );
+
+          const login = document.createElement('a');
+          login.href = 'connexion.html';
+          login.className = 'btn btn-primary signup-submit signup-return';
+          login.style.display = 'flex';
+          login.style.alignItems = 'center';
+          login.textContent = 'Me connecter pour reprendre le paiement';
+
+          document.querySelector('.signup-card').appendChild(login);
+        }
+      }
+
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        message.classList.remove('visible');
+
+        const data = Object.fromEntries(new FormData(form));
+        const professional = isProfessional();
+
+        if (!selectedCity || !data.postal_code || !data.department) {
+          showMessage('Sélectionnez votre commune dans les suggestions.');
+          return;
+        }
+
+        if (professional && !/^[0-9]{14}$/.test(data.siret || '')) {
+          showMessage('Le numéro SIRET doit contenir exactement 14 chiffres.');
+          return;
+        }
+
+        if (data.password !== data.passwordConfirm) {
+          showMessage('Les deux mots de passe ne correspondent pas.');
+          return;
+        }
+
+        if (data.password.length < 8) {
+          showMessage('Votre mot de passe doit contenir au moins 8 caractères.');
+          return;
+        }
+
+        if (!data.terms) {
+          showMessage('Vous devez accepter les conditions d’utilisation.');
+          return;
+        }
+
+        submit.disabled = true;
+        submit.textContent = 'Création du compte…';
+
+        try {
+          const { data: result, error } = await db.auth.signUp({
+            email: data.email.trim(),
+            password: data.password,
+            options: {
+              emailRedirectTo:
+                'https://www.place-local.fr/inscription.html?paiement=professionnel',
+              data: {
+                name: data.name.trim(),
+                type: professional ? 'professionnel' : 'particulier',
+                phone: data.phone.trim(),
+                city: data.city.trim(),
+                postal_code: data.postal_code,
+                department: data.department,
+                siret: professional ? data.siret : ''
+              }
+            }
+          });
+
+          if (error) throw error;
+
+          form.classList.add('hidden');
+          accountChoice.classList.add('hidden');
+          heading.textContent = 'Encore une petite étape !';
+          subtitle.textContent = 'Votre demande de création de compte a été enregistrée.';
+
+          if (professional) {
+            showMessage(
+              'Un e-mail de confirmation vient d’être envoyé à ' +
+              data.email.trim() +
+              '. Confirmez votre adresse : le paiement sécurisé de 6,99 € sera ensuite lancé automatiquement. Votre compte sera soumis à validation manuelle.'
+            );
+          } else {
+            showMessage(
+              'Un e-mail de confirmation vient d’être envoyé à ' +
+              data.email.trim() +
+              '. Cliquez sur le lien reçu. Votre compte sera ensuite soumis à validation manuelle. L’inscription particulier est gratuite.'
+            );
+          }
+
+          const login = document.createElement('a');
+          login.href = 'connexion.html';
+          login.className = 'btn btn-primary signup-submit signup-return';
+          login.style.display = 'flex';
+          login.style.alignItems = 'center';
+          login.textContent = 'Aller à la connexion';
+
+          document.querySelector('.signup-card').appendChild(login);
+
+        } catch (error) {
+          showMessage(
+            'Inscription impossible : ' +
+            (error.message || 'Une erreur est survenue.')
+          );
+
+          submit.disabled = false;
+          chooseType(signupType.value);
+        }
+      });
+
+      // Si l'utilisateur revient après confirmation de son e-mail,
+      // la page tente immédiatement de créer la session Stripe.
+      launchProfessionalCheckout();
+
+    })();
+  </script>
+</body>
+</html>
