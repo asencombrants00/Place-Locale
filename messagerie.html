@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#FE5E04"><meta name="description" content="Messagerie privée Place Locale.">
   <title>Ma messagerie — Place Locale</title>
-  <link rel="icon" href="assets/logo-place-locale.png"><link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="assets/logo-place-locale.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="messagerie.css">
 </head>
 <body class="page-messages">
   <div class="topline"><span>La seconde vie de vos appareils commence ici.</span><span>100 % Auvergne-Rhône-Alpes <b>↗</b></span></div>
@@ -18,9 +18,21 @@
     <p class="messages-intro">Échangez en privé, posez vos questions et faites vos offres en toute simplicité.</p>
     <div class="messages-backend-note" id="messagesBackendNote" role="status">Chargement de votre messagerie…</div>
     <div class="messenger-layout">
-      <aside class="conversation-panel"><div class="conversation-panel-head"><b>Conversations</b><span id="conversationCount">0</span></div><div id="conversationList" class="conversation-list"><p class="conversation-empty">Vos conversations apparaîtront ici.</p></div></aside>
+      <aside class="conversation-panel"><div class="conversation-panel-head"><b>Conversations</b><span class="conversation-count-wrap"><span id="conversationCount">0</span><span id="unreadTotalBadge" class="unread-badge" hidden>0</span></span></div><div id="conversationList" class="conversation-list"><p class="conversation-empty">Vos conversations apparaîtront ici.</p></div></aside>
       <section class="chat-panel" aria-label="Conversation">
-        <div class="chat-head"><div><b id="chatTitle">Choisissez une conversation</b><small id="chatSubtitle">Vos échanges restent privés.</small></div><button class="btn btn-outline btn-block-user" id="blockUser" disabled>Bloquer</button></div>
+        <div class="chat-head chat-head-enhanced">
+          <a class="listing-chat-card" id="chatListingLink" href="#" aria-label="Voir l’annonce" hidden>
+            <img id="chatListingImage" src="" alt="" hidden>
+            <span class="listing-chat-placeholder" id="chatListingPlaceholder">▧</span>
+            <span class="listing-chat-copy"><b id="chatTitle">Choisissez une conversation</b><small id="chatSubtitle">Vos échanges restent privés.</small><strong id="chatListingPrice"></strong></span>
+          </a>
+          <div class="chat-safety-actions">
+            <button type="button" class="btn btn-danger-soft" id="reportUser" disabled>⚑ Danger</button>
+            <div class="chat-info-wrap"><button type="button" class="chat-info-button" id="chatInfoButton" aria-label="Informations sur le membre" aria-expanded="false" disabled>i</button>
+              <div class="chat-info-menu" id="chatInfoMenu" hidden><a id="viewProfile" href="#">Voir le profil</a><button type="button" id="blockUser">Bloquer l’utilisateur</button></div>
+            </div>
+          </div>
+        </div>
         <div id="chatMessages" class="chat-messages"><div class="chat-placeholder"><span>✉</span><b>Un échange commence ici.</b><p>Sélectionnez une conversation ou contactez un vendeur depuis une annonce.</p></div></div>
         <div class="offer-composer" id="offerComposer"><label for="offerAmount">Faire une offre (€)</label><input id="offerAmount" type="number" min="1" step="0.01" placeholder="Votre proposition"><button class="btn btn-outline" id="sendOffer" disabled>Envoyer l’offre</button></div>
         <form id="messageForm" class="message-composer"><textarea id="messageInput" rows="2" maxlength="2000" placeholder="Écrire un message…" disabled required></textarea><button class="btn btn-primary" type="submit" disabled id="sendMessage">Envoyer →</button></form>
@@ -28,6 +40,9 @@
       </section>
     </div>
   </main>
+
+  <dialog id="reportDialog" class="pl-dialog"><form id="reportForm" method="dialog"><div class="pl-dialog-head"><b>Signaler un comportement</b><button type="button" class="dialog-close" data-close-dialog aria-label="Fermer">×</button></div><p>Choisissez le motif qui décrit le mieux le problème.</p><label for="reportReason">Motif du signalement</label><select id="reportReason" required><option value="">Choisir un motif</option><option>Insultes ou injures</option><option>Harcèlement</option><option>Menaces ou intimidation</option><option>Comportement offensant</option><option>Arnaque ou tentative de fraude</option><option>Spam ou publicité abusive</option><option>Contenu inapproprié</option><option>Autre comportement</option></select><label for="reportDetails">Détails (facultatif)</label><textarea id="reportDetails" rows="4" maxlength="1500" placeholder="Expliquez brièvement la situation…"></textarea><div class="pl-dialog-actions"><button type="button" class="btn btn-outline" data-close-dialog>Annuler</button><button type="submit" class="btn btn-primary" id="submitReport">Envoyer le signalement</button></div></form></dialog>
+  <dialog id="counterOfferDialog" class="pl-dialog"><form id="counterOfferForm" method="dialog"><div class="pl-dialog-head"><b>Faire une contre-offre</b><button type="button" class="dialog-close" data-close-dialog aria-label="Fermer">×</button></div><label for="counterOfferAmount">Votre proposition (€)</label><input id="counterOfferAmount" type="number" min="0.01" step="0.01" required placeholder="Ex. 75"><div class="pl-dialog-actions"><button type="button" class="btn btn-outline" data-close-dialog>Annuler</button><button type="submit" class="btn btn-primary">Envoyer la contre-offre</button></div></form></dialog>
   <footer class="footer"><div class="footer-main"><div><img src="assets/logo-place-locale.png" alt="Place Locale" class="footer-logo"><p>L'électroménager d'occasion,<br>près de chez vous.</p></div><div><b>Explorer</b><a href="annonces.html">Toutes les annonces</a><a href="categories.html">Catégories</a><a href="professionnels.html">Espace professionnel</a></div><div><b>Place Locale</b><a href="fonctionnement.html">Comment ça marche ?</a><a href="connexion.html" data-account-link>Mon compte</a></div><div><b>Une question ?</b><a href="mailto:contact@placelocale.fr">Nous contacter ↗</a></div></div><div class="footer-bottom"><span>© 2026 Place Locale · Projet en lancement</span><span>Auvergne-Rhône-Alpes <b>♥</b></span></div><div class="footer-legal-links"><a href="fonctionnement.html#cgu">CGU</a><a href="fonctionnement.html#mentions">Mentions légales</a><a href="confidentialite.html">Confidentialité</a></div></footer>
   <script src="app.js"></script>
   <script src="messagerie.js"></script>

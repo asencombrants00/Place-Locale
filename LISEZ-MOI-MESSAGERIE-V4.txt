@@ -1,0 +1,23 @@
+PLACE LOCALE — MESSAGERIE V4
+
+Contenu : site V3 complet + correctifs déjà préparés + nouvelle messagerie enrichie.
+
+NOUVEAUTÉS
+- En-tête de conversation avec miniature, titre, prix et lien vers l’annonce.
+- Menu d’information : voir le profil public minimal ou bloquer le membre.
+- Bouton Danger : signalements (insultes, harcèlement, menaces, comportement offensant, fraude, spam, contenu inapproprié, autre).
+- Compteurs de messages non lus par conversation et sur l’onglet Messagerie.
+- Offres avec montant visible, accepter, refuser et faire une contre-offre.
+- Actualisation temps réel des messages.
+
+INSTALLATION
+1. Sauvegardez votre version actuelle du site.
+2. Remplacez les fichiers du site par le contenu de ce ZIP (conservez votre configuration Supabase existante).
+3. Dans Supabase > SQL Editor, exécutez supabase-messagerie-v4.sql.
+4. Publiez le site puis rechargez la page en vidant le cache (Ctrl+F5).
+
+IMPORTANT
+- Le script SQL suppose que les tables existantes public.pl_conversations, public.pl_messages, public.listings, public.listing_photos et public.profiles sont déjà présentes, ainsi que la fonction pl_block_user et la fonction pl_start_conversation.
+- Le profil public ne renvoie que le nom et la ville.
+- Les alertes/badges sont visibles lorsque la page de messagerie est ouverte. Une notification navigateur ou mobile hors site nécessiterait un système push séparé.
+- Vérifiez les règles RLS/Storage des annonces et photos de votre projet Supabase.
