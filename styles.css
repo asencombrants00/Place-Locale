@@ -143,3 +143,11 @@ body{color:#191919}
 @media(max-width:620px){.topline{padding:0 14px;font-size:8px}.header{padding-left:14px;padding-right:14px}.signup-page,.publish-page{width:100%;margin-inline:auto}.publish-grid,.signup-grid{grid-template-columns:1fr}.publish-form input,.publish-form select,.publish-form textarea,.signup-form input{font-size:16px}.search-page-main{width:100%;margin-inline:auto}}
 
 .btn-link{background:transparent;color:var(--orange);text-decoration:underline;text-underline-offset:3px;padding:4px 0;font:inherit;font-weight:700}
+
+
+/* Pied de page : contraste blanc demandé sur tous les liens et textes */
+.footer{color:#fff}
+.footer .footer-main p,.footer .footer-main a,.footer .footer-main b,.footer .footer-bottom,.footer .footer-bottom span,.footer .footer-legal-links a{color:#fff!important}
+.footer .footer-main a:hover,.footer .footer-legal-links a:hover{color:var(--orange)!important}
+.footer .footer-main p{opacity:.94}
+.footer .footer-bottom{border-top-color:rgba(255,255,255,.24)}

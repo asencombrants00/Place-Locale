@@ -446,41 +446,49 @@
 
       async function launchProfessionalCheckout() {
         const params = new URLSearchParams(window.location.search);
-
         if (params.get('paiement') !== 'professionnel') return;
 
         heading.textContent = 'Votre e-mail est confirmé';
-        subtitle.textContent = 'Nous préparons maintenant votre paiement professionnel.';
         accountChoice.classList.add('hidden');
         form.classList.add('hidden');
         loginText.classList.add('hidden');
-
-        showMessage('Vérification de votre session et préparation du paiement sécurisé de 6,99 €…');
+        showMessage('Vérification du type de compte…');
 
         try {
-          const { data: sessionData, error: sessionError } =
-            await db.auth.getSession();
-
+          const { data: sessionData, error: sessionError } = await db.auth.getSession();
           if (sessionError) throw sessionError;
+          const sessionUser = sessionData.session?.user;
 
-          if (!sessionData.session) {
-            throw new Error(
-              'Votre session n’est pas active. Connectez-vous avec l’adresse utilisée lors de votre inscription pour reprendre le paiement.'
-            );
+          // Sécurité : ne jamais lancer Stripe si le compte n'est pas explicitement professionnel.
+          const metadata = sessionUser?.user_metadata || {};
+          const declaredType = String(metadata.account_type || metadata.type || '').toLowerCase();
+          const isProfessionalAccount = declaredType.includes('professionnel');
+
+          if (!sessionUser || !isProfessionalAccount) {
+            subtitle.textContent = 'Votre compte particulier est confirmé. Aucun paiement ne vous sera demandé.';
+            showMessage('Votre adresse e-mail est confirmée. Votre compte particulier est prêt : vous pouvez maintenant vous connecter et utiliser Place Locale gratuitement.');
+            const login = document.createElement('a');
+            login.href = 'connexion.html';
+            login.className = 'btn btn-primary signup-submit signup-return';
+            login.style.display = 'flex';
+            login.style.alignItems = 'center';
+            login.textContent = 'Me connecter';
+            document.querySelector('.signup-card').appendChild(login);
+            // Nettoie l'ancien paramètre de paiement professionnel présent dans certains liens de confirmation.
+            window.history.replaceState({}, document.title, window.location.pathname);
+            return;
           }
 
-          const { data: userData, error: userError } =
-            await db.auth.getUser();
+          subtitle.textContent = 'Nous préparons maintenant votre paiement professionnel.';
+          showMessage('Vérification de votre adresse et préparation du paiement sécurisé de 6,99 €…');
 
+          const { data: userData, error: userError } = await db.auth.getUser();
           if (userError) throw userError;
-
           if (!userData.user || !userData.user.email_confirmed_at) {
             throw new Error('Votre adresse e-mail doit être confirmée avant le paiement.');
           }
 
-          const { data, error } = await db.functions.invoke(
-            'create-checkout-session'
-          );
+          const { data, error } = await db.functions.invoke('create-checkout-session');
 
           if (error) {
             let details = error.message || 'Erreur lors de la création du paiement.';
@@ -628,8 +636,7 @@
         }
       });
 
-      // Si l'utilisateur revient après confirmation de son e-mail,
-      // la page tente immédiatement de créer la session Stripe.
+      // Uniquement les comptes explicitement professionnels peuvent lancer Stripe.
       launchProfessionalCheckout();
 
     })();
