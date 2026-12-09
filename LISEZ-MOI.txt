@@ -1,7 +1,5 @@
-CORRECTION — MASQUER « LES ANNONCES » DANS LE MENU DU HAUT
+RESTAURATION DE LA MESSAGERIE
 
-Cette version masque le lien « Les annonces » uniquement dans la navigation située dans l'en-tête (header/nav), sur les pages qui chargent app.js.
-Elle ne supprime pas la page annonces.html et ne modifie pas la recherche de la page d'accueil.
-Les liens « Toutes les annonces » présents dans le contenu ou le pied de page restent affichés.
-
-Installation : remplacez uniquement votre fichier app.js par celui fourni, republiez le site, puis rechargez avec Ctrl + F5.
+Remplace uniquement ton fichier messagerie.html actuel par celui fourni dans ce dossier.
+Cette version reprend le fichier messagerie.html du ZIP Place-Locale-Messagerie-V4, sans refaire sa présentation.
+Ne remplace pas messagerie.css, messagerie.js, styles.css ni les autres fichiers.
