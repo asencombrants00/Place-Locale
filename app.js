@@ -1,6 +1,7 @@
 
 /* PLACE LOCALE — Connexion Supabase
    Authentification, profils, annonces partagées, photos et favoris.
+   Menu dynamique : Se connecter / Mon compte.
 */
 
 const SUPABASE_URL = 'https://mrxcbtighrkgbcuyyrof.supabase.co';
@@ -145,8 +146,12 @@ async function initialiseSupabase() {
     if (error) throw error;
 
     authSession = data.session;
-    if (authSession?.user) await loadProfile();
 
+    if (authSession?.user) {
+      await loadProfile();
+    }
+
+    // Met à jour le menu dès que l'état de connexion change.
     db.auth.onAuthStateChange(async (_event, session) => {
       authSession = session;
 
@@ -158,8 +163,8 @@ async function initialiseSupabase() {
         favorites = [];
       }
 
-      await loadListings();
       updateAccountInterface();
+      await loadListings();
     });
 
     supabaseReady = true;
@@ -172,6 +177,7 @@ async function initialiseSupabase() {
   } catch (error) {
     console.error('Erreur Supabase :', error);
     notify('Impossible de joindre le serveur. Vérifiez votre connexion.');
+    updateAccountInterface();
   }
 }
 
@@ -196,50 +202,81 @@ async function loadProfile() {
   currentProfile = data;
 }
 
-/* MENU MON COMPTE */
+/* =====================================================
+   MENU DE NAVIGATION — CONNEXION / MON COMPTE
+   Aucune couleur imposée : le CSS du site conserve
+   son identité visuelle orange.
+   ===================================================== */
 
 function updateAccountInterface() {
   const connected = !!authSession?.user;
+
+  // Supprime l'ancien bouton vert ajouté par le précédent script.
+  $$('.place-local-account-link').forEach(link => link.remove());
+
+  // Met à jour les liens de connexion déjà présents.
   const loginButtons = $$('[data-open="login"]');
 
   loginButtons.forEach(button => {
-    button.textContent = connected ? 'Mon compte' : 'Connexion';
-    if ('href' in button) {
+    button.textContent = connected ? 'Mon compte' : 'Se connecter';
+
+    if (button.tagName === 'A') {
       button.href = connected ? 'mon-compte.html' : 'connexion.html';
     }
-    button.setAttribute('aria-label', connected ? 'Mon compte' : 'Connexion');
+
+    button.setAttribute(
+      'aria-label',
+      connected ? 'Accéder à mon compte' : 'Se connecter'
+    );
   });
 
-  // Si aucune entrée Connexion n'existe dans le menu,
-  // on crée automatiquement le lien Mon compte / Connexion.
+  // Si la page ne possède aucun lien de connexion,
+  // crée une entrée dans le menu existant.
   let accountLink = $('[data-account-link]');
 
-  if (!loginButtons.length && !accountLink) {
-    const nav = $('.main-nav') || $('.top-links') || $('header nav');
+  if (!loginButtons.length) {
+    const nav = $('.main-nav')
+      || $('.top-links')
+      || $('header nav');
 
     if (nav) {
-      accountLink = document.createElement('a');
-      accountLink.setAttribute('data-account-link', '');
-      accountLink.className = 'account-nav-link';
-      nav.appendChild(accountLink);
+      if (!accountLink) {
+        accountLink = document.createElement('a');
+        accountLink.setAttribute('data-account-link', '');
 
-      accountLink.addEventListener('click', event => {
-        event.preventDefault();
-        location.href = authSession?.user
-          ? 'mon-compte.html'
-          : 'connexion.html';
-      });
+        // Reprend les classes d'un lien voisin pour conserver
+        // exactement le style de navigation du site.
+        const existingNavLink = $('a', nav);
+
+        if (existingNavLink) {
+          accountLink.className = existingNavLink.className;
+        }
+
+        nav.appendChild(accountLink);
+      }
+
+      accountLink.href = connected
+        ? 'mon-compte.html'
+        : 'connexion.html';
+
+      accountLink.textContent = connected
+        ? 'Mon compte'
+        : 'Se connecter';
+
+      accountLink.setAttribute(
+        'aria-label',
+        connected ? 'Accéder à mon compte' : 'Se connecter'
+      );
     }
-  }
-
-  if (accountLink) {
-    accountLink.textContent = connected ? 'Mon compte' : 'Connexion';
-    accountLink.href = connected ? 'mon-compte.html' : 'connexion.html';
+  } else if (accountLink) {
+    accountLink.remove();
   }
 
   const favCount = $('#favCount');
   if (favCount) favCount.textContent = favorites.length;
 }
+
+/* FAVORIS */
 
 async function loadFavorites() {
   if (!db || !authSession?.user) {
@@ -276,6 +313,7 @@ async function toggleFavorite(id) {
       .eq('listing_id', id);
 
     if (error) return notify('Impossible de retirer ce favori.');
+
     favorites = favorites.filter(value => value !== String(id));
   } else {
     const { error } = await db.from('favorites').insert({
@@ -284,12 +322,18 @@ async function toggleFavorite(id) {
     });
 
     if (error) return notify('Impossible d’ajouter ce favori.');
+
     favorites.push(String(id));
   }
 
   render();
-  if (document.body.classList.contains('page-favorites')) showFavorites();
+
+  if (document.body.classList.contains('page-favorites')) {
+    showFavorites();
+  }
 }
+
+/* ANNONCES */
 
 async function loadListings() {
   if (!db) return;
@@ -329,7 +373,9 @@ async function loadListings() {
 
           photosByListing[photo.listing_id].push(urlData.publicUrl);
         } else if (photo.url || photo.image_url) {
-          photosByListing[photo.listing_id].push(photo.url || photo.image_url);
+          photosByListing[photo.listing_id].push(
+            photo.url || photo.image_url
+          );
         }
       });
     }
@@ -390,14 +436,25 @@ function render() {
   const cat = $('#categoryFilter')?.value || '';
   const state = $('#stateFilter')?.value || '';
   const dep = $('#departmentFilter')?.value || '';
-  const minPrice = $('#priceMin')?.value === '' ? null : Number($('#priceMin')?.value);
-  const maxPrice = $('#priceMax')?.value === '' ? null : Number($('#priceMax')?.value);
+
+  const minPrice = $('#priceMin')?.value === ''
+    ? null
+    : Number($('#priceMin')?.value);
+
+  const maxPrice = $('#priceMax')?.value === ''
+    ? null
+    : Number($('#priceMax')?.value);
+
   const sellerType = $('#sellerTypeFilter')?.value || '';
   const sort = $('#sortSelect')?.value || 'recent';
 
   let results = listings.filter(item =>
-    (!q || normalize([item.title,item.brand,item.category,item.description].join(' ')).includes(q)) &&
-    (!loc || normalize([item.city,item.postalCode,item.department].join(' ')).includes(loc)) &&
+    (!q || normalize([
+      item.title,item.brand,item.category,item.description
+    ].join(' ')).includes(q)) &&
+    (!loc || normalize([
+      item.city,item.postalCode,item.department
+    ].join(' ')).includes(loc)) &&
     (!cat || item.category === cat) &&
     (!state || item.state === state) &&
     (!dep || item.department === dep) &&
@@ -406,12 +463,18 @@ function render() {
     (!sellerType || (sellerType === 'pro' ? item.pro : !item.pro))
   );
 
-  if (sort === 'priceAsc') results.sort((a,b) => a.price-b.price);
-  else if (sort === 'priceDesc') results.sort((a,b) => b.price-a.price);
-  else results.sort((a,b) => new Date(b.date)-new Date(a.date));
+  if (sort === 'priceAsc') {
+    results.sort((a,b) => a.price-b.price);
+  } else if (sort === 'priceDesc') {
+    results.sort((a,b) => b.price-a.price);
+  } else {
+    results.sort((a,b) => new Date(b.date)-new Date(a.date));
+  }
 
   const count = $('#resultsCount');
-  if (count) count.textContent = `${results.length} annonce${results.length > 1 ? 's' : ''}`;
+  if (count) {
+    count.textContent = `${results.length} annonce${results.length > 1 ? 's' : ''}`;
+  }
 
   $('#emptyState')?.classList.toggle('hidden', results.length > 0);
   emptyListingsMessage();
@@ -452,6 +515,8 @@ function pinIcon() {
   return '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 8.3c0 4.2-6 9.2-6 9.2S4 12.5 4 8.3a6 6 0 1 1 12 0Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="10" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
 }
 
+/* MODALES */
+
 function showModal(html) {
   const content = $('#modalContent');
   const backdrop = $('#modalBackdrop');
@@ -466,6 +531,8 @@ function closeModal() {
   $('#modalBackdrop')?.classList.add('hidden');
   document.body.style.overflow = '';
 }
+
+/* DÉTAIL D'UNE ANNONCE */
 
 function openDetail(id) {
   const item = listings.find(entry => String(entry.id) === String(id));
@@ -496,10 +563,12 @@ function openDetail(id) {
 
   const startContact = intent => {
     if (!requireApproved()) return;
+
     if (String(item.sellerId) === String(authSession.user.id)) {
       notify('Vous ne pouvez pas contacter votre propre annonce.');
       return;
     }
+
     location.href = `messagerie.html?listing=${encodeURIComponent(item.id)}&intent=${intent}`;
   };
 
@@ -507,29 +576,44 @@ function openDetail(id) {
   $('#makeOffer')?.addEventListener('click', () => startContact('offer'));
 }
 
+/* PHOTOS */
+
 async function compressImage(file) {
   return new Promise((resolve,reject) => {
     const reader = new FileReader();
+
     reader.onerror = reject;
+
     reader.onload = () => {
       const img = new Image();
+
       img.onerror = reject;
+
       img.onload = () => {
         const scale = Math.min(1, 1400 / Math.max(img.width,img.height));
         const canvas = document.createElement('canvas');
+
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
-        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+
+        canvas.getContext('2d').drawImage(
+          img,0,0,canvas.width,canvas.height
+        );
+
         canvas.toBlob(blob => {
           if (!blob) return reject(new Error('Compression impossible'));
           resolve(blob);
         }, 'image/jpeg', 0.78);
       };
+
       img.src = reader.result;
     };
+
     reader.readAsDataURL(file);
   });
 }
+
+/* PUBLICATION D'ANNONCE */
 
 async function openPublish() {
   if (!requireApproved()) return;
@@ -572,10 +656,14 @@ async function openPublish() {
 
   $('#photoUpload')?.addEventListener('change', async event => {
     const files = [...event.target.files].slice(0,4);
-    if (event.target.files.length > 4) notify('4 photos maximum.');
+
+    if (event.target.files.length > 4) {
+      notify('4 photos maximum.');
+    }
 
     try {
       selectedPhotos = await Promise.all(files.map(compressImage));
+
       $('#photoPreview').innerHTML = selectedPhotos.map(blob =>
         `<img src="${URL.createObjectURL(blob)}" alt="Aperçu de la photo">`
       ).join('');
@@ -586,11 +674,13 @@ async function openPublish() {
 
   $('#publishForm')?.addEventListener('submit', async event => {
     event.preventDefault();
+
     if (!requireApproved()) return;
 
     const form = event.currentTarget;
     const data = Object.fromEntries(new FormData(form));
     const button = $('button[type="submit"]', form);
+
     button.disabled = true;
     button.textContent = 'Publication en cours…';
 
@@ -643,12 +733,19 @@ async function openPublish() {
       notify('Votre annonce a été publiée.');
     } catch (error) {
       console.error('Publication :', error);
-      notify('Erreur lors de la publication : ' + (error.message || 'vérifiez les paramètres de la base.'));
+
+      notify(
+        'Erreur lors de la publication : ' +
+        (error.message || 'vérifiez les paramètres de la base.')
+      );
+
       button.disabled = false;
       button.textContent = 'Publier mon annonce →';
     }
   });
 }
+
+/* CONNEXION */
 
 function openLogin() {
   showModal(`<div class="eyebrow">HEUREUX DE VOUS REVOIR</div>
@@ -662,8 +759,10 @@ function openLogin() {
 
   $('#loginForm')?.addEventListener('submit', async event => {
     event.preventDefault();
+
     const data = Object.fromEntries(new FormData(event.currentTarget));
     const button = $('button[type="submit"]', event.currentTarget);
+
     button.disabled = true;
 
     const { error } = await db.auth.signInWithPassword({
@@ -683,25 +782,36 @@ function openLogin() {
   });
 }
 
+/* DÉCONNEXION */
+
 async function signOut() {
   if (!db) return;
+
   const { error } = await db.auth.signOut();
-  if (error) return notify('Déconnexion impossible.');
+
+  if (error) {
+    return notify('Déconnexion impossible.');
+  }
 
   authSession = null;
   currentProfile = null;
   favorites = [];
+
   updateAccountInterface();
 
   notify('Vous êtes déconnecté.');
   location.href = 'index.html';
 }
 
+/* COMMUNES ET AUTOCOMPLÉTION */
+
 async function loadCommunes() {
   if (communes.length) return communes;
 
   if (!communesPromise) {
-    communesPromise = fetch('https://geo.api.gouv.fr/communes?codeRegion=84&fields=nom,code,codesPostaux,codeDepartement&format=json')
+    communesPromise = fetch(
+      'https://geo.api.gouv.fr/communes?codeRegion=84&fields=nom,code,codesPostaux,codeDepartement&format=json'
+    )
       .then(response => {
         if (!response.ok) throw new Error('API indisponible');
         return response.json();
@@ -726,9 +836,12 @@ function setupCityAutocomplete(scope = document) {
   const list = $('#citySuggestions',scope);
   const postalInput = $('#signupPostalCode',scope);
   const departmentInput = $('#signupDepartment',scope);
+
   let selected = false;
 
-  function hide() { list?.classList.add('hidden'); }
+  function hide() {
+    list?.classList.add('hidden');
+  }
 
   cityInput.addEventListener('input', async () => {
     selected = false;
@@ -736,12 +849,15 @@ function setupCityAutocomplete(scope = document) {
     departmentInput.value = '';
 
     const query = normalize(cityInput.value);
+
     if (query.length < 1) return hide();
 
     try {
       const data = await loadCommunes();
+
       const matches = data.filter(c =>
-        normalize(c.name).startsWith(query) || c.postalCode.startsWith(query)
+        normalize(c.name).startsWith(query) ||
+        c.postalCode.startsWith(query)
       );
 
       if (!matches.length) {
@@ -762,9 +878,11 @@ function setupCityAutocomplete(scope = document) {
       $$('.city-suggestion',list).forEach(button => {
         button.addEventListener('click', () => {
           const city = matches[Number(button.dataset.cityIndex)];
+
           cityInput.value = city.name;
           postalInput.value = city.postalCode;
           departmentInput.value = city.department;
+
           selected = true;
           hide();
         });
@@ -785,6 +903,8 @@ function setupCityAutocomplete(scope = document) {
     if (!event.target.closest('.city-autocomplete')) hide();
   });
 }
+
+/* INSCRIPTION */
 
 function openSignup() {
   showModal(`<div class="eyebrow">BIENVENUE SUR PLACE LOCALE</div>
@@ -817,7 +937,9 @@ function openSignup() {
 
   $('#accountType')?.addEventListener('change', event => {
     const pro = event.target.value === 'Professionnel';
+
     $('#siretLabel')?.classList.toggle('hidden', !pro);
+
     const siret = $('[name="siret"]');
     if (siret) siret.required = pro;
   });
@@ -827,7 +949,7 @@ function openSignup() {
 
     const data = Object.fromEntries(new FormData(event.currentTarget));
 
-    // Les inscriptions professionnelles passent par la page dédiée
+    // Les inscriptions professionnelles utilisent la page dédiée
     // qui gère le paiement Stripe de 6,99 €.
     if (data.type === 'Professionnel') {
       location.href = 'inscription.html';
@@ -840,6 +962,7 @@ function openSignup() {
     }
 
     const button = $('button[type="submit"]', event.currentTarget);
+
     button.disabled = true;
     button.textContent = 'Création du compte…';
 
@@ -879,10 +1002,14 @@ function openSignup() {
   });
 }
 
+/* PAGE FAVORIS */
+
 function showFavorites() {
   if (!grid) return;
 
-  const filtered = listings.filter(item => favorites.includes(String(item.id)));
+  const filtered = listings.filter(item =>
+    favorites.includes(String(item.id))
+  );
 
   grid.innerHTML = filtered.map(item => `
     <article class="listing-card" data-id="${escapeHTML(item.id)}">
@@ -901,15 +1028,24 @@ function showFavorites() {
   `).join('');
 
   const count = $('#resultsCount');
-  if (count) count.textContent = `${filtered.length} favori(s)`;
+
+  if (count) {
+    count.textContent = `${filtered.length} favori(s)`;
+  }
 
   $('#emptyState')?.classList.toggle('hidden', filtered.length > 0);
 
   if (!filtered.length) {
     const heading = $('#emptyState h3');
     const paragraph = $('#emptyState p');
-    if (heading) heading.textContent = 'Aucun favori pour le moment';
-    if (paragraph) paragraph.textContent = 'Ajoutez une annonce à vos favoris pour la retrouver ici.';
+
+    if (heading) {
+      heading.textContent = 'Aucun favori pour le moment';
+    }
+
+    if (paragraph) {
+      paragraph.textContent = 'Ajoutez une annonce à vos favoris pour la retrouver ici.';
+    }
   }
 }
 
@@ -935,23 +1071,46 @@ $('#searchForm')?.addEventListener('submit', event => {
   }
 });
 
-['#searchInput','#locationInput','#categoryFilter','#stateFilter',
- '#departmentFilter','#sortSelect','#priceMin','#priceMax','#sellerTypeFilter']
-.forEach(selector => $(selector)?.addEventListener('input',render));
+[
+  '#searchInput',
+  '#locationInput',
+  '#categoryFilter',
+  '#stateFilter',
+  '#departmentFilter',
+  '#sortSelect',
+  '#priceMin',
+  '#priceMax',
+  '#sellerTypeFilter'
+].forEach(selector => $(selector)?.addEventListener('input',render));
 
-$('#filterToggle')?.addEventListener('click', () => $('#filters')?.classList.toggle('visible'));
+$('#filterToggle')?.addEventListener('click', () =>
+  $('#filters')?.classList.toggle('visible')
+);
 
 $('#clearFilters')?.addEventListener('click', () => {
-  ['#categoryFilter','#stateFilter','#departmentFilter','#searchInput',
-   '#locationInput','#priceMin','#priceMax','#sellerTypeFilter']
-  .forEach(selector => { if ($(selector)) $(selector).value = ''; });
+  [
+    '#categoryFilter',
+    '#stateFilter',
+    '#departmentFilter',
+    '#searchInput',
+    '#locationInput',
+    '#priceMin',
+    '#priceMax',
+    '#sellerTypeFilter'
+  ].forEach(selector => {
+    if ($(selector)) $(selector).value = '';
+  });
+
   render();
 });
 
-$('#resetSearch')?.addEventListener('click', () => $('#clearFilters')?.click());
+$('#resetSearch')?.addEventListener('click', () =>
+  $('#clearFilters')?.click()
+);
 
 grid?.addEventListener('click', event => {
   const favorite = event.target.closest('[data-fav]');
+
   if (favorite) {
     event.stopPropagation();
     toggleFavorite(favorite.dataset.fav);
@@ -959,7 +1118,10 @@ grid?.addEventListener('click', event => {
   }
 
   const card = event.target.closest('[data-id]');
-  if (card) openDetail(card.dataset.id);
+
+  if (card) {
+    openDetail(card.dataset.id);
+  }
 });
 
 /* BOUTONS DU SITE */
@@ -977,8 +1139,6 @@ $$('[data-open="login"]').forEach(button =>
 
     if (authSession?.user) {
       location.href = 'mon-compte.html';
-    } else if (document.body.classList.contains('page-login')) {
-      openLogin();
     } else {
       location.href = 'connexion.html';
     }
@@ -1018,22 +1178,30 @@ $$('.main-nav a').forEach(link =>
 
 $$('.category-card').forEach(button =>
   button.addEventListener('click',() =>
-    location.href = 'recherche.html?categorie=' + encodeURIComponent(button.dataset.category)
+    location.href = 'recherche.html?categorie=' +
+      encodeURIComponent(button.dataset.category)
   )
 );
 
 /* OUVERTURE DES PAGES */
 
 if (document.body.classList.contains('page-login')) {
-  // La page connexion utilise son formulaire habituel si elle en possède un.
-  // Le bouton data-open="login" ouvre le formulaire modal.
+  // La page connexion utilise son formulaire habituel.
 }
 
-if (document.body.classList.contains('page-signup')) openSignup();
+if (document.body.classList.contains('page-signup')) {
+  openSignup();
+}
 
 const params = new URLSearchParams(location.search);
-if (params.get('q') && $('#searchInput')) $('#searchInput').value = params.get('q');
-if (params.get('lieu') && $('#locationInput')) $('#locationInput').value = params.get('lieu');
+
+if (params.get('q') && $('#searchInput')) {
+  $('#searchInput').value = params.get('q');
+}
+
+if (params.get('lieu') && $('#locationInput')) {
+  $('#locationInput').value = params.get('lieu');
+}
 
 if (params.get('categorie') && $('#categoryFilter')) {
   $('#categoryFilter').value = params.get('categorie');
@@ -1052,46 +1220,12 @@ if (localStorage.getItem('plWelcomeSeen') === 'yes') {
 /* DÉMARRAGE */
 
 (async function startPlaceLocale() {
+  // Affiche immédiatement l'état provisoire du menu.
+  updateAccountInterface();
+
   await initialiseSupabase();
-  if (document.body.classList.contains('page-favorites')) showFavorites();
-})();
 
-/* === BOUTON MON COMPTE - PLACE LOCALE === */
-(function () {
-  function addMonCompteButton() {
-    // Cherche le menu principal du site
-    const nav = document.querySelector(
-      '.main-nav, header nav, .navbar nav, nav'
-    );
-
-    if (!nav) return;
-
-    // Évite de créer le bouton plusieurs fois
-    if (nav.querySelector('.place-local-account-link')) return;
-
-    const link = document.createElement('a');
-    link.href = 'mon-compte.html';
-    link.textContent = 'Mon compte';
-    link.className = 'place-local-account-link';
-
-    link.style.cssText = `
-      display: inline-block;
-      background: #237a52;
-      color: white;
-      padding: 10px 17px;
-      border-radius: 9px;
-      font-weight: 700;
-      text-decoration: none;
-      margin-left: 10px;
-      cursor: pointer;
-    `;
-
-    nav.appendChild(link);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', addMonCompteButton);
-  } else {
-    addMonCompteButton();
+  if (document.body.classList.contains('page-favorites')) {
+    showFavorites();
   }
 })();
