@@ -1635,3 +1635,35 @@ window.placeLocaleReady = (async function startPlaceLocale() {
     showFavorites();
   }
 })();
+
+
+/* VISIBILITÉ DU MOT DE PASSE */
+function enhancePasswordFields(root = document) {
+  root.querySelectorAll('input[type="password"]:not([data-visibility-ready])').forEach(input => {
+    input.dataset.visibilityReady = 'true';
+    const wrapper = document.createElement('span');
+    wrapper.className = 'password-visibility-wrap';
+    input.parentNode.insertBefore(wrapper, input);
+    wrapper.appendChild(input);
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'password-visibility-toggle';
+    toggle.textContent = 'Afficher';
+    toggle.setAttribute('aria-label', 'Afficher le mot de passe');
+    toggle.setAttribute('aria-pressed', 'false');
+    wrapper.appendChild(toggle);
+    toggle.addEventListener('click', () => {
+      const visible = input.type === 'password';
+      input.type = visible ? 'text' : 'password';
+      toggle.textContent = visible ? 'Masquer' : 'Afficher';
+      toggle.setAttribute('aria-label', visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+      toggle.setAttribute('aria-pressed', String(visible));
+    });
+  });
+}
+const passwordToggleStyle = document.createElement('style');
+passwordToggleStyle.textContent = '.password-visibility-wrap{display:flex!important;position:relative;align-items:center;width:100%}.password-visibility-wrap>input{padding-right:82px!important;flex:1;min-width:0}.password-visibility-toggle{position:absolute;right:9px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#77736e;font-size:11px;font-weight:700;cursor:pointer;padding:7px}.password-visibility-toggle:hover{color:#FE5E04}';
+document.head.appendChild(passwordToggleStyle);
+enhancePasswordFields();
+new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => { if(node.nodeType===1){ if(node.matches?.('input[type="password"]')) enhancePasswordFields(node.parentNode || document); enhancePasswordFields(node); } }))).observe(document.documentElement,{childList:true,subtree:true});
+

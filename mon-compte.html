@@ -345,14 +345,34 @@
     @media(max-width:760px){.container{padding:0 15px;margin:28px auto 50px}.layout{grid-template-columns:1fr}.sidebar{position:static;display:flex;overflow-x:auto;gap:5px;padding:8px}.sidebar a,.sidebar button{white-space:nowrap;width:auto;padding:11px 13px;font-size:12px}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}.panel{padding:18px}.profile-grid{grid-template-columns:1fr 1fr}.account-header{height:70px}.account-header .header-actions{gap:5px}.account-header .header-actions #logoutButton{display:inline-flex}}
     @media(max-width:420px){.profile-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.stats .stat:last-child{grid-column:auto}}
 
+
+    /* Espace personnel : interface épurée et mobile */
+    .account-header .brand-wordmark{font-size:23px;letter-spacing:-1px;color:#191919}.account-header .brand-wordmark strong{color:#FE5E04}
+    .account-header .main-nav{gap:clamp(10px,1.3vw,19px)}
+    .account-header .header-actions{gap:8px}
+    .account-footer{background:#191919;color:#fff;text-align:left;padding:42px max(calc((100vw - 1160px)/2),5.2%) 18px}
+    .account-footer-inner{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:28px;padding-bottom:30px}
+    .account-footer-inner>div{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+    .account-footer-inner b{font-size:12px;color:#fff;margin-bottom:4px}
+    .account-footer-inner a,.account-footer-inner p{font-size:12px;color:#e3e0dc;margin:0;line-height:1.7}
+    .account-footer-inner a:hover,.account-footer-legal a:hover{color:#FE5E04}
+    .account-footer-brand strong{font-family:Manrope,sans-serif;font-size:21px;color:#fff}
+    .account-footer-legal{border-top:1px solid #45413d;padding-top:16px;display:flex;justify-content:space-between;align-items:center;gap:16px;color:#d0cbc5;font-size:11px}
+    .account-footer-legal nav{display:flex;gap:18px;flex-wrap:wrap}.account-footer-legal a{color:#e3e0dc;font-size:11px}
+    .sidebar a,.sidebar button{font-size:13px}.sidebar a:hover,.sidebar button:hover,.sidebar a.active{background:#fff2e9;color:#E94F00}
+    .stat-number{color:#FE5E04}.status{background:#fff0e7;color:#b94300}.status.pending{background:#fff3df;color:#80551b}
+    .notice{border:1px solid transparent}.notice.error{border-color:#f1d0cd}.notice.warning{border-color:#f1ddc8}.notice.success{border-color:#d6e8d8}
+    .loading{color:#77736e}
+    @media(max-width:760px){.account-footer{padding:34px 18px 18px}.account-footer-inner{grid-template-columns:1fr 1fr;gap:25px 18px}.account-footer-legal{align-items:flex-start;flex-direction:column}.account-footer-legal nav{gap:12px}.account-header .main-nav{display:none}.account-header .mobile-menu{display:block}.account-header .header-actions .btn-primary{display:inline-flex}.account-header .header-actions .btn-outline{display:inline-flex}}
+    @media(max-width:420px){.account-footer-inner{grid-template-columns:1fr 1fr}.account-header .header-actions .btn-primary{font-size:9px;padding:10px 8px}.account-header .brand-wordmark{font-size:19px}}
   </style>
 </head>
 
 <body>
 
-  <div class="topline"><span>Les bonnes affaires, près de chez vous.</span><span>Place Locale <b>♥</b></span></div>
+  <div class="topline"><span>Les bonnes affaires, près de chez vous.</span><span>Place Locale</span></div>
   <header class="header account-header">
-    <a class="brand" href="index.html" aria-label="Place Locale, accueil"><span class="brand-wordmark"><b>place</b><strong>local</strong><i>•</i></span></a>
+    <a class="brand" href="index.html" aria-label="Place Locale, accueil"><span class="brand-wordmark">Place <strong>Locale</strong></span></a>
     <nav class="main-nav"><a href="recherche.html">Recherche</a><a href="annonces.html">Les annonces</a><a href="messagerie.html">Ma messagerie</a><a href="categories.html">Catégories</a><a href="fonctionnement.html">Comment ça marche ?</a></nav>
     <div class="header-actions"><a class="btn btn-outline" href="favoris.html">♡ Favoris</a><a class="btn btn-primary" href="deposer-une-annonce.html">＋ Déposer une annonce</a><button class="mobile-menu" id="mobileMenu" aria-label="Ouvrir le menu">☰</button></div>
   </header>
@@ -491,23 +511,19 @@
     </div>
   </main>
 
-  <footer>
-    © <span id="year"></span> Place Locale — Votre plateforme de proximité.
-    <div style="margin-top:12px"><a href="fonctionnement.html" style="color:#fff">CGU & informations légales</a> · <a href="confidentialite.html" style="color:#fff">Confidentialité</a></div>
+  <footer class="account-footer">
+    <div class="account-footer-inner">
+      <div class="account-footer-brand"><strong>Place Locale</strong><p>L'électroménager d'occasion,<br>près de chez vous.</p></div>
+      <div><b>Explorer</b><a href="annonces.html">Toutes les annonces</a><a href="categories.html">Catégories</a><a href="professionnels.html">Espace professionnel</a></div>
+      <div><b>Place Locale</b><a href="fonctionnement.html">Comment ça marche ?</a><a href="index.html">Accueil</a><a href="inscription.html">Créer un compte</a></div>
+      <div><b>Une question ?</b><a href="mailto:placelocal@proton.me">Nous contacter</a></div>
+    </div>
+    <div class="account-footer-legal"><span>© <span id="year"></span> Place Locale</span><nav><a href="fonctionnement.html#cgu">Conditions générales d'utilisation</a><a href="fonctionnement.html#mentions">Mentions légales</a><a href="confidentialite.html">Confidentialité</a></nav></div>
   </footer>
 
   <script src="app.js"></script>
-  <script type="module">
-    import { createClient } from
-      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-
-    const SUPABASE_URL =
-      "https://mrxcbtighrkgbcuyyrof.supabase.co";
-
-    const SUPABASE_ANON_KEY =
-      "sb_publishable_mbcD5s5iRE8HVyAYQql1-g_fm6SS8UF";
-
-    const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  <script>
+    let db = null;
 
     const loading = document.getElementById("loading");
     const accountArea = document.getElementById("accountArea");
@@ -578,33 +594,27 @@
         }
 
         const { data: profile, error: profileError } =
-          await db
-            .from("profiles")
-            .select("*")
-            .eq("id", user.id)
-            .maybeSingle();
+          await db.from("profiles").select("*").eq("id", user.id).maybeSingle();
 
-        if (profileError) throw profileError;
-
+        // Le tableau de bord reste accessible même si la table profiles
+        // n'est pas lisible : les informations Auth restent disponibles.
+        if (profileError) console.error("Lecture du profil Supabase:", profileError);
+        const safeProfile = profile || user.user_metadata || {};
         if (!profile) {
-          hideLoading();
-          accountArea.hidden = false;
           showNotice(
-            "Votre profil n'a pas encore été créé. " +
-            "Veuillez vous déconnecter puis vous reconnecter. " +
-            "Si le problème persiste, contactez l'administrateur.",
-            "error"
+            profileError
+              ? "Votre connexion est active. Certaines informations du profil ne sont pas disponibles pour le moment."
+              : "Votre compte est connecté. Complétez votre profil pour afficher toutes vos informations.",
+            "warning"
           );
-          document.querySelector(".layout").hidden = true;
-          return;
         }
 
         hideLoading();
         accountArea.hidden = false;
 
         const name =
-          profile.display_name ||
-          [profile.first_name, profile.last_name]
+          safeProfile.display_name || safeProfile.full_name ||
+          [safeProfile.first_name, safeProfile.last_name]
             .filter(Boolean).join(" ") ||
           user.email;
 
@@ -612,16 +622,16 @@
         document.getElementById("profileName").textContent = name;
         document.getElementById("profileEmail").textContent = user.email;
         document.getElementById("profilePhone").textContent =
-          profile.phone || "Non renseigné";
+          safeProfile.phone || "Non renseigné";
         document.getElementById("profileCity").textContent =
-          profile.city || "Non renseignée";
+          safeProfile.city || "Non renseignée";
         document.getElementById("profilePostalCode").textContent =
-          profile.postal_code || "Non renseigné";
+          safeProfile.postal_code || "Non renseigné";
         document.getElementById("profileDepartment").textContent =
-          profile.department || "Non renseigné";
+          safeProfile.department || "Non renseigné";
 
         const isProfessional =
-          profile.account_type === "professionnel";
+          safeProfile.account_type === "professionnel";
 
         document.getElementById("accountType").textContent =
           isProfessional ? "Professionnel" : "Particulier";
@@ -629,10 +639,10 @@
         if (isProfessional) {
           document.getElementById("siretContainer").hidden = false;
           document.getElementById("profileSiret").textContent =
-            profile.siret || "Non renseigné";
+            safeProfile.siret || "Non renseigné";
         }
 
-        const approval = profile.approval_status || "pending";
+        const approval = safeProfile.approval_status || "pending";
         document.getElementById("accountStatus").textContent =
           approvalLabel(approval);
         document.getElementById("profileApproval").innerHTML =
@@ -643,7 +653,7 @@
         // L'accès aux fonctionnalités membres est réservé
         // aux comptes confirmés, payés si professionnels,
         // et approuvés par l'administrateur.
-        const paid = !isProfessional || !!profile.professional_paid_at;
+        const paid = !isProfessional || !!safeProfile.professional_paid_at;
         const isApproved = approval === "approved";
 
         if (approval === "pending") {
@@ -667,7 +677,7 @@
             "Votre compte professionnel est approuvé, mais le paiement de 6,99 € n'est pas encore enregistré.",
             "warning"
           );
-        } else {
+        } else if (profile) {
           showNotice("Votre compte est actif. Bienvenue sur Place Locale !", "success");
         }
 
@@ -693,8 +703,8 @@
         hideLoading();
         accountArea.hidden = false;
         showNotice(
-          "Impossible de charger votre espace membre. " +
-          "Vérifiez votre connexion puis réessayez.",
+          "Votre connexion est établie, mais une donnée de l'espace membre n'a pas pu être chargée. " +
+          (error?.message ? "Détail : " + error.message : "Réessayez dans quelques instants."),
           "error"
         );
       }
@@ -791,7 +801,7 @@
       if (error) {
         console.error("Chargement paiements:", error);
         container.innerHTML =
-          '<p class="empty">Impossible de charger vos paiements.</p>';
+          '<p class="empty">Les informations de paiement ne sont pas disponibles pour le moment.</p>';
         return;
       }
 
@@ -856,7 +866,19 @@
             : "Un lien de réinitialisation vient d'être envoyé à votre adresse e-mail.";
       });
 
-    loadAccount();
+    (async () => {
+      try {
+        if (window.placeLocaleReady) await window.placeLocaleReady;
+        db = window.placeLocaleClient || null;
+        if (!db) throw new Error("Le service de compte n'a pas pu démarrer. Rechargez la page dans quelques instants.");
+        await loadAccount();
+      } catch (error) {
+        console.error("Initialisation espace personnel:", error);
+        hideLoading();
+        accountArea.hidden = false;
+        showNotice(error.message || "Impossible d'initialiser votre espace personnel.", "error");
+      }
+    })();
   </script>
 
 </body>
