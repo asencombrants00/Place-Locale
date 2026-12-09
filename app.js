@@ -1,11 +1,14 @@
 
-/* PLACE LOCALE — Connexion Supabase
-   Authentification, profils, annonces partagées, photos et favoris.
-   Menu dynamique : Se connecter / Mon compte.
-*/
+/* =========================================================
+   PLACE LOCALE
+   Supabase — Authentification — Annonces — Photos — Favoris
+   Navigation dynamique : Se connecter / Mon compte
+   ========================================================= */
 
 const SUPABASE_URL = 'https://mrxcbtighrkgbcuyyrof.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_mbcD5s5iRE8HVyAYQql1-g_fm6SS8UF';
+
+/* VARIABLES GLOBALES */
 
 const $ = (selector, scope = document) => scope.querySelector(selector);
 const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
@@ -20,43 +23,67 @@ let communesPromise = null;
 let selectedPhotos = [];
 let supabaseReady = false;
 
-const toast = $('#toast');
-const grid = $('#listingGrid');
+/* DÉPARTEMENTS */
 
 const departments = {
-  '01':'Ain','03':'Allier','07':'Ardèche','15':'Cantal',
-  '26':'Drôme','38':'Isère','42':'Loire','43':'Haute-Loire',
-  '63':'Puy-de-Dôme','69':'Rhône','73':'Savoie','74':'Haute-Savoie'
+  '01':'Ain',
+  '03':'Allier',
+  '07':'Ardèche',
+  '15':'Cantal',
+  '26':'Drôme',
+  '38':'Isère',
+  '42':'Loire',
+  '43':'Haute-Loire',
+  '63':'Puy-de-Dôme',
+  '69':'Rhône',
+  '73':'Savoie',
+  '74':'Haute-Savoie'
 };
 
+/* OUTILS */
+
 function notify(message) {
+  const toast = $('#toast');
+
   if (!toast) {
     alert(message);
     return;
   }
+
   toast.textContent = message;
   toast.classList.add('show');
+
   clearTimeout(window.plToastTimer);
-  window.plToastTimer = setTimeout(() => toast.classList.remove('show'), 4000);
+
+  window.plToastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+  }, 4000);
 }
 
 function escapeHTML(value = '') {
-  return String(value).replace(/[&<>"']/g, c => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[c]));
+  return String(value).replace(/[&<>"']/g, character => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[character]));
 }
 
 function normalize(value = '') {
-  return String(value).normalize('NFD')
-    .replace(/[\u0300-\u036f]/g,'')
-    .toLocaleLowerCase('fr').trim();
+  return String(value)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('fr')
+    .trim();
 }
 
 function accountType() {
-  const value = currentProfile?.account_type
-    || currentProfile?.type
-    || authSession?.user?.user_metadata?.type
-    || 'Particulier';
+  const value =
+    currentProfile?.account_type ||
+    currentProfile?.type ||
+    authSession?.user?.user_metadata?.type ||
+    'Particulier';
 
   return normalize(value).includes('professionnel')
     ? 'Professionnel'
@@ -70,22 +97,37 @@ function currentSession() {
     user: {
       id: authSession.user.id,
       email: authSession.user.email,
-      name: currentProfile?.display_name
-        || currentProfile?.name
-        || authSession.user.user_metadata?.name
-        || authSession.user.email,
+      name:
+        currentProfile?.display_name ||
+        currentProfile?.name ||
+        authSession.user.user_metadata?.name ||
+        authSession.user.email,
       type: accountType(),
-      city: currentProfile?.city || authSession.user.user_metadata?.city || '',
-      postalCode: currentProfile?.postal_code || '',
-      department: currentProfile?.department || '',
-      phone: currentProfile?.phone || ''
+      city:
+        currentProfile?.city ||
+        authSession.user.user_metadata?.city ||
+        '',
+      postalCode:
+        currentProfile?.postal_code ||
+        authSession.user.user_metadata?.postal_code ||
+        '',
+      department:
+        currentProfile?.department ||
+        authSession.user.user_metadata?.department ||
+        '',
+      phone:
+        currentProfile?.phone ||
+        authSession.user.user_metadata?.phone ||
+        ''
     }
   };
 }
 
 function isApproved() {
-  return currentProfile?.approval_status === 'approved'
-    || currentProfile?.status === 'approved';
+  return (
+    currentProfile?.approval_status === 'approved' ||
+    currentProfile?.status === 'approved'
+  );
 }
 
 function isEmailConfirmed() {
@@ -93,8 +135,10 @@ function isEmailConfirmed() {
 }
 
 function isProfessionalPaid() {
-  return accountType() !== 'Professionnel'
-    || !!currentProfile?.professional_paid_at;
+  return (
+    accountType() !== 'Professionnel' ||
+    !!currentProfile?.professional_paid_at
+  );
 }
 
 function requireApproved() {
@@ -124,6 +168,8 @@ function requireApproved() {
   return true;
 }
 
+/* CHARGEMENT DE SUPABASE */
+
 async function loadScript(url) {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
@@ -137,12 +183,18 @@ async function loadScript(url) {
 async function initialiseSupabase() {
   try {
     if (!window.supabase?.createClient) {
-      await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+      await loadScript(
+        'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'
+      );
     }
 
-    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
 
     const { data, error } = await db.auth.getSession();
+
     if (error) throw error;
 
     authSession = data.session;
@@ -151,7 +203,8 @@ async function initialiseSupabase() {
       await loadProfile();
     }
 
-    // Met à jour le menu dès que l'état de connexion change.
+    updateAccountInterface();
+
     db.auth.onAuthStateChange(async (_event, session) => {
       authSession = session;
 
@@ -171,15 +224,18 @@ async function initialiseSupabase() {
 
     await loadFavorites();
     await loadListings();
+
     updateAccountInterface();
 
-    console.info('Place Locale : connexion Supabase activée.');
+    console.info('Place Locale : Supabase est connecté.');
   } catch (error) {
     console.error('Erreur Supabase :', error);
     notify('Impossible de joindre le serveur. Vérifiez votre connexion.');
     updateAccountInterface();
   }
 }
+
+/* PROFIL UTILISATEUR */
 
 async function loadProfile() {
   if (!authSession?.user) {
@@ -202,78 +258,53 @@ async function loadProfile() {
   currentProfile = data;
 }
 
-/* =====================================================
-   MENU DE NAVIGATION — CONNEXION / MON COMPTE
-   Aucune couleur imposée : le CSS du site conserve
-   son identité visuelle orange.
-   ===================================================== */
+/* =========================================================
+   MENU DE NAVIGATION
+   ========================================================= */
 
 function updateAccountInterface() {
   const connected = !!authSession?.user;
 
-  // Supprime l'ancien bouton vert ajouté par le précédent script.
-  $$('.place-local-account-link').forEach(link => link.remove());
-
-  // Met à jour les liens de connexion déjà présents.
+  // Le bouton de ton index.html possède data-open="login".
   const loginButtons = $$('[data-open="login"]');
 
   loginButtons.forEach(button => {
-    button.textContent = connected ? 'Mon compte' : 'Se connecter';
+    button.textContent = connected
+      ? 'Mon compte'
+      : 'Se connecter';
 
     if (button.tagName === 'A') {
-      button.href = connected ? 'mon-compte.html' : 'connexion.html';
+      button.href = connected
+        ? 'mon-compte.html'
+        : 'connexion.html';
     }
 
     button.setAttribute(
       'aria-label',
-      connected ? 'Accéder à mon compte' : 'Se connecter'
+      connected
+        ? 'Accéder à mon compte'
+        : 'Se connecter'
     );
   });
 
-  // Si la page ne possède aucun lien de connexion,
-  // crée une entrée dans le menu existant.
-  let accountLink = $('[data-account-link]');
+  // Prise en charge d'une éventuelle entrée de menu secondaire.
+  const accountLinks = $$('[data-account-link]');
 
-  if (!loginButtons.length) {
-    const nav = $('.main-nav')
-      || $('.top-links')
-      || $('header nav');
+  accountLinks.forEach(link => {
+    link.textContent = connected
+      ? 'Mon compte'
+      : 'Se connecter';
 
-    if (nav) {
-      if (!accountLink) {
-        accountLink = document.createElement('a');
-        accountLink.setAttribute('data-account-link', '');
-
-        // Reprend les classes d'un lien voisin pour conserver
-        // exactement le style de navigation du site.
-        const existingNavLink = $('a', nav);
-
-        if (existingNavLink) {
-          accountLink.className = existingNavLink.className;
-        }
-
-        nav.appendChild(accountLink);
-      }
-
-      accountLink.href = connected
-        ? 'mon-compte.html'
-        : 'connexion.html';
-
-      accountLink.textContent = connected
-        ? 'Mon compte'
-        : 'Se connecter';
-
-      accountLink.setAttribute(
-        'aria-label',
-        connected ? 'Accéder à mon compte' : 'Se connecter'
-      );
-    }
-  } else if (accountLink) {
-    accountLink.remove();
-  }
+    link.href = connected
+      ? 'mon-compte.html'
+      : 'connexion.html';
+  });
 
   const favCount = $('#favCount');
-  if (favCount) favCount.textContent = favorites.length;
+
+  if (favCount) {
+    favCount.textContent = favorites.length;
+  }
 }
 
 /* FAVORIS */
@@ -290,46 +321,62 @@ async function loadFavorites() {
     .eq('user_id', authSession.user.id);
 
   if (error) {
-    console.error('Favoris :', error);
+    console.error('Chargement des favoris :', error);
     favorites = [];
     return;
   }
 
-  favorites = (data || []).map(item => String(item.listing_id));
+  favorites = (data || []).map(item =>
+    String(item.listing_id)
+  );
 }
 
 async function toggleFavorite(id) {
   if (!authSession?.user) {
     notify('Connectez-vous pour enregistrer vos favoris.');
+    location.href = 'connexion.html';
     return;
   }
 
   const existing = favorites.includes(String(id));
 
   if (existing) {
-    const { error } = await db.from('favorites')
+    const { error } = await db
+      .from('favorites')
       .delete()
       .eq('user_id', authSession.user.id)
       .eq('listing_id', id);
 
-    if (error) return notify('Impossible de retirer ce favori.');
+    if (error) {
+      notify('Impossible de retirer ce favori.');
+      return;
+    }
 
-    favorites = favorites.filter(value => value !== String(id));
+    favorites = favorites.filter(value =>
+      value !== String(id)
+    );
   } else {
-    const { error } = await db.from('favorites').insert({
-      user_id: authSession.user.id,
-      listing_id: id
-    });
+    const { error } = await db
+      .from('favorites')
+      .insert({
+        user_id: authSession.user.id,
+        listing_id: id
+      });
 
-    if (error) return notify('Impossible d’ajouter ce favori.');
+    if (error) {
+      notify('Impossible d’ajouter ce favori.');
+      return;
+    }
 
     favorites.push(String(id));
   }
 
-  render();
+  updateAccountInterface();
 
   if (document.body.classList.contains('page-favorites')) {
     showFavorites();
+  } else {
+    render();
   }
 }
 
@@ -350,7 +397,7 @@ async function loadListings() {
 
   const rows = data || [];
   const ids = rows.map(item => item.id);
-  let photosByListing = {};
+  const photosByListing = {};
 
   if (ids.length) {
     const { data: photos, error: photoError } = await db
@@ -358,7 +405,9 @@ async function loadListings() {
       .select('*')
       .in('listing_id', ids);
 
-    if (!photoError) {
+    if (photoError) {
+      console.error('Chargement des photos :', photoError);
+    } else {
       (photos || []).forEach(photo => {
         if (!photosByListing[photo.listing_id]) {
           photosByListing[photo.listing_id] = [];
@@ -371,7 +420,9 @@ async function loadListings() {
             .from('listing-photos')
             .getPublicUrl(path);
 
-          photosByListing[photo.listing_id].push(urlData.publicUrl);
+          photosByListing[photo.listing_id].push(
+            urlData.publicUrl
+          );
         } else if (photo.url || photo.image_url) {
           photosByListing[photo.listing_id].push(
             photo.url || photo.image_url
@@ -393,10 +444,14 @@ async function loadListings() {
     department: item.department || '',
     description: item.description || '',
     phone: item.phone || '',
-    hidePhone: item.hide_phone === true || item.hidePhone === true,
+    hidePhone:
+      item.hide_phone === true ||
+      item.hidePhone === true,
     sellerId: item.seller_id || item.user_id || '',
     seller: item.seller_name || 'Membre Place Locale',
-    pro: item.is_pro === true || item.pro === true,
+    pro:
+      item.is_pro === true ||
+      item.pro === true,
     date: item.created_at || '',
     images: photosByListing[item.id] || []
   }));
@@ -408,8 +463,21 @@ async function loadListings() {
   }
 }
 
+/* ICÔNES */
+
+function applianceIcon() {
+  return '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="7" width="36" height="50" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="32" cy="35" r="12" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="22" cy="15" r="1.7" fill="currentColor"/><path d="M29 15h13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+}
+
+function pinIcon() {
+  return '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 8.3c0 4.2-6 9.2-6 9.2S4 12.5 4 8.3a6 6 0 1 1 12 0Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="10" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
+}
+
+/* AFFICHAGE DES ANNONCES */
+
 function emptyListingsMessage() {
   const empty = $('#emptyState');
+
   if (!empty) return;
 
   const heading = $('h3', empty);
@@ -429,6 +497,8 @@ function emptyListingsMessage() {
 }
 
 function render() {
+  const grid = $('#listingGrid');
+
   if (!grid) return;
 
   const q = normalize($('#searchInput')?.value || '');
@@ -450,33 +520,47 @@ function render() {
 
   let results = listings.filter(item =>
     (!q || normalize([
-      item.title,item.brand,item.category,item.description
+      item.title,
+      item.brand,
+      item.category,
+      item.description
     ].join(' ')).includes(q)) &&
     (!loc || normalize([
-      item.city,item.postalCode,item.department
+      item.city,
+      item.postalCode,
+      item.department
     ].join(' ')).includes(loc)) &&
     (!cat || item.category === cat) &&
     (!state || item.state === state) &&
     (!dep || item.department === dep) &&
     (minPrice === null || item.price >= minPrice) &&
     (maxPrice === null || item.price <= maxPrice) &&
-    (!sellerType || (sellerType === 'pro' ? item.pro : !item.pro))
+    (!sellerType ||
+      (sellerType === 'pro' ? item.pro : !item.pro))
   );
 
   if (sort === 'priceAsc') {
-    results.sort((a,b) => a.price-b.price);
+    results.sort((a,b) => a.price - b.price);
   } else if (sort === 'priceDesc') {
-    results.sort((a,b) => b.price-a.price);
+    results.sort((a,b) => b.price - a.price);
   } else {
-    results.sort((a,b) => new Date(b.date)-new Date(a.date));
+    results.sort((a,b) =>
+      new Date(b.date) - new Date(a.date)
+    );
   }
 
   const count = $('#resultsCount');
+
   if (count) {
-    count.textContent = `${results.length} annonce${results.length > 1 ? 's' : ''}`;
+    count.textContent =
+      `${results.length} annonce${results.length > 1 ? 's' : ''}`;
   }
 
-  $('#emptyState')?.classList.toggle('hidden', results.length > 0);
+  $('#emptyState')?.classList.toggle(
+    'hidden',
+    results.length > 0
+  );
+
   emptyListingsMessage();
 
   grid.innerHTML = results.map(item => {
@@ -488,31 +572,42 @@ function render() {
         ${photo
           ? `<img src="${escapeHTML(photo)}" alt="${escapeHTML(item.title)}" loading="lazy">`
           : `<div class="photo-placeholder">${applianceIcon()}</div>`}
-        <span class="listing-badge">${item.pro ? 'VENDEUR PRO' : 'PARTICULIER'}</span>
-        <button class="favorite-btn ${isFav ? 'active' : ''}" data-fav="${escapeHTML(item.id)}" aria-label="Ajouter aux favoris">${isFav ? '♥' : '♡'}</button>
+
+        <span class="listing-badge">
+          ${item.pro ? 'VENDEUR PRO' : 'PARTICULIER'}
+        </span>
+
+        <button class="favorite-btn ${isFav ? 'active' : ''}"
+          data-fav="${escapeHTML(item.id)}"
+          aria-label="Ajouter aux favoris">
+          ${isFav ? '♥' : '♡'}
+        </button>
       </div>
+
       <div class="listing-info">
-        <div class="listing-category">${escapeHTML(item.category)} · ${escapeHTML(item.brand)}</div>
+        <div class="listing-category">
+          ${escapeHTML(item.category)} · ${escapeHTML(item.brand)}
+        </div>
+
         <h3>${escapeHTML(item.title)}</h3>
-        <div class="listing-price">${item.price.toLocaleString('fr-FR')} €</div>
+
+        <div class="listing-price">
+          ${item.price.toLocaleString('fr-FR')} €
+        </div>
+
         <div class="listing-details">
-          <span>${pinIcon()} ${escapeHTML(item.city)} ${item.postalCode ? '(' + escapeHTML(item.postalCode) + ')' : ''}</span>
+          <span>
+            ${pinIcon()}
+            ${escapeHTML(item.city)}
+            ${item.postalCode ? '(' + escapeHTML(item.postalCode) + ')' : ''}
+          </span>
           <span class="listing-state">${escapeHTML(item.state)}</span>
         </div>
       </div>
     </article>`;
   }).join('');
 
-  const favCount = $('#favCount');
-  if (favCount) favCount.textContent = favorites.length;
-}
-
-function applianceIcon() {
-  return '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="7" width="36" height="50" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="32" cy="35" r="12" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="22" cy="15" r="1.7" fill="currentColor"/><path d="M29 15h13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
-}
-
-function pinIcon() {
-  return '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 8.3c0 4.2-6 9.2-6 9.2S4 12.5 4 8.3a6 6 0 1 1 12 0Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="10" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
+  updateAccountInterface();
 }
 
 /* MODALES */
@@ -520,6 +615,7 @@ function pinIcon() {
 function showModal(html) {
   const content = $('#modalContent');
   const backdrop = $('#modalBackdrop');
+
   if (!content || !backdrop) return;
 
   content.innerHTML = html;
@@ -535,31 +631,57 @@ function closeModal() {
 /* DÉTAIL D'UNE ANNONCE */
 
 function openDetail(id) {
-  const item = listings.find(entry => String(entry.id) === String(id));
+  const item = listings.find(entry =>
+    String(entry.id) === String(id)
+  );
+
   if (!item) return;
 
   const photos = item.images || [];
 
-  showModal(`<div class="eyebrow">${escapeHTML(item.category)} · ${escapeHTML(item.department)}</div>
+  showModal(`<div class="eyebrow">
+      ${escapeHTML(item.category)} · ${escapeHTML(item.department)}
+    </div>
+
     <h2 id="modalTitle">${escapeHTML(item.title)}</h2>
+
     ${photos.length
-      ? `<div class="detail-gallery">${photos.map(src => `<img class="detail-photo" src="${escapeHTML(src)}" alt="${escapeHTML(item.title)}">`).join('')}</div>`
+      ? `<div class="detail-gallery">
+          ${photos.map(src =>
+            `<img class="detail-photo" src="${escapeHTML(src)}" alt="${escapeHTML(item.title)}">`
+          ).join('')}
+        </div>`
       : `<div class="detail-photo photo-placeholder">${applianceIcon()}</div>`}
-    <div class="detail-price">${item.price.toLocaleString('fr-FR')} €</div>
+
+    <div class="detail-price">
+      ${item.price.toLocaleString('fr-FR')} €
+    </div>
+
     <div class="detail-meta">
       <span>${pinIcon()} ${escapeHTML(item.city)} (${escapeHTML(item.postalCode)})</span>
       <span>État : ${escapeHTML(item.state)}</span>
       <span>${item.pro ? 'Professionnel' : 'Particulier'}</span>
     </div>
+
     <p>${escapeHTML(item.description)}</p>
+
     <div class="detail-contact-actions">
-      <button class="btn btn-primary" id="sendMessage">Envoyer un message</button>
-      <button class="btn btn-outline" id="makeOffer">Faire une offre</button>
+      <button class="btn btn-primary" id="sendMessage">
+        Envoyer un message
+      </button>
+
+      <button class="btn btn-outline" id="makeOffer">
+        Faire une offre
+      </button>
+
       ${item.phone && !item.hidePhone
         ? `<a class="btn btn-outline" href="tel:${escapeHTML(item.phone)}">Appeler le vendeur</a>`
         : ''}
     </div>
-    <p class="form-note">Le numéro n’est affiché que si le vendeur l’a autorisé.</p>`);
+
+    <p class="form-note">
+      Le numéro n’est affiché que si le vendeur l’a autorisé.
+    </p>`);
 
   const startContact = intent => {
     if (!requireApproved()) return;
@@ -569,14 +691,22 @@ function openDetail(id) {
       return;
     }
 
-    location.href = `messagerie.html?listing=${encodeURIComponent(item.id)}&intent=${intent}`;
+    location.href =
+      `messagerie.html?listing=${encodeURIComponent(item.id)}&intent=${intent}`;
   };
 
-  $('#sendMessage')?.addEventListener('click', () => startContact('message'));
-  $('#makeOffer')?.addEventListener('click', () => startContact('offer'));
+  $('#sendMessage')?.addEventListener(
+    'click',
+    () => startContact('message')
+  );
+
+  $('#makeOffer')?.addEventListener(
+    'click',
+    () => startContact('offer')
+  );
 }
 
-/* PHOTOS */
+/* COMPRESSION DES PHOTOS */
 
 async function compressImage(file) {
   return new Promise((resolve,reject) => {
@@ -590,18 +720,29 @@ async function compressImage(file) {
       img.onerror = reject;
 
       img.onload = () => {
-        const scale = Math.min(1, 1400 / Math.max(img.width,img.height));
+        const scale = Math.min(
+          1,
+          1400 / Math.max(img.width,img.height)
+        );
+
         const canvas = document.createElement('canvas');
 
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
 
         canvas.getContext('2d').drawImage(
-          img,0,0,canvas.width,canvas.height
+          img,
+          0,
+          0,
+          canvas.width,
+          canvas.height
         );
 
         canvas.toBlob(blob => {
-          if (!blob) return reject(new Error('Compression impossible'));
+          if (!blob) {
+            return reject(new Error('Compression impossible'));
+          }
+
           resolve(blob);
         }, 'image/jpeg', 0.78);
       };
@@ -613,45 +754,107 @@ async function compressImage(file) {
   });
 }
 
-/* PUBLICATION D'ANNONCE */
+/* DÉPOSER UNE ANNONCE */
 
 async function openPublish() {
   if (!requireApproved()) return;
 
   const user = currentSession().user;
+
   selectedPhotos = [];
 
-  showModal(`<div class="eyebrow">FAITES CIRCULER LES BONNES AFFAIRES</div>
+  showModal(`<div class="eyebrow">
+      FAITES CIRCULER LES BONNES AFFAIRES
+    </div>
+
     <h2 id="modalTitle">Déposer une annonce</h2>
+
     <form class="modal-form" id="publishForm">
-      <label>Titre de l'annonce<input name="title" required maxlength="70"></label>
-      <div class="form-grid">
-        <label>Catégorie<select name="category" required>
-          <option value="">Choisir</option>
-          ${['Lavage','Froid','Lave-vaisselle','Cuisson','Petit électroménager','Pièces détachées'].map(v => `<option>${v}</option>`).join('')}
-        </select></label>
-        <label>Marque<input name="brand" required></label>
-      </div>
-      <div class="form-grid">
-        <label>Prix (€)<input name="price" type="number" min="0" required></label>
-        <label>État<select name="state" required>
-          <option>Fonctionnel</option><option>Fonctionnel avec défaut</option>
-          <option>À réparer</option><option>Pour pièces détachées</option><option>Reconditionné</option>
-        </select></label>
-      </div>
-      <div class="form-grid">
-        <label>Ville<input name="city" required value="${escapeHTML(user.city)}" readonly></label>
-        <label>Code postal<input name="postalCode" required value="${escapeHTML(user.postalCode)}" readonly></label>
-      </div>
-      <label>Description<textarea name="description" required></textarea></label>
-      <label>Téléphone de contact<input name="phone" type="tel" value="${escapeHTML(user.phone)}"></label>
-      <label class="privacy-choice"><input name="hidePhone" type="checkbox" checked> Masquer mon numéro de téléphone</label>
-      <label class="upload-label">Photos de l'appareil
-        <span class="form-note">Jusqu'à 4 photos · JPG, PNG ou WEBP</span>
-        <input id="photoUpload" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+
+      <label>
+        Titre de l'annonce
+        <input name="title" required maxlength="70">
       </label>
+
+      <div class="form-grid">
+        <label>
+          Catégorie
+          <select name="category" required>
+            <option value="">Choisir</option>
+            ${[
+              'Lavage',
+              'Froid',
+              'Lave-vaisselle',
+              'Cuisson',
+              'Petit électroménager',
+              'Pièces détachées'
+            ].map(value => `<option>${value}</option>`).join('')}
+          </select>
+        </label>
+
+        <label>
+          Marque
+          <input name="brand" required>
+        </label>
+      </div>
+
+      <div class="form-grid">
+        <label>
+          Prix (€)
+          <input name="price" type="number" min="0" required>
+        </label>
+
+        <label>
+          État
+          <select name="state" required>
+            <option>Fonctionnel</option>
+            <option>Fonctionnel avec défaut</option>
+            <option>À réparer</option>
+            <option>Pour pièces détachées</option>
+            <option>Reconditionné</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="form-grid">
+        <label>
+          Ville
+          <input name="city" required value="${escapeHTML(user.city)}" readonly>
+        </label>
+
+        <label>
+          Code postal
+          <input name="postalCode" required value="${escapeHTML(user.postalCode)}" readonly>
+        </label>
+      </div>
+
+      <label>
+        Description
+        <textarea name="description" required></textarea>
+      </label>
+
+      <label>
+        Téléphone de contact
+        <input name="phone" type="tel" value="${escapeHTML(user.phone)}">
+      </label>
+
+      <label class="privacy-choice">
+        <input name="hidePhone" type="checkbox" checked>
+        Masquer mon numéro de téléphone
+      </label>
+
+      <label class="upload-label">
+        Photos de l'appareil
+        <span class="form-note">Jusqu'à 4 photos · JPG, PNG ou WEBP</span>
+        <input id="photoUpload" type="file"
+          accept="image/jpeg,image/png,image/webp" multiple>
+      </label>
+
       <div id="photoPreview" class="photo-preview"></div>
-      <button class="btn btn-primary" type="submit">Publier mon annonce →</button>
+
+      <button class="btn btn-primary" type="submit">
+        Publier mon annonce →
+      </button>
     </form>`);
 
   $('#photoUpload')?.addEventListener('change', async event => {
@@ -662,12 +865,15 @@ async function openPublish() {
     }
 
     try {
-      selectedPhotos = await Promise.all(files.map(compressImage));
+      selectedPhotos = await Promise.all(
+        files.map(compressImage)
+      );
 
       $('#photoPreview').innerHTML = selectedPhotos.map(blob =>
         `<img src="${URL.createObjectURL(blob)}" alt="Aperçu de la photo">`
       ).join('');
-    } catch {
+    } catch (error) {
+      console.error(error);
       notify('Une photo n’a pas pu être lue.');
     }
   });
@@ -687,28 +893,31 @@ async function openPublish() {
     try {
       const listingId = crypto.randomUUID();
 
-      const { error: insertError } = await db.from('listings').insert({
-        id: listingId,
-        seller_id: authSession.user.id,
-        title: data.title,
-        category: data.category,
-        brand: data.brand,
-        price: Number(data.price),
-        state: data.state,
-        city: data.city,
-        postal_code: data.postalCode,
-        department: currentProfile?.department || '',
-        description: data.description,
-        phone: data.phone || '',
-        hide_phone: data.hidePhone === 'on',
-        status: 'active',
-        is_pro: accountType() === 'Professionnel'
-      });
+      const { error: insertError } = await db
+        .from('listings')
+        .insert({
+          id: listingId,
+          seller_id: authSession.user.id,
+          title: data.title,
+          category: data.category,
+          brand: data.brand,
+          price: Number(data.price),
+          state: data.state,
+          city: data.city,
+          postal_code: data.postalCode,
+          department: currentProfile?.department || '',
+          description: data.description,
+          phone: data.phone || '',
+          hide_phone: data.hidePhone === 'on',
+          status: 'active',
+          is_pro: accountType() === 'Professionnel'
+        });
 
       if (insertError) throw insertError;
 
       for (let i = 0; i < selectedPhotos.length; i++) {
-        const path = `${authSession.user.id}/${listingId}/${i + 1}.jpg`;
+        const path =
+          `${authSession.user.id}/${listingId}/${i + 1}.jpg`;
 
         const { error: uploadError } = await db.storage
           .from('listing-photos')
@@ -719,17 +928,20 @@ async function openPublish() {
 
         if (uploadError) throw uploadError;
 
-        const { error: photoError } = await db.from('listing_photos').insert({
-          listing_id: listingId,
-          storage_path: path,
-          sort_order: i + 1
-        });
+        const { error: photoError } = await db
+          .from('listing_photos')
+          .insert({
+            listing_id: listingId,
+            storage_path: path,
+            sort_order: i + 1
+          });
 
         if (photoError) throw photoError;
       }
 
       closeModal();
       await loadListings();
+
       notify('Votre annonce a été publiée.');
     } catch (error) {
       console.error('Publication :', error);
@@ -749,18 +961,37 @@ async function openPublish() {
 
 function openLogin() {
   showModal(`<div class="eyebrow">HEUREUX DE VOUS REVOIR</div>
+
     <h2 id="modalTitle">Connexion</h2>
+
     <form class="modal-form" id="loginForm">
-      <label>Adresse e-mail<input name="email" type="email" required autocomplete="email"></label>
-      <label>Mot de passe<input name="password" type="password" required autocomplete="current-password"></label>
-      <button class="btn btn-primary" type="submit">Se connecter →</button>
+      <label>
+        Adresse e-mail
+        <input name="email" type="email" required autocomplete="email">
+      </label>
+
+      <label>
+        Mot de passe
+        <input name="password" type="password" required autocomplete="current-password">
+      </label>
+
+      <button class="btn btn-primary" type="submit">
+        Se connecter →
+      </button>
     </form>
-    <p>Pas encore de compte ? <a href="inscription.html">Créer un compte</a></p>`);
+
+    <p>
+      Pas encore de compte ?
+      <a href="inscription.html">Créer un compte</a>
+    </p>`);
 
   $('#loginForm')?.addEventListener('submit', async event => {
     event.preventDefault();
 
-    const data = Object.fromEntries(new FormData(event.currentTarget));
+    const data = Object.fromEntries(
+      new FormData(event.currentTarget)
+    );
+
     const button = $('button[type="submit"]', event.currentTarget);
 
     button.disabled = true;
@@ -790,7 +1021,8 @@ async function signOut() {
   const { error } = await db.auth.signOut();
 
   if (error) {
-    return notify('Déconnexion impossible.');
+    notify('Déconnexion impossible.');
+    return;
   }
 
   authSession = null;
@@ -800,10 +1032,11 @@ async function signOut() {
   updateAccountInterface();
 
   notify('Vous êtes déconnecté.');
+
   location.href = 'index.html';
 }
 
-/* COMMUNES ET AUTOCOMPLÉTION */
+/* COMMUNES */
 
 async function loadCommunes() {
   if (communes.length) return communes;
@@ -813,29 +1046,43 @@ async function loadCommunes() {
       'https://geo.api.gouv.fr/communes?codeRegion=84&fields=nom,code,codesPostaux,codeDepartement&format=json'
     )
       .then(response => {
-        if (!response.ok) throw new Error('API indisponible');
+        if (!response.ok) {
+          throw new Error('API indisponible');
+        }
+
         return response.json();
       })
-      .then(data => communes = data.flatMap(c =>
-        (c.codesPostaux || []).map(postalCode => ({
-          name: c.nom,
-          code: c.code,
-          postalCode,
-          department: departments[c.codeDepartement] || c.codeDepartement
-        }))
-      ).sort((a,b) => a.name.localeCompare(b.name,'fr')));
+      .then(data => {
+        communes = data.flatMap(c =>
+          (c.codesPostaux || []).map(postalCode => ({
+            name: c.nom,
+            code: c.code,
+            postalCode,
+            department:
+              departments[c.codeDepartement] ||
+              c.codeDepartement
+          }))
+        ).sort((a,b) =>
+          a.name.localeCompare(b.name,'fr')
+        );
+
+        return communes;
+      });
   }
 
   return communesPromise;
 }
 
+/* AUTOCOMPLÉTION VILLE */
+
 function setupCityAutocomplete(scope = document) {
-  const cityInput = $('#signupCity',scope);
+  const cityInput = $('#signupCity', scope);
+
   if (!cityInput) return;
 
-  const list = $('#citySuggestions',scope);
-  const postalInput = $('#signupPostalCode',scope);
-  const departmentInput = $('#signupDepartment',scope);
+  const list = $('#citySuggestions', scope);
+  const postalInput = $('#signupPostalCode', scope);
+  const departmentInput = $('#signupDepartment', scope);
 
   let selected = false;
 
@@ -845,12 +1092,16 @@ function setupCityAutocomplete(scope = document) {
 
   cityInput.addEventListener('input', async () => {
     selected = false;
+
     postalInput.value = '';
     departmentInput.value = '';
 
     const query = normalize(cityInput.value);
 
-    if (query.length < 1) return hide();
+    if (query.length < 1) {
+      hide();
+      return;
+    }
 
     try {
       const data = await loadCommunes();
@@ -861,23 +1112,28 @@ function setupCityAutocomplete(scope = document) {
       );
 
       if (!matches.length) {
-        list.innerHTML = '<div class="suggestion-empty">Aucune commune trouvée en Auvergne-Rhône-Alpes.</div>';
+        list.innerHTML =
+          '<div class="suggestion-empty">Aucune commune trouvée en Auvergne-Rhône-Alpes.</div>';
+
         list.classList.remove('hidden');
         return;
       }
 
       list.innerHTML = matches.map((c,i) =>
         `<button type="button" class="city-suggestion" data-city-index="${i}">
-          <span>${escapeHTML(c.name)}</span><b>${escapeHTML(c.postalCode)}</b>
+          <span>${escapeHTML(c.name)}</span>
+          <b>${escapeHTML(c.postalCode)}</b>
           <small>${escapeHTML(c.department)}</small>
         </button>`
       ).join('');
 
       list.classList.remove('hidden');
 
-      $$('.city-suggestion',list).forEach(button => {
+      $$('.city-suggestion', list).forEach(button => {
         button.addEventListener('click', () => {
-          const city = matches[Number(button.dataset.cityIndex)];
+          const city = matches[
+            Number(button.dataset.cityIndex)
+          ];
 
           cityInput.value = city.name;
           postalInput.value = city.postalCode;
@@ -887,7 +1143,8 @@ function setupCityAutocomplete(scope = document) {
           hide();
         });
       });
-    } catch {
+    } catch (error) {
+      console.error(error);
       notify('L’annuaire des communes est momentanément indisponible.');
     }
   });
@@ -900,7 +1157,9 @@ function setupCityAutocomplete(scope = document) {
   });
 
   document.addEventListener('click', event => {
-    if (!event.target.closest('.city-autocomplete')) hide();
+    if (!event.target.closest('.city-autocomplete')) {
+      hide();
+    }
   });
 }
 
@@ -908,29 +1167,81 @@ function setupCityAutocomplete(scope = document) {
 
 function openSignup() {
   showModal(`<div class="eyebrow">BIENVENUE SUR PLACE LOCALE</div>
+
     <h2 id="modalTitle">Créer un compte</h2>
+
     <form class="modal-form" id="signupForm">
-      <label>Type de compte<select name="type" id="accountType">
-        <option>Particulier</option><option>Professionnel</option>
-      </select></label>
-      <label>Nom et prénom<input name="name" required autocomplete="name"></label>
-      <label>Adresse e-mail<input name="email" type="email" required autocomplete="email"></label>
-      <label>Téléphone<input name="phone" type="tel" required autocomplete="tel"></label>
+
+      <label>
+        Type de compte
+        <select name="type" id="accountType">
+          <option>Particulier</option>
+          <option>Professionnel</option>
+        </select>
+      </label>
+
+      <label>
+        Nom et prénom
+        <input name="name" required autocomplete="name">
+      </label>
+
+      <label>
+        Adresse e-mail
+        <input name="email" type="email" required autocomplete="email">
+      </label>
+
+      <label>
+        Téléphone
+        <input name="phone" type="tel" required autocomplete="tel">
+      </label>
+
       <div class="city-autocomplete">
         <label for="signupCity">Ville</label>
-        <input id="signupCity" name="city" required autocomplete="off" placeholder="Commencez à saisir votre commune">
-        <div id="citySuggestions" class="city-suggestions hidden" role="listbox"></div>
+        <input id="signupCity" name="city" required
+          autocomplete="off"
+          placeholder="Commencez à saisir votre commune">
+
+        <div id="citySuggestions"
+          class="city-suggestions hidden"
+          role="listbox"></div>
       </div>
+
       <div class="form-grid">
-        <label>Code postal<input id="signupPostalCode" name="postal_code" required readonly></label>
-        <label>Département<input id="signupDepartment" name="department" required readonly></label>
+        <label>
+          Code postal
+          <input id="signupPostalCode" name="postal_code" required readonly>
+        </label>
+
+        <label>
+          Département
+          <input id="signupDepartment" name="department" required readonly>
+        </label>
       </div>
-      <label id="siretLabel" class="hidden">Numéro SIRET
-        <input name="siret" inputmode="numeric" pattern="[0-9]{14}" maxlength="14" placeholder="14 chiffres">
+
+      <label id="siretLabel" class="hidden">
+        Numéro SIRET
+        <input name="siret"
+          inputmode="numeric"
+          pattern="[0-9]{14}"
+          maxlength="14"
+          placeholder="14 chiffres">
       </label>
-      <label>Mot de passe<input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
-      <button class="btn btn-primary" type="submit">Créer mon compte →</button>
-      <p class="form-note">Après inscription, confirmez votre e-mail. Votre compte sera ensuite soumis à validation par l'administrateur.</p>
+
+      <label>
+        Mot de passe
+        <input name="password" type="password"
+          required minlength="8"
+          autocomplete="new-password">
+      </label>
+
+      <button class="btn btn-primary" type="submit">
+        Créer mon compte →
+      </button>
+
+      <p class="form-note">
+        Après inscription, confirmez votre e-mail.
+        Votre compte sera ensuite soumis à validation par l'administrateur.
+      </p>
     </form>`);
 
   setupCityAutocomplete($('#modalContent'));
@@ -941,16 +1252,19 @@ function openSignup() {
     $('#siretLabel')?.classList.toggle('hidden', !pro);
 
     const siret = $('[name="siret"]');
-    if (siret) siret.required = pro;
+
+    if (siret) {
+      siret.required = pro;
+    }
   });
 
   $('#signupForm')?.addEventListener('submit', async event => {
     event.preventDefault();
 
-    const data = Object.fromEntries(new FormData(event.currentTarget));
+    const data = Object.fromEntries(
+      new FormData(event.currentTarget)
+    );
 
-    // Les inscriptions professionnelles utilisent la page dédiée
-    // qui gère le paiement Stripe de 6,99 €.
     if (data.type === 'Professionnel') {
       location.href = 'inscription.html';
       return;
@@ -970,7 +1284,9 @@ function openSignup() {
       email: data.email,
       password: data.password,
       options: {
-        emailRedirectTo: 'https://www.place-local.fr/connexion.html',
+        emailRedirectTo:
+          'https://www.place-local.fr/connexion.html',
+
         data: {
           name: data.name,
           type: 'Particulier',
@@ -993,10 +1309,22 @@ function openSignup() {
     closeModal();
 
     showModal(`<div class="eyebrow">INSCRIPTION ENREGISTRÉE</div>
+
       <h2 id="modalTitle">Vérifiez votre boîte e-mail</h2>
-      <p>Un e-mail de confirmation vient de vous être envoyé. Cliquez sur le lien reçu pour confirmer votre adresse.</p>
-      <p>Votre compte devra ensuite être validé par l'administrateur avant de pouvoir utiliser les fonctions réservées aux membres.</p>
-      <button class="btn btn-primary" id="signupDone">J'ai compris</button>`);
+
+      <p>
+        Un e-mail de confirmation vient de vous être envoyé.
+        Cliquez sur le lien reçu pour confirmer votre adresse.
+      </p>
+
+      <p>
+        Votre compte devra ensuite être validé par l'administrateur
+        avant de pouvoir utiliser les fonctions réservées aux membres.
+      </p>
+
+      <button class="btn btn-primary" id="signupDone">
+        J'ai compris
+      </button>`);
 
     $('#signupDone')?.addEventListener('click', closeModal);
   });
@@ -1005,6 +1333,8 @@ function openSignup() {
 /* PAGE FAVORIS */
 
 function showFavorites() {
+  const grid = $('#listingGrid');
+
   if (!grid) return;
 
   const filtered = listings.filter(item =>
@@ -1013,16 +1343,26 @@ function showFavorites() {
 
   grid.innerHTML = filtered.map(item => `
     <article class="listing-card" data-id="${escapeHTML(item.id)}">
+
       <div class="listing-photo">
         ${item.images?.[0]
           ? `<img src="${escapeHTML(item.images[0])}" alt="${escapeHTML(item.title)}">`
           : applianceIcon()}
-        <button class="favorite-btn active" data-fav="${escapeHTML(item.id)}">♥</button>
+
+        <button class="favorite-btn active"
+          data-fav="${escapeHTML(item.id)}">♥</button>
       </div>
+
       <div class="listing-info">
         <h3>${escapeHTML(item.title)}</h3>
-        <div class="listing-price">${item.price.toLocaleString('fr-FR')} €</div>
-        <div class="listing-details"><span>${escapeHTML(item.city)}</span></div>
+
+        <div class="listing-price">
+          ${item.price.toLocaleString('fr-FR')} €
+        </div>
+
+        <div class="listing-details">
+          <span>${escapeHTML(item.city)}</span>
+        </div>
       </div>
     </article>
   `).join('');
@@ -1033,7 +1373,10 @@ function showFavorites() {
     count.textContent = `${filtered.length} favori(s)`;
   }
 
-  $('#emptyState')?.classList.toggle('hidden', filtered.length > 0);
+  $('#emptyState')?.classList.toggle(
+    'hidden',
+    filtered.length > 0
+  );
 
   if (!filtered.length) {
     const heading = $('#emptyState h3');
@@ -1044,32 +1387,40 @@ function showFavorites() {
     }
 
     if (paragraph) {
-      paragraph.textContent = 'Ajoutez une annonce à vos favoris pour la retrouver ici.';
+      paragraph.textContent =
+        'Ajoutez une annonce à vos favoris pour la retrouver ici.';
     }
   }
 }
 
-/* RECHERCHE ET FILTRES */
+/* RECHERCHE */
 
 $('#searchForm')?.addEventListener('submit', event => {
   event.preventDefault();
 
   const params = new URLSearchParams();
+
   const q = $('#searchInput')?.value.trim();
   const lieu = $('#locationInput')?.value.trim();
   const cat = $('#categoryFilter')?.value;
 
-  if (q) params.set('q',q);
-  if (lieu) params.set('lieu',lieu);
-  if (cat) params.set('categorie',cat);
+  if (q) params.set('q', q);
+  if (lieu) params.set('lieu', lieu);
+  if (cat) params.set('categorie', cat);
 
   if (document.body.classList.contains('page-search')) {
     render();
-    $('#annonces')?.scrollIntoView({ behavior:'smooth' });
+
+    $('#annonces')?.scrollIntoView({
+      behavior: 'smooth'
+    });
   } else {
-    location.href = `recherche.html${params.toString() ? '?' + params.toString() : ''}`;
+    location.href =
+      `recherche.html${params.toString() ? '?' + params.toString() : ''}`;
   }
 });
+
+/* FILTRES */
 
 [
   '#searchInput',
@@ -1081,11 +1432,13 @@ $('#searchForm')?.addEventListener('submit', event => {
   '#priceMin',
   '#priceMax',
   '#sellerTypeFilter'
-].forEach(selector => $(selector)?.addEventListener('input',render));
+].forEach(selector => {
+  $(selector)?.addEventListener('input', render);
+});
 
-$('#filterToggle')?.addEventListener('click', () =>
-  $('#filters')?.classList.toggle('visible')
-);
+$('#filterToggle')?.addEventListener('click', () => {
+  $('#filters')?.classList.toggle('visible');
+});
 
 $('#clearFilters')?.addEventListener('click', () => {
   [
@@ -1098,17 +1451,21 @@ $('#clearFilters')?.addEventListener('click', () => {
     '#priceMax',
     '#sellerTypeFilter'
   ].forEach(selector => {
-    if ($(selector)) $(selector).value = '';
+    if ($(selector)) {
+      $(selector).value = '';
+    }
   });
 
   render();
 });
 
-$('#resetSearch')?.addEventListener('click', () =>
-  $('#clearFilters')?.click()
-);
+$('#resetSearch')?.addEventListener('click', () => {
+  $('#clearFilters')?.click();
+});
 
-grid?.addEventListener('click', event => {
+/* CLICS SUR LES ANNONCES */
+
+$('#listingGrid')?.addEventListener('click', event => {
   const favorite = event.target.closest('[data-fav]');
 
   if (favorite) {
@@ -1124,16 +1481,14 @@ grid?.addEventListener('click', event => {
   }
 });
 
-/* BOUTONS DU SITE */
+/* =========================================================
+   BOUTONS DU SITE
+   ========================================================= */
 
-$$('[data-open="publish"]').forEach(button =>
-  button.addEventListener('click', event => {
-    event.preventDefault();
-    openPublish();
-  })
-);
+// IMPORTANT : le bouton de connexion du index.html
+// doit porter data-open="login".
 
-$$('[data-open="login"]').forEach(button =>
+$$('[data-open="login"]').forEach(button => {
   button.addEventListener('click', event => {
     event.preventDefault();
 
@@ -1142,48 +1497,69 @@ $$('[data-open="login"]').forEach(button =>
     } else {
       location.href = 'connexion.html';
     }
-  })
-);
+  });
+});
 
-$$('[data-open="pro"]').forEach(button =>
+// Déposer une annonce.
+$$('[data-open="publish"]').forEach(button => {
+  button.addEventListener('click', event => {
+    event.preventDefault();
+    openPublish();
+  });
+});
+
+// Espace professionnel.
+$$('[data-open="pro"]').forEach(button => {
   button.addEventListener('click', event => {
     event.preventDefault();
     location.href = 'inscription.html';
-  })
-);
-
-$$('[data-logout]').forEach(button =>
-  button.addEventListener('click', signOut)
-);
-
-$('#modalClose')?.addEventListener('click',closeModal);
-
-$('#modalBackdrop')?.addEventListener('click',event => {
-  if (event.target.id === 'modalBackdrop') closeModal();
+  });
 });
 
-document.addEventListener('keydown',event => {
-  if (event.key === 'Escape') closeModal();
+// Déconnexion.
+$$('[data-logout]').forEach(button => {
+  button.addEventListener('click', signOut);
 });
 
-$('#mobileMenu')?.addEventListener('click',() =>
-  document.body.classList.toggle('mobile-nav-open')
-);
+/* FERMETURE DES MODALES */
 
-$$('.main-nav a').forEach(link =>
-  link.addEventListener('click',() =>
-    document.body.classList.remove('mobile-nav-open')
-  )
-);
+$('#modalClose')?.addEventListener('click', closeModal);
 
-$$('.category-card').forEach(button =>
-  button.addEventListener('click',() =>
-    location.href = 'recherche.html?categorie=' +
-      encodeURIComponent(button.dataset.category)
-  )
-);
+$('#modalBackdrop')?.addEventListener('click', event => {
+  if (event.target.id === 'modalBackdrop') {
+    closeModal();
+  }
+});
 
-/* OUVERTURE DES PAGES */
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    closeModal();
+  }
+});
+
+/* MENU MOBILE */
+
+$('#mobileMenu')?.addEventListener('click', () => {
+  document.body.classList.toggle('mobile-nav-open');
+});
+
+$$('.main-nav a').forEach(link => {
+  link.addEventListener('click', () => {
+    document.body.classList.remove('mobile-nav-open');
+  });
+});
+
+/* CATÉGORIES */
+
+$$('.category-card').forEach(button => {
+  button.addEventListener('click', () => {
+    location.href =
+      'recherche.html?categorie=' +
+      encodeURIComponent(button.dataset.category);
+  });
+});
+
+/* PAGES */
 
 if (document.body.classList.contains('page-login')) {
   // La page connexion utilise son formulaire habituel.
@@ -1192,6 +1568,8 @@ if (document.body.classList.contains('page-login')) {
 if (document.body.classList.contains('page-signup')) {
   openSignup();
 }
+
+/* PARAMÈTRES DE RECHERCHE */
 
 const params = new URLSearchParams(location.search);
 
@@ -1208,8 +1586,10 @@ if (params.get('categorie') && $('#categoryFilter')) {
   $('#filters')?.classList.add('visible');
 }
 
-$('#continueSite')?.addEventListener('click',() => {
-  localStorage.setItem('plWelcomeSeen','yes');
+/* ÉCRAN DE BIENVENUE */
+
+$('#continueSite')?.addEventListener('click', () => {
+  localStorage.setItem('plWelcomeSeen', 'yes');
   $('#welcomeBackdrop')?.classList.add('hidden');
 });
 
@@ -1217,12 +1597,15 @@ if (localStorage.getItem('plWelcomeSeen') === 'yes') {
   $('#welcomeBackdrop')?.classList.add('hidden');
 }
 
-/* DÉMARRAGE */
+/* =========================================================
+   DÉMARRAGE DU SITE
+   ========================================================= */
 
 (async function startPlaceLocale() {
-  // Affiche immédiatement l'état provisoire du menu.
+  // Affiche immédiatement le bouton de connexion.
   updateAccountInterface();
 
+  // Récupère ensuite la session Supabase.
   await initialiseSupabase();
 
   if (document.body.classList.contains('page-favorites')) {
