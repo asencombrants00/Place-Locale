@@ -1,7 +1,7 @@
 /* Messagerie Place Locale — nécessite un client Supabase initialisé dans window.supabaseClient. */
 (() => {
   const $ = (s) => document.querySelector(s);
-  const client = window.supabaseClient || null;
+  let client = null;
   const params = new URLSearchParams(location.search);
   let user = null, activeConversation = null, activeOtherUser = null, conversations = [];
   const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -40,6 +40,8 @@
     if(params.get('intent')==='offer') $('#offerAmount').focus(); else $('#messageInput').focus();
   }
   async function boot() {
+    try { if(window.placeLocaleReady) await window.placeLocaleReady; } catch (_) {}
+    client = window.placeLocaleClient || window.supabaseClient || null;
     if(!client){ note('Messagerie prête côté interface, mais non connectée : il faut initialiser Supabase et appliquer backend/supabase-messaging.sql. Aucun message ni blocage ne peut encore être sauvegardé.',true); return; }
     const {data:{user:authUser},error}=await client.auth.getUser();
     if(error||!authUser){ note('Connectez-vous pour accéder à votre messagerie.'); setComposer(false); return; }

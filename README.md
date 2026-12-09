@@ -57,3 +57,17 @@ La migration protège les messages par participant et empêche l'envoi après bl
 - Recherche par mot-clé et ville/code postal, filtres catégorie/état/département/budget/type de vendeur et tri par date/prix.
 - Les recherches sont partageables via les paramètres d'URL (`q`, `lieu`, `categorie`).
 - Les résultats restent limités aux annonces réellement présentes dans la source de données ; aucune annonce fictive n'est ajoutée.
+
+
+## Pages et ajustements ajoutés (9 décembre 2026)
+
+- `deposer-une-annonce.html` : formulaire dédié, responsive, avec titre, catégorie, marque, prix, état, description, ville, code postal, téléphone et photos. La publication utilise les tables et le stockage déjà prévus dans le code (`listings`, `listing_photos`, `listing-photos`) et reste soumise à la validation du compte.
+- `fonctionnement.html` : parcours utilisateur, CGU et mentions légales.
+- `confidentialite.html` : informations de confidentialité et droits RGPD.
+- `mon-compte.html` : présentation harmonisée avec l’orange Place Locale et la navigation commune.
+- `connexion.html` : formulaire de connexion relié au client Supabase initialisé par `app.js`.
+- `messagerie.html` / `messagerie.js` : chargement du client Supabase commun et interface mobile améliorée.
+
+**À terminer avant mise en production :** la migration SQL `backend/supabase-messaging.sql` n’était pas incluse dans les fichiers fournis. Les tables et fonctions RPC `pl_conversations`, `pl_messages`, `pl_start_conversation`, `pl_send_message`, `pl_send_offer` et `pl_block_user` doivent donc être présentes et correctement sécurisées dans le projet Supabase pour activer les échanges. Aucun schéma de base ni donnée existante n’a été modifié par ces fichiers.
+
+Les CGU et la politique de confidentialité constituent un projet rédigé, mais les informations absentes des éléments transmis restent explicitement à compléter : forme juridique, ville/code postal, e-mail professionnel, coordonnées complètes de l’hébergeur, durées de conservation exactes et médiateur de la consommation si applicable. Une vérification juridique est nécessaire avant publication définitive.

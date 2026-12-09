@@ -333,20 +333,28 @@
         font-size: 25px;
       }
     }
+  
+    :root{--green:#FE5E04;--green-dark:#E94F00;--background:#f8f6f2;--text:#191919;--muted:#77736e;--border:#e9e5df;--orange:#fff3eb}
+    body{font-family:'DM Sans',Arial,sans-serif;background:#fff;color:#191919}
+    .account-header .brand{min-width:125px}.brand-wordmark{font-family:Manrope,sans-serif;font-size:25px;letter-spacing:-1.7px;color:#191919}.brand-wordmark b{font-weight:800}.brand-wordmark strong{color:#FE5E04;font-weight:800}.brand-wordmark i{font-style:normal;color:#FE5E04}
+    .topbar{background:#fff;border-bottom:1px solid var(--border)}.top-links{gap:12px}.top-links a:hover{color:#FE5E04}
+    .container{max-width:1200px;padding:0 22px;margin:42px auto 70px}.welcome h1{font-family:Manrope,sans-serif;font-size:clamp(28px,4vw,42px);letter-spacing:-1.5px}.welcome p{font-size:14px}
+    .layout{grid-template-columns:235px minmax(0,1fr);gap:18px}.sidebar,.panel,.stat{border-radius:12px;border-color:#eee9e3;box-shadow:0 8px 26px rgba(30,24,18,.035)}.sidebar{position:sticky;top:95px}.sidebar a:hover,.sidebar button:hover,.sidebar a.active{background:#fff2e9;color:#E94F00}
+    .stats{gap:12px}.stat{padding:20px}.stat-number{color:#FE5E04;font-family:Manrope,sans-serif}.panel{padding:24px}.panel h2{font-family:Manrope,sans-serif;font-size:21px}.notice{border-radius:9px}.notice.warning{background:#fff4e9;color:#80501f}.notice.success{background:#eff7ef;color:#23633e}.button{background:#FE5E04;color:white;border:0;border-radius:7px;padding:12px 16px}.button:hover{background:#E94F00}
+    footer{background:#191919;color:#aaa49d}footer:after{content:'Conditions générales d’utilisation · Mentions légales · Confidentialité';display:block;margin-top:12px;color:#fff;font-size:11px}
+    @media(max-width:760px){.container{padding:0 15px;margin:28px auto 50px}.layout{grid-template-columns:1fr}.sidebar{position:static;display:flex;overflow-x:auto;gap:5px;padding:8px}.sidebar a,.sidebar button{white-space:nowrap;width:auto;padding:11px 13px;font-size:12px}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}.panel{padding:18px}.profile-grid{grid-template-columns:1fr 1fr}.account-header{height:70px}.account-header .header-actions{gap:5px}.account-header .header-actions #logoutButton{display:inline-flex}}
+    @media(max-width:420px){.profile-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.stats .stat:last-child{grid-column:auto}}
+
   </style>
 </head>
 
 <body>
 
-  <header class="topbar">
-    <a class="brand" href="index.html">Place Locale</a>
-
-    <nav class="top-links">
-      <a href="index.html">Accueil</a>
-      <a href="recherche.html">Voir les annonces</a>
-      <a href="deposer-une-annonce.html">Déposer une annonce</a>
-      <button class="logout" id="logoutButton">Déconnexion</button>
-    </nav>
+  <div class="topline"><span>Les bonnes affaires, près de chez vous.</span><span>Place Locale <b>♥</b></span></div>
+  <header class="header account-header">
+    <a class="brand" href="index.html" aria-label="Place Locale, accueil"><span class="brand-wordmark"><b>place</b><strong>local</strong><i>•</i></span></a>
+    <nav class="main-nav"><a href="recherche.html">Recherche</a><a href="annonces.html">Les annonces</a><a href="messagerie.html">Ma messagerie</a><a href="categories.html">Catégories</a><a href="fonctionnement.html">Comment ça marche ?</a></nav>
+    <div class="header-actions"><a class="btn btn-outline" href="favoris.html">♡ Favoris</a><a class="btn btn-primary" href="deposer-une-annonce.html">＋ Déposer une annonce</a><button class="mobile-menu" id="mobileMenu" aria-label="Ouvrir le menu">☰</button></div>
   </header>
 
   <main class="container" id="mainContent">
@@ -370,10 +378,11 @@
           <a class="active" href="#profil">Mon profil</a>
           <a href="#annonces">Mes annonces</a>
           <a href="favoris.html">Mes favoris</a>
-          <a href="#messagerie">Messagerie</a>
+          <a href="messagerie.html">Messagerie</a>
           <a href="#paiements">Mes paiements</a>
           <a href="#parametres">Paramètres</a>
           <a href="deposer-une-annonce.html">Déposer une annonce</a>
+          <button type="button" id="logoutButton">Déconnexion</button>
         </aside>
 
         <div class="content">
@@ -484,8 +493,10 @@
 
   <footer>
     © <span id="year"></span> Place Locale — Votre plateforme de proximité.
+    <div style="margin-top:12px"><a href="fonctionnement.html" style="color:#fff">CGU & informations légales</a> · <a href="confidentialite.html" style="color:#fff">Confidentialité</a></div>
   </footer>
 
+  <script src="app.js"></script>
   <script type="module">
     import { createClient } from
       "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";

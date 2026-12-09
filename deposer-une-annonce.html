@@ -2,55 +2,78 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#FE5E04"><meta name="description" content="Place Locale : achetez et vendez de l'électroménager d'occasion près de chez vous en Auvergne-Rhône-Alpes.">
-  <title>Place Locale — L'électroménager près de chez vous</title>
-  <link rel="icon" href="assets/logo-place-locale.png"><link rel="stylesheet" href="styles.css">
+  <meta name="theme-color" content="#FE5E04"><meta name="description" content="Déposez votre annonce sur Place Locale.">
+  <title>Déposer une annonce — Place Locale</title><link rel="stylesheet" href="styles.css">
+  <style>
+    .publish-page{max-width:900px;margin:0 auto;padding:52px 20px 80px}.publish-intro{max-width:650px;margin-bottom:28px}.publish-intro h1{font:800 clamp(36px,6vw,54px)/1.05 Manrope,sans-serif;letter-spacing:-.06em;margin:13px 0}.publish-intro h1 em{font-style:normal;color:var(--orange)}.publish-intro p{color:#777;line-height:1.7;font-size:14px}.publish-card{border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,34px);box-shadow:0 12px 35px #2920180b}.publish-form{display:grid;gap:17px}.publish-form label{display:grid;gap:7px;font-size:13px;font-weight:700;color:#514e4a}.publish-form input,.publish-form select,.publish-form textarea{width:100%;min-width:0;padding:13px 14px;border:1px solid #e4dfd8;border-radius:8px;background:white;font:inherit;font-size:14px;color:var(--ink)}.publish-form textarea{min-height:145px;resize:vertical;line-height:1.6}.publish-form input:focus,.publish-form select:focus,.publish-form textarea:focus{outline:2px solid #fe5e0433;border-color:var(--orange)}.publish-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.publish-help{font-size:12px;color:#8b857e;line-height:1.6}.publish-check{display:flex!important;grid-template-columns:18px 1fr;align-items:start;gap:10px!important;font-weight:500!important;line-height:1.5}.publish-check input{width:17px;height:17px;margin-top:2px;accent-color:var(--orange)}.publish-submit{min-height:50px;width:100%;font-size:14px}.publish-message{padding:13px;border-radius:8px;background:#fff4eb;color:#75421e;font-size:13px;line-height:1.6}.publish-message:empty{display:none}.publish-footer-note{font-size:12px;color:#8a837b;line-height:1.6;margin-top:18px}
+    .brand-wordmark{font:800 25px Manrope,sans-serif;letter-spacing:-1.7px;color:#191919}.brand-wordmark strong,.brand-wordmark i{color:var(--orange)}.brand-wordmark i{font-style:normal}
+    @media(max-width:620px){.publish-page{padding:35px 15px 55px}.publish-grid{grid-template-columns:1fr}.publish-card{padding:18px 15px}.publish-submit{position:sticky;bottom:10px;box-shadow:0 5px 18px #fe5e0440}}
+  </style>
 </head>
-<body class="page-publish">
-  <div class="topline"><span>La seconde vie de vos appareils commence ici.</span><span>100 % Auvergne-Rhône-Alpes <b>↗</b></span></div>
-  <header class="header">
-    <a class="brand" href="index.html" aria-label="Place Locale, accueil"><img src="assets/logo-place-locale.png" alt="Place Locale"><span class="brand-tag">L'occasion, tout simplement.</span></a>
-    <nav class="main-nav"><a class="nav-search" href="recherche.html"><span aria-hidden="true">⌕</span> Recherche</a><a href="annonces.html">Les annonces</a><a href="messagerie.html">Ma messagerie</a><a href="categories.html">Catégories</a><a href="fonctionnement.html">Comment ça marche ?</a><a href="professionnels.html">Professionnels</a></nav>
-    <div class="header-actions"><a class="header-search-shortcut" href="recherche.html" aria-label="Recherche"><span aria-hidden="true">⌕</span><b>Recherche</b></a><a class="icon-btn" id="favoritesShortcut" href="favoris.html" aria-label="Mes favoris">♡ <span class="fav-count" id="favCount">0</span></a><a class="btn btn-outline" href="connexion.html">Se connecter</a><a class="btn btn-outline signup-header" href="inscription.html">Créer un compte</a><a class="btn btn-primary" href="deposer-une-annonce.html">＋ Déposer une annonce</a><button class="mobile-menu" id="mobileMenu" aria-label="Ouvrir le menu">☰</button></div>
+<body>
+  <div class="topline"><span>Les bonnes affaires, près de chez vous.</span><span>Place Locale <b>♥</b></span></div>
+  <header class="header"><a class="brand" href="index.html" aria-label="Place Locale, accueil"><span class="brand-wordmark">place<strong>local</strong><i>•</i></span></a>
+    <nav class="main-nav"><a href="recherche.html">Recherche</a><a href="annonces.html">Les annonces</a><a href="messagerie.html">Ma messagerie</a><a href="categories.html">Catégories</a><a href="fonctionnement.html">Comment ça marche ?</a><a href="professionnels.html">Professionnels</a></nav>
+    <div class="header-actions"><a class="btn btn-outline" href="mon-compte.html">Mon compte</a><button class="mobile-menu" id="mobileMenu" aria-label="Ouvrir le menu">☰</button></div>
   </header>
-  <main>
-    <div class="page-heading"><div class="eyebrow">PLACE LOCALE · AUVERGNE-RHÔNE-ALPES</div><h1>Déposer une annonce</h1><p>Présentez votre appareil aux acheteurs de votre région.</p></div>
-    <section class="hero" id="accueil">
-      <div class="hero-copy"><div class="eyebrow"><span class="pulse"></span> LE BON APPAREIL EST PEUT-ÊTRE TOUT PRÈS</div><h1>La bonne affaire.<br><em>Juste à côté.</em></h1><p class="hero-intro">Achetez, vendez et donnez une seconde vie à vos appareils électroménagers. Simplement, près de chez vous.</p>
-        <form class="search-panel" id="searchForm"><div class="search-field"><label for="searchInput">QU'EST-CE QUE VOUS CHERCHEZ ?</label><div><span>⌕</span><input id="searchInput" placeholder="Ex. : lave-linge Bosch" autocomplete="off"></div></div><div class="search-divider"></div><div class="search-field location-field"><label for="locationInput">OÙ ÇA ?</label><div><span>⌖</span><input id="locationInput" placeholder="Ville ou code postal"></div></div><button class="btn btn-primary search-submit">Rechercher <span>→</span></button></form>
-        <div class="hero-meta"><span>✓ Annonces locales</span><span>✓ Particuliers & pros</span><span>✓ Électroménager uniquement</span></div>
-      </div>
-      <div class="hero-art campaign-art"><img src="assets/seconde-vie-appareils.png" alt="La seconde vie, c’est ici ! On leur offre une deuxième vie. Si on faisait du bien à la planète ?"></div>
+  <main class="publish-page">
+    <div class="publish-intro"><div class="eyebrow">VENDEZ PRÈS DE CHEZ VOUS</div><h1>Déposer une <em>annonce.</em></h1><p>Quelques informations claires, un prix juste et votre appareil peut trouver une seconde vie.</p></div>
+    <section class="publish-card">
+      <form class="publish-form" id="publishPageForm">
+        <label>Titre de l’annonce<input name="title" maxlength="70" placeholder="Ex. : Lave-linge Bosch en très bon état" required></label>
+        <div class="publish-grid">
+          <label>Catégorie<select name="category" required><option value="">Choisir une catégorie</option><option>Lavage</option><option>Froid</option><option>Lave-vaisselle</option><option>Cuisson</option><option>Petit électroménager</option><option>Pièces détachées</option></select></label>
+          <label>Marque<input name="brand" placeholder="Ex. : Bosch" required></label>
+        </div>
+        <div class="publish-grid">
+          <label>Prix (€)<input name="price" type="number" min="0" step="0.01" placeholder="120" required></label>
+          <label>État<select name="state" required><option>Fonctionnel</option><option>Fonctionnel avec défaut</option><option>À réparer</option><option>Pour pièces détachées</option><option>Reconditionné</option></select></label>
+        </div>
+        <label>Description<textarea name="description" maxlength="5000" placeholder="Décrivez l’appareil, son état, ses caractéristiques et les éventuels défauts…" required></textarea></label>
+        <div class="publish-grid">
+          <label>Ville<input name="city" placeholder="Votre ville" required></label>
+          <label>Code postal<input name="postalCode" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="00000" required></label>
+        </div>
+        <div class="publish-grid">
+          <label>Téléphone de contact<input name="phone" type="tel" autocomplete="tel" placeholder="Facultatif"></label>
+          <label>Photos <span class="publish-help">JPG, PNG ou WEBP · 4 maximum</span><input id="publishPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+        </div>
+        <label class="publish-check"><input name="hidePhone" type="checkbox" checked> Masquer mon numéro de téléphone sur l’annonce.</label>
+        <div id="publishPageMessage" class="publish-message" role="status" aria-live="polite"></div>
+        <button class="btn btn-primary publish-submit" type="submit">Publier mon annonce →</button>
+      </form>
+      <p class="publish-footer-note">La publication est réservée aux comptes connectés et validés. Vos informations sont utilisées pour créer votre annonce sur Place Locale.</p>
     </section>
-    <section class="trust-strip"><div><b>12</b><span>départements couverts</span></div><div><b>100 %</b><span>spécialisé électroménager</span></div><div><b>Près de vous</b><span>des annonces autour de chez vous</span></div><div><b>Seconde vie</b><span>moins de gaspillage, plus d'économies</span></div></section>
-    <section class="section categories-section" id="categories"><div class="section-heading"><div><div class="eyebrow">TROUVEZ VOTRE BONHEUR</div><h2>On cherche dans<br><em>quelle catégorie ?</em></h2></div><a class="text-link" href="annonces.html">Toutes les annonces <span>→</span></a></div><div class="category-grid">
-      <button class="category-card cat-orange" data-category="Lavage"><span class="cat-icon">◉</span><b>Lavage</b><small>Lave-linge, sèche-linge…</small><span class="cat-arrow">↗</span></button>
-      <button class="category-card cat-cream" data-category="Froid"><span class="cat-icon">❄</span><b>Froid</b><small>Frigos, congélateurs…</small><span class="cat-arrow">↗</span></button>
-      <button class="category-card cat-blue" data-category="Lave-vaisselle"><span class="cat-icon">▤</span><b>Lave-vaisselle</b><small>Pose libre, encastrable…</small><span class="cat-arrow">↗</span></button>
-      <button class="category-card cat-yellow" data-category="Cuisson"><span class="cat-icon">♨</span><b>Cuisson</b><small>Fours, plaques, hottes…</small><span class="cat-arrow">↗</span></button>
-      <button class="category-card cat-green" data-category="Petit électroménager"><span class="cat-icon">✳</span><b>Petit électroménager</b><small>Café, cuisine, entretien…</small><span class="cat-arrow">↗</span></button>
-      <button class="category-card cat-lilac" data-category="Pièces détachées"><span class="cat-icon">⚙</span><b>Pièces détachées</b><small>Moteurs, pompes, cartes…</small><span class="cat-arrow">↗</span></button>
-    </div></section>
-    <section class="section listings-section" id="annonces"><div class="section-heading listings-heading"><div><div class="eyebrow">LES TROUVAILLES DU COIN</div><h2>Les dernières <em>annonces.</em></h2><p>Des appareils qui attendent une nouvelle maison.</p></div><div class="listing-controls"><select id="sortSelect" aria-label="Trier les annonces"><option value="recent">Plus récentes</option><option value="priceAsc">Prix croissant</option><option value="priceDesc">Prix décroissant</option></select><button class="filter-toggle" id="filterToggle">☷ Filtres</button></div></div>
-      <div class="filters" id="filters"><select id="categoryFilter"><option value="">Toutes les catégories</option><option>Lavage</option><option>Froid</option><option>Lave-vaisselle</option><option>Cuisson</option><option>Petit électroménager</option><option>Pièces détachées</option></select><select id="stateFilter"><option value="">Tous les états</option><option>Fonctionnel</option><option>Fonctionnel avec défaut</option><option>À réparer</option><option>Reconditionné</option></select><select id="departmentFilter"><option value="">Toute la région</option><option>Ain</option><option>Allier</option><option>Ardèche</option><option>Cantal</option><option>Drôme</option><option>Isère</option><option>Loire</option><option>Haute-Loire</option><option>Puy-de-Dôme</option><option>Rhône</option><option>Savoie</option><option>Haute-Savoie</option></select><button class="clear-filters" id="clearFilters">Effacer</button></div>
-      <div class="results-line"><span id="resultsCount">6 annonces</span><span>Exemples de présentation · annonces de démonstration</span></div><div class="listing-grid" id="listingGrid"></div><div class="empty-state hidden" id="emptyState"><span>⌕</span><h3>Pas de résultat pour cette recherche</h3><p>Essayez un autre mot-clé ou élargissez la zone.</p><button class="btn btn-outline" id="resetSearch">Réinitialiser la recherche</button></div>
-    </section>
-    <section class="pro-banner" id="pros"><div class="pro-shape">PL.</div><div><div class="eyebrow">VOUS ÊTES UN PROFESSIONNEL ?</div><h2>Votre stock mérite<br><em>d'être vu.</em></h2><p>Rejoignez une plateforme dédiée à l'électroménager d'occasion et faites connaître vos appareils aux acheteurs de la région.</p><a class="btn btn-dark" href="fonctionnement.html" data-open="pro">Découvrir l'espace pro <span>→</span></a></div><div class="pro-benefits"><div><b>01</b><span>Une vitrine locale pour votre activité</span></div><div><b>02</b><span>Un espace pour gérer vos annonces</span></div><div><b>03</b><span>Une offre de lancement à 10 € envisagée</span></div></div></section>
-    <section class="how-section section" id="fonctionnement"><div class="section-heading"><div><div class="eyebrow">C'EST TOUT SIMPLE</div><h2>Trois étapes.<br><em>Et c'est parti.</em></h2></div><p class="heading-note">Pas besoin d'être un expert du web. Place Locale va droit au but.</p></div><div class="steps"><article><span class="step-number">01</span><div class="step-icon">⌕</div><h3>Je trouve</h3><p>Je recherche l'appareil qu'il me faut près de chez moi.</p></article><article><span class="step-number">02</span><div class="step-icon">♡</div><h3>Je contacte</h3><p>J'échange directement avec le vendeur pour avoir les infos.</p></article><article><span class="step-number">03</span><div class="step-icon">♻</div><h3>Je lui offre une vie</h3><p>On se met d'accord et l'appareil repart pour un tour.</p></article></div></section>
-    <section class="cta-band"><div><span class="cta-icon">＋</span><div><h2>Un appareil à vendre ?</h2><p>Il peut faire le bonheur de quelqu'un près de chez vous.</p></div></div><a class="btn btn-dark" href="deposer-une-annonce.html">Déposer mon annonce <span>→</span></a></section>
   </main>
-  <footer class="footer"><div class="footer-main"><div><img src="assets/logo-place-locale.png" alt="Place Locale" class="footer-logo"><p>L'électroménager d'occasion,<br>près de chez vous.</p></div><div><b>Explorer</b><a href="annonces.html">Toutes les annonces</a><a href="categories.html">Catégories</a><a href="professionnels.html">Espace professionnel</a></div><div><b>Place Locale</b><a href="fonctionnement.html">Comment ça marche ?</a><a href="connexion.html">Mon compte</a><a href="deposer-une-annonce.html">Déposer une annonce</a></div><div><b>Une question ?</b><p>Une plateforme régionale en cours de lancement.</p><a href="mailto:contact@placelocale.fr">Nous contacter ↗</a></div></div><div class="footer-bottom"><span>© 2026 Place Locale · Projet en lancement</span><span>Auvergne-Rhône-Alpes <b>♥</b></span></div></footer>
-  <div class="welcome-backdrop" id="welcomeBackdrop">
-    <section class="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
-      <img class="welcome-logo" src="assets/logo-place-locale.png" alt="Logo Place Locale">
-      <div class="welcome-kicker">BIENVENUE CHEZ PLACE LOCALE</div>
-      <h2 id="welcomeTitle">La seconde vie commence ici.</h2>
-      <p>Bienvenue sur votre plateforme régionale dédiée à l’électroménager d’occasion. Trouvez, vendez et donnez une nouvelle vie aux appareils près de chez vous.</p>
-      <button class="btn btn-primary" id="continueSite">Continuer sur le site <span>→</span></button>
-      <small class="welcome-note">L’électroménager d’occasion, près de chez vous.</small>
-    </section>
-  </div>
-  <div class="modal-backdrop hidden" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="Fermer">×</button><div id="modalContent"></div></section></div>
-  <div class="toast" id="toast" role="status"></div>
+  <footer class="footer"><div class="footer-main"><div><b>Place Locale</b><p>Les bonnes affaires, près de chez vous.</p></div><div><b>Explorer</b><a href="annonces.html">Les annonces</a><a href="categories.html">Catégories</a></div><div><b>Informations</b><a href="fonctionnement.html">Comment ça marche ? / CGU</a><a href="confidentialite.html">Confidentialité</a></div><div><b>Contact</b><a href="tel:+33784730525">07 84 73 05 25</a></div></div><div class="footer-bottom">© 2026 Place Locale</div></footer>
   <script src="app.js"></script>
+  <script>
+  (()=>{
+    const form=document.getElementById('publishPageForm'), message=document.getElementById('publishPageMessage');
+    const photos=document.getElementById('publishPhotos');
+    form.addEventListener('submit',async e=>{
+      e.preventDefault(); const button=form.querySelector('button[type="submit"]'); button.disabled=true; button.textContent='Publication en cours…'; message.textContent='';
+      try{
+        if(window.placeLocaleReady) await window.placeLocaleReady;
+        const client=window.placeLocaleClient; if(!client) throw new Error('Le service est momentanément indisponible. Réessayez plus tard.');
+        const {data:{user},error:authError}=await client.auth.getUser(); if(authError||!user) throw new Error('Connectez-vous avant de déposer une annonce.');
+        const {data:profile,error:profileError}=await client.from('profiles').select('*').eq('id',user.id).maybeSingle(); if(profileError) throw profileError;
+        if(!profile||profile.approval_status!=='approved') throw new Error('Votre compte doit être validé avant de publier une annonce.');
+        if(profile.account_type==='professionnel'&&!profile.professional_paid_at) throw new Error('Le paiement professionnel doit être confirmé avant la publication.');
+        const data=Object.fromEntries(new FormData(form)); const id=crypto.randomUUID();
+        const {error}=await client.from('listings').insert({id,seller_id:user.id,title:data.title,category:data.category,brand:data.brand,price:Number(data.price),state:data.state,city:data.city,postal_code:data.postalCode,department:profile.department||'',description:data.description,phone:data.phone||'',hide_phone:data.hidePhone==='on',status:'active',is_pro:profile.account_type==='professionnel'});
+        if(error) throw error;
+        const files=[...photos.files].slice(0,4);
+        for(let i=0;i<files.length;i++){
+          const file=files[i]; if(!['image/jpeg','image/png','image/webp'].includes(file.type)) continue;
+          const path=`${user.id}/${id}/${i+1}.${file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg'}`;
+          const {error:uploadError}=await client.storage.from('listing-photos').upload(path,file,{contentType:file.type,upsert:false}); if(uploadError) throw uploadError;
+          const {error:photoError}=await client.from('listing_photos').insert({listing_id:id,storage_path:path,sort_order:i+1}); if(photoError) throw photoError;
+        }
+        message.textContent='Votre annonce a été publiée. Vous pouvez la retrouver dans votre compte.'; form.reset(); location.href='mon-compte.html';
+      }catch(err){message.textContent=err.message||'Une erreur est survenue.';}
+      finally{button.disabled=false;button.textContent='Publier mon annonce →';}
+    });
+  })();
+  </script>
 </body></html>

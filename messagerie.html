@@ -11,12 +11,12 @@
   <header class="header">
     <a class="brand" href="index.html" aria-label="Place Locale, accueil"><img src="assets/logo-place-locale.png" alt="Place Locale"><span class="brand-tag">L'occasion, tout simplement.</span></a>
     <nav class="main-nav"><a class="nav-search" href="recherche.html"><span aria-hidden="true">⌕</span> Recherche</a><a href="annonces.html">Les annonces</a><a href="messagerie.html">Ma messagerie</a><a href="categories.html">Catégories</a><a href="fonctionnement.html">Comment ça marche ?</a><a href="professionnels.html">Professionnels</a></nav>
-    <div class="header-actions"><a class="header-search-shortcut" href="recherche.html" aria-label="Recherche"><span aria-hidden="true">⌕</span><b>Recherche</b></a><a class="btn btn-outline" href="connexion.html">Mon compte</a><a class="btn btn-primary" href="deposer-une-annonce.html">＋ Déposer une annonce</a></div>
+    <div class="header-actions"><a class="header-search-shortcut" href="recherche.html" aria-label="Recherche"><span aria-hidden="true">⌕</span><b>Recherche</b></a><a class="btn btn-outline" href="connexion.html" data-account-link>Mon compte</a><a class="btn btn-primary" href="deposer-une-annonce.html">＋ Déposer une annonce</a><button class="mobile-menu" id="mobileMenu" aria-label="Ouvrir le menu">☰</button></div>
   </header>
   <main class="messages-page section">
     <div class="eyebrow">VOTRE ESPACE PERSONNEL</div><h1>Ma <em>messagerie.</em></h1>
     <p class="messages-intro">Échangez en privé, posez vos questions et faites vos offres en toute simplicité.</p>
-    <div class="messages-backend-note" id="messagesBackendNote" role="status">La messagerie sécurisée nécessite la connexion de votre projet Supabase. L’interface est prête, mais aucun message ne sera enregistré tant que le backend n’est pas relié.</div>
+    <div class="messages-backend-note" id="messagesBackendNote" role="status">Chargement de votre messagerie…</div>
     <div class="messenger-layout">
       <aside class="conversation-panel"><div class="conversation-panel-head"><b>Conversations</b><span id="conversationCount">0</span></div><div id="conversationList" class="conversation-list"><p class="conversation-empty">Vos conversations apparaîtront ici.</p></div></aside>
       <section class="chat-panel" aria-label="Conversation">
@@ -28,6 +28,7 @@
       </section>
     </div>
   </main>
-  <footer class="footer"><div class="footer-main"><div><img src="assets/logo-place-locale.png" alt="Place Locale" class="footer-logo"><p>L'électroménager d'occasion,<br>près de chez vous.</p></div><div><b>Explorer</b><a href="annonces.html">Toutes les annonces</a><a href="categories.html">Catégories</a><a href="professionnels.html">Espace professionnel</a></div><div><b>Place Locale</b><a href="fonctionnement.html">Comment ça marche ?</a><a href="connexion.html">Mon compte</a></div><div><b>Une question ?</b><a href="mailto:contact@placelocale.fr">Nous contacter ↗</a></div></div><div class="footer-bottom"><span>© 2026 Place Locale · Projet en lancement</span><span>Auvergne-Rhône-Alpes <b>♥</b></span></div></footer>
+  <footer class="footer"><div class="footer-main"><div><img src="assets/logo-place-locale.png" alt="Place Locale" class="footer-logo"><p>L'électroménager d'occasion,<br>près de chez vous.</p></div><div><b>Explorer</b><a href="annonces.html">Toutes les annonces</a><a href="categories.html">Catégories</a><a href="professionnels.html">Espace professionnel</a></div><div><b>Place Locale</b><a href="fonctionnement.html">Comment ça marche ?</a><a href="connexion.html" data-account-link>Mon compte</a></div><div><b>Une question ?</b><a href="mailto:contact@placelocale.fr">Nous contacter ↗</a></div></div><div class="footer-bottom"><span>© 2026 Place Locale · Projet en lancement</span><span>Auvergne-Rhône-Alpes <b>♥</b></span></div><div class="footer-legal-links"><a href="fonctionnement.html#cgu">CGU</a><a href="fonctionnement.html#mentions">Mentions légales</a><a href="confidentialite.html">Confidentialité</a></div></footer>
+  <script src="app.js"></script>
   <script src="messagerie.js"></script>
 </body></html>

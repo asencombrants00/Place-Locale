@@ -192,6 +192,7 @@ async function initialiseSupabase() {
       SUPABASE_URL,
       SUPABASE_KEY
     );
+    window.placeLocaleClient = db;
 
     const { data, error } = await db.auth.getSession();
 
@@ -1013,6 +1014,8 @@ function openLogin() {
   });
 }
 
+window.openPlaceLocaleLogin = openLogin;
+
 /* DÉCONNEXION */
 
 async function signOut() {
@@ -1597,11 +1600,31 @@ if (localStorage.getItem('plWelcomeSeen') === 'yes') {
   $('#welcomeBackdrop')?.classList.add('hidden');
 }
 
+
+/* Repli typographique si le fichier logo n'est pas présent dans le dépôt. */
+document.querySelectorAll('.brand img').forEach(image => {
+  const fallback = () => {
+    if (image.dataset.fallbackApplied) return;
+    image.dataset.fallbackApplied = 'yes';
+    image.style.display = 'none';
+    const mark = document.createElement('span');
+    mark.className = 'brand-wordmark';
+    mark.innerHTML = '<b>place</b><strong>local</strong><i>•</i>';
+    image.parentElement.prepend(mark);
+  };
+  image.addEventListener('error', fallback, { once: true });
+  if (image.complete && image.naturalWidth === 0) fallback();
+});
+document.querySelectorAll('.footer-logo').forEach(image => {
+  image.addEventListener('error', () => { image.style.display = 'none'; }, { once: true });
+  if (image.complete && image.naturalWidth === 0) image.style.display = 'none';
+});
+
 /* =========================================================
    DÉMARRAGE DU SITE
    ========================================================= */
 
-(async function startPlaceLocale() {
+window.placeLocaleReady = (async function startPlaceLocale() {
   // Affiche immédiatement le bouton de connexion.
   updateAccountInterface();
 
