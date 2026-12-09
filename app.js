@@ -1829,3 +1829,25 @@ document.head.appendChild(passwordToggleStyle);
 enhancePasswordFields();
 new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => { if(node.nodeType===1){ if(node.matches?.('input[type="password"]')) enhancePasswordFields(node.parentNode || document); enhancePasswordFields(node); } }))).observe(document.documentElement,{childList:true,subtree:true});
 
+
+
+/* MASQUER UNIQUEMENT L'ONGLET "LES ANNONCES" DANS LE MENU SUPERIEUR */
+(function hideTopAnnouncementsTab(){
+  const style = document.createElement('style');
+  style.id = 'hide-top-announcements-tab';
+  style.textContent = 'header nav a[href*="annonces.html"], header .main-nav a[href*="annonces.html"], header nav a[data-nav="annonces"] { display:none !important; }';
+  if (!document.getElementById(style.id)) document.head.appendChild(style);
+  const hide = () => {
+    document.querySelectorAll('header nav a, header .main-nav a').forEach(link => {
+      const label = (link.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      const href = (link.getAttribute('href') || '').toLowerCase();
+      if (label === 'les annonces' || href.endsWith('/annonces.html') || href === 'annonces.html') {
+        link.style.setProperty('display', 'none', 'important');
+        link.setAttribute('aria-hidden', 'true');
+      }
+    });
+  };
+  hide();
+  document.addEventListener('DOMContentLoaded', hide);
+  new MutationObserver(hide).observe(document.documentElement, {childList:true, subtree:true});
+})();
