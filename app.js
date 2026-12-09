@@ -1,7 +1,6 @@
 
 /* PLACE LOCALE — Connexion Supabase
    Authentification, profils, annonces partagées, photos et favoris.
-   La clé utilisée ici est la clé publishable (publique), jamais la clé secrète.
 */
 
 const SUPABASE_URL = 'https://mrxcbtighrkgbcuyyrof.supabase.co';
@@ -52,15 +51,30 @@ function normalize(value = '') {
     .toLocaleLowerCase('fr').trim();
 }
 
+function accountType() {
+  const value = currentProfile?.account_type
+    || currentProfile?.type
+    || authSession?.user?.user_metadata?.type
+    || 'Particulier';
+
+  return normalize(value).includes('professionnel')
+    ? 'Professionnel'
+    : 'Particulier';
+}
+
 function currentSession() {
   if (!authSession?.user) return null;
+
   return {
     user: {
       id: authSession.user.id,
       email: authSession.user.email,
-      name: currentProfile?.name || authSession.user.user_metadata?.name || authSession.user.email,
-      type: currentProfile?.type || authSession.user.user_metadata?.type || 'Particulier',
-      city: currentProfile?.city || '',
+      name: currentProfile?.display_name
+        || currentProfile?.name
+        || authSession.user.user_metadata?.name
+        || authSession.user.email,
+      type: accountType(),
+      city: currentProfile?.city || authSession.user.user_metadata?.city || '',
       postalCode: currentProfile?.postal_code || '',
       department: currentProfile?.department || '',
       phone: currentProfile?.phone || ''
@@ -69,12 +83,17 @@ function currentSession() {
 }
 
 function isApproved() {
-  return currentProfile?.status === 'approved'
-    || currentProfile?.approval_status === 'approved';
+  return currentProfile?.approval_status === 'approved'
+    || currentProfile?.status === 'approved';
 }
 
 function isEmailConfirmed() {
   return !!authSession?.user?.email_confirmed_at;
+}
+
+function isProfessionalPaid() {
+  return accountType() !== 'Professionnel'
+    || !!currentProfile?.professional_paid_at;
 }
 
 function requireApproved() {
@@ -83,14 +102,24 @@ function requireApproved() {
     location.href = 'connexion.html';
     return false;
   }
+
   if (!isEmailConfirmed()) {
     notify('Confirmez votre adresse e-mail avant de continuer.');
     return false;
   }
+
   if (!isApproved()) {
     notify('Votre compte attend encore la validation de Place Locale.');
+    location.href = 'mon-compte.html';
     return false;
   }
+
+  if (!isProfessionalPaid()) {
+    notify('Le paiement professionnel de 6,99 € doit être confirmé.');
+    location.href = 'mon-compte.html';
+    return false;
+  }
+
   return true;
 }
 
@@ -120,16 +149,21 @@ async function initialiseSupabase() {
 
     db.auth.onAuthStateChange(async (_event, session) => {
       authSession = session;
+
       if (session?.user) {
         await loadProfile();
+        await loadFavorites();
       } else {
         currentProfile = null;
+        favorites = [];
       }
+
       await loadListings();
       updateAccountInterface();
     });
 
     supabaseReady = true;
+
     await loadFavorites();
     await loadListings();
     updateAccountInterface();
@@ -162,15 +196,46 @@ async function loadProfile() {
   currentProfile = data;
 }
 
-function updateAccountInterface() {
-  const session = currentSession();
+/* MENU MON COMPTE */
 
-  $$('[data-open="login"]').forEach(button => {
-    if (session) {
-      button.textContent = 'Mon compte';
-      button.href = 'index.html';
+function updateAccountInterface() {
+  const connected = !!authSession?.user;
+  const loginButtons = $$('[data-open="login"]');
+
+  loginButtons.forEach(button => {
+    button.textContent = connected ? 'Mon compte' : 'Connexion';
+    if ('href' in button) {
+      button.href = connected ? 'mon-compte.html' : 'connexion.html';
     }
+    button.setAttribute('aria-label', connected ? 'Mon compte' : 'Connexion');
   });
+
+  // Si aucune entrée Connexion n'existe dans le menu,
+  // on crée automatiquement le lien Mon compte / Connexion.
+  let accountLink = $('[data-account-link]');
+
+  if (!loginButtons.length && !accountLink) {
+    const nav = $('.main-nav') || $('.top-links') || $('header nav');
+
+    if (nav) {
+      accountLink = document.createElement('a');
+      accountLink.setAttribute('data-account-link', '');
+      accountLink.className = 'account-nav-link';
+      nav.appendChild(accountLink);
+
+      accountLink.addEventListener('click', event => {
+        event.preventDefault();
+        location.href = authSession?.user
+          ? 'mon-compte.html'
+          : 'connexion.html';
+      });
+    }
+  }
+
+  if (accountLink) {
+    accountLink.textContent = connected ? 'Mon compte' : 'Connexion';
+    accountLink.href = connected ? 'mon-compte.html' : 'connexion.html';
+  }
 
   const favCount = $('#favCount');
   if (favCount) favCount.textContent = favorites.length;
@@ -236,7 +301,6 @@ async function loadListings() {
 
   if (error) {
     console.error('Chargement des annonces :', error);
-    notify('Les annonces ne peuvent pas être chargées pour le moment.');
     return;
   }
 
@@ -257,6 +321,7 @@ async function loadListings() {
         }
 
         const path = photo.storage_path || photo.path;
+
         if (path) {
           const { data: urlData } = db.storage
             .from('listing-photos')
@@ -547,7 +612,7 @@ async function openPublish() {
         phone: data.phone || '',
         hide_phone: data.hidePhone === 'on',
         status: 'active',
-        is_pro: currentProfile?.type === 'Professionnel'
+        is_pro: accountType() === 'Professionnel'
       });
 
       if (insertError) throw insertError;
@@ -614,8 +679,7 @@ function openLogin() {
     }
 
     closeModal();
-    notify('Connexion réussie.');
-    location.href = 'index.html';
+    location.href = 'mon-compte.html';
   });
 }
 
@@ -623,8 +687,12 @@ async function signOut() {
   if (!db) return;
   const { error } = await db.auth.signOut();
   if (error) return notify('Déconnexion impossible.');
+
   authSession = null;
   currentProfile = null;
+  favorites = [];
+  updateAccountInterface();
+
   notify('Vous êtes déconnecté.');
   location.href = 'index.html';
 }
@@ -725,7 +793,7 @@ function openSignup() {
       <label>Type de compte<select name="type" id="accountType">
         <option>Particulier</option><option>Professionnel</option>
       </select></label>
-      <label>Nom et prénom / Nom de l'entreprise<input name="name" required autocomplete="name"></label>
+      <label>Nom et prénom<input name="name" required autocomplete="name"></label>
       <label>Adresse e-mail<input name="email" type="email" required autocomplete="email"></label>
       <label>Téléphone<input name="phone" type="tel" required autocomplete="tel"></label>
       <div class="city-autocomplete">
@@ -758,13 +826,16 @@ function openSignup() {
     event.preventDefault();
 
     const data = Object.fromEntries(new FormData(event.currentTarget));
-    if (!data.postal_code || !data.department) {
-      notify('Sélectionnez votre commune dans les suggestions.');
+
+    // Les inscriptions professionnelles passent par la page dédiée
+    // qui gère le paiement Stripe de 6,99 €.
+    if (data.type === 'Professionnel') {
+      location.href = 'inscription.html';
       return;
     }
 
-    if (data.type === 'Professionnel' && !/^\d{14}$/.test(data.siret || '')) {
-      notify('Le numéro SIRET doit contenir exactement 14 chiffres.');
+    if (!data.postal_code || !data.department) {
+      notify('Sélectionnez votre commune dans les suggestions.');
       return;
     }
 
@@ -779,12 +850,11 @@ function openSignup() {
         emailRedirectTo: 'https://www.place-local.fr/connexion.html',
         data: {
           name: data.name,
-          type: data.type,
+          type: 'Particulier',
           phone: data.phone,
           city: data.city,
           postal_code: data.postal_code,
-          department: data.department,
-          siret: data.siret || ''
+          department: data.department
         }
       }
     });
@@ -798,6 +868,7 @@ function openSignup() {
     }
 
     closeModal();
+
     showModal(`<div class="eyebrow">INSCRIPTION ENREGISTRÉE</div>
       <h2 id="modalTitle">Vérifiez votre boîte e-mail</h2>
       <p>Un e-mail de confirmation vient de vous être envoyé. Cliquez sur le lien reçu pour confirmer votre adresse.</p>
@@ -903,10 +974,13 @@ $$('[data-open="publish"]').forEach(button =>
 $$('[data-open="login"]').forEach(button =>
   button.addEventListener('click', event => {
     event.preventDefault();
+
     if (authSession?.user) {
-      location.href = 'index.html';
-    } else {
+      location.href = 'mon-compte.html';
+    } else if (document.body.classList.contains('page-login')) {
       openLogin();
+    } else {
+      location.href = 'connexion.html';
     }
   })
 );
@@ -914,7 +988,7 @@ $$('[data-open="login"]').forEach(button =>
 $$('[data-open="pro"]').forEach(button =>
   button.addEventListener('click', event => {
     event.preventDefault();
-    openSignup();
+    location.href = 'inscription.html';
   })
 );
 
@@ -950,7 +1024,11 @@ $$('.category-card').forEach(button =>
 
 /* OUVERTURE DES PAGES */
 
-if (document.body.classList.contains('page-login')) openLogin();
+if (document.body.classList.contains('page-login')) {
+  // La page connexion utilise son formulaire habituel si elle en possède un.
+  // Le bouton data-open="login" ouvre le formulaire modal.
+}
+
 if (document.body.classList.contains('page-signup')) openSignup();
 
 const params = new URLSearchParams(location.search);
