@@ -615,7 +615,7 @@ function openLogin() {
 
     closeModal();
     notify('Connexion réussie.');
-    location.href = 'mon-compte.html';
+    location.href = 'index.html';
   });
 }
 
@@ -904,7 +904,7 @@ $$('[data-open="login"]').forEach(button =>
   button.addEventListener('click', event => {
     event.preventDefault();
     if (authSession?.user) {
-      location.href = 'mon-compte.html';
+      location.href = 'index.html';
     } else {
       openLogin();
     }
