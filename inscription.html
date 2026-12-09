@@ -107,12 +107,10 @@
 
         <div class="account-choice" id="accountChoice">
           <button type="button" class="account-option active" id="chooseIndividual">
-            <span class="option-icon" aria-hidden="true">P</span>
             <strong>Particulier</strong>
             <small>Pour acheter et vendre gratuitement.</small>
           </button>
           <button type="button" class="account-option" id="chooseProfessional">
-            <span class="option-icon" aria-hidden="true">Pro</span>
             <strong>Professionnel</strong>
             <small>Pour présenter votre activité et votre stock.</small>
           </button>
@@ -123,9 +121,15 @@
 
           <div class="signup-section-title">Mes informations</div>
 
+          <label id="nameFieldLabel">
+            Nom et prénom
+            <input name="name" id="signupName" type="text" required maxlength="120" autocomplete="name" placeholder="Votre nom et prénom">
+          </label>
+
           <label>
-            Nom et prénom / Nom de l'entreprise
-            <input name="name" type="text" required maxlength="120" autocomplete="name" placeholder="Votre nom ou votre entreprise">
+            Nom d'utilisateur
+            <input name="username" id="signupUsername" type="text" required minlength="3" maxlength="24" pattern="[A-Za-z0-9._-]{3,24}" autocomplete="username" placeholder="Ex. vicenzo38">
+            <small>Ce nom permettra aux autres membres de vous retrouver. 3 à 24 caractères, lettres, chiffres, point, tiret ou tiret bas.</small>
           </label>
 
           <label>
@@ -322,6 +326,10 @@
         professionalButton.classList.toggle('active', professional);
         professionalFields.classList.toggle('hidden', !professional);
         siretInput.required = professional;
+        const nameLabel = document.getElementById('nameFieldLabel');
+        const nameInput = document.getElementById('signupName');
+        nameLabel.firstChild.textContent = professional ? 'Nom de l’entreprise' : 'Nom et prénom';
+        nameInput.placeholder = professional ? 'Nom de votre entreprise' : 'Votre nom et prénom';
 
         submit.textContent = professional
           ? 'Créer mon compte et payer ' + PRICE_LABEL + ' après confirmation →'
@@ -524,6 +532,11 @@
           return;
         }
 
+        if (!/^[A-Za-z0-9._-]{3,24}$/.test(data.username || '')) {
+          showMessage('Choisissez un nom d’utilisateur de 3 à 24 caractères (lettres, chiffres, point, tiret ou tiret bas).');
+          return;
+        }
+
         if (data.password !== data.passwordConfirm) {
           showMessage('Les deux mots de passe ne correspondent pas.');
           return;
@@ -547,10 +560,12 @@
             email: data.email.trim(),
             password: data.password,
             options: {
-              emailRedirectTo:
-                'https://www.place-local.fr/inscription.html?paiement=professionnel',
+              emailRedirectTo: professional
+                ? 'https://www.place-local.fr/inscription.html?paiement=professionnel'
+                : 'https://www.place-local.fr/connexion.html',
               data: {
                 name: data.name.trim(),
+                username: data.username.trim().toLowerCase(),
                 type: professional ? 'professionnel' : 'particulier',
                 phone: data.phone.trim(),
                 city: data.city.trim(),
