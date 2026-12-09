@@ -168,7 +168,7 @@ function updateAccountInterface() {
   $$('[data-open="login"]').forEach(button => {
     if (session) {
       button.textContent = 'Mon compte';
-      button.href = 'mon-compte.html';
+      button.href = 'index.html';
     }
   });
 
