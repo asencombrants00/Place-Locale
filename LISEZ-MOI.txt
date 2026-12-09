@@ -1,5 +1,11 @@
-RESTAURATION DE LA MESSAGERIE
+PLACE LOCALE — NOUVELLE MISE EN PAGE DE LA MESSAGERIE
 
-Remplace uniquement ton fichier messagerie.html actuel par celui fourni dans ce dossier.
-Cette version reprend le fichier messagerie.html du ZIP Place-Locale-Messagerie-V4, sans refaire sa présentation.
-Ne remplace pas messagerie.css, messagerie.js, styles.css ni les autres fichiers.
+Remplace uniquement ces deux fichiers à la racine de ton site :
+- messagerie.html
+- messagerie.css
+
+Ne remplace PAS messagerie.js, app.js, styles.css ni les fichiers SQL.
+
+La mise en page adopte une boîte de réception en deux colonnes inspirée des messageries de marketplace : liste des conversations à gauche, discussion à droite. Sur mobile, les blocs passent l'un sous l'autre.
+
+Les fonctions existantes sont conservées : envoyer des messages, faire des offres, signaler avec le bouton drapeau et ouvrir les informations avec le bouton « i ».
