@@ -406,6 +406,14 @@ async function loadListings() {
 
   if (error) {
     console.error('Chargement des annonces :', error);
+    const count = $('#resultsCount');
+    const empty = $('#emptyState');
+    const heading = $('h3', empty || document);
+    const paragraph = $('p', empty || document);
+    if (count) count.textContent = 'Chargement impossible';
+    if (heading) heading.textContent = 'Les annonces ne sont pas disponibles';
+    if (paragraph) paragraph.textContent = 'Le serveur n’a pas pu transmettre les annonces. Réessayez dans quelques instants.';
+    empty?.classList.remove('hidden');
     return;
   }
 
@@ -476,6 +484,11 @@ async function loadListings() {
     date: item.created_at || '',
     images: photosByListing[item.id] || []
   }));
+
+  // Une seule source de données pour l’accueil (« Annonces récentes »)
+  // et la page « Les annonces » : uniquement les annonces publiques publiées
+  // (avec les annonces personnelles conservées dans l’espace du vendeur).
+  window.placeLocaleListings = listings;
 
   if (document.body.classList.contains('page-detail')) {
     renderListingDetail();
@@ -1159,11 +1172,21 @@ function setupSearchCityAutocomplete() {
     try {
       const all = await loadCommunes();
       if (id !== request) return;
-      const matches = all.filter(city => normalize(city.name).startsWith(query) || city.postalCode.startsWith(query));
+      const matches = all
+        .filter(city => normalize(city.name).includes(query) || String(city.postalCode).startsWith(query))
+        .sort((a, b) => {
+          const aStarts = normalize(a.name).startsWith(query) || String(a.postalCode).startsWith(query);
+          const bStarts = normalize(b.name).startsWith(query) || String(b.postalCode).startsWith(query);
+          return Number(bStarts) - Number(aStarts) || a.name.localeCompare(b.name, 'fr');
+        })
+        .slice(0, 25);
       list.innerHTML = '';
+      list.setAttribute('role', 'listbox');
       matches.forEach(city => {
         const button = document.createElement('button');
         button.type = 'button'; button.className = 'city-suggestion';
+        button.setAttribute('role', 'option');
+        button.setAttribute('aria-label', `${city.name}, ${city.postalCode}, ${city.department}`);
         const name = document.createElement('span'); name.textContent = city.name;
         const postal = document.createElement('b'); postal.textContent = city.postalCode;
         const dep = document.createElement('small'); dep.textContent = city.department;
@@ -1177,6 +1200,12 @@ function setupSearchCityAutocomplete() {
         list.append(button);
       });
       if (!matches.length) list.textContent = 'Aucune commune trouvée en Auvergne-Rhône-Alpes.';
+      else if (matches.length === 25) {
+        const note = document.createElement('p');
+        note.className = 'city-suggestion-note';
+        note.textContent = 'Affinez votre saisie pour retrouver une autre commune.';
+        list.append(note);
+      }
       list.classList.remove('hidden');
     } catch (error) { console.warn('Autocomplétion des communes :', error); }
   });

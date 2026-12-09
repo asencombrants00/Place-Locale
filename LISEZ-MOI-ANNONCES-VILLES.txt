@@ -1,0 +1,24 @@
+PLACE LOCALE — ANNONCES PARTAGÉES + AUTOCOMPLÉTION DES VILLES
+
+FICHIERS À REMPLACER À LA RACINE DU SITE
+- app.js
+- index.html
+- annonces.html
+
+CE QUI EST CORRIGÉ
+1. L’accueil (« Annonces récentes ») et « Les annonces » utilisent le même chargement Supabase et le même affichage des annonces publiées. La page « Les annonces » ne doit plus afficher de texte de démonstration.
+2. Le compteur affiche « Chargement des annonces… » avant la réponse du serveur, puis le vrai nombre d’annonces. En cas d’erreur Supabase, la page affiche un message au lieu de rester vide.
+3. Le champ « Où ça ? » propose des communes de toute l’Auvergne-Rhône-Alpes, avec code postal et département. La liste est alimentée par l’API officielle geo.api.gouv.fr (région 84), et recherche dans le nom de ville ou le code postal, sans tenir compte des accents.
+4. Le cache du navigateur est contourné pour app.js sur les deux pages grâce à une version d’URL mise à jour.
+
+INSTALLATION
+1. Faites une copie de sauvegarde de ces trois fichiers.
+2. Remplacez les trois fichiers à la racine du dépôt GitHub.
+3. Publiez sur GitHub Pages.
+4. Rechargez le site avec Ctrl + F5.
+
+IMPORTANT
+- Aucun changement de styles.css, de couleurs, de mise en page globale ou de base Supabase n’est nécessaire.
+- Les annonces publiques restent celles dont le statut est exactement « published ».
+- L’autocomplétion nécessite une connexion internet pour interroger geo.api.gouv.fr.
+- Je peux vérifier la syntaxe des fichiers, mais pas confirmer l’affichage réel sans accès à votre navigateur et à votre projet Supabase en ligne.
