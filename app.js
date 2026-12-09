@@ -270,49 +270,182 @@ async function loadProfile() {
    MENU DE NAVIGATION
    ========================================================= */
 
+function installPlaceLocaleNavigationStyles() {
+  if (document.getElementById('place-locale-global-nav-styles')) return;
+
+  const style = document.createElement('style');
+  style.id = 'place-locale-global-nav-styles';
+  style.textContent = `
+    .header .main-nav {
+      display:flex !important;
+      align-items:center;
+      justify-content:center;
+      flex:1 1 auto;
+      gap:6px;
+      min-width:0;
+      flex-wrap:wrap;
+      margin:0 auto;
+    }
+    .header .main-nav .pl-nav-link {
+      display:inline-flex !important;
+      align-items:center;
+      justify-content:center;
+      min-height:38px;
+      padding:9px 13px;
+      border:1px solid transparent;
+      border-radius:999px;
+      color:#45413d;
+      background:transparent;
+      font-size:13px;
+      font-weight:650;
+      line-height:1.15;
+      text-decoration:none;
+      white-space:nowrap;
+      transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;
+    }
+    .header .main-nav .pl-nav-link:hover {
+      color:#e95508;
+      background:#fff3eb;
+      border-color:#ffe0ce;
+      transform:translateY(-1px);
+    }
+    .header .main-nav .pl-nav-link[aria-current="page"] {
+      color:#e95508;
+      background:#fff3eb;
+      border-color:#ffd8c1;
+    }
+    .header .main-nav .pl-nav-link.pl-nav-outline {
+      border-color:#f1d8c9;
+      color:#b94a0b;
+      background:#fff;
+    }
+    .header .main-nav .pl-nav-link.pl-nav-primary {
+      color:#fff;
+      border-color:#f45b0a;
+      background:#f45b0a;
+      box-shadow:0 5px 13px rgba(244,91,10,.16);
+    }
+    .header .main-nav .pl-nav-link.pl-nav-primary:hover {
+      color:#fff;
+      border-color:#d94b00;
+      background:#d94b00;
+    }
+    .header .header-actions > a { display:none !important; }
+    .header .header-actions { display:flex; align-items:center; gap:8px; margin-left:auto; }
+    .header .mobile-menu { display:none; }
+    @media (max-width: 1050px) {
+      .header .main-nav { gap:3px; }
+      .header .main-nav .pl-nav-link { padding:8px 9px; font-size:12px; }
+    }
+    @media (max-width: 820px) {
+      .header { flex-wrap:wrap; }
+      .header .brand { order:1; }
+      .header .header-actions { order:2; margin-left:auto; }
+      .header .mobile-menu { display:inline-flex !important; align-items:center; justify-content:center; }
+      .header .main-nav {
+        display:none !important;
+        order:3;
+        flex:1 0 100%;
+        width:100%;
+        padding:12px 0 4px;
+        justify-content:flex-start;
+        align-items:stretch;
+        flex-direction:column;
+        gap:7px;
+      }
+      body.mobile-nav-open .header .main-nav { display:flex !important; }
+      .header .main-nav .pl-nav-link { width:100%; justify-content:flex-start; min-height:42px; padding:11px 14px; font-size:14px; }
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+function renderPlaceLocaleNavigation() {
+  const header = $('header.header') || $('header');
+  if (!header) return;
+
+  let nav = $('.main-nav', header);
+  if (!nav) {
+    nav = document.createElement('nav');
+    nav.className = 'main-nav';
+    nav.setAttribute('aria-label', 'Navigation principale');
+    const brand = $('.brand', header);
+    if (brand?.nextSibling) header.insertBefore(nav, brand.nextSibling);
+    else header.prepend(nav);
+  }
+
+  const connected = !!authSession?.user;
+  const currentFile = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  const items = [
+    { label:'Recherche', href:'recherche.html' },
+    { label:'Catégories', href:'categories.html' },
+    { label:'Comment ça marche ?', href:'fonctionnement.html' },
+    { label:'Professionnels', href:'professionnels.html' }
+  ];
+
+  if (connected) {
+    items.push(
+      { label:'Ma messagerie', href:'messagerie.html' },
+      { label:'Mon compte', href:'mon-compte.html', style:'outline' },
+      { label:'＋ Déposer une annonce', href:'deposer-une-annonce.html', style:'primary' }
+    );
+  } else {
+    items.push(
+      { label:'Se connecter', href:'connexion.html', style:'outline' },
+      { label:"S'inscrire", href:'inscription.html', style:'primary' }
+    );
+  }
+
+  nav.setAttribute('aria-label', 'Navigation principale');
+  nav.innerHTML = items.map(item => {
+    const classes = ['pl-nav-link'];
+    if (item.style === 'outline') classes.push('pl-nav-outline');
+    if (item.style === 'primary') classes.push('pl-nav-primary');
+    const active = currentFile === item.href ? ' aria-current="page"' : '';
+    return `<a class="${classes.join(' ')}" href="${item.href}"${active}>${item.label}</a>`;
+  }).join('');
+
+  // Le bouton mobile reste disponible ; les anciens raccourcis d'en-tête
+  // sont remplacés par les entrées communes du menu ci-dessus.
+  let mobileButton = $('#mobileMenu', header);
+  if (!mobileButton) {
+    mobileButton = document.createElement('button');
+    mobileButton.type = 'button';
+    mobileButton.className = 'mobile-menu';
+    mobileButton.id = 'mobileMenu';
+    mobileButton.setAttribute('aria-label', 'Ouvrir le menu');
+    mobileButton.textContent = '☰';
+    const actions = $('.header-actions', header);
+    if (actions) actions.appendChild(mobileButton);
+    else header.appendChild(mobileButton);
+    mobileButton.addEventListener('click', () => document.body.classList.toggle('mobile-nav-open'));
+  }
+
+  nav.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => document.body.classList.remove('mobile-nav-open'));
+  });
+}
+
 function updateAccountInterface() {
   const connected = !!authSession?.user;
 
-  // Le bouton de ton index.html possède data-open="login".
-  const loginButtons = $$('[data-open="login"]');
-
-  loginButtons.forEach(button => {
-    button.textContent = connected
-      ? 'Mon compte'
-      : 'Se connecter';
-
-    if (button.tagName === 'A') {
-      button.href = connected
-        ? 'mon-compte.html'
-        : 'connexion.html';
-    }
-
-    button.setAttribute(
-      'aria-label',
-      connected
-        ? 'Accéder à mon compte'
-        : 'Se connecter'
-    );
+  // Conserve le comportement des boutons de connexion présents dans le contenu.
+  $$('[data-open="login"]').forEach(button => {
+    button.textContent = connected ? 'Mon compte' : 'Se connecter';
+    if (button.tagName === 'A') button.href = connected ? 'mon-compte.html' : 'connexion.html';
+    button.setAttribute('aria-label', connected ? 'Accéder à mon compte' : 'Se connecter');
   });
 
-  // Prise en charge d'une éventuelle entrée de menu secondaire.
-  const accountLinks = $$('[data-account-link]');
-
-  accountLinks.forEach(link => {
-    link.textContent = connected
-      ? 'Mon compte'
-      : 'Se connecter';
-
-    link.href = connected
-      ? 'mon-compte.html'
-      : 'connexion.html';
+  $$('[data-account-link]').forEach(link => {
+    link.textContent = connected ? 'Mon compte' : 'Se connecter';
+    link.href = connected ? 'mon-compte.html' : 'connexion.html';
   });
+
+  installPlaceLocaleNavigationStyles();
+  renderPlaceLocaleNavigation();
 
   const favCount = $('#favCount');
-
-  if (favCount) {
-    favCount.textContent = favorites.length;
-  }
+  if (favCount) favCount.textContent = favorites.length;
 }
 
 /* FAVORIS */
