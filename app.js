@@ -1055,3 +1055,43 @@ if (localStorage.getItem('plWelcomeSeen') === 'yes') {
   await initialiseSupabase();
   if (document.body.classList.contains('page-favorites')) showFavorites();
 })();
+
+/* === BOUTON MON COMPTE - PLACE LOCALE === */
+(function () {
+  function addMonCompteButton() {
+    // Cherche le menu principal du site
+    const nav = document.querySelector(
+      '.main-nav, header nav, .navbar nav, nav'
+    );
+
+    if (!nav) return;
+
+    // Évite de créer le bouton plusieurs fois
+    if (nav.querySelector('.place-local-account-link')) return;
+
+    const link = document.createElement('a');
+    link.href = 'mon-compte.html';
+    link.textContent = 'Mon compte';
+    link.className = 'place-local-account-link';
+
+    link.style.cssText = `
+      display: inline-block;
+      background: #237a52;
+      color: white;
+      padding: 10px 17px;
+      border-radius: 9px;
+      font-weight: 700;
+      text-decoration: none;
+      margin-left: 10px;
+      cursor: pointer;
+    `;
+
+    nav.appendChild(link);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', addMonCompteButton);
+  } else {
+    addMonCompteButton();
+  }
+})();
