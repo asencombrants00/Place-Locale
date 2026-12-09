@@ -72,7 +72,7 @@
         if(!profile||profile.approval_status!=='approved') throw new Error('Votre compte doit être validé avant de publier une annonce.');
         if(profile.account_type==='professionnel'&&!profile.professional_paid_at) throw new Error('Le paiement professionnel doit être confirmé avant la publication.');
         const data=Object.fromEntries(new FormData(form)); if(!selectedCity||!data.postalCode)throw new Error('Choisissez une ville dans les suggestions.'); if(!data.phone?.trim())throw new Error('Le téléphone de contact est obligatoire.'); const id=crypto.randomUUID();
-        const {error}=await client.from('listings').insert({id,seller_id:user.id,title:data.title,category:data.category,brand:data.brand,price:Number(data.price),state:data.state,city:data.city,postal_code:data.postalCode,department:data.department||profile.department||'',description:data.description,phone:data.phone.trim(),hide_phone:data.hidePhone==='on',status:'active',is_pro:profile.account_type==='professionnel'});
+        const {error}=await client.from('listings').insert({id,seller_id:user.id,title:data.title,category:data.category,brand:data.brand,price:Number(data.price),state:data.state,city:data.city,postal_code:data.postalCode,department:data.department||profile.department||'',description:data.description,phone:data.phone.trim(),hide_phone:data.hidePhone==='on',status:'published',is_pro:profile.account_type==='professionnel'});
         if(error) throw error;
         const files=[...photos.files].slice(0,4);
         for(let i=0;i<files.length;i++){

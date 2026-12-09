@@ -400,7 +400,6 @@ async function loadListings() {
   const { data, error } = await db
     .from('listings')
     .select('*')
-    .eq('status', 'active')
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -408,7 +407,13 @@ async function loadListings() {
     return;
   }
 
-  const rows = data || [];
+  // Accepte les différentes valeurs de statut déjà présentes en base.
+  // Les annonces brouillon/refusées/suspendues ne sont jamais affichées publiquement.
+  const publicStatuses = new Set(['published']);
+  const rows = (data || []).filter(item => {
+    const status = normalize(item.status || item.statut || '');
+    return publicStatuses.has(status) || String(item.seller_id || item.user_id || '') === String(authSession?.user?.id || '');
+  });
   const ids = rows.map(item => item.id);
   const photosByListing = {};
 
@@ -935,7 +940,7 @@ async function openPublish() {
           description: data.description,
           phone: data.phone || '',
           hide_phone: data.hidePhone === 'on',
-          status: 'active',
+          status: 'published',
           is_pro: accountType() === 'Professionnel'
         });
 

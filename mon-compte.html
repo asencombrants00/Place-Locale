@@ -828,8 +828,14 @@
         const city =
           item.city || item.ville || "";
 
-        const status =
-          item.status || item.statut || "En attente";
+        const rawStatus = String(item.status || item.statut || "published").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+        const status = ["published", "publiee"].includes(rawStatus)
+          ? "Publiée"
+          : (["pending", "en attente", "draft", "brouillon"].includes(rawStatus)
+              ? "En attente"
+              : (["rejected", "refusee"].includes(rawStatus)
+                  ? "Refusée"
+                  : (["suspended", "suspendue"].includes(rawStatus) ? "Suspendue" : "Publiée")));
 
         return `
           <article class="listing">
@@ -840,7 +846,7 @@
                 ? `<strong>${escapeHTML(price)} €</strong>`
                 : ""}
               ${city ? `<span>${escapeHTML(city)}</span>` : ""}
-              <span class="status">${escapeHTML(status)}</span>
+              <span>${escapeHTML(status)}</span>
             </div>
           </article>
         `;

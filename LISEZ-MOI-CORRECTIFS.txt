@@ -1,7 +1,7 @@
 PLACE LOCALE — CORRECTIFS DU 09/12/2026
 
 FICHIERS MODIFIÉS
-- app.js : connexion Supabase exposée pour la messagerie, affichage uniquement des annonces actives,
+- app.js : connexion Supabase exposée pour la messagerie, affichage uniquement des annonces publiées (status = published),
   bouton Voir le numéro (si le vendeur autorise l'affichage), autocomplétion des villes/code postal,
   favoris avec limite côté interface, rafraîchissement en temps réel des annonces.
 - messagerie.js : initialisation après app.js, ouverture de conversation depuis une annonce,
@@ -30,7 +30,7 @@ sur votre hébergement n'ont pas été transmis. Le fichier categories.html four
 avec l'accueil, les catégories et les dernières annonces. Les suggestions de lieu sont injectées
 par app.js lorsque le champ #locationInput existe.
 
-La validation automatique mise en place concerne les ANNONCES (status = active). Elle ne supprime
+La validation automatique mise en place concerne les ANNONCES (status = published). Elle ne supprime
 pas la validation des comptes utilisateurs, la confirmation e-mail ou le contrôle de paiement pro.
 
 Après mise en ligne, tester avec un compte utilisateur réel : publier une annonce, ouvrir une autre
