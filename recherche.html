@@ -1,57 +1,64 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#FE5E04"><meta name="description" content="Recherchez des appareils électroménagers d'occasion près de chez vous sur Place Locale.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F47B20">
+  <meta name="description" content="Recherchez des appareils électroménagers d'occasion près de chez vous en Auvergne-Rhône-Alpes.">
   <title>Recherche — Place Locale</title>
-  <link rel="icon" href="assets/logo-place-locale.png"><link rel="stylesheet" href="styles.css">
-  <style>
-    .search-city-autocomplete{position:relative}.search-city-autocomplete .city-suggestions{position:absolute;z-index:40;top:calc(100% + 7px);left:0;right:0;max-height:230px;overflow-y:auto;overflow-x:hidden;background:#fff;border:1px solid #e8e1d8;border-radius:12px;box-shadow:0 12px 30px rgba(33,23,15,.13);padding:5px}.search-city-autocomplete .city-suggestion{display:grid!important;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;width:100%;gap:2px 10px;padding:9px 11px;border:0;border-bottom:1px solid #f1ede8;border-radius:7px;background:#fff;text-align:left;cursor:pointer;color:#29241f}.search-city-autocomplete .city-suggestion:hover,.search-city-autocomplete .city-suggestion:focus-visible{background:#fff5ec}.search-city-autocomplete .city-suggestion span{font-size:13px;font-weight:700}.search-city-autocomplete .city-suggestion b{font-size:11px;color:#FE5E04}.search-city-autocomplete .city-suggestion small{grid-column:1/-1;color:#888;font-size:10px}
-    @media(max-width:680px){.search-page-main{padding-left:15px;padding-right:15px}.search-page-panel{grid-template-columns:1fr!important;gap:12px}.search-page-panel .search-divider{display:none}.search-page-panel .search-submit{width:100%}.search-layout{grid-template-columns:1fr!important}.search-sidebar{width:100%}.search-results-content{min-width:0}.listing-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))!important}}
-  </style>
+  <link rel="icon" href="assets/logo-place-locale.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="recherche.css">
 </head>
 <body class="page-search">
   <div class="topline"><span>La seconde vie de vos appareils commence ici.</span><span>100 % Auvergne-Rhône-Alpes <b>↗</b></span></div>
   <header class="header">
     <a class="brand" href="index.html" aria-label="Place Locale, accueil"><img src="assets/logo-place-locale.png" alt="Place Locale"><span class="brand-tag">L'occasion, tout simplement.</span></a>
-    <nav class="main-nav"><a class="nav-search" href="recherche.html"><span aria-hidden="true">⌕</span> Recherche</a><a href="annonces.html">Les annonces</a><a href="messagerie.html">Ma messagerie</a><a href="categories.html">Catégories</a><a href="fonctionnement.html">Comment ça marche ?</a><a href="professionnels.html">Professionnels</a></nav>
-    <div class="header-actions"><a class="header-search-shortcut" href="recherche.html" aria-label="Recherche"><span aria-hidden="true">⌕</span><b>Recherche</b></a><a class="icon-btn" id="favoritesShortcut" href="favoris.html" aria-label="Mes favoris">♡ <span class="fav-count" id="favCount">0</span></a><a class="btn btn-outline" href="connexion.html" data-open="login">Se connecter</a><a class="btn btn-outline signup-header" href="inscription.html">Créer un compte</a><a class="btn btn-primary" href="deposer-une-annonce.html">＋ Déposer une annonce</a><button class="mobile-menu" id="mobileMenu" aria-label="Ouvrir le menu">☰</button></div>
+    <nav class="main-nav"><a class="active" href="recherche.html">Recherche</a><a href="annonces.html">Les annonces</a><a href="categories.html">Catégories</a><a href="fonctionnement.html">Comment ça marche ?</a><a href="professionnels.html">Professionnels</a></nav>
+    <div class="header-actions"><a class="btn btn-outline" href="connexion.html" data-account-link>Se connecter</a><a class="btn btn-primary" href="deposer-une-annonce.html">＋ Déposer une annonce</a><button class="mobile-menu" id="mobileMenu" aria-label="Ouvrir le menu">☰</button></div>
   </header>
-  <main class="search-page-main">
-    <section class="search-page-intro">
-      <div class="eyebrow"><span class="pulse"></span> PLACE LOCALE · SECONDE MAIN & PROXIMITÉ</div>
-      <h1>Trouvez la bonne affaire.<br><em>Près de chez vous.</em></h1>
-      <p>Un appareil, une pièce ou un équipement : explorez les annonces de particuliers et de professionnels autour de vous.</p>
-      <form class="search-panel search-page-panel" id="searchForm">
-        <div class="search-field"><label for="searchInput">QUE RECHERCHEZ-VOUS ?</label><div><span aria-hidden="true">⌕</span><input id="searchInput" name="q" placeholder="Ex. : lave-linge Bosch, réfrigérateur…" autocomplete="off"></div></div>
-        <div class="search-divider"></div>
-        <div class="search-field location-field search-city-autocomplete"><label for="locationInput">OÙ ?</label><div><span aria-hidden="true">⌖</span><input id="locationInput" name="lieu" placeholder="Ville ou code postal" autocomplete="off"></div><div id="searchCitySuggestions" class="city-suggestions hidden" role="listbox"></div></div>
-        <button class="btn btn-primary search-submit" type="submit">Rechercher <span>→</span></button>
-      </form>
-    </section>
-    <section class="section search-results-section" id="annonces">
-      <div class="search-results-top"><div><div class="eyebrow">VOTRE SÉLECTION</div><h2>Les annonces <em>à découvrir.</em></h2><p class="search-result-subtitle">Affinez les résultats pour trouver exactement ce qu'il vous faut.</p></div><div class="listing-controls"><select id="sortSelect" aria-label="Trier les annonces"><option value="recent">Plus récentes</option><option value="priceAsc">Prix croissant</option><option value="priceDesc">Prix décroissant</option></select></div></div>
-      <div class="search-layout">
-        <aside class="search-sidebar" aria-label="Filtres de recherche">
-          <div class="search-sidebar-head"><b>Filtres</b><button class="clear-filters" id="clearFilters" type="button">Tout effacer</button></div>
-          <label class="search-filter-label">Catégorie<select id="categoryFilter"><option value="">Toutes les catégories</option><option>Lavage</option><option>Froid</option><option>Lave-vaisselle</option><option>Cuisson</option><option>Petit électroménager</option><option>Pièces détachées</option></select></label>
-          <label class="search-filter-label">État<select id="stateFilter"><option value="">Tous les états</option><option>Fonctionnel</option><option>Fonctionnel avec défaut</option><option>À réparer</option><option>Reconditionné</option></select></label>
-          <label class="search-filter-label">Département<select id="departmentFilter"><option value="">Toute la région</option><option>Ain</option><option>Allier</option><option>Ardèche</option><option>Cantal</option><option>Drôme</option><option>Isère</option><option>Loire</option><option>Haute-Loire</option><option>Puy-de-Dôme</option><option>Rhône</option><option>Savoie</option><option>Haute-Savoie</option></select></label>
-          <div class="search-filter-label"><span>Budget (€)</span><div class="price-range"><input id="priceMin" type="number" min="0" placeholder="Min" aria-label="Prix minimum"><span>—</span><input id="priceMax" type="number" min="0" placeholder="Max" aria-label="Prix maximum"></div></div>
-          <label class="search-filter-label">Distance autour de la ville<select id="distanceFilter"><option value="">Toutes distances</option><option value="5">5 km</option><option value="10">10 km</option><option value="15">15 km</option><option value="20">20 km</option><option value="50">+50 km</option></select></label>
-          <label class="search-filter-label">Vendeur<select id="sellerTypeFilter"><option value="">Tous les vendeurs</option><option value="particulier">Particuliers</option><option value="pro">Professionnels</option></select></label>
-          <div class="search-filter-note">Les filtres s'appliquent aux annonces publiées sur Place Locale.</div>
-        </aside>
-        <div class="search-results-content">
-          <div class="results-line"><b id="resultsCount">0 annonce</b><span>Résultats de votre recherche</span></div>
-          <div class="listing-grid" id="listingGrid"></div>
-          <div class="empty-state" id="emptyState"><span aria-hidden="true">⌕</span><h3>Aucune annonce pour le moment</h3><p>Les annonces publiées par les membres apparaîtront ici. Essayez d'élargir votre recherche.</p><a class="btn btn-outline" href="deposer-une-annonce.html">Déposer la première annonce</a></div>
-        </div>
+
+  <main class="search-page">
+    <section class="search-hero">
+      <div class="search-hero-copy">
+        <div class="search-kicker"><span></span> PLACE LOCALE · SECONDE MAIN & PROXIMITÉ</div>
+        <h1>Trouvez la bonne affaire.<br><em>Près de chez vous.</em></h1>
+        <p>Un appareil, une pièce ou un équipement : explorez les annonces de particuliers et de professionnels autour de vous.</p>
       </div>
+      <form class="search-box" id="searchForm">
+        <label class="search-control search-keyword"><span>QUE RECHERCHEZ-VOUS ?</span><input id="searchInput" type="search" placeholder="Ex. : lave-linge, réfrigérateur…" autocomplete="off"></label>
+        <label class="search-control search-location"><span>OÙ ?</span><input id="locationInput" type="text" placeholder="Ville ou code postal" autocomplete="off"></label>
+        <button class="search-submit" type="submit">Rechercher <span>→</span></button>
+      </form>
+      <div class="search-proof"><span>✓ Annonces locales</span><span>✓ Particuliers & professionnels</span><span>✓ 12 départements</span></div>
+    </section>
+
+    <section class="results-section" id="annonces">
+      <div class="results-heading">
+        <div><div class="section-kicker">VOTRE SÉLECTION</div><h2>Les annonces <em>à découvrir.</em></h2><p>Affinez les résultats pour trouver exactement ce qu'il vous faut.</p></div>
+        <div class="results-tools"><label class="sort-control"><span>Trier par</span><select id="sortSelect" aria-label="Trier les annonces"><option value="recent">Plus récentes</option><option value="priceAsc">Prix croissant</option><option value="priceDesc">Prix décroissant</option></select></label><button class="filter-toggle" id="filterToggle" type="button"><span>☷</span> Filtres</button></div>
+      </div>
+
+      <div class="filters visible" id="filters">
+        <div class="filter-heading"><div><b>Affiner ma recherche</b><small>Choisissez les critères qui vous intéressent.</small></div><button class="clear-filters" id="clearFilters" type="button">Tout effacer <span>×</span></button></div>
+        <div class="filter-grid">
+          <label class="filter-field"><span>Catégorie</span><select id="categoryFilter"><option value="">Toutes les catégories</option><option>Lavage</option><option>Froid</option><option>Lave-vaisselle</option><option>Cuisson</option><option>Petit électroménager</option><option>Pièces détachées</option></select></label>
+          <label class="filter-field"><span>État</span><select id="stateFilter"><option value="">Tous les états</option><option>Fonctionnel</option><option>Fonctionnel avec défaut</option><option>À réparer</option><option>Reconditionné</option></select></label>
+          <label class="filter-field"><span>Département</span><select id="departmentFilter"><option value="">Toute la région</option><option>Ain</option><option>Allier</option><option>Ardèche</option><option>Cantal</option><option>Drôme</option><option>Isère</option><option>Loire</option><option>Haute-Loire</option><option>Puy-de-Dôme</option><option>Rhône</option><option>Savoie</option><option>Haute-Savoie</option></select></label>
+          <div class="filter-field"><span>Budget (€)</span><div class="budget-fields"><input id="priceMin" type="number" min="0" placeholder="Min." aria-label="Budget minimum"><span>—</span><input id="priceMax" type="number" min="0" placeholder="Max." aria-label="Budget maximum"></div></div>
+          <label class="filter-field"><span>Distance autour de la ville</span><select id="distanceFilter"><option value="">Toutes distances</option><option value="5">5 km</option><option value="10">10 km</option><option value="15">15 km</option><option value="20">20 km</option><option value="50">+50 km</option></select></label>
+          <label class="filter-field"><span>Vendeur</span><select id="sellerTypeFilter"><option value="">Tous les vendeurs</option><option value="particulier">Particuliers</option><option value="pro">Professionnels</option></select></label>
+        </div>
+        <p class="filter-footnote">Les filtres s'appliquent aux annonces publiées sur Place Locale.</p>
+      </div>
+
+      <div class="results-summary"><div><strong id="resultsCount">Chargement…</strong><span>Résultats de votre recherche</span></div><span class="region-tag">Auvergne-Rhône-Alpes</span></div>
+      <div class="listing-grid" id="listingGrid"></div>
+      <div class="empty-state hidden" id="emptyState"><span class="empty-icon">⌕</span><h3>Aucune annonce trouvée</h3><p>Essayez de modifier vos mots-clés ou d'élargir vos filtres.</p><button class="search-reset" id="resetSearch" type="button">Réinitialiser la recherche</button></div>
     </section>
   </main>
-  <footer class="footer"><div class="footer-main"><div><img src="assets/logo-place-locale.png" alt="Place Locale" class="footer-logo"><p>L'électroménager d'occasion,<br>près de chez vous.</p></div><div><b>Explorer</b><a href="annonces.html">Toutes les annonces</a><a href="categories.html">Catégories</a><a href="professionnels.html">Espace professionnel</a></div><div><b>Place Locale</b><a href="fonctionnement.html">Comment ça marche ?</a><a href="connexion.html" data-account-link>Mon compte</a><a href="deposer-une-annonce.html">Déposer une annonce</a></div><div><b>Une question ?</b><p>Une plateforme régionale en cours de lancement.</p><a href="mailto:contact@placelocale.fr">Nous contacter ↗</a></div></div><div class="footer-bottom"><span>© 2026 Place Locale · Projet en lancement</span><span>Auvergne-Rhône-Alpes <b>♥</b></span></div><div class="footer-legal-links"><a href="fonctionnement.html#cgu">CGU</a><a href="fonctionnement.html#mentions">Mentions légales</a><a href="confidentialite.html">Confidentialité</a></div></footer>
-  <div class="modal-backdrop hidden" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="Fermer">×</button><div id="modalContent"></div></section></div>
-  <div class="toast" id="toast" role="status"></div>
+
+  <footer class="footer"><div class="footer-main"><div><img src="assets/logo-place-locale.png" alt="Place Locale" class="footer-logo"><p>L'électroménager d'occasion,<br>près de chez vous.</p></div><div><b>Explorer</b><a href="recherche.html">Recherche</a><a href="annonces.html">Les annonces</a><a href="categories.html">Catégories</a></div><div><b>Place Locale</b><a href="fonctionnement.html">Comment ça marche ?</a><a href="connexion.html">Mon compte</a><a href="deposer-une-annonce.html">Déposer une annonce</a></div><div><b>Une question ?</b><a href="mailto:contact@placelocale.fr">Nous contacter ↗</a></div></div><div class="footer-bottom"><span>© 2026 Place Locale · Projet en lancement</span><span>Auvergne-Rhône-Alpes <b>♥</b></span></div></footer>
   <script src="app.js"></script>
-</body></html>
+</body>
+</html>

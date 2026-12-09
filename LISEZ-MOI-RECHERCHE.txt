@@ -1,0 +1,11 @@
+CORRECTION DE LA PAGE RECHERCHE — PLACE LOCALE
+
+Dans ce ZIP :
+- recherche.html : remplacez le fichier recherche.html actuel à la racine du site.
+- recherche.css : ajoutez ce nouveau fichier à la racine du site.
+
+Ne remplacez PAS styles.css ni app.js avec ce ZIP.
+La page charge le styles.css et le app.js déjà présents sur votre site.
+Les identifiants des champs de recherche et des filtres sont conservés pour rester compatibles avec app.js.
+
+Après publication sur GitHub Pages, faites un rechargement forcé du navigateur (Ctrl + F5).
