@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F47B20">
+  <meta name="description" content="Consultez les détails de cette annonce sur Place Locale.">
+  <title>Annonce — Place Locale</title>
+  <link rel="icon" href="assets/logo-place-locale.png">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .page-detail{background:#faf9f7;min-height:100vh}
+    .detail-page-wrap{max-width:1180px;margin:0 auto;padding:34px 22px 80px}
+    .detail-back{display:inline-flex;align-items:center;gap:8px;color:#625b54;font-size:13px;font-weight:700;margin:4px 0 22px}
+    .detail-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.8fr);gap:26px;align-items:start}
+    .detail-main,.detail-seller-card{background:#fff;border:1px solid #ebe7e1;border-radius:14px;overflow:hidden}
+    .detail-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;background:#f1efeb}
+    .detail-gallery img{width:100%;height:300px;object-fit:contain;background:#f4f2ee;display:block}
+    .detail-gallery img:first-child:nth-last-child(1){grid-column:1/-1;height:480px}
+    .detail-no-photo{min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#f2f0ec;color:#8e877e}
+    .detail-no-photo svg{width:68px;height:68px}
+    .detail-description-block{padding:30px 34px 36px}
+    .detail-eyebrow{font-size:10px;font-weight:800;letter-spacing:.1em;color:#9a9187;text-transform:uppercase}
+    .detail-description-block h1{font-family:Manrope,Arial,sans-serif;font-size:clamp(28px,4vw,42px);line-height:1.12;letter-spacing:-.05em;margin:12px 0}
+    .detail-price{font-family:Manrope,Arial,sans-serif;font-size:30px;font-weight:800;letter-spacing:-.04em;color:#191919}
+    .detail-specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px 0 30px;padding:20px 0;border-top:1px solid #eeeae5;border-bottom:1px solid #eeeae5}
+    .detail-specs div{display:flex;flex-direction:column;gap:5px}.detail-specs small{font-size:11px;color:#928a80}.detail-specs strong{font-size:13px;color:#25211d}
+    .detail-description-block h2{font-size:19px;margin:0 0 12px}.detail-description{white-space:pre-wrap;line-height:1.8;font-size:14px;color:#5e5851;margin:0}
+    .detail-sidebar{position:sticky;top:20px}.detail-seller-card{padding:25px}
+    .detail-sidebar-price{font-size:29px;margin-bottom:12px}
+    .detail-location{display:flex;align-items:flex-start;gap:7px;color:#746d65;font-size:12px;line-height:1.5}.detail-location svg{width:16px;height:16px;flex:none}
+    .detail-divider{height:1px;background:#eeeae5;margin:20px 0}
+    .detail-seller-label{font-size:10px;color:#91897f;text-transform:uppercase;font-weight:800;letter-spacing:.1em;margin-bottom:7px}
+    .detail-seller-name{display:block;font-size:17px;color:#24201c}.detail-username{display:block;color:#888077;font-size:12px;margin-top:4px}.detail-seller-type{display:inline-block;margin-top:12px;padding:6px 9px;border-radius:20px;background:#fff2e8;color:#b95713;font-size:10px;font-weight:800}
+    .detail-primary,.detail-secondary{display:flex;width:100%;justify-content:center;align-items:center;min-height:46px;border-radius:7px;font-size:13px;font-weight:800;cursor:pointer;margin-top:12px}
+    .detail-primary{border:1px solid #f47b20;background:#f47b20;color:white}.detail-primary:hover{background:#df6811}.detail-secondary{border:1px solid #e8e2db;background:white;color:#39332d}.detail-phone{display:block;text-align:center;margin-top:10px;color:#b95713;font-weight:800}
+    .detail-safety{font-size:10px;line-height:1.65;color:#91897f;margin:18px 0 0}
+    .detail-not-found{max-width:650px;margin:70px auto;background:#fff;border:1px solid #eee;padding:45px;text-align:center;border-radius:14px}.detail-not-found p{color:#777;line-height:1.7}.detail-not-found h1{font-size:28px}
+    @media(max-width:800px){.detail-layout{grid-template-columns:1fr}.detail-sidebar{position:static}.detail-page-wrap{padding:24px 14px 55px}.detail-gallery img{height:220px}.detail-gallery img:first-child:nth-last-child(1){height:320px}.detail-description-block{padding:24px 20px}}
+    @media(max-width:460px){.detail-specs{gap:12px}.detail-gallery{grid-template-columns:1fr}.detail-gallery img{height:250px}.detail-gallery img:first-child:nth-last-child(1){height:280px}}
+  </style>
+</head>
+<body class="page-detail">
+  <div class="topline"><span>La seconde vie de vos appareils commence ici.</span><span>100 % Auvergne-Rhône-Alpes <b>↗</b></span></div>
+  <header class="header">
+    <a class="brand" href="index.html" aria-label="Place Locale, accueil"><img src="assets/logo-place-locale.png" alt="Place Locale"><span class="brand-tag">L'occasion, tout simplement.</span></a>
+    <nav class="main-nav"><a href="recherche.html">Recherche</a><a href="annonces.html">Les annonces</a><a href="categories.html">Catégories</a><a href="fonctionnement.html">Comment ça marche ?</a><a href="professionnels.html">Professionnels</a></nav>
+    <div class="header-actions"><a class="btn btn-outline" href="connexion.html" data-account-link>Se connecter</a><a class="btn btn-primary" href="deposer-une-annonce.html">＋ Déposer une annonce</a><button class="mobile-menu" id="mobileMenu" aria-label="Ouvrir le menu">☰</button></div>
+  </header>
+  <main class="detail-page-wrap"><div id="listingDetail"><div class="detail-not-found"><h1>Chargement de l’annonce…</h1><p>Nous récupérons les informations du vendeur et de l’annonce.</p></div></div></main>
+  <footer class="footer"><div class="footer-main"><div><img src="assets/logo-place-locale.png" alt="Place Locale" class="footer-logo"><p>L'électroménager d'occasion,<br>près de chez vous.</p></div><div><b>Explorer</b><a href="recherche.html">Recherche</a><a href="annonces.html">Les annonces</a><a href="categories.html">Catégories</a></div><div><b>Place Locale</b><a href="fonctionnement.html">Comment ça marche ?</a><a href="connexion.html">Mon compte</a></div><div><b>Une question ?</b><a href="mailto:contact@placelocale.fr">Nous contacter ↗</a></div></div><div class="footer-bottom"><span>© 2026 Place Locale · Projet en lancement</span><span>Auvergne-Rhône-Alpes <b>♥</b></span></div></footer>
+  <script src="app.js"></script>
+</body>
+</html>

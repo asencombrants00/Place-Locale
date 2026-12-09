@@ -1,0 +1,28 @@
+PLACE LOCALE — FICHE ANNONCE + FAVORIS
+
+CONTENU DU ZIP
+- app.js : version corrigée du script commun. À remplacer à la racine du site.
+- annonce.html : nouvelle page de détail à ajouter à la racine du site.
+- place-locale-favoris.sql : correctifs Supabase à exécuter dans SQL Editor.
+
+INSTALLATION
+1. Sauvegardez votre app.js actuel.
+2. Remplacez app.js par celui du ZIP.
+3. Ajoutez annonce.html à la racine, au même niveau que recherche.html et index.html.
+4. Dans Supabase > SQL Editor, exécutez place-locale-favoris.sql.
+5. Publiez les changements sur GitHub Pages.
+6. Ouvrez le site et faites Ctrl + F5.
+
+CE QUI CHANGE
+- Le clic sur une carte ouvre annonce.html?id=... avec une URL distincte et partageable.
+- La fiche affiche les photos, le titre, le prix, la marque, le modèle, l'état, la catégorie, la description, la localisation et les informations publiques du vendeur.
+- Le bouton Contacter le vendeur ouvre la messagerie avec l'annonce concernée.
+- Les erreurs Supabase des favoris sont affichées plus précisément dans le message d'erreur.
+- Le SQL crée la table favorites uniquement si elle est absente, donne les droits nécessaires aux membres authentifiés et limite chaque membre à ses propres favoris.
+- Le SQL expose au public uniquement le nom public, le nom d'utilisateur et le type de compte du vendeur, pas son e-mail ni son téléphone.
+
+IMPORTANT
+Le script SQL suppose que la table public.listings utilise des identifiants UUID et que public.profiles contient les colonnes id, display_name, full_name, username et account_type, conformément au code du projet. Si Supabase signale une colonne inexistante, ne relancez pas en boucle : copiez le message exact pour adapter le script au schéma réel.
+
+FICHIERS QUI NE SONT PAS MODIFIÉS
+Aucun fichier CSS global, aucune page d'accueil, aucune page de recherche, aucun fichier de navigation ou de design global n'est inclus dans ce ZIP.

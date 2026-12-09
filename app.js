@@ -356,7 +356,8 @@ async function toggleFavorite(id) {
       .eq('listing_id', id);
 
     if (error) {
-      notify('Impossible de retirer ce favori.');
+      console.error('Suppression du favori :', error);
+      notify(`Favori non supprimé : ${error.message || 'vérifiez les autorisations Supabase.'}`);
       return;
     }
 
@@ -376,7 +377,8 @@ async function toggleFavorite(id) {
       });
 
     if (error) {
-      notify('Impossible d’ajouter ce favori.');
+      console.error('Ajout du favori :', error);
+      notify(`Favori non enregistré : ${error.message || 'vérifiez les autorisations Supabase.'}`);
       return;
     }
 
@@ -455,6 +457,7 @@ async function loadListings() {
     title: item.title || '',
     category: item.category || '',
     brand: item.brand || '',
+    model: item.model || item.model_number || item.reference || '',
     price: Number(item.price || 0),
     state: item.state || item.condition || '',
     city: item.city || '',
@@ -474,7 +477,9 @@ async function loadListings() {
     images: photosByListing[item.id] || []
   }));
 
-  if (document.body.classList.contains('page-favorites')) {
+  if (document.body.classList.contains('page-detail')) {
+    renderListingDetail();
+  } else if (document.body.classList.contains('page-favorites')) {
     showFavorites();
   } else {
     render();
@@ -592,7 +597,7 @@ function render() {
     const photo = item.images?.[0] || '';
     const isFav = favorites.includes(String(item.id));
 
-    return `<article class="listing-card" data-id="${escapeHTML(item.id)}">
+    return `<article class="listing-card" data-id="${escapeHTML(item.id)}" role="link" tabindex="0" aria-label="Voir l’annonce : ${escapeHTML(item.title)}">
       <div class="listing-photo">
         ${photo
           ? `<img src="${escapeHTML(photo)}" alt="${escapeHTML(item.title)}" loading="lazy">`
@@ -656,85 +661,91 @@ function closeModal() {
 /* DÉTAIL D'UNE ANNONCE */
 
 function openDetail(id) {
-  const item = listings.find(entry =>
-    String(entry.id) === String(id)
-  );
+  // Une annonce possède sa propre URL partageable, comme sur Leboncoin.
+  location.href = `annonce.html?id=${encodeURIComponent(id)}`;
+}
 
-  if (!item) return;
+async function renderListingDetail() {
+  const root = $('#listingDetail');
+  if (!root) return;
 
+  const params = new URLSearchParams(location.search);
+  const id = params.get('id');
+  const item = listings.find(entry => String(entry.id) === String(id));
+
+  if (!item) {
+    root.innerHTML = `<section class="detail-not-found"><h1>Annonce introuvable</h1><p>Cette annonce n'est plus disponible ou son adresse est incorrecte.</p><a class="detail-primary" href="recherche.html">Retour aux annonces</a></section>`;
+    return;
+  }
+
+  let sellerProfile = null;
+  if (item.sellerId && db) {
+    const { data, error } = await db.rpc('pl_public_seller_profile', { p_user_id: item.sellerId });
+    if (!error) sellerProfile = Array.isArray(data) ? (data[0] || null) : data;
+    else console.warn('Profil public du vendeur indisponible :', error);
+  }
+
+  const sellerName = sellerProfile?.display_name || sellerProfile?.full_name ||
+    [sellerProfile?.first_name, sellerProfile?.last_name].filter(Boolean).join(' ') ||
+    item.seller || 'Membre Place Locale';
+  const username = sellerProfile?.username ? `@${sellerProfile.username}` : 'Nom d’utilisateur non renseigné';
   const photos = item.images || [];
+  const gallery = photos.length
+    ? `<div class="detail-gallery">${photos.map((src, index) => `<img src="${escapeHTML(src)}" alt="${escapeHTML(item.title)} – photo ${index + 1}" loading="lazy">`).join('')}</div>`
+    : `<div class="detail-no-photo">${applianceIcon()}<span>Aucune photo disponible</span></div>`;
+  const dateLabel = item.date ? new Date(item.date).toLocaleDateString('fr-FR') : 'Date non précisée';
+  const locationLabel = [item.city, item.postalCode, item.department].filter(Boolean).join(' · ') || 'Localisation non renseignée';
 
-  showModal(`<div class="eyebrow">
-      ${escapeHTML(item.category)} · ${escapeHTML(item.department)}
-    </div>
-
-    <h2 id="modalTitle">${escapeHTML(item.title)}</h2>
-
-    ${photos.length
-      ? `<div class="detail-gallery">
-          ${photos.map(src =>
-            `<img class="detail-photo" src="${escapeHTML(src)}" alt="${escapeHTML(item.title)}">`
-          ).join('')}
-        </div>`
-      : `<div class="detail-photo photo-placeholder">${applianceIcon()}</div>`}
-
-    <div class="detail-price">
-      ${item.price.toLocaleString('fr-FR')} €
-    </div>
-
-    <div class="detail-meta">
-      <span>${pinIcon()} ${escapeHTML(item.city)} (${escapeHTML(item.postalCode)})</span>
-      <span>État : ${escapeHTML(item.state)}</span>
-      <span>${item.pro ? 'Professionnel' : 'Particulier'}</span>
-    </div>
-
-    <p>${escapeHTML(item.description)}</p>
-
-    <div class="detail-contact-actions">
-      <button class="btn btn-primary" id="sendMessage">
-        Envoyer un message
-      </button>
-
-      <button class="btn btn-outline" id="makeOffer">
-        Faire une offre
-      </button>
-
-      ${item.phone && !item.hidePhone
-        ? `<button class="btn btn-outline" id="revealPhone" type="button">Voir le numéro</button><a class="btn btn-outline hidden" id="callSeller" href="tel:${escapeHTML(item.phone)}">Appeler le vendeur</a><span id="sellerPhone" class="seller-phone hidden">${escapeHTML(item.phone)}</span>`
-        : ''}
-    </div>
-
-    <p class="form-note">
-      ${item.phone && !item.hidePhone ? 'Le vendeur autorise l’affichage de son numéro.' : 'Le vendeur n’a pas autorisé l’affichage de son numéro.'}
-    </p>`);
-
-  $('#revealPhone')?.addEventListener('click', () => {
-    $('#sellerPhone')?.classList.remove('hidden');
-    $('#callSeller')?.classList.remove('hidden');
-    $('#revealPhone')?.classList.add('hidden');
-  });
+  root.innerHTML = `
+    <a class="detail-back" href="recherche.html">← Retour aux annonces</a>
+    <div class="detail-layout">
+      <section class="detail-main">
+        ${gallery}
+        <div class="detail-description-block">
+          <div class="detail-eyebrow">${escapeHTML(item.category || 'Électroménager')} · Publiée le ${escapeHTML(dateLabel)}</div>
+          <h1>${escapeHTML(item.title)}</h1>
+          <div class="detail-price">${Number(item.price || 0).toLocaleString('fr-FR')} €</div>
+          <div class="detail-specs">
+            <div><small>Marque</small><strong>${escapeHTML(item.brand || 'Non renseignée')}</strong></div>
+            <div><small>Modèle</small><strong>${escapeHTML(item.model || 'Non renseigné')}</strong></div>
+            <div><small>État</small><strong>${escapeHTML(item.state || 'Non renseigné')}</strong></div>
+            <div><small>Catégorie</small><strong>${escapeHTML(item.category || 'Non renseignée')}</strong></div>
+          </div>
+          <h2>Description</h2>
+          <p class="detail-description">${escapeHTML(item.description || 'Le vendeur n’a pas ajouté de description.')}</p>
+        </div>
+      </section>
+      <aside class="detail-sidebar">
+        <div class="detail-seller-card">
+          <div class="detail-price detail-sidebar-price">${Number(item.price || 0).toLocaleString('fr-FR')} €</div>
+          <div class="detail-location">${pinIcon()} ${escapeHTML(locationLabel)}</div>
+          <div class="detail-divider"></div>
+          <div class="detail-seller-label">Vendeur</div>
+          <strong class="detail-seller-name">${escapeHTML(sellerName)}</strong>
+          <span class="detail-username">${escapeHTML(username)}</span>
+          <span class="detail-seller-type">${item.pro ? 'Vendeur professionnel' : 'Particulier'}</span>
+          <button class="detail-primary" id="detailContact">Contacter le vendeur</button>
+          <button class="detail-secondary" id="detailOffer">Faire une offre</button>
+          ${item.phone && !item.hidePhone ? `<button class="detail-secondary" id="detailRevealPhone">Afficher le téléphone</button><a class="detail-phone hidden" id="detailPhone" href="tel:${escapeHTML(item.phone)}">${escapeHTML(item.phone)}</a>` : ''}
+          <p class="detail-safety">Échangez avec le vendeur via la messagerie Place Locale. Ne transmettez jamais vos codes ou coordonnées bancaires.</p>
+        </div>
+      </aside>
+    </div>`;
 
   const startContact = intent => {
     if (!requireApproved()) return;
-
-    if (String(item.sellerId) === String(authSession.user.id)) {
+    if (String(item.sellerId) === String(authSession?.user?.id)) {
       notify('Vous ne pouvez pas contacter votre propre annonce.');
       return;
     }
-
-    location.href =
-      `messagerie.html?listing=${encodeURIComponent(item.id)}&intent=${intent}`;
+    location.href = `messagerie.html?listing=${encodeURIComponent(item.id)}&intent=${intent}`;
   };
-
-  $('#sendMessage')?.addEventListener(
-    'click',
-    () => startContact('message')
-  );
-
-  $('#makeOffer')?.addEventListener(
-    'click',
-    () => startContact('offer')
-  );
+  $('#detailContact')?.addEventListener('click', () => startContact('message'));
+  $('#detailOffer')?.addEventListener('click', () => startContact('offer'));
+  $('#detailRevealPhone')?.addEventListener('click', () => {
+    $('#detailPhone')?.classList.remove('hidden');
+    $('#detailRevealPhone')?.classList.add('hidden');
+  });
 }
 
 /* COMPRESSION DES PHOTOS */
@@ -1446,7 +1457,7 @@ function showFavorites() {
   );
 
   grid.innerHTML = filtered.map(item => `
-    <article class="listing-card" data-id="${escapeHTML(item.id)}">
+    <article class="listing-card" data-id="${escapeHTML(item.id)}" role="link" tabindex="0" aria-label="Voir l’annonce : ${escapeHTML(item.title)}">
 
       <div class="listing-photo">
         ${item.images?.[0]
@@ -1596,6 +1607,14 @@ $('#listingGrid')?.addEventListener('click', event => {
   if (card) {
     openDetail(card.dataset.id);
   }
+});
+
+$('#listingGrid')?.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  const card = event.target.closest('.listing-card[data-id]');
+  if (!card || event.target.closest('[data-fav]')) return;
+  event.preventDefault();
+  openDetail(card.dataset.id);
 });
 
 /* =========================================================
