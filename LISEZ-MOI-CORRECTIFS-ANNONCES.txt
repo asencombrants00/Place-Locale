@@ -1,0 +1,21 @@
+PLACE LOCALE — CORRECTION DE « LES ANNONCES » ET LISTE DES VILLES
+
+FICHIERS À REMPLACER / AJOUTER À LA RACINE DU SITE
+- annonces.html (remplacer)
+- app.js (remplacer)
+- recherche.css (ajouter ou remplacer par cette copie identique à la page Recherche)
+
+CORRECTIONS
+1. La page « Les annonces » reprend désormais la même structure de résultats et les mêmes identifiants de champs que la page « Recherche », qui affiche déjà correctement l’annonce test. Cela évite d’avoir deux systèmes d’affichage différents.
+2. Elle charge le même app.js et les mêmes annonces Supabase que la page Recherche. Les annonces publiées s’affichent sans filtre initial.
+3. Les suggestions de villes restent une liste verticale, mais chaque ligne est maintenant compacte : nom de la commune, code postal et département, avec une typographie plus petite, des séparateurs discrets et moins d’ombre.
+4. Aucun changement dans Supabase, aucune suppression de données et aucun changement de la page d’accueil.
+
+INSTALLATION
+1. Faites une sauvegarde de vos fichiers actuels.
+2. Remplacez annonces.html et app.js à la racine du dépôt GitHub.
+3. Ajoutez recherche.css à la racine s’il n’y est pas déjà (ou remplacez-le par ce fichier identique à celui de la page Recherche).
+4. Publiez sur GitHub Pages puis faites Ctrl + F5.
+
+À NOTER
+Le JavaScript et la structure HTML ont été vérifiés. Je ne peux pas interroger votre base Supabase ni tester votre site publié depuis cet environnement. Si l’annonce test apparaît toujours sur Recherche mais pas sur Les annonces après remplacement, envoyez-moi l’adresse exacte des deux pages et le texte de la console du navigateur : cela permettra d’identifier la différence restante sans toucher aux données.
