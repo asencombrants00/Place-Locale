@@ -547,10 +547,12 @@
           return;
         }
 
-        // Normalise le nom d'utilisateur avant de le valider et de l'enregistrer.
-        const username = String(data.username || '').trim().toLowerCase();
+        // Lit directement le champ visible pour éviter une valeur FormData absente.
+        const usernameField = document.getElementById('signupUsername');
+        const username = String(usernameField?.value ?? data.username ?? '').trim().toLowerCase();
         if (!/^[a-z0-9._-]{3,24}$/.test(username)) {
-          showMessage('Choisissez un nom d’utilisateur de 3 à 24 caractères (lettres, chiffres, point, tiret ou tiret bas).');
+          showMessage('Le nom d’utilisateur doit contenir 3 à 24 caractères : lettres sans accent, chiffres, point, tiret ou tiret bas.');
+          usernameField?.focus();
           return;
         }
         data.username = username;
