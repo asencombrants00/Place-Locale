@@ -360,7 +360,7 @@
         nameInput.placeholder = professional ? 'Nom de votre entreprise' : 'Votre nom et prénom';
 
         submit.textContent = professional
-          ? 'Créer mon compte et payer ' + PRICE_LABEL + ' après confirmation →'
+          ? 'Créer mon compte et payer ' + PRICE_LABEL + ' →'
           : 'Créer mon compte gratuitement →';
 
         message.classList.remove('visible');
@@ -465,91 +465,6 @@
         }
       });
 
-      async function launchProfessionalCheckout() {
-        const params = new URLSearchParams(window.location.search);
-        if (params.get('paiement') !== 'professionnel') return;
-
-        heading.textContent = 'Votre e-mail est confirmé';
-        accountChoice.classList.add('hidden');
-        form.classList.add('hidden');
-        loginText.classList.add('hidden');
-        showMessage('Vérification du type de compte…');
-
-        try {
-          const { data: sessionData, error: sessionError } = await db.auth.getSession();
-          if (sessionError) throw sessionError;
-          const sessionUser = sessionData.session?.user;
-
-          // Sécurité : ne jamais lancer Stripe si le compte n'est pas explicitement professionnel.
-          const metadata = sessionUser?.user_metadata || {};
-          const declaredType = String(metadata.account_type || metadata.type || '').toLowerCase();
-          const isProfessionalAccount = declaredType.includes('professionnel');
-
-          if (!sessionUser || !isProfessionalAccount) {
-            subtitle.textContent = 'Votre compte particulier est confirmé. Aucun paiement ne vous sera demandé.';
-            showMessage('Votre adresse e-mail est confirmée. Votre compte particulier est prêt : vous pouvez maintenant vous connecter et utiliser Place Locale gratuitement.');
-            const login = document.createElement('a');
-            login.href = 'connexion.html';
-            login.className = 'btn btn-primary signup-submit signup-return';
-            login.style.display = 'flex';
-            login.style.alignItems = 'center';
-            login.textContent = 'Me connecter';
-            document.querySelector('.signup-card').appendChild(login);
-            // Nettoie l'ancien paramètre de paiement professionnel présent dans certains liens de confirmation.
-            window.history.replaceState({}, document.title, window.location.pathname);
-            return;
-          }
-
-          subtitle.textContent = 'Nous préparons maintenant votre paiement professionnel.';
-          showMessage('Vérification de votre adresse et préparation du paiement sécurisé de 6,99 €…');
-
-          const { data: userData, error: userError } = await db.auth.getUser();
-          if (userError) throw userError;
-          if (!userData.user || !userData.user.email_confirmed_at) {
-            throw new Error('Votre adresse e-mail doit être confirmée avant le paiement.');
-          }
-
-          const { data, error } = await db.functions.invoke('create-checkout-session');
-
-          if (error) {
-            let details = error.message || 'Erreur lors de la création du paiement.';
-
-            try {
-              const response = error.context;
-              if (response && typeof response.json === 'function') {
-                const body = await response.json();
-                if (body && body.error) details = body.error;
-                else if (body && body.message) details = body.message;
-              }
-            } catch (_) {}
-
-            throw new Error(details);
-          }
-
-          if (!data || !data.url) {
-            throw new Error('Stripe n’a pas retourné de lien de paiement.');
-          }
-
-          showMessage('Redirection vers le paiement sécurisé Stripe…');
-          window.location.assign(data.url);
-
-        } catch (error) {
-          showMessage(
-            'Le paiement n’a pas pu être lancé : ' +
-            (error.message || 'Erreur inconnue.') +
-            ' Connectez-vous pour réessayer.'
-          );
-
-          const login = document.createElement('a');
-          login.href = 'connexion.html';
-          login.className = 'btn btn-primary signup-submit signup-return';
-          login.style.display = 'flex';
-          login.style.alignItems = 'center';
-          login.textContent = 'Me connecter pour reprendre le paiement';
-
-          document.querySelector('.signup-card').appendChild(login);
-        }
-      }
 
       form.addEventListener('submit', async event => {
         event.preventDefault();
@@ -603,9 +518,6 @@
             email: data.email.trim(),
             password: data.password,
             options: {
-              emailRedirectTo: professional
-                ? 'https://www.place-local.fr/inscription.html?paiement=professionnel'
-                : 'https://www.place-local.fr/connexion.html',
               data: {
                 name: data.name.trim(),
                 username: data.username,
@@ -625,32 +537,47 @@
 
           if (error) throw error;
 
+          if (professional) {
+            if (!result.session) {
+              throw new Error('Supabase exige encore la confirmation e-mail. Dans Supabase, ouvrez Authentication > Providers > Email et désactivez Confirm email, puis réessayez.');
+            }
+
+            form.classList.add('hidden');
+            accountChoice.classList.add('hidden');
+            heading.textContent = 'Paiement de votre compte professionnel';
+            subtitle.textContent = 'Votre compte est créé. Redirection immédiate vers le paiement sécurisé.';
+            showMessage('Création de votre paiement de 6,99 €…');
+
+            const { data: checkout, error: checkoutError } = await db.functions.invoke('create-checkout-session');
+            if (checkoutError) {
+              let details = checkoutError.message || 'Impossible de créer le paiement.';
+              try {
+                const response = checkoutError.context;
+                if (response && typeof response.json === 'function') {
+                  const body = await response.json();
+                  if (body?.error) details = body.error;
+                }
+              } catch (_) {}
+              throw new Error(details);
+            }
+            if (!checkout?.url) throw new Error('Stripe n’a pas retourné de lien de paiement.');
+            showMessage('Redirection vers Stripe…');
+            window.location.assign(checkout.url);
+            return;
+          }
+
           form.classList.add('hidden');
           accountChoice.classList.add('hidden');
-          heading.textContent = 'Encore une petite étape !';
-          subtitle.textContent = 'Votre demande de création de compte a été enregistrée.';
-
-          if (professional) {
-            showMessage(
-              'Un e-mail de confirmation vient d’être envoyé à ' +
-              data.email.trim() +
-              '. Confirmez votre adresse : le paiement sécurisé de 6,99 € sera ensuite lancé automatiquement. Votre compte sera soumis à validation manuelle.'
-            );
-          } else {
-            showMessage(
-              'Un e-mail de confirmation vient d’être envoyé à ' +
-              data.email.trim() +
-              '. Cliquez sur le lien reçu. Votre compte sera ensuite soumis à validation manuelle. L’inscription particulier est gratuite.'
-            );
-          }
+          heading.textContent = 'Votre compte est créé !';
+          subtitle.textContent = 'Vous pouvez maintenant vous connecter à Place Locale.';
+          showMessage('Votre compte particulier est créé sans confirmation e-mail obligatoire. L’inscription est gratuite.');
 
           const login = document.createElement('a');
           login.href = 'connexion.html';
           login.className = 'btn btn-primary signup-submit signup-return';
           login.style.display = 'flex';
           login.style.alignItems = 'center';
-          login.textContent = 'Aller à la connexion';
-
+          login.textContent = 'Me connecter';
           document.querySelector('.signup-card').appendChild(login);
 
         } catch (error) {
@@ -664,8 +591,6 @@
         }
       });
 
-      // Uniquement les comptes explicitement professionnels peuvent lancer Stripe.
-      launchProfessionalCheckout();
 
     })();
   </script>
