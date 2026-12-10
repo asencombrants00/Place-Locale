@@ -296,6 +296,27 @@
       const form = document.getElementById('fullSignupForm');
       const message = document.getElementById('signupMessage');
       const submit = document.getElementById('signupSubmit');
+      const usernameInput = document.getElementById('signupUsername');
+
+      // Nettoie le nom d'utilisateur pendant la saisie : accents convertis,
+      // caractères interdits retirés, maximum 24 caractères.
+      if (usernameInput) {
+        usernameInput.addEventListener('input', () => {
+          const cleaned = usernameInput.value
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^A-Za-z0-9._-]/g, '')
+            .slice(0, 24);
+          if (usernameInput.value !== cleaned) {
+            const position = usernameInput.selectionStart;
+            usernameInput.value = cleaned;
+            if (position !== null) {
+              const nextPosition = Math.min(position, cleaned.length);
+              usernameInput.setSelectionRange(nextPosition, nextPosition);
+            }
+          }
+        });
+      }
       const heading = document.getElementById('signupHeading');
       const subtitle = document.getElementById('signupSubtitle');
       const loginText = document.getElementById('signupLogin');
@@ -549,7 +570,9 @@
 
         // Lit directement le champ visible pour éviter une valeur FormData absente.
         const usernameField = document.getElementById('signupUsername');
-        const username = String(usernameField?.value ?? data.username ?? '').trim().toLowerCase();
+        const username = String(usernameField?.value ?? data.username ?? '')
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^A-Za-z0-9._-]/g, '').slice(0, 24).toLowerCase();
         if (!/^[a-z0-9._-]{3,24}$/.test(username)) {
           showMessage('Le nom d’utilisateur doit contenir 3 à 24 caractères : lettres sans accent, chiffres, point, tiret ou tiret bas.');
           usernameField?.focus();
