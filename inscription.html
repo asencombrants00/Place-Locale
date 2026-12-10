@@ -24,7 +24,6 @@
     .account-option.active{border:2px solid #FE5E04;background:#fff7f1}
     .account-option strong{display:block;margin:5px 0}
     .account-option small{display:block;color:#827c75;line-height:1.4}
-    .option-icon{font-size:1.5rem}
     .signup-form{display:grid;gap:17px}
     .signup-form label{display:grid;gap:7px;font-size:.88rem;font-weight:650;color:#38332e}
     .signup-form input{width:100%;min-width:0;padding:13px 14px;border:1px solid #e3ddd5;border-radius:10px;background:#fff;color:#28231f;font:inherit;outline:none}
@@ -89,7 +88,7 @@
       <a href="professionnels.html">Professionnels</a>
     </nav>
     <div class="header-actions">
-      <a class="btn btn-outline" href="connexion.html" data-open="login">Se connecter</a>
+      <a class="btn btn-outline" href="connexion.html">Se connecter</a>
       <a class="btn btn-primary" href="index.html">Accueil</a>
       <button class="mobile-menu" id="mobileMenu" aria-label="Ouvrir le menu">☰</button>
     </div>
@@ -131,7 +130,7 @@
           <label>
             Nom d'utilisateur
             <input name="username" id="signupUsername" type="text" required minlength="3" maxlength="24" pattern="[A-Za-z0-9._-]{3,24}" autocomplete="username" placeholder="Ex. vicenzo38">
-            <small>Ce nom permettra aux autres membres de vous retrouver. 3 à 24 caractères, lettres, chiffres, point, tiret ou tiret bas.</small>
+            <small>3 à 24 caractères, lettres, chiffres, point, tiret ou tiret bas.</small>
           </label>
 
           <label>
@@ -197,10 +196,12 @@
             <input type="checkbox" name="terms" required>
             <span>J’ai lu et j’accepte les <a href="fonctionnement.html#cgu" target="_blank" rel="noopener">Conditions générales d’utilisation (CGU)</a> de Place Locale. <strong>(Obligatoire)</strong></span>
           </label>
+
           <label class="signup-terms">
             <input type="checkbox" name="accuracy" required>
             <span>Je certifie que les informations communiquées lors de mon inscription sont exactes, sincères et à jour. <strong>(Obligatoire)</strong></span>
           </label>
+
           <p class="signup-privacy-note">Consultez notre <a href="confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a> pour comprendre comment vos données personnelles sont utilisées.</p>
 
           <div id="signupMessage" class="signup-message" role="status" aria-live="polite"></div>
@@ -236,10 +237,9 @@
         <div class="signup-steps">
           <b>Comment ça se passe ?</b><br>
           01 · Vous créez votre compte.<br>
-          02 · Vous confirmez votre adresse e-mail.<br>
+          02 · Le particulier accède gratuitement à son compte.<br>
           03 · Le professionnel règle les 6,99 €.<br>
-          04 · Place Locale valide votre compte.<br>
-          05 · Vous accédez aux fonctionnalités membres.
+          04 · Place Locale valide le compte professionnel.
         </div>
       </aside>
     </div>
@@ -273,7 +273,12 @@
       <span>© 2026 Place Locale · Projet en lancement</span>
       <span>Auvergne-Rhône-Alpes <b>♥</b></span>
     </div>
-  <div class="footer-legal-links"><a href="fonctionnement.html#cgu">CGU</a><a href="fonctionnement.html#mentions">Mentions légales</a><a href="confidentialite.html">Confidentialité</a></div></footer>
+    <div class="footer-legal-links">
+      <a href="fonctionnement.html#cgu">CGU</a>
+      <a href="fonctionnement.html#mentions">Mentions légales</a>
+      <a href="confidentialite.html">Confidentialité</a>
+    </div>
+  </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -283,7 +288,6 @@
 
       const SUPABASE_URL = 'https://mrxcbtighrkgbcuyyrof.supabase.co';
       const SUPABASE_KEY = 'sb_publishable_mbcD5s5iRE8HVyAYQql1-g_fm6SS8UF';
-      const PRICE_LABEL = '6,99 €';
 
       const departments = {
         '01':'Ain','03':'Allier','07':'Ardèche','15':'Cantal',
@@ -296,27 +300,6 @@
       const form = document.getElementById('fullSignupForm');
       const message = document.getElementById('signupMessage');
       const submit = document.getElementById('signupSubmit');
-      const usernameInput = document.getElementById('signupUsername');
-
-      // Nettoie le nom d'utilisateur pendant la saisie : accents convertis,
-      // caractères interdits retirés, maximum 24 caractères.
-      if (usernameInput) {
-        usernameInput.addEventListener('input', () => {
-          const cleaned = usernameInput.value
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .replace(/[^A-Za-z0-9._-]/g, '')
-            .slice(0, 24);
-          if (usernameInput.value !== cleaned) {
-            const position = usernameInput.selectionStart;
-            usernameInput.value = cleaned;
-            if (position !== null) {
-              const nextPosition = Math.min(position, cleaned.length);
-              usernameInput.setSelectionRange(nextPosition, nextPosition);
-            }
-          }
-        });
-      }
       const heading = document.getElementById('signupHeading');
       const subtitle = document.getElementById('signupSubtitle');
       const loginText = document.getElementById('signupLogin');
@@ -354,13 +337,20 @@
         professionalButton.classList.toggle('active', professional);
         professionalFields.classList.toggle('hidden', !professional);
         siretInput.required = professional;
+
         const nameLabel = document.getElementById('nameFieldLabel');
         const nameInput = document.getElementById('signupName');
-        nameLabel.firstChild.textContent = professional ? 'Nom de l’entreprise' : 'Nom et prénom';
-        nameInput.placeholder = professional ? 'Nom de votre entreprise' : 'Votre nom et prénom';
+
+        nameLabel.firstChild.textContent = professional
+          ? 'Nom de l’entreprise'
+          : 'Nom et prénom';
+
+        nameInput.placeholder = professional
+          ? 'Nom de votre entreprise'
+          : 'Votre nom et prénom';
 
         submit.textContent = professional
-          ? 'Créer mon compte et payer ' + PRICE_LABEL + ' →'
+          ? 'Créer mon compte et payer 6,99 € →'
           : 'Créer mon compte gratuitement →';
 
         message.classList.remove('visible');
@@ -465,6 +455,53 @@
         }
       });
 
+      async function readFunctionError(error) {
+        let details = error?.message || 'Erreur lors de la création du compte.';
+
+        try {
+          const response = error?.context;
+
+          if (response && typeof response.clone === 'function') {
+            const body = await response.clone().json();
+
+            if (body?.error) details = body.error;
+            else if (body?.message) details = body.message;
+          }
+        } catch (_) {}
+
+        return details;
+      }
+
+      function showCompletedAccount(professional, email) {
+        form.classList.add('hidden');
+        accountChoice.classList.add('hidden');
+        loginText.classList.add('hidden');
+
+        heading.textContent = 'Votre compte est créé !';
+
+        if (professional) {
+          subtitle.textContent = 'Votre compte professionnel a été créé.';
+          showMessage(
+            'Le paiement de 6,99 € a été effectué ou est en attente de finalisation. ' +
+            'Vous pourrez accéder à votre compte après validation du paiement.'
+          );
+        } else {
+          subtitle.textContent = 'Vous pouvez maintenant vous connecter à Place Locale.';
+          showMessage(
+            'Votre compte particulier est créé. Vous pouvez vous connecter avec ' +
+            email + '. L’inscription est gratuite.'
+          );
+        }
+
+        const login = document.createElement('a');
+        login.href = 'connexion.html';
+        login.className = 'btn btn-primary signup-submit signup-return';
+        login.style.display = 'flex';
+        login.style.alignItems = 'center';
+        login.textContent = 'Me connecter';
+
+        document.querySelector('.signup-card').appendChild(login);
+      }
 
       form.addEventListener('submit', async event => {
         event.preventDefault();
@@ -483,17 +520,12 @@
           return;
         }
 
-        // Lit directement le champ visible pour éviter une valeur FormData absente.
-        const usernameField = document.getElementById('signupUsername');
-        const username = String(usernameField?.value ?? data.username ?? '')
-          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-          .replace(/[^A-Za-z0-9._-]/g, '').slice(0, 24).toLowerCase();
+        const username = String(data.username || '').trim().toLowerCase();
+
         if (!/^[a-z0-9._-]{3,24}$/.test(username)) {
-          showMessage('Le nom d’utilisateur doit contenir 3 à 24 caractères : lettres sans accent, chiffres, point, tiret ou tiret bas.');
-          usernameField?.focus();
+          showMessage('Choisissez un nom d’utilisateur de 3 à 24 caractères (lettres, chiffres, point, tiret ou tiret bas).');
           return;
         }
-        data.username = username;
 
         if (data.password !== data.passwordConfirm) {
           showMessage('Les deux mots de passe ne correspondent pas.');
@@ -511,86 +543,71 @@
         }
 
         submit.disabled = true;
-        submit.textContent = 'Création du compte…';
+        submit.textContent = professional
+          ? 'Création du compte professionnel…'
+          : 'Création du compte…';
 
         try {
-          const { data: result, error } = await db.auth.signUp({
-            email: data.email.trim(),
-            password: data.password,
-            options: {
-              data: {
+          // Appel direct à la fonction Supabase déployée.
+          // Aucun appel à auth.signUp() ni à create-checkout-session.
+          const { data: result, error } = await db.functions.invoke(
+            'register-account',
+            {
+              body: {
+                email: data.email.trim().toLowerCase(),
+                password: data.password,
+                account_type: professional ? 'professionnel' : 'particulier',
                 name: data.name.trim(),
-                username: data.username,
-                type: professional ? 'professionnel' : 'particulier',
+                username: username,
                 phone: data.phone.trim(),
                 city: data.city.trim(),
                 postal_code: data.postal_code,
                 department: data.department,
-                siret: professional ? data.siret : '',
+                siret: professional ? data.siret.trim() : '',
                 terms_accepted: true,
-                terms_accepted_at: new Date().toISOString(),
-                information_accuracy_confirmed: true,
-                information_accuracy_confirmed_at: new Date().toISOString()
+                information_accuracy_confirmed: true
               }
             }
-          });
+          );
 
-          if (error) throw error;
+          if (error) {
+            throw new Error(await readFunctionError(error));
+          }
+
+          if (!result || result.ok !== true) {
+            throw new Error(
+              result?.error || 'Le serveur n’a pas confirmé la création du compte.'
+            );
+          }
 
           if (professional) {
-            if (!result.session) {
-              throw new Error('Supabase exige encore la confirmation e-mail. Dans Supabase, ouvrez Authentication > Providers > Email et désactivez Confirm email, puis réessayez.');
+            const checkoutUrl = result.url || result.checkout_url;
+
+            if (!checkoutUrl) {
+              throw new Error(
+                'Le compte a été créé, mais aucun lien de paiement Stripe n’a été retourné. Contactez le support avant de refaire une inscription.'
+              );
             }
 
-            form.classList.add('hidden');
-            accountChoice.classList.add('hidden');
-            heading.textContent = 'Paiement de votre compte professionnel';
-            subtitle.textContent = 'Votre compte est créé. Redirection immédiate vers le paiement sécurisé.';
-            showMessage('Création de votre paiement de 6,99 €…');
-
-            const { data: checkout, error: checkoutError } = await db.functions.invoke('create-checkout-session');
-            if (checkoutError) {
-              let details = checkoutError.message || 'Impossible de créer le paiement.';
-              try {
-                const response = checkoutError.context;
-                if (response && typeof response.json === 'function') {
-                  const body = await response.json();
-                  if (body?.error) details = body.error;
-                }
-              } catch (_) {}
-              throw new Error(details);
-            }
-            if (!checkout?.url) throw new Error('Stripe n’a pas retourné de lien de paiement.');
-            showMessage('Redirection vers Stripe…');
-            window.location.assign(checkout.url);
+            showMessage('Compte créé. Ouverture du paiement sécurisé Stripe…');
+            window.location.assign(checkoutUrl);
             return;
           }
 
-          form.classList.add('hidden');
-          accountChoice.classList.add('hidden');
-          heading.textContent = 'Votre compte est créé !';
-          subtitle.textContent = 'Vous pouvez maintenant vous connecter à Place Locale.';
-          showMessage('Votre compte particulier est créé sans confirmation e-mail obligatoire. L’inscription est gratuite.');
-
-          const login = document.createElement('a');
-          login.href = 'connexion.html';
-          login.className = 'btn btn-primary signup-submit signup-return';
-          login.style.display = 'flex';
-          login.style.alignItems = 'center';
-          login.textContent = 'Me connecter';
-          document.querySelector('.signup-card').appendChild(login);
+          showCompletedAccount(false, data.email.trim());
 
         } catch (error) {
           showMessage(
             'Inscription impossible : ' +
-            (error.message || 'Une erreur est survenue.')
+            (error.message || 'Une erreur inconnue est survenue.')
           );
 
           submit.disabled = false;
-          chooseType(signupType.value);
+          submit.textContent = professional
+            ? 'Réessayer la création et le paiement →'
+            : 'Réessayer la création du compte →';
         }
       });
-
 
     })();
   </script>
