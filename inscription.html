@@ -358,6 +358,8 @@
 
       individualButton.addEventListener('click', () => chooseType('Particulier'));
       professionalButton.addEventListener('click', () => chooseType('Professionnel'));
+      const requestedType = new URLSearchParams(window.location.search).get('type')?.toLowerCase();
+      chooseType(requestedType === 'pro' || requestedType === 'professionnel' ? 'Professionnel' : 'Particulier');
 
       async function loadCommunes() {
         if (communes.length) return communes;
