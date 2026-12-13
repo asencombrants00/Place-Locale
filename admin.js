@@ -1,0 +1,75 @@
+(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const status = (selector, message, type='') => { const el=$(selector); if(el){el.textContent=message;el.className='admin-status '+type;} };
+  const safe = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let client, factorId, mode='challenge';
+
+  function showMfa(title, instructions, qr='', secret=''){
+    $('#adminLoginCard').hidden=true;$('#adminMfaCard').hidden=false;
+    $('#mfaTitle').textContent=title;$('#mfaInstructions').textContent=instructions;
+    $('#mfaQr').hidden=!qr;if(qr)$('#mfaQr').src=qr;
+    $('#mfaSecret').hidden=!secret;$('#mfaSecret').textContent=secret?'If the QR code cannot be scanned, enter this secret: '+secret:'';
+  }
+  async function loadDashboard(){
+    $('#adminLoginCard').hidden=true;$('#adminMfaCard').hidden=true;$('#adminDashboard').hidden=false;$('#adminLogout').hidden=false;
+    const [reports,listings]=await Promise.all([
+      client.rpc('pl_admin_list_reports'),client.rpc('pl_admin_list_listings')
+    ]);
+    if(reports.error){$('#adminReports').innerHTML='<p class="admin-empty">Impossible de charger les signalements.</p>';console.error(reports.error);}
+    else renderReports(reports.data||[]);
+    if(listings.error){$('#adminListings').innerHTML='<p class="admin-empty">Impossible de charger les annonces.</p>';console.error(listings.error);}
+    else renderListings(listings.data||[]);
+  }
+  function renderReports(rows){
+    const root=$('#adminReports');
+    if(!rows.length){root.innerHTML='<p class="admin-empty">Aucun signalement.</p>';return;}
+    root.innerHTML=rows.map(r=>'<article class="admin-row" data-report="'+safe(r.id)+'"><h3>'+safe(r.reason)+'</h3><p>'+safe(r.details||'Aucun détail fourni')+'</p><p>Annonce : '+safe(r.listing_title||'indisponible')+' · '+safe(r.listing_status||'inconnue')+'</p><p>Reçu le '+safe(new Date(r.created_at).toLocaleString('fr-FR'))+' · état '+safe(r.status)+'</p><div class="admin-row-actions"><select aria-label="État du signalement"><option value="pending">À traiter</option><option value="reviewed">Examiné</option><option value="closed">Clos</option></select><button class="btn btn-outline" data-save-report="'+safe(r.id)+'">Enregistrer</button>'+(r.listing_id?'<button class="btn btn-outline admin-danger" data-listing-remove="'+safe(r.listing_id)+'">Retirer l’annonce</button>':'')+'</div></article>').join('');
+    rows.forEach(r=>{const card=root.querySelector('[data-report="'+CSS.escape(r.id)+'"]');if(card)card.querySelector('select').value=r.status;});
+  }
+  function renderListings(rows){
+    const root=$('#adminListings');
+    if(!rows.length){root.innerHTML='<p class="admin-empty">Aucune annonce.</p>';return;}
+    root.innerHTML=rows.map(l=>'<article class="admin-row" data-listing="'+safe(l.id)+'"><h3>'+safe(l.title)+'</h3><p>'+safe(Number(l.price||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'}))+' · '+safe(l.city||'Lieu non renseigné')+' · '+safe(l.status)+'</p><div class="admin-row-actions"><select aria-label="Statut de l’annonce"><option>pending</option><option>published</option><option>rejected</option><option>sold</option><option>removed</option></select><button class="btn btn-outline" data-save-listing="'+safe(l.id)+'">Enregistrer</button></div></article>').join('');
+    rows.forEach(l=>{const card=root.querySelector('[data-listing="'+CSS.escape(l.id)+'"]');if(card)card.querySelector('select').value=l.status;});
+  }
+  async function requireAdminAndMfa(){
+    const {data:{user},error}=await client.auth.getUser();
+    if(error||!user){$('#adminLoginCard').hidden=false;return;}
+    if((user.email||'').toLowerCase()!=='placelocal@proton.me'){status('#adminLoginStatus','Cette adresse n’est pas autorisée pour l’administration.','error');await client.auth.signOut();$('#adminLoginCard').hidden=false;return;}
+    const {data:admin,error:adminError}=await client.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
+    if(adminError||!admin){status('#adminLoginStatus','Accès administrateur indisponible. Confirmez d’abord l’adresse propriétaire.','error');await client.auth.signOut();$('#adminLoginCard').hidden=false;return;}
+    const {data:aal,error:aalError}=await client.auth.mfa.getAuthenticatorAssuranceLevel();
+    if(aalError)throw aalError;
+    if(aal.currentLevel==='aal2'){await loadDashboard();return;}
+    const {data:factors,error:factorsError}=await client.auth.mfa.listFactors();
+    if(factorsError)throw factorsError;
+    const verified=(factors.totp||[]).find(item=>item.status==='verified');
+    if(verified){factorId=verified.id;mode='challenge';showMfa('Vérification en deux étapes','Saisissez le code à six chiffres de votre application d’authentification.');return;}
+    const enrolled=await client.auth.mfa.enroll({factorType:'totp',friendlyName:'Place Locale Admin'});
+    if(enrolled.error)throw enrolled.error;
+    factorId=enrolled.data.id;mode='enroll';
+    showMfa('Activez la double vérification','Scannez ce QR code avec une application d’authentification, puis saisissez le code affiché.',enrolled.data.totp.qr_code,enrolled.data.totp.secret);
+  }
+  $('#adminLoginForm').addEventListener('submit',async e=>{
+    e.preventDefault();const form=e.currentTarget,button=form.querySelector('button');button.disabled=true;status('#adminLoginStatus','Connexion…');
+    try{await window.placeLocaleReady;client=window.placeLocaleClient;const {error}=await client.auth.signInWithPassword({email:form.elements.email.value.trim(),password:form.elements.password.value});if(error)throw error;await requireAdminAndMfa();}
+    catch(error){status('#adminLoginStatus',error.message||'Connexion impossible.','error');}
+    finally{button.disabled=false;}
+  });
+  $('#adminMfaForm').addEventListener('submit',async e=>{
+    e.preventDefault();const code=e.currentTarget.elements.code.value.trim();const button=e.currentTarget.querySelector('button');button.disabled=true;status('#adminMfaStatus','Vérification…');
+    try{const {error}=await client.auth.mfa.challengeAndVerify({factorId,code});if(error)throw error;const {data:aal}=await client.auth.mfa.getAuthenticatorAssuranceLevel();if(aal.currentLevel!=='aal2')throw new Error('La seconde étape n’a pas été validée.');await loadDashboard();}
+    catch(error){status('#adminMfaStatus',error.message||'Code incorrect.','error');}
+    finally{button.disabled=false;e.currentTarget.reset();}
+  });
+  $('#adminLogout').addEventListener('click',async()=>{if(client)await client.auth.signOut();location.reload();});
+  document.addEventListener('click',async e=>{
+    const reportButton=e.target.closest('[data-save-report]'),listingButton=e.target.closest('[data-save-listing]'),removeButton=e.target.closest('[data-listing-remove]');
+    try{
+      if(reportButton){const card=reportButton.closest('.admin-row');const {error}=await client.rpc('pl_admin_set_report_status',{p_report_id:reportButton.dataset.saveReport,p_status:card.querySelector('select').value});if(error)throw error;status('#adminActionStatus','Signalement mis à jour.','success');}
+      if(listingButton){const card=listingButton.closest('.admin-row');const {error}=await client.rpc('pl_admin_set_listing_status',{p_listing_id:listingButton.dataset.saveListing,p_status:card.querySelector('select').value});if(error)throw error;status('#adminActionStatus','Annonce mise à jour.','success');}
+      if(removeButton){if(!confirm('Retirer cette annonce de la publication ?'))return;const {error}=await client.rpc('pl_admin_set_listing_status',{p_listing_id:removeButton.dataset.listingRemove,p_status:'removed'});if(error)throw error;status('#adminActionStatus','Annonce retirée.','success');}
+    }catch(error){status('#adminActionStatus',error.message||'Action impossible.','error');}
+  });
+  (async()=>{try{await window.placeLocaleReady;client=window.placeLocaleClient;if(!client)throw new Error('Service indisponible.');const {data:{session}}=await client.auth.getSession();if(session)await requireAdminAndMfa();}catch(error){status('#adminLoginStatus',error.message||'Initialisation impossible.','error');}})();
+})();
