@@ -877,6 +877,7 @@ async function renderListingDetail() {
           <span class="detail-seller-type">${item.pro ? 'Vendeur professionnel' : 'Particulier'}</span>
           <button class="detail-primary" id="detailContact">Contacter le vendeur</button>
           <button class="detail-secondary" id="detailOffer">Faire une offre</button>
+          <button class="detail-secondary detail-report" id="detailReport" type="button">Signaler cette annonce</button>
           ${item.phone && !item.hidePhone ? `<button class="detail-secondary" id="detailRevealPhone">Afficher le téléphone</button><a class="detail-phone hidden" id="detailPhone" href="tel:${escapeHTML(item.phone)}">${escapeHTML(item.phone)}</a>` : ''}
           <p class="detail-safety">Échangez avec le vendeur via la messagerie Place Locale. Ne transmettez jamais vos codes ou coordonnées bancaires.</p>
         </div>
@@ -893,6 +894,42 @@ async function renderListingDetail() {
   };
   $('#detailContact')?.addEventListener('click', () => startContact('message'));
   $('#detailOffer')?.addEventListener('click', () => startContact('offer'));
+  $('#detailReport')?.addEventListener('click', () => {
+    if (!authSession?.user) {
+      notify('Connectez-vous pour signaler cette annonce.');
+      location.href = 'connexion.html';
+      return;
+    }
+    showModal(`<div class="eyebrow">AIDE À LA MODÉRATION</div>
+      <h2 id="modalTitle">Signaler cette annonce</h2>
+      <form class="modal-form" id="reportListingForm">
+        <label>Motif<select name="reason" required><option value="">Choisir un motif</option><option value="suspect">Annonce suspecte ou frauduleuse</option><option value="prohibited">Produit interdit ou inadapté</option><option value="incorrect">Informations trompeuses</option><option value="duplicate">Annonce en double</option><option value="other">Autre problème</option></select></label>
+        <label>Précisions<textarea name="details" maxlength="1500" rows="4" placeholder="Décrivez le problème (facultatif)"></textarea></label>
+        <button class="btn btn-primary" type="submit">Envoyer le signalement</button>
+        <p id="reportListingStatus" role="status"></p>
+      </form>`);
+    $('#reportListingForm')?.addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector('button[type="submit"]');
+      button.disabled = true;
+      try {
+        const { error } = await db.from('reports').insert({
+          reporter_id: authSession.user.id,
+          reported_user_id: item.sellerId || null,
+          listing_id: item.id,
+          reason: form.elements.reason.value,
+          details: form.elements.details.value.trim() || null
+        });
+        if (error) throw error;
+        notify('Merci. Votre signalement a été transmis à la modération.');
+        closeModal();
+      } catch (error) {
+        $('#reportListingStatus').textContent = 'Envoi impossible. Vérifiez votre connexion puis réessayez.';
+        button.disabled = false;
+      }
+    });
+  });
   $('#detailRevealPhone')?.addEventListener('click', () => {
     $('#detailPhone')?.classList.remove('hidden');
     $('#detailRevealPhone')?.classList.add('hidden');
