@@ -620,6 +620,7 @@ async function loadListings() {
       item.is_pro === true ||
       item.pro === true,
     date: item.created_at || '',
+    boostedUntil: item.boosted_until || null,
     images: photosByListing[item.id] || []
   }));
 
@@ -720,15 +721,14 @@ function render() {
     })())
   );
 
-  if (sort === 'priceAsc') {
-    results.sort((a,b) => a.price - b.price);
-  } else if (sort === 'priceDesc') {
-    results.sort((a,b) => b.price - a.price);
-  } else {
-    results.sort((a,b) =>
-      new Date(b.date) - new Date(a.date)
-    );
-  }
+  results.sort((a,b) => {
+    const aBoosted = a.boostedUntil && new Date(a.boostedUntil) > new Date();
+    const bBoosted = b.boostedUntil && new Date(b.boostedUntil) > new Date();
+    if (aBoosted !== bBoosted) return aBoosted ? -1 : 1;
+    if (sort === 'priceAsc') return a.price - b.price;
+    if (sort === 'priceDesc') return b.price - a.price;
+    return new Date(b.date) - new Date(a.date);
+  });
 
   const count = $('#resultsCount');
 
@@ -754,6 +754,7 @@ function render() {
           ? `<img src="${escapeHTML(photo)}" alt="${escapeHTML(item.title)}" loading="lazy">`
           : `<div class="photo-placeholder">${applianceIcon()}</div>`}
 
+        ${item.boostedUntil && new Date(item.boostedUntil) > new Date() ? '<span class="listing-boost-badge">BOOSTÉE</span>' : ''}
         <span class="listing-badge">
           ${item.pro ? 'VENDEUR PRO' : 'PARTICULIER'}
         </span>
