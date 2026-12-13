@@ -9,12 +9,12 @@
 
   <style>
     :root {
-      --green: #237a52;
-      --green-dark: #185b3c;
-      --background: #f5f7f5;
-      --text: #26332c;
-      --muted: #718078;
-      --border: #e2e9e3;
+      --green: #FE5E04;
+      --green-dark: #E94F00;
+      --background: #f8f6f2;
+      --text: #191919;
+      --muted: #77736e;
+      --border: #e9e5df;
       --white: #ffffff;
       --orange: #fff3df;
       --red: #fff0ef;
@@ -408,6 +408,8 @@
     .account-header .mobile-menu{font-size:18px}
     @media(max-width:900px){.account-header .main-nav.is-open{display:flex!important;flex-direction:column!important;align-items:flex-start!important;width:100%!important}.account-header .main-nav.is-open a{padding:9px 4px!important}}
   </style>
+  <link rel="stylesheet" href="styles.css">
+  <style>body{font-family:'DM Sans',sans-serif;background:#f8f6f2;color:#191919}.topbar,.header{background:#fff;border-bottom:1px solid #e9e5df}.brand{color:#191919}.brand strong{color:#FE5E04}.panel,.stats,.sidebar{border-color:#e9e5df;border-radius:14px;box-shadow:0 10px 30px #2920180a}.button,.logout{min-height:44px;border-radius:8px}.button:not(.secondary){background:#FE5E04;border-color:#FE5E04;color:white}.button:not(.secondary):hover{background:#E94F00}.notice.success{background:#e8f4ec;color:#24613b}.listing-actions{display:flex;gap:8px;margin-top:12px}.listing-actions button{min-height:44px}</style>
 </head>
 
 <body>
@@ -773,28 +775,11 @@
 
       if (!container) return;
 
-      // Essaie les noms de colonnes de propriétaire les plus courants.
-      // Le schéma exact de la table listings devra être confirmé
-      // pour garantir le raccordement définitif.
-      const ownerColumns = ["user_id", "owner_id", "seller_id"];
-      let listings = null;
-      let lastError = null;
-
-      for (const column of ownerColumns) {
-        const result = await db
-          .from("listings")
-          .select("*")
-          .eq(column, userId)
-          .order("created_at", { ascending: false });
-
-        if (!result.error) {
-          listings = result.data || [];
-          lastError = null;
-          break;
-        }
-
-        lastError = result.error;
-      }
+      const { data: listings, error: lastError } = await db
+        .from("listings")
+        .select("*")
+        .eq("seller_id", userId)
+        .order("created_at", { ascending: false });
 
       if (lastError) {
         console.error("Chargement annonces:", lastError);
@@ -848,9 +833,25 @@
               ${city ? `<span>${escapeHTML(city)}</span>` : ""}
               <span>${escapeHTML(status)}</span>
             </div>
+            ${rawStatus !== 'removed' ? `<div class="listing-actions"><button class="button secondary" type="button" data-remove-listing="${escapeHTML(item.id)}">Retirer l’annonce</button></div>` : `<div class="listing-actions"><span class="empty">Cette annonce est retirée de la publication.</span></div>`}
           </article>
         `;
       }).join("");
+
+      container.querySelectorAll('[data-remove-listing]').forEach(button => {
+        button.addEventListener('click', async () => {
+          if (!window.confirm('Retirer cette annonce de la publication ? Elle restera dans votre compte et vos échanges seront conservés.')) return;
+          button.disabled = true;
+          const { error } = await db.from('listings').update({ status: 'removed' }).eq('id', button.dataset.removeListing).eq('seller_id', userId);
+          if (error) {
+            showNotice('Impossible de retirer cette annonce. Réessayez.', 'error');
+            button.disabled = false;
+            return;
+          }
+          showNotice('Annonce retirée de la publication.', 'success');
+          await loadListings(userId);
+        });
+      });
     }
 
     async function loadPayments(userId) {
