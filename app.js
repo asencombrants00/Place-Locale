@@ -1993,3 +1993,28 @@ new MutationObserver(records => records.forEach(record => record.addedNodes.forE
   document.addEventListener('DOMContentLoaded', hide);
   new MutationObserver(hide).observe(document.documentElement, {childList:true, subtree:true});
 })();
+
+
+/* NAVIGATION MOBILE */
+(function addMobileNavigation(){
+  if (!document.body || document.querySelector('.pl-mobile-nav')) return;
+  const items = [
+    {href:'index.html', icon:'⌂', label:'Accueil', match:['/','index.html']},
+    {href:'recherche.html', icon:'⌕', label:'Recherche', match:['recherche.html','annonces.html']},
+    {href:'deposer-une-annonce.html', icon:'＋', label:'Déposer', match:['deposer-une-annonce.html']},
+    {href:'messagerie.html', icon:'▤', label:'Messages', match:['messagerie.html']},
+    {href:'mon-compte.html', icon:'◉', label:'Mon compte', match:['mon-compte.html','connexion.html','inscription.html','profil.html']}
+  ];
+  const path = location.pathname.toLowerCase();
+  const nav = document.createElement('nav');
+  nav.className = 'pl-mobile-nav';
+  nav.setAttribute('aria-label','Navigation mobile');
+  nav.innerHTML = items.map(item => {
+    const active = item.match.some(part => part === '/' ? path === '/' : path.endsWith(part));
+    return '<a href="'+item.href+'"'+(active?' aria-current="page"':'')+'><span class="pl-mobile-icon" aria-hidden="true">'+item.icon+'</span><span>'+item.label+'</span></a>';
+  }).join('');
+  document.body.appendChild(nav);
+  const style = document.createElement('style');
+  style.textContent = '.pl-mobile-nav{display:none}@media(max-width:760px){body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}.pl-mobile-nav{position:fixed;z-index:60;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e9e5df;box-shadow:0 -6px 22px rgba(32,25,17,.08);backdrop-filter:blur(12px)}.pl-mobile-nav a{min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#77736e;font:600 10px/1.2 "DM Sans",sans-serif;text-align:center}.pl-mobile-nav a[aria-current="page"]{color:#FE5E04}.pl-mobile-icon{font-size:21px;line-height:1}.pl-mobile-nav a:focus-visible{outline:2px solid #FE5E04;outline-offset:-2px;border-radius:8px}body:has(input:focus) .pl-mobile-nav,body:has(textarea:focus) .pl-mobile-nav,body:has(select:focus) .pl-mobile-nav{transform:translateY(110%);transition:transform .18s ease}}';
+  document.head.appendChild(style);
+})();
