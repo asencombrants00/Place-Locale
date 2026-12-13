@@ -2092,3 +2092,15 @@ window.placeLocaleReady?.then(async () => {
     console.warn('Compteur de messages indisponible.', error);
   }
 });
+
+
+/* RACCOURCI ET COMPTEUR DES NOTIFICATIONS */
+(function addNotificationShortcut(){
+  const actions=document.querySelector('header .header-actions');
+  if(!actions||actions.querySelector('.notification-shortcut'))return;
+  const link=document.createElement('a');link.className='notification-shortcut';link.href='notifications.html';link.setAttribute('aria-label','Notifications');
+  link.innerHTML='<span aria-hidden="true">♧</span><span class="notification-shortcut-label">Notifications</span><span class="notification-shortcut-badge" hidden></span>';
+  actions.insertBefore(link,actions.firstChild);
+  const style=document.createElement('style');style.textContent='.notification-shortcut{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 10px;color:#514e4a;font-size:12px;font-weight:700}.notification-shortcut>span:first-child{font-size:20px;color:#FE5E04}.notification-shortcut-badge{position:absolute;top:1px;left:22px;min-width:16px;padding:2px 4px;border-radius:10px;background:#d92d20;color:#fff;text-align:center;font:700 9px/1.2 "DM Sans",sans-serif}.notification-shortcut-badge[hidden]{display:none}@media(max-width:760px){.notification-shortcut-label{display:none}}';document.head.appendChild(style);
+  window.placeLocaleReady?.then(async()=>{if(!db||!authSession?.user)return;try{const {count,error}=await db.from('pl_notifications').select('id',{count:'exact',head:true}).eq('recipient_id',authSession.user.id).is('read_at',null);if(error||!count)return;const badge=link.querySelector('.notification-shortcut-badge');badge.textContent=count>99?'99+':String(count);badge.hidden=false;link.setAttribute('aria-label',count+' notification'+(count>1?'s':'')+' non lue'+(count>1?'s':''));}catch(error){console.warn('Compteur notifications indisponible.',error);}});
+})();
