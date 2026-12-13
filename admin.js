@@ -50,6 +50,12 @@
     factorId=enrolled.data.id;mode='enroll';
     showMfa('Activez la double vérification','Scannez ce QR code avec une application d’authentification, puis saisissez le code affiché.',enrolled.data.totp.qr_code,enrolled.data.totp.secret);
   }
+  $('#adminMagicLinkForm').addEventListener('submit',async e=>{
+    e.preventDefault();const button=e.currentTarget.querySelector('button');button.disabled=true;status('#adminLoginStatus','Envoi du lien sécurisé…');
+    try{await window.placeLocaleReady;client=window.placeLocaleClient;if(!client)throw new Error('Service indisponible.');const {error}=await client.auth.signInWithOtp({email:'placelocal@proton.me',options:{shouldCreateUser:true,emailRedirectTo:location.origin+'/admin.html'}});if(error)throw error;status('#adminLoginStatus','Si la messagerie est accessible, un lien de connexion vient d’être envoyé à l’adresse propriétaire. Ouvrez-le pour continuer.','success');}
+    catch(error){status('#adminLoginStatus',error.message||'Impossible d’envoyer le lien.','error');}
+    finally{button.disabled=false;}
+  });
   $('#adminLoginForm').addEventListener('submit',async e=>{
     e.preventDefault();const form=e.currentTarget,button=form.querySelector('button');button.disabled=true;status('#adminLoginStatus','Connexion…');
     try{await window.placeLocaleReady;client=window.placeLocaleClient;const {error}=await client.auth.signInWithPassword({email:form.elements.email.value.trim(),password:form.elements.password.value});if(error)throw error;await requireAdminAndMfa();}
