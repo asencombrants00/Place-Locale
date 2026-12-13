@@ -9,6 +9,27 @@
     $('#mfaTitle').textContent=title;$('#mfaInstructions').textContent=instructions;
     $('#mfaQr').hidden=!qr;if(qr)$('#mfaQr').src=qr;
     $('#mfaSecret').hidden=!secret;$('#mfaSecret').textContent=secret?'If the QR code cannot be scanned, enter this secret: '+secret:'';
+    $('#adminPasswordSetupForm').hidden=true;
+    $('#adminEmailChallengeMessage').hidden=mode!=='email';
+    $('#adminMfaForm').hidden=mode==='email';
+  }
+  function showPasswordSetup(){
+    mode='bootstrap';
+    $('#adminLoginCard').hidden=true;$('#adminMfaCard').hidden=false;
+    $('#mfaTitle').textContent='Créer votre mot de passe propriétaire';
+    $('#mfaInstructions').textContent='Votre adresse e-mail est confirmée. Choisissez maintenant un mot de passe d’au moins 12 caractères ; les connexions suivantes demanderont aussi un lien de confirmation par e-mail.';
+    $('#mfaQr').hidden=true;$('#mfaSecret').hidden=true;
+    $('#adminEmailChallengeMessage').hidden=true;
+    $('#adminMfaForm').hidden=true;
+    $('#adminPasswordSetupForm').hidden=false;
+  }
+  async function currentAuthMethods(){
+    const {data:{session}}=await client.auth.getSession();
+    if(!session?.access_token)return [];
+    try{
+      const payload=JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+      return Array.isArray(payload.amr)?payload.amr.map(x=>typeof x==='string'?x:(x.method||'')):[];
+    }catch(_){return [];}
   }
   async function loadDashboard(){
     $('#adminLoginCard').hidden=true;$('#adminMfaCard').hidden=true;$('#adminDashboard').hidden=false;$('#adminLogout').hidden=false;
@@ -32,23 +53,47 @@
     root.innerHTML=rows.map(l=>'<article class="admin-row" data-listing="'+safe(l.id)+'"><h3>'+safe(l.title)+'</h3><p>'+safe(Number(l.price||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'}))+' · '+safe(l.city||'Lieu non renseigné')+' · '+safe(l.status)+'</p><div class="admin-row-actions"><select aria-label="Statut de l’annonce"><option>pending</option><option>published</option><option>rejected</option><option>sold</option><option>removed</option></select><button class="btn btn-outline" data-save-listing="'+safe(l.id)+'">Enregistrer</button></div></article>').join('');
     rows.forEach(l=>{const card=root.querySelector('[data-listing="'+CSS.escape(l.id)+'"]');if(card)card.querySelector('select').value=l.status;});
   }
+  async function requestEmailSecondFactor(email){
+    const {error:challengeError}=await client.rpc('pl_admin_begin_email_challenge');
+    if(challengeError)throw challengeError;
+    mode='email';
+    const {error}=await client.auth.signInWithOtp({
+      email,
+      options:{shouldCreateUser:false,emailRedirectTo:'https://www.place-local.fr/admin.html'}
+    });
+    if(error)throw error;
+    showMfa('Confirmez cette connexion par e-mail','Un lien temporaire vient d’être envoyé à l’adresse propriétaire. Ouvrez-le sur ce navigateur pour terminer la double vérification. Il n’y a aucune application à installer.','');
+  }
   async function requireAdminAndMfa(){
     const {data:{user},error}=await client.auth.getUser();
     if(error||!user){$('#adminLoginCard').hidden=false;return;}
     if((user.email||'').toLowerCase()!=='placelocal@proton.me'){status('#adminLoginStatus','Cette adresse n’est pas autorisée pour l’administration.','error');await client.auth.signOut();$('#adminLoginCard').hidden=false;return;}
     const {data:admin,error:adminError}=await client.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
-    if(adminError||!admin){status('#adminLoginStatus','Accès administrateur indisponible. Confirmez d’abord l’adresse propriétaire.','error');await client.auth.signOut();$('#adminLoginCard').hidden=false;return;}
+    if(adminError){status('#adminLoginStatus','Impossible de vérifier l’accès propriétaire. Rechargez la page puis demandez un nouveau lien.','error');await client.auth.signOut();$('#adminLoginCard').hidden=false;return;}
+    if(!admin){status('#adminLoginStatus','Cette adresse n’est pas encore autorisée pour l’administration.','error');await client.auth.signOut();$('#adminLoginCard').hidden=false;return;}
+
     const {data:aal,error:aalError}=await client.auth.mfa.getAuthenticatorAssuranceLevel();
     if(aalError)throw aalError;
     if(aal.currentLevel==='aal2'){await loadDashboard();return;}
+
     const {data:factors,error:factorsError}=await client.auth.mfa.listFactors();
     if(factorsError)throw factorsError;
     const verified=(factors.totp||[]).find(item=>item.status==='verified');
     if(verified){factorId=verified.id;mode='challenge';showMfa('Vérification en deux étapes','Saisissez le code à six chiffres de votre application d’authentification.');return;}
-    const enrolled=await client.auth.mfa.enroll({factorType:'totp',friendlyName:'Place Locale Admin'});
-    if(enrolled.error)throw enrolled.error;
-    factorId=enrolled.data.id;mode='enroll';
-    showMfa('Activez la double vérification','Scannez ce QR code avec une application d’authentification, puis saisissez le code affiché.',enrolled.data.totp.qr_code,enrolled.data.totp.secret);
+
+    const methods=await currentAuthMethods();
+    if(methods.some(method=>method==='otp'||method==='magiclink')){
+      const {data:completed,error:completeError}=await client.rpc('pl_admin_complete_email_challenge');
+      if(completeError)throw completeError;
+      if(completed===true){await loadDashboard();return;}
+      showPasswordSetup();
+      return;
+    }
+    if(methods.includes('password')){
+      await requestEmailSecondFactor(user.email);
+      return;
+    }
+    showPasswordSetup();
   }
   $('#adminMagicLinkForm').addEventListener('submit',async e=>{
     e.preventDefault();const button=e.currentTarget.querySelector('button');button.disabled=true;status('#adminLoginStatus','Envoi du lien sécurisé…');
@@ -74,7 +119,20 @@
     catch(error){status('#adminActionStatus',error.message||'Modification impossible.','error');}
     finally{button.disabled=false;}
   });
-  $('#adminLogout').addEventListener('click',async()=>{if(client)await client.auth.signOut();location.reload();});
+  $('#adminPasswordSetupForm')?.addEventListener('submit',async e=>{
+    e.preventDefault();const form=e.currentTarget,button=form.querySelector('button');button.disabled=true;
+    try{
+      const password=form.elements.password.value;
+      if(password.length<12)throw new Error('Choisissez au moins 12 caractères.');
+      const {error}=await client.auth.updateUser({password});
+      if(error)throw error;
+      await client.auth.signOut();
+      $('#adminMfaCard').hidden=true;$('#adminLoginCard').hidden=false;form.reset();
+      status('#adminLoginStatus','Mot de passe enregistré. Connectez-vous avec celui-ci ; un lien de confirmation sera demandé ensuite.','success');
+    }catch(error){status('#adminMfaStatus',error.message||'Impossible d’enregistrer le mot de passe.','error');}
+    finally{button.disabled=false;}
+  });
+    $('#adminLogout').addEventListener('click',async()=>{if(client)await client.auth.signOut();location.reload();});
   document.addEventListener('click',async e=>{
     const reportButton=e.target.closest('[data-save-report]'),listingButton=e.target.closest('[data-save-listing]'),removeButton=e.target.closest('[data-listing-remove]');
     try{
