@@ -1,11 +1,20 @@
-PLACE LOCALE — NOUVELLE MISE EN PAGE DE LA MESSAGERIE
+PLACE LOCALE — PACK DE CORRECTIONS FRONT/BACK
 
-Remplace uniquement ces deux fichiers à la racine de ton site :
-- messagerie.html
-- messagerie.css
+Corrections incluses :
+- le fichier app.js qui contenait en réalité une page HTML est remplacé par un vrai script JavaScript ;
+- la page de recherche est remise sous recherche.html et annonces.html ;
+- le formulaire d’inscription retrouvé dans categories_2.html est remis sous inscription.html ;
+- la page messagerie.html est reconstruite avec les identifiants DOM attendus par le script de messagerie ;
+- le script de messagerie lit maintenant pl_listings, la table réellement référencée par pl_start_conversation, au lieu de listings/listing_photos ;
+- ajout d’une page de détail annonce générique ;
+- migration SQL cohérente ajoutant prix/photo et les champs de conversation manquants, avec fonctions RPC de messagerie, offres, lecture, blocage et signalement ;
+- les favoris disposent de politiques RLS par utilisateur.
 
-Ne remplace PAS messagerie.js, app.js, styles.css ni les fichiers SQL.
+IMPORTANT AVANT MISE EN LIGNE :
+1. Ce pack est basé uniquement sur les fichiers transmis. Les fichiers styles.css, les images dans assets/, les pages styles.css et connexion.html / deposer-une-annonce.html / mon-compte.html ont été recréées comme versions fonctionnelles minimales ; les pages fonctionnement.html / professionnels.html / confidentialité et les pages de gestion avancée ne figuraient pas dans le lot et restent à intégrer.
+2. Le fichier SQL 03-annonces-favoris-original.sql contenait un déclencheur qui force automatiquement toutes les annonces au statut published. Il n’a volontairement PAS été exécuté ni intégré : cela pourrait publier des annonces sans validation.
+3. Le formulaire de dépôt existant et le schéma public listings ne sont pas fournis dans leur version complète. Cette migration crée/complète pl_listings pour le parcours de messagerie, mais ne migre pas les annonces de listings vers pl_listings et ne supprime aucune table. Une migration de données doit être faite après comparaison des colonnes et sauvegarde.
+4. Le montant professionnel 6,99 € reste inchangé ; aucun paiement n’est déclenché par ce pack.
+5. La clé utilisée dans le front est une clé publishable (publique). Ne jamais mettre une clé service_role dans le navigateur.
 
-La mise en page adopte une boîte de réception en deux colonnes inspirée des messageries de marketplace : liste des conversations à gauche, discussion à droite. Sur mobile, les blocs passent l'un sous l'autre.
-
-Les fonctions existantes sont conservées : envoyer des messages, faire des offres, signaler avec le bouton drapeau et ouvrir les informations avec le bouton « i ».
+Mise en place : sauvegarder la base, vérifier les politiques et les tables existantes, exécuter sql/place-locale-migration.sql dans un environnement de préproduction, puis déployer les pages et ressources en conservant les chemins. Ne pas remplacer le site de production avant test avec un compte vendeur et un compte acheteur.
