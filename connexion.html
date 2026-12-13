@@ -77,6 +77,7 @@
       <h2>Déjà membre ?</h2>
       <p>Utilisez le bouton ci-dessous pour accéder à votre compte.</p>
       <button class="btn btn-primary" id="pageLoginButton" type="button">Se connecter →</button>
+      <p class="login-admin-entry"><a href="admin.html">Accès propriétaire · Administration sécurisée →</a></p>
       <p style="margin-top:20px;">
         Pas encore inscrit ?
         <a href="inscription.html">Créer un compte</a>
@@ -145,6 +146,9 @@
 
   <script src="app.js"></script>
   <style>
+    .login-admin-entry{margin:14px 0 0!important;font-size:13px}
+    .login-admin-entry a{color:#7b6457;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+    .login-admin-entry a:hover{color:#FE5E04}
     .login-fallback{max-width:460px;margin:0 auto 55px;padding:25px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:var(--shadow)}
     .login-fallback:not(.hidden){display:block}.login-fallback .hidden{display:none!important}.login-fallback form{display:grid;gap:14px}.login-fallback label{display:grid;gap:6px;font-size:13px;font-weight:700}.login-fallback input{padding:13px;border:1px solid var(--line);border-radius:7px;width:100%}.login-fallback .btn-link{justify-self:start;border:0;background:none;color:#d94f00;text-decoration:underline;padding:4px 0;cursor:pointer;font:inherit;font-size:13px;font-weight:700}
   </style>
