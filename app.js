@@ -337,7 +337,7 @@ function installPlaceLocaleNavigationStyles() {
       .header .main-nav { gap:3px; }
       .header .main-nav .pl-nav-link { padding:8px 9px; font-size:12px; }
     }
-    @media (max-width: 820px) {
+    @media (max-width: 1050px) {
       .header { flex-wrap:wrap; }
       .header .brand { order:1; }
       .header .header-actions { order:2; margin-left:auto; }
@@ -347,7 +347,7 @@ function installPlaceLocaleNavigationStyles() {
         order:3;
         flex:1 0 100%;
         width:100%;
-        padding:12px 0 4px;
+        position:absolute; top:100%; left:0; right:0; background:#fff; padding:12px 16px; max-height:calc(100vh - 76px); overflow-y:auto; box-shadow:var(--shadow);
         justify-content:flex-start;
         align-items:stretch;
         flex-direction:column;
@@ -397,6 +397,7 @@ function renderPlaceLocaleNavigation() {
   }
 
   nav.setAttribute('aria-label', 'Navigation principale');
+  nav.id = 'pl-main-nav';
   nav.innerHTML = items.map(item => {
     const classes = ['pl-nav-link'];
     if (item.style === 'outline') classes.push('pl-nav-outline');
@@ -418,9 +419,11 @@ function renderPlaceLocaleNavigation() {
     const actions = $('.header-actions', header);
     if (actions) actions.appendChild(mobileButton);
     else header.appendChild(mobileButton);
-    mobileButton.addEventListener('click', () => document.body.classList.toggle('mobile-nav-open'));
+    mobileButton.addEventListener('click', toggleMobileNavigation);
   }
 
+  mobileButton.setAttribute('aria-controls','pl-main-nav');
+  mobileButton.setAttribute('aria-expanded', String(document.body.classList.contains('mobile-nav-open')));
   nav.querySelectorAll('a').forEach(link => {
     link.addEventListener('click', () => document.body.classList.remove('mobile-nav-open'));
   });
@@ -541,8 +544,8 @@ async function loadListings() {
     console.error('Chargement des annonces :', error);
     const count = $('#resultsCount');
     const empty = $('#emptyState');
-    const heading = $('h3', empty || document);
-    const paragraph = $('p', empty || document);
+    const heading = empty ? $('h3', empty) : null;
+    const paragraph = empty ? $('p', empty) : null;
     if (count) count.textContent = 'Chargement impossible';
     if (heading) heading.textContent = 'Les annonces ne sont pas disponibles';
     if (paragraph) paragraph.textContent = 'Le serveur n’a pas pu transmettre les annonces. Réessayez dans quelques instants.';
@@ -555,7 +558,7 @@ async function loadListings() {
   const publicStatuses = new Set(['published']);
   const rows = (data || []).filter(item => {
     const status = normalize(item.status || item.statut || '');
-    return publicStatuses.has(status) || String(item.seller_id || item.user_id || '') === String(authSession?.user?.id || '');
+    return publicStatuses.has(status);
   });
   const ids = rows.map(item => item.id);
   const photosByListing = {};
@@ -676,11 +679,11 @@ function render() {
   const state = $('#stateFilter')?.value || '';
   const dep = $('#departmentFilter')?.value || '';
 
-  const minPrice = $('#priceMin')?.value === ''
+  const minPrice = !$('#priceMin')?.value
     ? null
     : Number($('#priceMin')?.value);
 
-  const maxPrice = $('#priceMax')?.value === ''
+  const maxPrice = !$('#priceMax')?.value
     ? null
     : Number($('#priceMax')?.value);
 
@@ -1837,9 +1840,12 @@ document.addEventListener('keydown', event => {
 
 /* MENU MOBILE */
 
-$('#mobileMenu')?.addEventListener('click', () => {
-  document.body.classList.toggle('mobile-nav-open');
-});
+function toggleMobileNavigation() {
+  const open = document.body.classList.toggle('mobile-nav-open');
+  $('#mobileMenu')?.setAttribute('aria-expanded', String(open));
+}
+$('#mobileMenu')?.addEventListener('click', toggleMobileNavigation);
+document.addEventListener('keydown', e => { if(e.key === 'Escape') { document.body.classList.remove('mobile-nav-open'); $('#mobileMenu')?.setAttribute('aria-expanded','false'); } });
 
 $$('.main-nav a').forEach(link => {
   link.addEventListener('click', () => {

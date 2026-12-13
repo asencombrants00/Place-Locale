@@ -27,7 +27,7 @@
   }
   async function renderListingHeader(c){
     const card=$('#chatListingLink');if(!card)return;
-    card.hidden=false;card.href=c.listing_id?`annonces.html?id=${encodeURIComponent(c.listing_id)}`:'#';
+    card.hidden=false;card.href=c.listing_id?`annonce.html?id=${encodeURIComponent(c.listing_id)}`:'#';
     const info=await getListingInfo(c);
     $('#chatTitle').textContent=info.title;$('#chatSubtitle').textContent='Conversation liée à cette annonce';
     $('#chatListingPrice').textContent=info.price!=null?money(info.price):'';

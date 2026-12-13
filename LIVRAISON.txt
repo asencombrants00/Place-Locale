@@ -1,0 +1,5 @@
+PLACE LOCALE — lot 1, correctifs conservateurs
+Remplacer uniquement les six fichiers du ZIP correctifs, conserver tous les autres fichiers et assets sur GitHub. Aucun SQL à exécuter.
+Corrections : menu mobile, débordements, champs de prix absents, annonces non publiées exclues de la recherche publique, lien annonce depuis messagerie, erreur de chargement limitée au bloc résultats, sitemap et robots.
+Tests : syntaxe Node des deux JS et de sept scripts inline OK. Analyse HTML de 16 pages. Chromium bloque la navigation locale (ERR_BLOCKED_BY_ADMINISTRATOR), aucun test visuel ou fonctionnel réel validé. Supabase non testé. Assets originaux absents des derniers envois : conserver ceux du dépôt.
+Restent : carte, avis, notifications globales, pages locales, optimisation des requêtes, tests réels et vérification des politiques Supabase. Ne pas exécuter les scripts SQL existants sans audit, notamment le trigger de publication automatique.
