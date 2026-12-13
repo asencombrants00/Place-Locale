@@ -4,6 +4,12 @@
   const safe = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let client, factorId, mode='challenge';
 
+  function friendlyAuthError(error){
+    const message=String(error?.message||'');
+    if(/over_email_send_rate_limit|email rate limit exceeded/i.test(message))return 'La limite temporaire d’envoi d’e-mails est atteinte. N’essayez pas de redemander le lien maintenant ; réessayez plus tard. Le service d’e-mail de test limite les envois.';
+    return message||'Une erreur est survenue.';
+  }
+
   function showMfa(title, instructions, qr='', secret=''){
     $('#adminLoginCard').hidden=true;$('#adminMfaCard').hidden=false;
     $('#mfaTitle').textContent=title;$('#mfaInstructions').textContent=instructions;
@@ -97,20 +103,20 @@
   }
   $('#adminMagicLinkForm').addEventListener('submit',async e=>{
     e.preventDefault();const button=e.currentTarget.querySelector('button');button.disabled=true;status('#adminLoginStatus','Envoi du lien sécurisé…');
-    try{await window.placeLocaleReady;client=window.placeLocaleClient;if(!client)throw new Error('Service indisponible.');const {error}=await client.auth.signInWithOtp({email:'placelocal@proton.me',options:{shouldCreateUser:true,emailRedirectTo:location.origin+'/admin.html'}});if(error)throw error;status('#adminLoginStatus','Si la messagerie est accessible, un lien de connexion vient d’être envoyé à l’adresse propriétaire. Ouvrez-le pour continuer.','success');}
-    catch(error){status('#adminLoginStatus',error.message||'Impossible d’envoyer le lien.','error');}
+    try{await window.placeLocaleReady;client=window.placeLocaleClient;if(!client)throw new Error('Service indisponible.');const {error}=await client.auth.signInWithOtp({email:'placelocal@proton.me',options:{shouldCreateUser:false,emailRedirectTo:location.origin+'/admin.html'}});if(error)throw error;status('#adminLoginStatus','Si la messagerie est accessible, un lien de connexion vient d’être envoyé à l’adresse propriétaire. Ouvrez-le pour continuer.','success');}
+    catch(error){status('#adminLoginStatus',friendlyAuthError(error),'error');}
     finally{button.disabled=false;}
   });
   $('#adminLoginForm').addEventListener('submit',async e=>{
     e.preventDefault();const form=e.currentTarget,button=form.querySelector('button');button.disabled=true;status('#adminLoginStatus','Connexion…');
     try{await window.placeLocaleReady;client=window.placeLocaleClient;const {error}=await client.auth.signInWithPassword({email:form.elements.email.value.trim(),password:form.elements.password.value});if(error)throw error;await requireAdminAndMfa();}
-    catch(error){status('#adminLoginStatus',error.message||'Connexion impossible.','error');}
+    catch(error){status('#adminLoginStatus',friendlyAuthError(error),'error');}
     finally{button.disabled=false;}
   });
   $('#adminMfaForm').addEventListener('submit',async e=>{
     e.preventDefault();const code=e.currentTarget.elements.code.value.trim();const button=e.currentTarget.querySelector('button');button.disabled=true;status('#adminMfaStatus','Vérification…');
     try{const {error}=await client.auth.mfa.challengeAndVerify({factorId,code});if(error)throw error;const {data:aal}=await client.auth.mfa.getAuthenticatorAssuranceLevel();if(aal.currentLevel!=='aal2')throw new Error('La seconde étape n’a pas été validée.');await loadDashboard();}
-    catch(error){status('#adminMfaStatus',error.message||'Code incorrect.','error');}
+    catch(error){status('#adminMfaStatus',friendlyAuthError(error),'error');}
     finally{button.disabled=false;e.currentTarget.reset();}
   });
   $('#adminPasswordForm')?.addEventListener('submit',async e=>{
