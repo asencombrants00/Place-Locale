@@ -131,7 +131,7 @@
       <label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label>
       <button class="btn btn-link" id="forgotPasswordButton" type="button">Mot de passe oublié ?</button>
       <button class="btn btn-primary" type="submit">Se connecter</button>
-      <p id="loginFallbackMessage" role="status"></p>
+      <p id="loginFallbackMessage" role="status"></p><p><a href="admin.html">Accès administrateur sécurisé</a></p>
     </form>
   </section>
   <div class="modal-backdrop hidden" id="modalBackdrop">
@@ -163,7 +163,7 @@
     document.getElementById('loginFallbackForm')?.addEventListener('submit',async e=>{
       e.preventDefault(); const f=e.currentTarget; const b=f.querySelector('button'); b.disabled=true;
       try{await window.placeLocaleReady; const client=window.placeLocaleClient; if(!client) throw new Error('Service de connexion indisponible. Réessayez dans un instant.');
-      const {error}=await client.auth.signInWithPassword({email:f.elements.email.value,password:f.elements.password.value}); if(error) throw error; location.href='mon-compte.html';
+      const {error}=await client.auth.signInWithPassword({email:f.elements.email.value,password:f.elements.password.value}); if(error) throw error; location.href=f.elements.email.value.trim().toLowerCase()==='placelocal@proton.me'?'admin.html':'mon-compte.html';
       }catch(err){document.getElementById('loginFallbackMessage').textContent='Connexion impossible : '+err.message;}finally{b.disabled=false;}
     });
   </script>
