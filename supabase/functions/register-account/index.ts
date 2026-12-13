@@ -56,6 +56,13 @@ Deno.serve(async (req) => {
     const department = String(body.department ?? "").trim();
     const siret = String(body.siret ?? "").replace(/\s/g, "");
 
+    if (email === "placelocal@proton.me") {
+      return respond({
+        ok: false,
+        error: "Cette adresse est réservée à l’accès propriétaire. Utilisez la page d’administration."
+      }, 403);
+    }
+
     if (
       !email ||
       !password ||
