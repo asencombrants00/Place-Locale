@@ -68,6 +68,12 @@
     catch(error){status('#adminMfaStatus',error.message||'Code incorrect.','error');}
     finally{button.disabled=false;e.currentTarget.reset();}
   });
+  $('#adminPasswordForm')?.addEventListener('submit',async e=>{
+    e.preventDefault();const form=e.currentTarget,button=form.querySelector('button');button.disabled=true;
+    try{const password=form.elements.password.value;if(password.length<12)throw new Error('Choisissez au moins 12 caractères.');const {error}=await client.auth.updateUser({password});if(error)throw error;status('#adminActionStatus','Mot de passe mis à jour.','success');form.reset();}
+    catch(error){status('#adminActionStatus',error.message||'Modification impossible.','error');}
+    finally{button.disabled=false;}
+  });
   $('#adminLogout').addEventListener('click',async()=>{if(client)await client.auth.signOut();location.reload();});
   document.addEventListener('click',async e=>{
     const reportButton=e.target.closest('[data-save-report]'),listingButton=e.target.closest('[data-save-listing]'),removeButton=e.target.closest('[data-listing-remove]');
