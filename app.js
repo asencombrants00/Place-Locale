@@ -2018,3 +2018,40 @@ new MutationObserver(records => records.forEach(record => record.addedNodes.forE
   style.textContent = '.pl-mobile-nav{display:none}@media(max-width:760px){body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}.pl-mobile-nav{position:fixed;z-index:60;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e9e5df;box-shadow:0 -6px 22px rgba(32,25,17,.08);backdrop-filter:blur(12px)}.pl-mobile-nav a{min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#77736e;font:600 10px/1.2 "DM Sans",sans-serif;text-align:center}.pl-mobile-nav a[aria-current="page"]{color:#FE5E04}.pl-mobile-icon{font-size:21px;line-height:1}.pl-mobile-nav a:focus-visible{outline:2px solid #FE5E04;outline-offset:-2px;border-radius:8px}body:has(input:focus) .pl-mobile-nav,body:has(textarea:focus) .pl-mobile-nav,body:has(select:focus) .pl-mobile-nav{transform:translateY(110%);transition:transform .18s ease}}';
   document.head.appendChild(style);
 })();
+
+
+/* COMPTEUR DE MESSAGES NON LUS POUR LA NAVIGATION MOBILE */
+window.placeLocaleReady?.then(async () => {
+  const link = document.querySelector('.pl-mobile-nav a[href="messagerie.html"]');
+  const userId = authSession?.user?.id;
+  if (!link || !userId || !db) return;
+  try {
+    const { data: threads, error } = await db.from('pl_conversations')
+      .select('id,buyer_id,seller_id,buyer_last_read_at,seller_last_read_at')
+      .or('buyer_id.eq.' + userId + ',seller_id.eq.' + userId);
+    if (error || !threads?.length) return;
+    const ids = threads.map(thread => thread.id);
+    const { data: incoming, error: messageError } = await db.from('pl_messages')
+      .select('conversation_id,created_at')
+      .in('conversation_id', ids)
+      .neq('sender_id', userId);
+    if (messageError) return;
+    const unreadCount = (incoming || []).filter(message => {
+      const thread = threads.find(item => item.id === message.conversation_id);
+      if (!thread) return false;
+      const readAt = thread.buyer_id === userId ? thread.buyer_last_read_at : thread.seller_last_read_at;
+      return !readAt || new Date(message.created_at) > new Date(readAt);
+    }).length;
+    if (!unreadCount) return;
+    const badge = document.createElement('span');
+    badge.className = 'pl-mobile-unread-badge';
+    badge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+    badge.setAttribute('aria-label', unreadCount + ' message' + (unreadCount > 1 ? 's' : '') + ' non lu' + (unreadCount > 1 ? 's' : ''));
+    link.appendChild(badge);
+    const style = document.createElement('style');
+    style.textContent = '.pl-mobile-nav a[href="messagerie.html"]{position:relative}.pl-mobile-unread-badge{position:absolute;top:2px;right:calc(50% - 23px);min-width:16px;padding:2px 4px;border-radius:10px;background:#d92d20;color:#fff;font:700 9px/1.2 "DM Sans",sans-serif;text-align:center}';
+    document.head.appendChild(style);
+  } catch (error) {
+    console.warn('Compteur de messages indisponible.', error);
+  }
+});
