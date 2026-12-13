@@ -834,10 +834,29 @@
               ${city ? `<span>${escapeHTML(city)}</span>` : ""}
               <span>${escapeHTML(status)}</span>
             </div>
-            ${rawStatus !== 'removed' ? `<div class="listing-actions"><button class="button secondary" type="button" data-remove-listing="${escapeHTML(item.id)}">Retirer l’annonce</button></div>` : `<div class="listing-actions"><span class="empty">Cette annonce est retirée de la publication.</span></div>`}
+            ${rawStatus !== 'removed' ? `<div class="listing-actions"><button class="button secondary" type="button" data-remove-listing="${escapeHTML(item.id)}">Retirer l’annonce</button>${rawStatus === 'published' ? `<button class="button" type="button" data-boost-listing="${escapeHTML(item.id)}" data-boost-days="7">Booster 7 jours · 2,99 €</button><button class="button" type="button" data-boost-listing="${escapeHTML(item.id)}" data-boost-days="30">Booster 30 jours · 8,99 €</button>` : ''}</div>` : `<div class="listing-actions"><span class="empty">Cette annonce est retirée de la publication.</span></div>`}
           </article>
         `;
       }).join("");
+
+      container.querySelectorAll('[data-boost-listing]').forEach(button => {
+        button.addEventListener('click', async () => {
+          button.disabled = true;
+          button.textContent = 'Ouverture du paiement…';
+          try {
+            const { data, error } = await db.functions.invoke('create-checkout-session', {
+              body: { payment_type: 'boost', listing_id: button.dataset.boostListing, duration_days: Number(button.dataset.boostDays) }
+            });
+            if (error) throw error;
+            if (!data?.url) throw new Error('Stripe n’a pas retourné de lien de paiement.');
+            window.location.assign(data.url);
+          } catch (error) {
+            showNotice('Impossible de préparer le paiement. Réessayez.', 'error');
+            button.disabled = false;
+            button.textContent = button.dataset.boostDays === '7' ? 'Booster 7 jours · 2,99 €' : 'Booster 30 jours · 8,99 €';
+          }
+        });
+      });
 
       container.querySelectorAll('[data-remove-listing]').forEach(button => {
         button.addEventListener('click', async () => {

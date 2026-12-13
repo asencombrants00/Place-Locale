@@ -1,0 +1,210 @@
+
+import { createClient } from "npm:@supabase/supabase-js@2";
+import Stripe from "npm:stripe@17";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "https://www.place-local.fr",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+const supabase = createClient(
+  Deno.env.get("SUPABASE_URL")!,
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+);
+
+const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!);
+
+function respond(data: unknown, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      ...corsHeaders,
+      "Content-Type": "application/json",
+    },
+  });
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  if (req.method !== "POST") {
+    return respond(
+      { ok: false, error: "Méthode non autorisée." },
+      405,
+    );
+  }
+
+  let createdUserId: string | null = null;
+
+  try {
+    const body = await req.json();
+
+    const email = String(body.email ?? "").trim().toLowerCase();
+    const password = String(body.password ?? "");
+    const accountType = String(
+      body.account_type ?? body.type ?? "",
+    );
+    const name = String(body.name ?? "").trim();
+    const username = String(body.username ?? "").trim().toLowerCase();
+    const phone = String(body.phone ?? "").trim();
+    const city = String(body.city ?? "").trim();
+    const postalCode = String(body.postal_code ?? "").trim();
+    const department = String(body.department ?? "").trim();
+    const siret = String(body.siret ?? "").replace(/\s/g, "");
+
+    if (
+      !email ||
+      !password ||
+      !["particulier", "professionnel"].includes(accountType)
+    ) {
+      return respond({
+        ok: false,
+        error: "Informations d'inscription invalides.",
+      }, 400);
+    }
+
+    if (password.length < 8) {
+      return respond({
+        ok: false,
+        error: "Mot de passe trop court : 8 caractères minimum.",
+      }, 400);
+    }
+
+    if (
+      accountType === "professionnel" &&
+      !/^\d{14}$/.test(siret)
+    ) {
+      return respond({
+        ok: false,
+        error: "Le SIRET doit contenir 14 chiffres.",
+      }, 400);
+    }
+
+    // Création du compte sans confirmation par e-mail.
+    const { data: created, error: createError } =
+      await supabase.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true,
+        user_metadata: {
+          name,
+          username,
+          phone,
+          city,
+          postal_code: postalCode,
+          department,
+          account_type: accountType,
+          siret: accountType === "professionnel" ? siret : null,
+        },
+      });
+
+    if (createError || !created.user) {
+      return respond({
+        ok: false,
+        error: createError?.message ??
+          "Impossible de créer le compte.",
+      }, 400);
+    }
+
+    createdUserId = created.user.id;
+
+    // Compte particulier : pas de paiement demandé.
+    if (accountType === "particulier") {
+      return respond({
+        ok: true,
+        success: true,
+        message: "Compte particulier créé.",
+      });
+    }
+
+    // Vérification du tarif Stripe.
+    const priceId = Deno.env.get("STRIPE_PRICE_ID");
+
+    if (!priceId) {
+      throw new Error("Le secret STRIPE_PRICE_ID est manquant.");
+    }
+
+    const price = await stripe.prices.retrieve(priceId);
+
+    if (
+      !price.active ||
+      price.unit_amount !== 699 ||
+      price.currency !== "eur"
+    ) {
+      throw new Error(
+        "Le tarif Stripe doit être actif et fixé à 6,99 €.",
+      );
+    }
+
+    // Création de la session de paiement.
+    const session = await stripe.checkout.sessions.create({
+      mode: "payment",
+      payment_method_types: ["card"],
+      line_items: [
+        {
+          price: priceId,
+          quantity: 1,
+        },
+      ],
+      customer_email: email,
+      client_reference_id: created.user.id,
+      metadata: {
+        user_id: created.user.id,
+        payment_type: "professional_lifetime",
+      },
+      success_url: "https://www.place-local.fr/?paiement=succes",
+      cancel_url: "https://www.place-local.fr/?paiement=annule",
+    });
+
+    if (!session.url) {
+      throw new Error(
+        "Stripe n'a pas fourni de lien de paiement.",
+      );
+    }
+
+    // Enregistrement du paiement.
+    // Une erreur ici ne bloque plus l'accès à Stripe.
+    const { error: paymentError } = await supabase
+      .from("payments")
+      .insert({
+        user_id: created.user.id,
+        provider_reference: session.id,
+        payment_type: "professional_lifetime",
+        amount_cents: 699,
+        currency: "eur",
+        status: "pending",
+      });
+
+    if (paymentError) {
+      console.error(
+        "ERREUR TABLE PAYMENTS :",
+        paymentError.message,
+        paymentError.details,
+        paymentError.hint,
+      );
+    }
+
+    // Redirection immédiate vers Stripe.
+    return respond({
+      ok: true,
+      success: true,
+      url: session.url,
+      checkout_url: session.url,
+      user_id: created.user.id,
+    });
+
+  } catch (error) {
+    console.error("Erreur register-account :", error);
+
+    return respond({
+      ok: false,
+      error: error instanceof Error
+        ? error.message
+        : "Erreur serveur.",
+    }, 500);
+  }
+});
