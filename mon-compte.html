@@ -410,6 +410,30 @@
   </style>
   <link rel="stylesheet" href="styles.css">
   <style>body{font-family:'DM Sans',sans-serif;background:#f8f6f2;color:#191919}.topbar,.header{background:#fff;border-bottom:1px solid #e9e5df}.brand{color:#191919}.brand strong{color:#FE5E04}.panel,.stats,.sidebar{border-color:#e9e5df;border-radius:14px;box-shadow:0 10px 30px #2920180a}.button,.logout{min-height:44px;border-radius:8px}.button:not(.secondary){background:#FE5E04;border-color:#FE5E04;color:white}.button:not(.secondary):hover{background:#E94F00}.notice.success{background:#e8f4ec;color:#24613b}.listing-actions{display:flex;gap:8px;margin-top:12px}.listing-actions button{min-height:44px}</style>
+
+  <style id="account-mobile-fixes">
+    .content,.panel,.listing{min-width:0}
+    .listing-actions{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;width:100%;margin-top:14px}
+    .listing-actions button,.listing-actions a{flex:1 1 190px;min-width:0;max-width:100%;min-height:46px;white-space:normal;overflow-wrap:anywhere;line-height:1.35;text-align:center}
+    .sidebar a,.sidebar button{min-width:0;overflow-wrap:anywhere}
+    @media(max-width:760px){
+      .account-header{position:relative;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:10px!important;padding:13px 15px!important}
+      .account-header>.brand{grid-column:1;grid-row:1}
+      .account-header .main-nav{grid-column:1/-1;grid-row:2;margin:0!important}
+      .account-header .main-nav.is-open{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:2px!important;padding:10px 0!important}
+      .account-header .header-actions{grid-column:1/-1;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important;margin:0!important}
+      .account-header .header-actions .btn{min-width:0;white-space:normal!important;text-align:center!important;line-height:1.25!important;padding:10px!important}
+      .account-header .header-actions a[href="deposer-une-annonce.html"]{grid-column:1/-1}
+      .account-header .mobile-menu{position:absolute!important;top:13px!important;right:15px!important;z-index:5;width:44px;min-height:44px!important;padding:8px!important}
+      .listing-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+      .listing-actions button,.listing-actions a{width:100%;min-height:48px}
+    }
+    @media(max-width:420px){
+      .account-header .header-actions .btn{font-size:12px!important}
+      .sidebar{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+      .panel{padding:16px!important}
+    }
+  </style>
 </head>
 
 <body>
@@ -847,11 +871,22 @@
             const { data, error } = await db.functions.invoke('create-checkout-session', {
               body: { payment_type: 'boost', listing_id: button.dataset.boostListing, duration_days: Number(button.dataset.boostDays) }
             });
-            if (error) throw error;
+            if (error) {
+              let detail = error.message || '';
+              try {
+                const response = error.context;
+                if (response && typeof response.clone === 'function') {
+                  const payload = await response.clone().json();
+                  detail = payload.error || payload.message || detail;
+                }
+              } catch (_) {}
+              throw new Error(detail || 'Le paiement n’a pas pu être préparé.');
+            }
+            if (data?.error) throw new Error(data.error);
             if (!data?.url) throw new Error('Stripe n’a pas retourné de lien de paiement.');
             window.location.assign(data.url);
           } catch (error) {
-            showNotice('Impossible de préparer le paiement. Réessayez.', 'error');
+            showNotice(error?.message || 'Impossible de préparer le paiement. Réessayez.', 'error');
             button.disabled = false;
             button.textContent = button.dataset.boostDays === '7' ? 'Booster 7 jours · 2,99 €' : 'Booster 30 jours · 8,99 €';
           }

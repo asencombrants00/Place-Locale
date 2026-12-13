@@ -36,20 +36,32 @@ Deno.serve(async (req: Request) => {
     const body = await req.json();
     const paymentType = String(body.payment_type || "professional_lifetime");
     const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const supabaseUser = createClient(supabaseUrl, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    });
 
     if (paymentType === "boost") {
       const listingId = String(body.listing_id || "");
       const days = Number(body.duration_days);
       if (!listingId || ![7, 30].includes(days)) return jsonResponse({ error: "Offre de boost invalide." }, 400);
-      const { data: listing, error: listingError } = await supabaseAdmin
+      const { data: listing, error: listingError } = await supabaseUser
         .from("listings").select("id,seller_id,status,title").eq("id", listingId).maybeSingle();
-      if (listingError || !listing) return jsonResponse({ error: "Annonce introuvable." }, 404);
+      if (listingError) {
+        console.error("Boost listing lookup failed:", listingError);
+        return jsonResponse({ error: "Impossible de vérifier cette annonce. Rechargez la page puis réessayez." }, 500);
+      }
+      if (!listing) return jsonResponse({ error: "Annonce introuvable. Vérifiez qu’elle est toujours publiée." }, 404);
       if (listing.seller_id !== authUser.id) return jsonResponse({ error: "Vous pouvez uniquement booster vos propres annonces." }, 403);
       if (listing.status !== "published") return jsonResponse({ error: "Seules les annonces publiées peuvent être boostées." }, 409);
-      const { data: option, error: optionError } = await supabaseAdmin
+      const { data: option, error: optionError } = await supabaseUser
         .from("boost_options").select("id,name,price_cents,duration_days,active")
         .eq("duration_days", days).eq("active", true).limit(1).maybeSingle();
-      if (optionError || !option || option.price_cents !== (days === 7 ? 299 : 899)) {
+      if (optionError) {
+        console.error("Boost option lookup failed:", optionError);
+        return jsonResponse({ error: "Impossible de vérifier l’offre de boost. Réessayez dans quelques instants." }, 500);
+      }
+      if (!option || Number(option.price_cents) !== (days === 7 ? 299 : 899)) {
         return jsonResponse({ error: "Cette offre de boost n’est pas disponible." }, 409);
       }
       const session = await stripe.checkout.sessions.create({
