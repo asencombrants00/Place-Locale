@@ -1,129 +1,54 @@
--- Place Locale — socle Supabase : messagerie privée, offres, téléphone masqué, blocage.
--- IMPORTANT : ce socle crée pl_listings comme table backend minimale. Le formulaire de dépôt
--- devra ensuite publier dans cette table (et non seulement dans localStorage).
-create extension if not exists pgcrypto;
-
-create table if not exists public.pl_listings (
- id uuid primary key default gen_random_uuid(), seller_id uuid not null references auth.users(id) on delete cascade,
- title text not null, phone text, phone_visible boolean not null default false,
- status text not null default 'published' check(status in ('draft','published','sold','removed')), created_at timestamptz not null default now()
-);
-create table if not exists public.pl_user_blocks (
- blocker_id uuid not null references auth.users(id) on delete cascade,
- blocked_id uuid not null references auth.users(id) on delete cascade,
- created_at timestamptz not null default now(), primary key(blocker_id,blocked_id), check(blocker_id<>blocked_id)
-);
-create table if not exists public.pl_conversations (
- id uuid primary key default gen_random_uuid(), listing_id uuid not null references public.pl_listings(id) on delete cascade,
- listing_title text not null, buyer_id uuid not null references auth.users(id) on delete cascade,
- seller_id uuid not null references auth.users(id) on delete cascade,
- created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
- unique(listing_id,buyer_id), check(buyer_id<>seller_id)
-);
-create table if not exists public.pl_messages (
- id uuid primary key default gen_random_uuid(), conversation_id uuid not null references public.pl_conversations(id) on delete cascade,
- sender_id uuid not null references auth.users(id) on delete cascade, body text not null check(char_length(body) between 1 and 2000),
- message_type text not null default 'message' check(message_type in ('message','offer','system')),
- offer_amount numeric(10,2), created_at timestamptz not null default now(),
- check((message_type='offer' and offer_amount>0) or message_type<>'offer')
-);
-create index if not exists pl_messages_conversation_created_idx on public.pl_messages(conversation_id,created_at);
-create index if not exists pl_conversations_buyer_updated_idx on public.pl_conversations(buyer_id,updated_at desc);
-create index if not exists pl_conversations_seller_updated_idx on public.pl_conversations(seller_id,updated_at desc);
-
-create or replace function public.pl_users_blocked(a uuid,b uuid) returns boolean
-language sql stable security definer set search_path=public
-as $$ select exists(select 1 from public.pl_user_blocks where (blocker_id=a and blocked_id=b) or (blocker_id=b and blocked_id=a)); $$;
-
-alter table public.pl_listings enable row level security;
-alter table public.pl_user_blocks enable row level security;
-alter table public.pl_conversations enable row level security;
-alter table public.pl_messages enable row level security;
--- Le numéro n'est jamais lisible directement par les rôles client. Accès via RPC conditionnelle.
-revoke all on public.pl_listings from anon,authenticated;
-grant select(id,seller_id,title,phone_visible,status,created_at) on public.pl_listings to anon,authenticated;
-grant insert(id,seller_id,title,phone,phone_visible,status) on public.pl_listings to authenticated;
-grant update(title,phone,phone_visible,status) on public.pl_listings to authenticated;
-drop policy if exists pl_listings_public_read on public.pl_listings;
-create policy pl_listings_public_read on public.pl_listings for select using(status='published');
-drop policy if exists pl_listings_owner_insert on public.pl_listings;
-create policy pl_listings_owner_insert on public.pl_listings for insert with check(auth.uid()=seller_id);
-drop policy if exists pl_listings_owner_update on public.pl_listings;
-create policy pl_listings_owner_update on public.pl_listings for update using(auth.uid()=seller_id) with check(auth.uid()=seller_id);
-
-drop policy if exists pl_blocks_read_own on public.pl_user_blocks;
-create policy pl_blocks_read_own on public.pl_user_blocks for select using(auth.uid()=blocker_id or auth.uid()=blocked_id);
-drop policy if exists pl_blocks_insert_own on public.pl_user_blocks;
-create policy pl_blocks_insert_own on public.pl_user_blocks for insert with check(auth.uid()=blocker_id and auth.uid()<>blocked_id);
-drop policy if exists pl_blocks_delete_own on public.pl_user_blocks;
-create policy pl_blocks_delete_own on public.pl_user_blocks for delete using(auth.uid()=blocker_id);
-drop policy if exists pl_conversations_participant_read on public.pl_conversations;
-create policy pl_conversations_participant_read on public.pl_conversations for select using(auth.uid()=buyer_id or auth.uid()=seller_id);
-drop policy if exists pl_messages_participant_read on public.pl_messages;
-create policy pl_messages_participant_read on public.pl_messages for select using(exists(select 1 from public.pl_conversations c where c.id=conversation_id and (auth.uid()=c.buyer_id or auth.uid()=c.seller_id)));
-revoke all on public.pl_conversations,public.pl_messages,public.pl_user_blocks from anon,authenticated;
-grant select on public.pl_conversations,public.pl_messages,public.pl_user_blocks to authenticated;
-
-grant execute on function public.pl_users_blocked(uuid,uuid) to authenticated;
-create or replace function public.pl_start_conversation(p_listing_id uuid) returns uuid
-language plpgsql security definer set search_path=public
-as $$ declare l public.pl_listings%rowtype; cid uuid; begin
- if auth.uid() is null then raise exception 'Connexion requise'; end if;
- select * into l from public.pl_listings where id=p_listing_id and status='published';
- if not found then raise exception 'Annonce indisponible'; end if;
- if l.seller_id=auth.uid() then raise exception 'Vous ne pouvez pas contacter votre propre annonce'; end if;
- if public.pl_users_blocked(auth.uid(),l.seller_id) then raise exception 'Cette conversation est bloquée'; end if;
- insert into public.pl_conversations(listing_id,listing_title,buyer_id,seller_id) values(l.id,l.title,auth.uid(),l.seller_id)
- on conflict(listing_id,buyer_id) do update set updated_at=now() returning id into cid; return cid;
-end; $$;
-
-create or replace function public.pl_send_message(p_conversation_id uuid,p_body text) returns uuid
-language plpgsql security definer set search_path=public
-as $$ declare c public.pl_conversations%rowtype; mid uuid; begin
- if auth.uid() is null then raise exception 'Connexion requise'; end if;
- select * into c from public.pl_conversations where id=p_conversation_id and (buyer_id=auth.uid() or seller_id=auth.uid());
- if not found then raise exception 'Conversation introuvable'; end if;
- if public.pl_users_blocked(c.buyer_id,c.seller_id) then raise exception 'Conversation bloquée'; end if;
- if char_length(trim(p_body)) not between 1 and 2000 then raise exception 'Message invalide'; end if;
- insert into public.pl_messages(conversation_id,sender_id,body) values(c.id,auth.uid(),trim(p_body)) returning id into mid;
- update public.pl_conversations set updated_at=now() where id=c.id; return mid;
-end; $$;
-
-create or replace function public.pl_send_offer(p_conversation_id uuid,p_amount numeric,p_message text default 'Je vous propose ce prix.') returns uuid
-language plpgsql security definer set search_path=public
-as $$ declare c public.pl_conversations%rowtype; mid uuid; begin
- if auth.uid() is null then raise exception 'Connexion requise'; end if;
- select * into c from public.pl_conversations where id=p_conversation_id and (buyer_id=auth.uid() or seller_id=auth.uid());
- if not found then raise exception 'Conversation introuvable'; end if;
- if public.pl_users_blocked(c.buyer_id,c.seller_id) then raise exception 'Conversation bloquée'; end if;
- if p_amount is null or p_amount<=0 then raise exception 'Montant invalide'; end if;
- insert into public.pl_messages(conversation_id,sender_id,body,message_type,offer_amount)
- values(c.id,auth.uid(),left(coalesce(nullif(trim(p_message),''),'Je vous propose ce prix.'),2000),'offer',p_amount) returning id into mid;
- update public.pl_conversations set updated_at=now() where id=c.id; return mid;
-end; $$;
-
-create or replace function public.pl_block_user(p_user_id uuid) returns void
-language plpgsql security definer set search_path=public
-as $$ begin if auth.uid() is null or p_user_id is null or p_user_id=auth.uid() then raise exception 'Utilisateur invalide'; end if;
- insert into public.pl_user_blocks(blocker_id,blocked_id) values(auth.uid(),p_user_id) on conflict do nothing; end; $$;
-create or replace function public.pl_unblock_user(p_user_id uuid) returns void
-language plpgsql security definer set search_path=public
-as $$ begin delete from public.pl_user_blocks where blocker_id=auth.uid() and blocked_id=p_user_id; end; $$;
-create or replace function public.pl_get_listing_phone(p_listing_id uuid) returns text
-language plpgsql stable security definer set search_path=public
-as $$ declare l public.pl_listings%rowtype; begin
- select * into l from public.pl_listings where id=p_listing_id and status='published';
- if not found or not l.phone_visible or l.phone is null then return null; end if;
- if auth.uid() is not null and public.pl_users_blocked(auth.uid(),l.seller_id) then return null; end if;
- return l.phone; end; $$;
-
-revoke all on function public.pl_start_conversation(uuid) from public;
-revoke all on function public.pl_send_message(uuid,text) from public;
-revoke all on function public.pl_send_offer(uuid,numeric,text) from public;
-revoke all on function public.pl_block_user(uuid) from public;
-revoke all on function public.pl_unblock_user(uuid) from public;
-revoke all on function public.pl_get_listing_phone(uuid) from public;
-grant execute on function public.pl_start_conversation(uuid),public.pl_block_user(uuid),public.pl_unblock_user(uuid) to authenticated;
-grant execute on function public.pl_send_message(uuid,text),public.pl_send_offer(uuid,numeric,text) to authenticated;
-grant execute on function public.pl_get_listing_phone(uuid) to anon,authenticated;
--- Ne jamais placer la clé Supabase service_role dans le site public.
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F47B20">
+  <meta name="description" content="Consultez les détails de cette annonce sur Place Locale.">
+  <title>Annonce — Place Locale</title>
+  <link rel="icon" href="assets/logo-place-locale.png">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .page-detail{background:#faf9f7;min-height:100vh}
+    .detail-page-wrap{max-width:1180px;margin:0 auto;padding:34px 22px 80px}
+    .detail-back{display:inline-flex;align-items:center;gap:8px;color:#625b54;font-size:13px;font-weight:700;margin:4px 0 22px}
+    .detail-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.8fr);gap:26px;align-items:start}
+    .detail-main,.detail-seller-card{background:#fff;border:1px solid #ebe7e1;border-radius:14px;overflow:hidden}
+    .detail-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;background:#f1efeb}
+    .detail-gallery img{width:100%;height:300px;object-fit:contain;background:#f4f2ee;display:block}
+    .detail-gallery img:first-child:nth-last-child(1){grid-column:1/-1;height:480px}
+    .detail-no-photo{min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#f2f0ec;color:#8e877e}
+    .detail-no-photo svg{width:68px;height:68px}
+    .detail-description-block{padding:30px 34px 36px}
+    .detail-eyebrow{font-size:10px;font-weight:800;letter-spacing:.1em;color:#9a9187;text-transform:uppercase}
+    .detail-description-block h1{font-family:Manrope,Arial,sans-serif;font-size:clamp(28px,4vw,42px);line-height:1.12;letter-spacing:-.05em;margin:12px 0}
+    .detail-price{font-family:Manrope,Arial,sans-serif;font-size:30px;font-weight:800;letter-spacing:-.04em;color:#191919}
+    .detail-specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px 0 30px;padding:20px 0;border-top:1px solid #eeeae5;border-bottom:1px solid #eeeae5}
+    .detail-specs div{display:flex;flex-direction:column;gap:5px}.detail-specs small{font-size:11px;color:#928a80}.detail-specs strong{font-size:13px;color:#25211d}
+    .detail-description-block h2{font-size:19px;margin:0 0 12px}.detail-description{white-space:pre-wrap;line-height:1.8;font-size:14px;color:#5e5851;margin:0}
+    .detail-sidebar{position:sticky;top:20px}.detail-seller-card{padding:25px}
+    .detail-sidebar-price{font-size:29px;margin-bottom:12px}
+    .detail-location{display:flex;align-items:flex-start;gap:7px;color:#746d65;font-size:12px;line-height:1.5}.detail-location svg{width:16px;height:16px;flex:none}
+    .detail-divider{height:1px;background:#eeeae5;margin:20px 0}
+    .detail-seller-label{font-size:10px;color:#91897f;text-transform:uppercase;font-weight:800;letter-spacing:.1em;margin-bottom:7px}
+    .detail-seller-name{display:block;font-size:17px;color:#24201c}.detail-username{display:block;color:#888077;font-size:12px;margin-top:4px}.detail-seller-type{display:inline-block;margin-top:12px;padding:6px 9px;border-radius:20px;background:#fff2e8;color:#b95713;font-size:10px;font-weight:800}
+    .detail-primary,.detail-secondary{display:flex;width:100%;justify-content:center;align-items:center;min-height:46px;border-radius:7px;font-size:13px;font-weight:800;cursor:pointer;margin-top:12px}
+    .detail-primary{border:1px solid #f47b20;background:#f47b20;color:white}.detail-primary:hover{background:#df6811}.detail-secondary{border:1px solid #e8e2db;background:white;color:#39332d}.detail-phone{display:block;text-align:center;margin-top:10px;color:#b95713;font-weight:800}
+    .detail-safety{font-size:10px;line-height:1.65;color:#91897f;margin:18px 0 0}
+    .detail-not-found{max-width:650px;margin:70px auto;background:#fff;border:1px solid #eee;padding:45px;text-align:center;border-radius:14px}.detail-not-found p{color:#777;line-height:1.7}.detail-not-found h1{font-size:28px}
+    @media(max-width:800px){.detail-layout{grid-template-columns:1fr}.detail-sidebar{position:static}.detail-page-wrap{padding:24px 14px 55px}.detail-gallery img{height:220px}.detail-gallery img:first-child:nth-last-child(1){height:320px}.detail-description-block{padding:24px 20px}}
+    @media(max-width:460px){.detail-specs{gap:12px}.detail-gallery{grid-template-columns:1fr}.detail-gallery img{height:250px}.detail-gallery img:first-child:nth-last-child(1){height:280px}}
+  </style>
+</head>
+<body class="page-detail">
+  <div class="topline"><span>La seconde vie de vos appareils commence ici.</span><span>100 % Auvergne-Rhône-Alpes <b>↗</b></span></div>
+  <header class="header">
+    <a class="brand" href="index.html" aria-label="Place Locale, accueil"><img src="assets/logo-place-locale.png" alt="Place Locale"><span class="brand-tag">L'occasion, tout simplement.</span></a>
+    <nav class="main-nav"><a href="recherche.html">Recherche</a><a href="annonces.html">Les annonces</a><a href="categories.html">Catégories</a><a href="fonctionnement.html">Comment ça marche ?</a><a href="professionnels.html">Professionnels</a></nav>
+    <div class="header-actions"><a class="btn btn-outline" href="connexion.html" data-account-link>Se connecter</a><a class="btn btn-primary" href="deposer-une-annonce.html">＋ Déposer une annonce</a><button class="mobile-menu" id="mobileMenu" aria-label="Ouvrir le menu">☰</button></div>
+  </header>
+  <main class="detail-page-wrap"><div id="listingDetail"><div class="detail-not-found"><h1>Chargement de l’annonce…</h1><p>Nous récupérons les informations du vendeur et de l’annonce.</p></div></div></main>
+  <footer class="footer"><div class="footer-main"><div><img src="assets/logo-place-locale.png" alt="Place Locale" class="footer-logo"><p>L'électroménager d'occasion,<br>près de chez vous.</p></div><div><b>Explorer</b><a href="recherche.html">Recherche</a><a href="annonces.html">Les annonces</a><a href="categories.html">Catégories</a></div><div><b>Place Locale</b><a href="fonctionnement.html">Comment ça marche ?</a><a href="connexion.html">Mon compte</a></div><div><b>Une question ?</b><a href="mailto:contact@placelocale.fr">Nous contacter ↗</a></div></div><div class="footer-bottom"><span>© 2026 Place Locale · Projet en lancement</span><span>Auvergne-Rhône-Alpes <b>♥</b></span></div></footer>
+  <script src="app.js"></script>
+</body>
+</html>

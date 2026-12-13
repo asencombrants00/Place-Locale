@@ -1,100 +1,965 @@
--- PLACE LOCALE — correctifs Supabase
--- À exécuter dans Supabase > SQL Editor > New query.
--- Les annonces publiées utilisent le statut exact "published".
--- Ce script ne valide PAS automatiquement les comptes membres.
 
--- 1) Le statut par défaut des nouvelles annonces est published.
-ALTER TABLE public.listings
-  ALTER COLUMN status SET DEFAULT 'published';
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon compte | Place Locale</title>
+  <meta name="description" content="Gérez votre compte et vos annonces sur Place Locale.">
 
--- Convertit les anciennes annonces actives vers le statut attendu.
-UPDATE public.listings
-SET status = 'published'
-WHERE lower(coalesce(status, '')) IN ('active', 'published', 'publiée', 'publiee', 'approved', 'approuvé', 'approuve', 'live');
+  <style>
+    :root {
+      --green: #237a52;
+      --green-dark: #185b3c;
+      --background: #f5f7f5;
+      --text: #26332c;
+      --muted: #718078;
+      --border: #e2e9e3;
+      --white: #ffffff;
+      --orange: #fff3df;
+      --red: #fff0ef;
+    }
 
-CREATE OR REPLACE FUNCTION public.pl_force_listing_published()
-RETURNS trigger
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
-AS $$
-BEGIN
-  NEW.status := 'published';
-  RETURN NEW;
-END;
-$$;
+    * {
+      box-sizing: border-box;
+    }
 
-DROP TRIGGER IF EXISTS pl_listing_auto_approval ON public.listings;
-CREATE TRIGGER pl_listing_auto_approval
-BEFORE INSERT ON public.listings
-FOR EACH ROW
-EXECUTE FUNCTION public.pl_force_listing_published();
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: var(--background);
+    }
 
--- 2) Unicité d'un favori par compte et annonce.
-CREATE UNIQUE INDEX IF NOT EXISTS favorites_user_listing_unique
-  ON public.favorites (user_id, listing_id);
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
 
--- 3) Limite de 99 favoris par compte, vérifiée côté serveur.
-CREATE OR REPLACE FUNCTION public.pl_limit_favorites_to_99()
-RETURNS trigger
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
-AS $$
-DECLARE
-  favorite_count integer;
-BEGIN
-  PERFORM pg_advisory_xact_lock(hashtext(NEW.user_id::text));
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
 
-  SELECT count(*) INTO favorite_count
-  FROM public.favorites
-  WHERE user_id = NEW.user_id;
+    .topbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
 
-  IF favorite_count >= 99 THEN
-    RAISE EXCEPTION 'Limite atteinte : 99 favoris maximum par compte.'
-      USING ERRCODE = 'check_violation';
-  END IF;
+    .brand {
+      color: var(--green);
+      font-size: 24px;
+      font-weight: 800;
+    }
 
-  RETURN NEW;
-END;
-$$;
+    .top-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 14px;
+    }
 
-DROP TRIGGER IF EXISTS pl_favorites_limit_99 ON public.favorites;
-CREATE TRIGGER pl_favorites_limit_99
-BEFORE INSERT ON public.favorites
-FOR EACH ROW
-EXECUTE FUNCTION public.pl_limit_favorites_to_99();
+    .top-links a:hover {
+      color: var(--green);
+    }
 
--- 4) Chaque membre ne lit/modifie que ses propres favoris.
-ALTER TABLE public.favorites ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS pl_favorites_select_own ON public.favorites;
-CREATE POLICY pl_favorites_select_own
-  ON public.favorites FOR SELECT TO authenticated
-  USING (user_id = auth.uid());
-DROP POLICY IF EXISTS pl_favorites_insert_own ON public.favorites;
-CREATE POLICY pl_favorites_insert_own
-  ON public.favorites FOR INSERT TO authenticated
-  WITH CHECK (user_id = auth.uid());
-DROP POLICY IF EXISTS pl_favorites_delete_own ON public.favorites;
-CREATE POLICY pl_favorites_delete_own
-  ON public.favorites FOR DELETE TO authenticated
-  USING (user_id = auth.uid());
+    .logout {
+      border: 1px solid var(--border);
+      background: white;
+      border-radius: 9px;
+      padding: 10px 15px;
+      color: var(--text);
+    }
 
--- 5) Lecture publique des annonces publiées et insertion par leur propriétaire.
-ALTER TABLE public.listings ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS pl_listings_read_active ON public.listings;
-DROP POLICY IF EXISTS pl_listings_read_published ON public.listings;
-CREATE POLICY pl_listings_read_published
-  ON public.listings FOR SELECT TO anon, authenticated
-  USING (lower(coalesce(status, '')) = 'published' OR seller_id = auth.uid());
-DROP POLICY IF EXISTS pl_listings_insert_owner ON public.listings;
-CREATE POLICY pl_listings_insert_owner
-  ON public.listings FOR INSERT TO authenticated
-  WITH CHECK (seller_id = auth.uid());
-DROP POLICY IF EXISTS pl_listings_update_owner ON public.listings;
-CREATE POLICY pl_listings_update_owner
-  ON public.listings FOR UPDATE TO authenticated
-  USING (seller_id = auth.uid())
-  WITH CHECK (seller_id = auth.uid());
+    .container {
+      max-width: 1160px;
+      margin: 35px auto;
+      padding: 0 20px;
+    }
 
--- Les politiques de listing_photos et du Storage restent à vérifier selon le projet.
+    .welcome {
+      margin-bottom: 25px;
+    }
+
+    .welcome h1 {
+      font-size: 30px;
+      margin: 0 0 8px;
+    }
+
+    .welcome p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .notice {
+      display: none;
+      padding: 17px 20px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+
+    .notice.warning {
+      display: block;
+      background: var(--orange);
+      color: #80551b;
+    }
+
+    .notice.error {
+      display: block;
+      background: var(--red);
+      color: #9c302a;
+    }
+
+    .notice.success {
+      display: block;
+      background: #eaf6ee;
+      color: #23633e;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .sidebar,
+    .panel,
+    .stat {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+    }
+
+    .sidebar {
+      padding: 13px;
+    }
+
+    .sidebar a,
+    .sidebar button {
+      display: block;
+      width: 100%;
+      padding: 13px 14px;
+      border: 0;
+      background: transparent;
+      border-radius: 9px;
+      text-align: left;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .sidebar a:hover,
+    .sidebar button:hover,
+    .sidebar a.active {
+      background: #edf5ef;
+      color: var(--green-dark);
+      font-weight: 700;
+    }
+
+    .content {
+      min-width: 0;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat {
+      padding: 19px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .stat-number {
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .panel {
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .panel h2 {
+      font-size: 19px;
+      margin: 0 0 17px;
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field-value {
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 30px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #edf5ef;
+      color: var(--green-dark);
+    }
+
+    .status.pending {
+      background: var(--orange);
+      color: #80551b;
+    }
+
+    .status.rejected,
+    .status.suspended {
+      background: var(--red);
+      color: #9c302a;
+    }
+
+    .listing {
+      padding: 15px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .listing:first-of-type {
+      border-top: 0;
+    }
+
+    .listing h3 {
+      font-size: 16px;
+      margin: 0 0 7px;
+    }
+
+    .listing p {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 5px 0;
+      line-height: 1.5;
+    }
+
+    .listing-meta {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .button {
+      display: inline-block;
+      background: var(--green);
+      color: white;
+      border: 0;
+      border-radius: 9px;
+      padding: 11px 16px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .button:hover {
+      background: var(--green-dark);
+    }
+
+    .button.secondary {
+      color: var(--green-dark);
+      background: #edf5ef;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 14px;
+      padding: 10px 0;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 65px 20px;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px 15px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 760px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .profile-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .welcome h1 {
+        font-size: 25px;
+      }
+    }
+  
+    :root{--green:#FE5E04;--green-dark:#E94F00;--background:#f8f6f2;--text:#191919;--muted:#77736e;--border:#e9e5df;--orange:#fff3eb}
+    body{font-family:'DM Sans',Arial,sans-serif;background:#fff;color:#191919}
+    .account-header .brand{min-width:125px}.brand-wordmark{font-family:Manrope,sans-serif;font-size:25px;letter-spacing:-1.7px;color:#191919}.brand-wordmark b{font-weight:800}.brand-wordmark strong{color:#FE5E04;font-weight:800}.brand-wordmark i{font-style:normal;color:#FE5E04}
+    .topbar{background:#fff;border-bottom:1px solid var(--border)}.top-links{gap:12px}.top-links a:hover{color:#FE5E04}
+    .container{max-width:1200px;padding:0 22px;margin:42px auto 70px}.welcome h1{font-family:Manrope,sans-serif;font-size:clamp(28px,4vw,42px);letter-spacing:-1.5px}.welcome p{font-size:14px}
+    .layout{grid-template-columns:235px minmax(0,1fr);gap:18px}.sidebar,.panel,.stat{border-radius:12px;border-color:#eee9e3;box-shadow:0 8px 26px rgba(30,24,18,.035)}.sidebar{position:sticky;top:95px}.sidebar a:hover,.sidebar button:hover,.sidebar a.active{background:#fff2e9;color:#E94F00}
+    .stats{gap:12px}.stat{padding:20px}.stat-number{color:#FE5E04;font-family:Manrope,sans-serif}.panel{padding:24px}.panel h2{font-family:Manrope,sans-serif;font-size:21px}.notice{border-radius:9px}.notice.warning{background:#fff4e9;color:#80501f}.notice.success{background:#eff7ef;color:#23633e}.button{background:#FE5E04;color:white;border:0;border-radius:7px;padding:12px 16px}.button:hover{background:#E94F00}
+    footer{background:#191919;color:#aaa49d}footer:after{content:'Conditions générales d’utilisation · Mentions légales · Confidentialité';display:block;margin-top:12px;color:#fff;font-size:11px}
+    @media(max-width:760px){.container{padding:0 15px;margin:28px auto 50px}.layout{grid-template-columns:1fr}.sidebar{position:static;display:flex;overflow-x:auto;gap:5px;padding:8px}.sidebar a,.sidebar button{white-space:nowrap;width:auto;padding:11px 13px;font-size:12px}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}.panel{padding:18px}.profile-grid{grid-template-columns:1fr 1fr}.account-header{height:70px}.account-header .header-actions{gap:5px}.account-header .header-actions #logoutButton{display:inline-flex}}
+    @media(max-width:420px){.profile-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.stats .stat:last-child{grid-column:auto}}
+
+
+    /* Espace personnel : interface épurée et mobile */
+    body{background:#f7f7f7!important;color:#242424!important}
+    .topline{display:flex!important;justify-content:space-between!important;gap:15px!important;padding:9px clamp(16px,4vw,56px)!important;background:#f7f7f7!important;color:#777!important;font-size:12px!important}
+    .account-header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:24px!important;padding:16px clamp(16px,4vw,56px)!important;min-height:76px!important;flex-wrap:wrap!important}
+    .account-header .brand{flex:0 0 auto!important;text-decoration:none!important}
+    .account-header .main-nav{display:flex!important;align-items:center!important;justify-content:center!important;gap:clamp(10px,1.4vw,22px)!important;flex:1 1 500px!important;flex-wrap:wrap!important}
+    .account-header .main-nav a{color:#383838!important;text-decoration:none!important;font-size:13px!important;font-weight:600!important;padding:9px 0!important;white-space:nowrap!important}
+    .account-header .main-nav a:hover{color:#FE5E04!important}
+    .account-header .header-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:10px!important;flex:0 1 auto!important;flex-wrap:wrap!important}
+    .account-header .btn{font-family:inherit!important;text-decoration:none!important;font-weight:700!important;line-height:1.2!important;transition:background .15s ease,border-color .15s ease!important}
+    .account-header .btn-outline{background:#fff!important;color:#282828!important;border:1px solid #dedede!important}
+    .account-header .btn-outline:hover{border-color:#FE5E04!important;color:#FE5E04!important}
+    .account-header .btn-primary{background:#FE5E04!important;color:#fff!important;border:1px solid #FE5E04!important}
+    .account-header .btn-primary:hover{background:#e95100!important}
+    .account-header .mobile-menu{display:none!important;border:1px solid #e5e5e5!important;background:#fff!important;border-radius:9px!important;padding:10px 13px!important;color:#222!important}
+    .container{width:min(1180px,100% - 40px)!important;margin:42px auto 72px!important;padding:0!important}
+    .welcome{margin:0 0 26px!important}
+    .layout{display:grid!important;grid-template-columns:230px minmax(0,1fr)!important;gap:24px!important;align-items:start!important}
+    .sidebar{position:sticky!important;top:18px!important;display:flex!important;flex-direction:column!important;gap:5px!important;padding:12px!important}
+    .sidebar a,.sidebar button{padding:13px 15px!important;border-radius:9px!important;font-size:14px!important}
+    .content{min-width:0!important;width:100%!important}
+    .stats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+    .panel{margin:0 0 18px!important;padding:26px!important}
+    .account-header .header-actions .btn{min-height:42px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:10px 15px!important;font-size:13px!important;border-radius:9px!important}
+    .account-footer-inner a,.account-footer-inner p{color:#c9c9c9!important}
+    .account-footer-inner b{color:#fff!important}
+    .account-footer-legal,.account-footer-legal a{color:#c9c9c9!important}
+    .account-footer-legal{padding-top:20px!important}
+    .loading{max-width:760px;margin:55px auto!important;padding:45px 24px!important;background:#fff;border:1px solid #eee;border-radius:14px;text-align:center!important}
+    .notice{line-height:1.6!important}
+    .button{border-radius:9px!important;padding:12px 18px!important}
+
+    .account-header .brand-wordmark{font-size:23px;letter-spacing:-1px;color:#191919}.account-header .brand-wordmark strong{color:#FE5E04}
+    .account-header .main-nav{gap:clamp(10px,1.3vw,19px)}
+    .account-header .header-actions{gap:8px}
+    .account-footer{background:#191919;color:#fff;text-align:left;padding:42px max(calc((100vw - 1160px)/2),5.2%) 18px}
+    .account-footer-inner{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:28px;padding-bottom:30px}
+    .account-footer-inner>div{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+    .account-footer-inner b{font-size:12px;color:#fff;margin-bottom:4px}
+    .account-footer-inner a,.account-footer-inner p{font-size:12px;color:#e3e0dc;margin:0;line-height:1.7}
+    .account-footer-inner a:hover,.account-footer-legal a:hover{color:#FE5E04}
+    .account-footer-brand strong{font-family:Manrope,sans-serif;font-size:21px;color:#fff}
+    .account-footer-legal{border-top:1px solid #45413d;padding-top:16px;display:flex;justify-content:space-between;align-items:center;gap:16px;color:#d0cbc5;font-size:11px}
+    .account-footer-legal nav{display:flex;gap:18px;flex-wrap:wrap}.account-footer-legal a{color:#e3e0dc;font-size:11px}
+    .sidebar a,.sidebar button{font-size:13px}.sidebar a:hover,.sidebar button:hover,.sidebar a.active{background:#fff2e9;color:#E94F00}
+    .stat-number{color:#FE5E04}.status{background:#fff0e7;color:#b94300}.status.pending{background:#fff3df;color:#80551b}
+    .notice{border:1px solid transparent}.notice.error{border-color:#f1d0cd}.notice.warning{border-color:#f1ddc8}.notice.success{border-color:#d6e8d8}
+    .loading{color:#77736e}
+    @media(max-width:900px){.account-header{justify-content:space-between!important}.account-header .main-nav{display:none!important;flex:1 1 100%!important;order:3!important;justify-content:flex-start!important;background:#fff!important;border-top:1px solid #eee!important;padding:12px 0!important}.account-header .main-nav.is-open{display:flex!important}.account-header .mobile-menu{display:inline-flex!important;align-items:center!important;justify-content:center!important}.account-header .header-actions{flex:1 1 100%!important;justify-content:flex-start!important}.layout{grid-template-columns:1fr!important}.sidebar{position:static!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}.container{width:min(100% - 30px,720px)!important;margin:28px auto 48px!important}.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.stats .stat:last-child{grid-column:1/-1}}
+    @media(max-width:560px){.account-header{padding:13px 15px!important}.account-header .header-actions{gap:7px!important}.account-header .header-actions .btn{font-size:12px!important;padding:9px 11px!important}.account-header .header-actions .btn-primary{font-size:12px!important}.container{width:calc(100% - 28px)!important}.sidebar{grid-template-columns:1fr 1fr!important}.stats{grid-template-columns:1fr!important}.stats .stat:last-child{grid-column:auto}.profile-grid{grid-template-columns:1fr!important}.panel{padding:19px!important}.account-footer-inner{grid-template-columns:1fr 1fr!important}.account-footer{padding:32px 18px 18px!important}.account-footer-legal{align-items:flex-start!important;flex-direction:column!important}.account-footer-legal nav{gap:12px!important}}
+    /* Corrections finales de présentation */
+    .account-footer-inner a,.account-footer-inner p{color:#c7c7c7!important}
+    .account-footer-legal,.account-footer-legal a{color:#c7c7c7!important}
+    .account-footer-inner b{color:#fff!important}
+    .account-header{width:100%;background:#fff;border-bottom:1px solid #ececec}
+    .account-header .brand-wordmark{display:inline-block;font-size:25px;font-weight:800;letter-spacing:-1px;color:#191919}
+    .account-header .brand-wordmark strong{color:#FE5E04}
+    .account-header .main-nav a{color:#383838}
+    .account-header .header-actions .btn{min-height:42px}
+    .account-header .mobile-menu{font-size:18px}
+    @media(max-width:900px){.account-header .main-nav.is-open{display:flex!important;flex-direction:column!important;align-items:flex-start!important;width:100%!important}.account-header .main-nav.is-open a{padding:9px 4px!important}}
+  </style>
+</head>
+
+<body>
+
+  <div class="topline"><span>Les bonnes affaires, près de chez vous.</span><span>Place Locale</span></div>
+  <header class="header account-header">
+    <a class="brand" href="index.html" aria-label="Place Locale, accueil"><span class="brand-wordmark">Place <strong>Locale</strong></span></a>
+    <nav class="main-nav"><a href="recherche.html">Recherche</a><a href="annonces.html">Les annonces</a><a href="messagerie.html">Ma messagerie</a><a href="categories.html">Catégories</a><a href="fonctionnement.html">Comment ça marche ?</a></nav>
+    <div class="header-actions"><a class="btn btn-outline" id="accountLoginFallback" href="connexion.html">Se connecter</a><a class="btn btn-outline" href="favoris.html">♡ Favoris</a><a class="btn btn-primary" href="deposer-une-annonce.html">＋ Déposer une annonce</a><button class="mobile-menu" id="mobileMenu" aria-label="Ouvrir le menu">☰</button></div>
+  </header>
+
+  <main class="container" id="mainContent">
+
+    <div class="loading" id="loading">
+      Chargement de votre espace personnel...
+    </div>
+
+    <div id="accountArea" hidden>
+
+      <div class="welcome">
+        <h1>Bonjour <span id="memberName">!</span></h1>
+        <p>Bienvenue dans votre espace personnel Place Locale.</p>
+      </div>
+
+      <div id="accountNotice" class="notice"></div>
+
+      <div class="layout">
+
+        <aside class="sidebar">
+          <a class="active" href="#profil">Mon profil</a>
+          <a href="#annonces">Mes annonces</a>
+          <a href="favoris.html">Mes favoris</a>
+          <a href="messagerie.html">Messagerie</a>
+          <a href="#paiements">Mes paiements</a>
+          <a href="#parametres">Paramètres</a>
+          <a href="deposer-une-annonce.html">Déposer une annonce</a>
+          <button type="button" id="logoutButton">Déconnexion</button>
+        </aside>
+
+        <div class="content">
+
+          <section class="stats">
+            <div class="stat">
+              <div class="stat-label">Type de compte</div>
+              <div class="stat-number" id="accountType">—</div>
+            </div>
+
+            <div class="stat">
+              <div class="stat-label">Mes annonces</div>
+              <div class="stat-number" id="listingCount">0</div>
+            </div>
+
+            <div class="stat">
+              <div class="stat-label">État du compte</div>
+              <div class="stat-number" style="font-size:16px" id="accountStatus">—</div>
+            </div>
+          </section>
+
+          <section class="panel" id="profil">
+            <h2>Mon profil</h2>
+
+            <div class="profile-grid">
+              <div>
+                <div class="field-label">Nom affiché</div>
+                <div class="field-value" id="profileName">—</div>
+              </div>
+
+              <div>
+                <div class="field-label">Nom d'utilisateur</div>
+                <div class="field-value" id="profileUsername">—</div>
+              </div>
+
+              <div>
+                <div class="field-label">Adresse e-mail</div>
+                <div class="field-value" id="profileEmail">—</div>
+              </div>
+
+              <div>
+                <div class="field-label">Téléphone</div>
+                <div class="field-value" id="profilePhone">—</div>
+              </div>
+
+              <div>
+                <div class="field-label">Ville</div>
+                <div class="field-value" id="profileCity">—</div>
+              </div>
+
+              <div>
+                <div class="field-label">Code postal</div>
+                <div class="field-value" id="profilePostalCode">—</div>
+              </div>
+
+              <div>
+                <div class="field-label">Département</div>
+                <div class="field-value" id="profileDepartment">—</div>
+              </div>
+
+              <div id="siretContainer" hidden>
+                <div class="field-label">SIRET</div>
+                <div class="field-value" id="profileSiret">—</div>
+              </div>
+
+              <div>
+                <div class="field-label">Validation du compte</div>
+                <div class="field-value" id="profileApproval">—</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" id="annonces">
+            <h2>Mes annonces</h2>
+            <div id="listingsContainer">
+              <p class="empty">Chargement de vos annonces...</p>
+            </div>
+            <a class="button" href="deposer-une-annonce.html">
+              + Déposer une annonce
+            </a>
+          </section>
+
+          <section class="panel" id="messagerie">
+            <h2>Ma messagerie</h2>
+            <p class="empty">
+              Votre espace de messagerie sera relié à vos conversations privées.
+            </p>
+          </section>
+
+          <section class="panel" id="paiements">
+            <h2>Mes paiements</h2>
+            <div id="paymentInfo">
+              <p class="empty">Chargement des informations de paiement...</p>
+            </div>
+          </section>
+
+          <section class="panel" id="parametres">
+            <h2>Paramètres du compte</h2>
+            <p class="empty">
+              Pour modifier votre adresse e-mail ou votre mot de passe,
+              utilisez la procédure de modification sécurisée.
+            </p>
+            <button class="button secondary" id="passwordButton">
+              Recevoir un lien de réinitialisation du mot de passe
+            </button>
+            <p id="passwordMessage" class="empty"></p>
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="account-footer">
+    <div class="account-footer-inner">
+      <div class="account-footer-brand"><strong>Place Locale</strong><p>L'électroménager d'occasion,<br>près de chez vous.</p></div>
+      <div><b>Explorer</b><a href="annonces.html">Toutes les annonces</a><a href="categories.html">Catégories</a><a href="professionnels.html">Espace professionnel</a></div>
+      <div><b>Place Locale</b><a href="fonctionnement.html">Comment ça marche ?</a><a href="index.html">Accueil</a><a href="inscription.html">Créer un compte</a></div>
+      <div><b>Une question ?</b><a href="mailto:placelocal@proton.me">Nous contacter</a></div>
+    </div>
+    <div class="account-footer-legal"><span>© <span id="year"></span> Place Locale</span><nav><a href="fonctionnement.html#cgu">Conditions générales d'utilisation</a><a href="fonctionnement.html#mentions">Mentions légales</a><a href="confidentialite.html">Confidentialité</a></nav></div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    let db = null;
+    const SUPABASE_URL = "https://mrxcbtighrkgbcuyyrof.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_mbcD5s5iRE8HVyAYQql1-g_fm6SS8UF";
+
+    const loading = document.getElementById("loading");
+    const accountArea = document.getElementById("accountArea");
+    const notice = document.getElementById("accountNotice");
+
+    document.getElementById("year").textContent =
+      new Date().getFullYear();
+
+    function showNotice(message, type = "warning") {
+      notice.textContent = message;
+      notice.className = "notice " + type;
+    }
+
+    function hideLoading() {
+      loading.hidden = true;
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[char]);
+    }
+
+    function displayValue(value) {
+      return value ? escapeHTML(value) : "Non renseigné";
+    }
+
+    function withTimeout(promise, ms = 7000) {
+      return Promise.race([promise, new Promise((_, reject) =>
+        setTimeout(() => reject(new Error("Le serveur ne répond pas assez vite. Réessayez.")), ms)
+      )]);
+    }
+
+    function approvalLabel(status) {
+      const labels = {
+        pending: "En attente de validation",
+        approved: "Compte validé",
+        rejected: "Compte refusé",
+        suspended: "Compte suspendu"
+      };
+
+      return labels[status] || "Statut inconnu";
+    }
+
+    async function loadAccount() {
+      try {
+        const { data: sessionData, error: sessionError } =
+          await withTimeout(db.auth.getSession());
+
+        if (sessionError) throw sessionError;
+
+        const session = sessionData.session;
+
+        if (!session) {
+          window.location.href = "connexion.html";
+          return;
+        }
+
+        const user = session.user;
+
+        if (!user.email_confirmed_at) {
+          hideLoading();
+          accountArea.hidden = false;
+          showNotice(
+            "Votre adresse e-mail n'est pas encore confirmée. " +
+            "Veuillez confirmer votre adresse avant d'utiliser votre compte."
+          );
+          document.querySelector(".layout").hidden = true;
+          return;
+        }
+
+        const { data: profile, error: profileError } =
+          await withTimeout(db.from("profiles").select("*").eq("id", user.id).maybeSingle());
+
+        // Le tableau de bord reste accessible même si la table profiles
+        // n'est pas lisible : les informations Auth restent disponibles.
+        if (profileError) console.error("Lecture du profil Supabase:", profileError);
+        const safeProfile = profile || user.user_metadata || {};
+        if (!profile) {
+          showNotice(
+            profileError
+              ? "Votre connexion est active. Certaines informations du profil ne sont pas disponibles pour le moment."
+              : "Votre compte est connecté. Complétez votre profil pour afficher toutes vos informations.",
+            "warning"
+          );
+        }
+
+        hideLoading();
+        accountArea.hidden = false;
+
+        const name =
+          safeProfile.display_name || safeProfile.full_name ||
+          [safeProfile.first_name, safeProfile.last_name]
+            .filter(Boolean).join(" ") ||
+          user.email;
+
+        document.getElementById("memberName").textContent = name;
+        document.getElementById("profileName").textContent = name;
+        document.getElementById("profileEmail").textContent = user.email;
+        document.getElementById("profileUsername").textContent =
+          safeProfile.username || user.user_metadata?.username || "Non renseigné";
+        document.getElementById("profilePhone").textContent =
+          safeProfile.phone || "Non renseigné";
+        document.getElementById("profileCity").textContent =
+          safeProfile.city || "Non renseignée";
+        document.getElementById("profilePostalCode").textContent =
+          safeProfile.postal_code || "Non renseigné";
+        document.getElementById("profileDepartment").textContent =
+          safeProfile.department || "Non renseigné";
+
+        const accountKind = String(safeProfile.account_type || safeProfile.type || user.user_metadata?.type || "particulier").toLowerCase();
+        const isProfessional = accountKind.includes("professionnel");
+
+        document.getElementById("accountType").textContent =
+          isProfessional ? "Professionnel" : "Particulier";
+
+        if (isProfessional) {
+          document.getElementById("siretContainer").hidden = false;
+          document.getElementById("profileSiret").textContent =
+            safeProfile.siret || "Non renseigné";
+        }
+
+        const approval = safeProfile.approval_status || "pending";
+        document.getElementById("accountStatus").textContent =
+          approvalLabel(approval);
+        document.getElementById("profileApproval").innerHTML =
+          '<span class="status ' + escapeHTML(approval) + '">' +
+          escapeHTML(approvalLabel(approval)) +
+          '</span>';
+
+        // L'accès aux fonctionnalités membres est réservé
+        // aux comptes confirmés, payés si professionnels,
+        // et approuvés par l'administrateur.
+        const paid = !isProfessional || !!safeProfile.professional_paid_at;
+        const isApproved = approval === "approved";
+
+        if (approval === "pending") {
+          showNotice(
+            isProfessional && !paid
+              ? "Votre adresse e-mail est confirmée. Le paiement professionnel de 6,99 € reste à effectuer et votre compte devra ensuite être validé par l'administrateur."
+              : "Votre compte est en attente de validation par l'administrateur. Vous pourrez utiliser toutes les fonctionnalités après approbation."
+          );
+        } else if (approval === "rejected") {
+          showNotice(
+            "Votre demande de compte a été refusée. Contactez l'administrateur pour obtenir des informations.",
+            "error"
+          );
+        } else if (approval === "suspended") {
+          showNotice(
+            "Votre compte est actuellement suspendu. Les fonctionnalités réservées aux membres sont désactivées.",
+            "error"
+          );
+        } else if (isApproved && isProfessional && !paid) {
+          showNotice(
+            "Votre compte professionnel est approuvé, mais le paiement de 6,99 € n'est pas encore enregistré.",
+            "warning"
+          );
+        } else if (profile) {
+          showNotice("Votre compte est actif. Bienvenue sur Place Locale !", "success");
+        }
+
+        if (!isApproved || !paid) {
+          document.getElementById("annonces").innerHTML =
+            "<h2>Mes annonces</h2>" +
+            '<p class="empty">Cette rubrique sera accessible après validation de votre compte et, pour les professionnels, confirmation du paiement.</p>';
+
+          document.getElementById("messagerie").innerHTML =
+            "<h2>Ma messagerie</h2>" +
+            '<p class="empty">La messagerie sera accessible après validation de votre compte.</p>';
+
+          document.getElementById("listingsContainer")?.remove();
+          document.getElementById("listingCount").textContent = "—";
+        } else {
+          // Ne pas bloquer l'affichage du compte sur les tables secondaires.
+          loadListings(user.id).catch(error => console.error("Annonces:", error));
+        }
+
+        loadPayments(user.id).catch(error => console.error("Paiements:", error));
+
+      } catch (error) {
+        console.error("Erreur espace membre:", error);
+        hideLoading();
+        accountArea.hidden = false;
+        showNotice(
+          "Votre connexion est établie, mais une donnée de l'espace membre n'a pas pu être chargée. " +
+          (error?.message ? "Détail : " + error.message : "Réessayez dans quelques instants."),
+          "error"
+        );
+      }
+    }
+
+    async function loadListings(userId) {
+      const container = document.getElementById("listingsContainer");
+
+      if (!container) return;
+
+      // Essaie les noms de colonnes de propriétaire les plus courants.
+      // Le schéma exact de la table listings devra être confirmé
+      // pour garantir le raccordement définitif.
+      const ownerColumns = ["user_id", "owner_id", "seller_id"];
+      let listings = null;
+      let lastError = null;
+
+      for (const column of ownerColumns) {
+        const result = await db
+          .from("listings")
+          .select("*")
+          .eq(column, userId)
+          .order("created_at", { ascending: false });
+
+        if (!result.error) {
+          listings = result.data || [];
+          lastError = null;
+          break;
+        }
+
+        lastError = result.error;
+      }
+
+      if (lastError) {
+        console.error("Chargement annonces:", lastError);
+        container.innerHTML =
+          '<p class="empty">Impossible de récupérer vos annonces. ' +
+          "Le nom du champ reliant les annonces à leur propriétaire " +
+          "doit être vérifié dans la base Supabase.</p>";
+        document.getElementById("listingCount").textContent = "—";
+        return;
+      }
+
+      document.getElementById("listingCount").textContent =
+        listings.length;
+
+      if (!listings.length) {
+        container.innerHTML =
+          '<p class="empty">Vous n’avez pas encore publié d’annonce.</p>';
+        return;
+      }
+
+      container.innerHTML = listings.map(item => {
+        const title =
+          item.title || item.name || item.titre || "Annonce sans titre";
+
+        const description =
+          item.description || item.content || "";
+
+        const price =
+          item.price ?? item.prix;
+
+        const city =
+          item.city || item.ville || "";
+
+        const rawStatus = String(item.status || item.statut || "published").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+        const status = ["published", "publiee"].includes(rawStatus)
+          ? "Publiée"
+          : (["pending", "en attente", "draft", "brouillon"].includes(rawStatus)
+              ? "En attente"
+              : (["rejected", "refusee"].includes(rawStatus)
+                  ? "Refusée"
+                  : (["suspended", "suspendue"].includes(rawStatus) ? "Suspendue" : "Publiée")));
+
+        return `
+          <article class="listing">
+            <h3>${escapeHTML(title)}</h3>
+            <p>${escapeHTML(description).slice(0, 220)}</p>
+            <div class="listing-meta">
+              ${price !== undefined && price !== null
+                ? `<strong>${escapeHTML(price)} €</strong>`
+                : ""}
+              ${city ? `<span>${escapeHTML(city)}</span>` : ""}
+              <span>${escapeHTML(status)}</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function loadPayments(userId) {
+      const container = document.getElementById("paymentInfo");
+
+      const { data, error } = await db
+        .from("payments")
+        .select("payment_type,amount_cents,currency,status,created_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error("Chargement paiements:", error);
+        container.innerHTML =
+          '<p class="empty">Les informations de paiement ne sont pas disponibles pour le moment.</p>';
+        return;
+      }
+
+      if (!data || !data.length) {
+        container.innerHTML =
+          '<p class="empty">Aucun paiement enregistré pour le moment.</p>';
+        return;
+      }
+
+      container.innerHTML = data.map(payment => {
+        const amount =
+          (Number(payment.amount_cents || 0) / 100)
+            .toLocaleString("fr-FR", {
+              style: "currency",
+              currency: (payment.currency || "eur").toUpperCase()
+            });
+
+        const date = payment.created_at
+          ? new Date(payment.created_at).toLocaleDateString("fr-FR")
+          : "";
+
+        return `
+          <div class="listing">
+            <strong>${escapeHTML(payment.payment_type)}</strong>
+            <p>${escapeHTML(amount)} — ${escapeHTML(payment.status)}</p>
+            <p>${escapeHTML(date)}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("mobileMenu")?.addEventListener("click", () => {
+      const nav = document.querySelector(".account-header .main-nav");
+      const open = nav.classList.toggle("is-open");
+      document.getElementById("mobileMenu").setAttribute("aria-expanded", String(open));
+    });
+
+    document.getElementById("logoutButton")
+      .addEventListener("click", async () => {
+        const { error } = await db.auth.signOut();
+
+        if (error) {
+          alert("Impossible de vous déconnecter. Réessayez.");
+          return;
+        }
+
+        window.location.href = "index.html";
+      });
+
+    document.getElementById("passwordButton")
+      .addEventListener("click", async () => {
+        const { data } = await db.auth.getUser();
+        const email = data.user?.email;
+
+        if (!email) {
+          document.getElementById("passwordMessage").textContent =
+            "Adresse e-mail introuvable.";
+          return;
+        }
+
+        const { error } = await db.auth.resetPasswordForEmail(email, {
+          redirectTo: "https://www.place-local.fr/connexion.html"
+        });
+
+        document.getElementById("passwordMessage").textContent =
+          error
+            ? "Impossible d'envoyer le lien. Réessayez."
+            : "Un lien de réinitialisation vient d'être envoyé à votre adresse e-mail.";
+      });
+
+    (async () => {
+      try {
+        // Le tableau de bord démarre indépendamment du chargement des annonces
+        // et favoris du reste du site : cela évite un écran de chargement infini.
+        if (!window.supabase?.createClient) {
+          throw new Error("Le service de connexion ne répond pas. Actualisez la page.");
+        }
+        db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        });
+        const timeout = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("Le serveur met trop de temps à répondre. Réessayez.")), 12000)
+        );
+        await Promise.race([loadAccount(), timeout]);
+      } catch (error) {
+        console.error("Initialisation espace personnel:", error);
+        hideLoading();
+        accountArea.hidden = false;
+        showNotice(error.message || "Impossible d'initialiser votre espace personnel.", "error");
+        const login = document.getElementById("accountLoginFallback");
+        if (login) login.hidden = false;
+      }
+    })();
+  </script>
+
+</body>
+</html>
