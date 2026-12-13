@@ -1931,17 +1931,7 @@ if (params.get('categorie') && $('#categoryFilter')) {
   $('#filters')?.classList.add('visible');
 }
 
-/* ÉCRAN DE BIENVENUE */
-
-$('#continueSite')?.addEventListener('click', () => {
-  localStorage.setItem('plWelcomeSeen', 'yes');
-  $('#welcomeBackdrop')?.classList.add('hidden');
-});
-
-if (localStorage.getItem('plWelcomeSeen') === 'yes') {
-  $('#welcomeBackdrop')?.classList.add('hidden');
-}
-
+/* La page d’accueil reste immédiatement accessible, sans écran bloquant. */
 
 /* Repli typographique si le fichier logo n'est pas présent dans le dépôt. */
 document.querySelectorAll('.brand img').forEach(image => {
