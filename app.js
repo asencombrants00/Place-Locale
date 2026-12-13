@@ -347,14 +347,14 @@ function installPlaceLocaleNavigationStyles() {
         order:3;
         flex:1 0 100%;
         width:100%;
-        position:absolute; top:100%; left:0; right:0; background:#fff; padding:12px 16px; max-height:calc(100vh - 76px); overflow-y:auto; box-shadow:var(--shadow);
+        position:absolute; top:100%; left:0; right:0; background:#fff; padding:12px 16px; max-height:calc(100vh - 100px); max-height:calc(100dvh - 100px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; box-shadow:var(--shadow); padding-bottom:calc(16px + env(safe-area-inset-bottom, 0px));
         justify-content:flex-start;
         align-items:stretch;
         flex-direction:column;
         gap:7px;
       }
       body.mobile-nav-open .header .main-nav { display:flex !important; }
-      .header .main-nav .pl-nav-link { width:100%; justify-content:flex-start; min-height:42px; padding:11px 14px; font-size:14px; }
+      .header .main-nav .pl-nav-link { width:100%; justify-content:flex-start; min-height:44px; padding:11px 14px; font-size:14px; }
     }
   `;
   document.head.appendChild(style);
@@ -423,6 +423,8 @@ function renderPlaceLocaleNavigation() {
   }
 
   mobileButton.setAttribute('aria-controls','pl-main-nav');
+  mobileButton.style.minWidth = '44px';
+  mobileButton.style.minHeight = '44px';
   mobileButton.setAttribute('aria-expanded', String(document.body.classList.contains('mobile-nav-open')));
   nav.querySelectorAll('a').forEach(link => {
     link.addEventListener('click', () => document.body.classList.remove('mobile-nav-open'));
@@ -1843,6 +1845,7 @@ document.addEventListener('keydown', event => {
 function toggleMobileNavigation() {
   const open = document.body.classList.toggle('mobile-nav-open');
   $('#mobileMenu')?.setAttribute('aria-expanded', String(open));
+  $('#mobileMenu')?.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
 }
 $('#mobileMenu')?.addEventListener('click', toggleMobileNavigation);
 document.addEventListener('keydown', e => { if(e.key === 'Escape') { document.body.classList.remove('mobile-nav-open'); $('#mobileMenu')?.setAttribute('aria-expanded','false'); } });
