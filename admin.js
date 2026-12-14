@@ -38,8 +38,52 @@
       return Array.isArray(payload.amr)?payload.amr.map(x=>typeof x==='string'?x:(x.method||'')):[];
     }catch(_){return [];}
   }
+  let watching=false;
+  function watchSignups(){
+    if(watching)return;
+    watching=true;
+    const total=$('#memberTotal'), verified=$('#memberVerified'), recent=$('#memberRecent'), info=$('#memberInfo');
+    let pending=false,last='';
+    function clear(){
+      last='';total.textContent='—';verified.textContent='';recent.replaceChildren();
+    }
+    async function refresh(){
+      if(pending||document.hidden||$('#adminDashboard').hidden)return;
+      pending=true;
+      try{
+        const {data,error}=await client.rpc('pl_admin_signups');
+        if(error||!data)throw error;
+        if(document.hidden)return;
+        const key=JSON.stringify(data);
+        if(key!==last){
+          const rows=data.recent.map(member=>{
+            const li=document.createElement('li'), name=document.createElement('b'), time=document.createElement('time');
+            name.textContent=member.member_name;
+            time.dateTime=member.created_at;
+            time.textContent=new Date(member.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Paris'})+(member.confirmed?'':' · E-mail à confirmer');
+            li.append(name,time);
+            return li;
+          });
+          total.textContent=data.total;
+          verified.textContent=data.confirmed+' avec e-mail confirmé';
+          recent.replaceChildren(...rows);
+          last=key;
+        }
+        info.textContent='Actualisé à '+new Date().toLocaleTimeString('fr-FR')+' · Toutes les 5 secondes';
+      }catch(error){
+        clear();
+        info.textContent=error?.code==='42501'?'Vérification administrateur requise.':'Données indisponibles. Nouvelle tentative automatique.';
+      }finally{pending=false;}
+    }
+    document.addEventListener('visibilitychange',()=>document.hidden?clear():refresh());
+    window.addEventListener('pagehide',clear);
+    window.addEventListener('pageshow',event=>{if(event.persisted)refresh();});
+    setInterval(refresh,5000);
+    refresh();
+  }
   async function loadDashboard(){
     $('#adminLoginCard').hidden=true;$('#adminMfaCard').hidden=true;$('#adminDashboard').hidden=false;$('#adminLogout').hidden=false;
+    watchSignups();
     const [reports,listings,media]=await Promise.all([
       client.rpc('pl_admin_list_reports'),client.rpc('pl_admin_list_listings'),client.rpc('pl_admin_report_media')
     ]);

@@ -6,14 +6,16 @@
   <meta name="theme-color" content="#f47820">
   <meta name="description" content="Recherchez des appareils électroménagers d'occasion près de chez vous en Auvergne-Rhône-Alpes.">
   <title>Recherche — Place Locale</title>
-  <link rel="icon" href="assets/logo-place-locale.png">
+
   <link rel="stylesheet" href="styles.css?v=20261214-marketplace-v5">
   <link rel="stylesheet" href="recherche.css">
 <style>
 .search-location { min-width:0; }
 .search-location input { min-width:0; width:100%; min-height:32px; }
 @media(max-width:760px){.search-location input{min-height:44px;font-size:16px;}}
-</style>  <link rel="stylesheet" href="marketplace-polish.css?v=moments1">
+</style>  <link rel="stylesheet" href="marketplace-polish.css?v=local1">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/place-locale-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 </head>
 <body class="page-search"><script src="assets/fetes.js?v=3"></script>
   <div class="topline"><span>La seconde vie de vos appareils commence ici.</span><span>100 % Auvergne-Rhône-Alpes <b>↗</b></span></div>
@@ -41,9 +43,15 @@
     <section class="results-section" id="annonces">
       <div class="results-heading">
         <div><div class="section-kicker">VOTRE SÉLECTION</div><h2>Les annonces <em>à découvrir.</em></h2><p>Affinez les résultats pour trouver exactement ce qu'il vous faut.</p></div>
-        <div class="results-tools"><label class="sort-control"><span>Trier par</span><select id="sortSelect" aria-label="Trier les annonces"><option value="recent">Plus récentes</option><option value="priceAsc">Prix croissant</option><option value="priceDesc">Prix décroissant</option></select></label><button class="filter-toggle" id="filterToggle" type="button"><span>☷</span> Filtres</button></div>
+        <div class="results-tools"><label class="sort-control"><span>Trier par</span><select id="sortSelect" aria-label="Trier les annonces"><option value="recent">Tri recommandé</option><option value="priceAsc">Prix croissant</option><option value="priceDesc">Prix décroissant</option></select></label><button class="filter-toggle" id="filterToggle" type="button"><span>☷</span> Filtres</button></div>
       </div>
 
+      <div class="nearby" id="nearby">
+      <div class="near-actions"><span id="nearArea">Auvergne-Rhône-Alpes</span>
+      <button type="button" id="nearLocate"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg>Me localiser</button>
+
+      <button type="button" id="nearReset" hidden>Toute la région</button></div>
+      <small id="nearInfo" role="status"></small></div>
       <div class="filters visible" id="filters">
         <div class="filter-heading"><div><b>Affiner ma recherche</b><small>Choisissez les critères qui vous intéressent.</small></div><button class="clear-filters" id="clearFilters" type="button">Tout effacer <span>×</span></button></div>
         <div class="filter-grid">
@@ -51,7 +59,7 @@
           <label class="filter-field"><span>État</span><select id="stateFilter"><option value="">Tous les états</option><option>Fonctionnel</option><option>Fonctionnel avec défaut</option><option>À réparer</option><option>Reconditionné</option></select></label>
           <label class="filter-field"><span>Département</span><select id="departmentFilter"><option value="">Toute la région</option><option>Ain</option><option>Allier</option><option>Ardèche</option><option>Cantal</option><option>Drôme</option><option>Isère</option><option>Loire</option><option>Haute-Loire</option><option>Puy-de-Dôme</option><option>Rhône</option><option>Savoie</option><option>Haute-Savoie</option></select></label>
           <div class="filter-field"><span>Budget (€)</span><div class="budget-fields"><input id="priceMin" type="number" min="0" placeholder="Min." aria-label="Budget minimum"><span>—</span><input id="priceMax" type="number" min="0" placeholder="Max." aria-label="Budget maximum"></div></div>
-          <label class="filter-field"><span>Distance autour de la ville</span><select id="distanceFilter"><option value="">Toutes distances</option><option value="5">5 km</option><option value="10">10 km</option><option value="15">15 km</option><option value="20">20 km</option><option value="50">+50 km</option></select></label>
+          <label class="filter-field"><span>Distance autour de la ville</span><select id="distanceFilter" aria-label="Rayon de recherche"><option value="">Toutes distances</option><option value="5">5 km</option><option value="10">10 km</option><option value="15">15 km</option><option value="20">20 km</option><option value="30">30 km</option><option value="50">50 km</option><option value="100">100 km</option></select></label>
           <label class="filter-field"><span>Vendeur</span><select id="sellerTypeFilter"><option value="">Tous les vendeurs</option><option value="particulier">Particuliers</option><option value="pro">Professionnels</option></select></label>
         </div>
         <p class="filter-footnote">Les filtres s'appliquent aux annonces publiées sur Place Locale.</p>
@@ -64,7 +72,7 @@
   </main>
 
   <div class="winter-scene" aria-hidden="true"><img src="assets/village.svg" alt="" width="260" height="65" loading="lazy"></div><footer class="footer"><div class="footer-main"><div><img src="assets/logo-place-locale.png" alt="Place Locale" class="footer-logo"><p>L'électroménager d'occasion,<br>près de chez vous.</p></div><div><b>Explorer</b><a href="recherche.html">Recherche</a><a href="annonces.html">Les annonces</a><a href="categories.html">Catégories</a></div><div><b>Place Locale</b><a href="fonctionnement.html">Comment ça marche ?</a><a href="connexion.html">Mon compte</a><a href="deposer-une-annonce.html">Déposer une annonce</a></div><div><b>Une question ?</b><a href="mailto:placelocal@proton.me">Nous contacter ↗</a></div></div><div class="footer-bottom"><span>© 2026 Place Locale · Projet en lancement</span><span>Auvergne-Rhône-Alpes <b>♥</b></span></div></footer>
-  <script src="app.js?v=20261214-inbox2"></script>
+  <script src="assets/communes-ara.js"></script><script src="app.js?v=local1"></script>
   <script src="appearance.js?v=1"></script>
 </body>
 </html>

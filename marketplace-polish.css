@@ -248,3 +248,48 @@ body.page-home .cta-band .btn-dark:hover{background:#ff9b48!important}
 .winter-scene::before,.winter-scene::after{top:auto;bottom:0;transform:scaleY(-1)}
 .winter-scene::after{transform:scale(-1)}
 @media(max-width:1399px){.winter-corners{display:none}}
+
+/* Position et distance */
+.nearby{margin:12px 0 18px;font:500 14px/1.45 'DM Sans',sans-serif;color:#333}
+.near-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#nearArea{font-weight:700;overflow-wrap:anywhere}
+.near-actions :is(select,button){min-height:42px;width:auto;cursor:pointer;background:white;color:#1c1c1c;padding:9px 14px;border:1px solid #ddd;border-radius:12px;font:600 14px 'DM Sans',sans-serif}
+#nearLocate{display:inline-flex;align-items:center;gap:7px}
+#nearLocate svg{color:#d55600}
+#nearLocate:hover,#nearReset:hover{background:#fff2e7;border-color:#f47a1a}
+#nearReset[hidden]{display:none}
+#nearInfo:not(:empty){display:block;font-size:13px;color:#555;margin-top:8px}
+.listing-details .km{color:#333;white-space:nowrap}
+body .listing-card .listing-details{flex-wrap:wrap;gap:5px}
+body .listing-card .listing-details span{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:600px){
+  #nearArea{flex-basis:100%}
+  .near-actions{gap:7px}
+  .near-actions :is(select,button){font-size:13px;padding:8px;min-height:44px;min-width:0}
+  .near-actions select{flex:1}
+}
+.partner-slot{display:none}
+@media(min-width:1640px){
+  .partner-slot{position:absolute;top:284px;left:calc((100% - 1280px)/4 - 80px);width:160px;min-height:565px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px 10px 24px;border:1px solid #ffd1ad;background:linear-gradient(165deg,#fff8f1,#ffe1c1);border-radius:20px;color:#191919}
+  .partner-slot>span{font-size:11px;letter-spacing:.11em;text-transform:uppercase;font-weight:700}
+  .partner-slot svg{width:100%;margin:24px 0 10px}
+  .partner-slot h2{font:800 31px/1.05 Manrope,sans-serif;letter-spacing:-.05em;margin:0}
+  .partner-slot h2 span{color:#e55d00}
+  .partner-slot p{font-size:15px;line-height:1.55;margin:22px 4px 34px}
+  .partner-slot a{display:block;color:white;background:#202020;border-radius:10px;font-size:13px;font-weight:700;padding:14px 8px;width:100%}
+  .partner-slot a:hover{color:#191919;background:#ff871d}
+}
+#localWelcome{padding:0;margin:auto;max-height:92vh;max-height:92dvh;width:min(420px,92vw);border:0;border-radius:23px;background:white;color:#191919;overflow:auto;overscroll-behavior:contain;box-shadow:0 12px 84px #0003}
+#localWelcome:not([open]){display:none}
+#localWelcome::backdrop{background:#1919199c}
+#localWelcome img{width:100%;height:auto;max-height:26vh;object-fit:cover;display:block}
+#localWelcome form>div{padding:clamp(20px,5vw,30px)}
+#localWelcome h2{font:800 clamp(26px,6vw,34px)/1.08 Manrope,sans-serif;letter-spacing:-.045em;margin:0}
+#localWelcome em{font-style:normal;color:#e35c00}
+#localWelcome p{color:#454545;font-size:15px;line-height:1.45;margin:12px 0}
+#localWelcome button{cursor:pointer;border:none;font-family:inherit}
+#localWelcome .welcome-enter{width:100%;margin-top:8px;min-height:50px;border-radius:12px;background:#ff8117;color:#151515;font-size:15px;font-weight:800}
+#localWelcome .welcome-enter span{padding-left:6px}
+#localWelcome .welcome-exit{position:absolute;right:12px;top:12px;font-size:25px;background:white;color:#191919;width:40px;height:40px;line-height:1;border-radius:50%}
+#localWelcome button:focus-visible{outline:2px solid #171717;outline-offset:3px}
+body:has(#localWelcome[open]){overflow:hidden}
