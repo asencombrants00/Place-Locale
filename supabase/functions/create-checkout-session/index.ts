@@ -9,7 +9,7 @@ const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const stripe = new Stripe(stripeSecretKey, { httpClient: Stripe.createFetchHttpClient() });
 const allowedOrigins = new Set([
   "https://place-local.fr",
-  "${siteOrigin}",
+  "https://www.place-local.fr",
 ]);
 
 function corsHeadersFor(origin: string | null) {
@@ -129,8 +129,8 @@ Deno.serve(async (req: Request) => {
       mode: "payment", line_items: [{ price: stripePriceId, quantity: 1 }], customer_email: authUser.email,
       client_reference_id: authUser.id, metadata: { user_id: authUser.id, payment_type: "professional_lifetime" },
       payment_intent_data: { metadata: { user_id: authUser.id, payment_type: "professional_lifetime" } },
-      success_url: "${siteOrigin}/inscription.html?paiement=succes&session_id={CHECKOUT_SESSION_ID}",
-      cancel_url: "${siteOrigin}/inscription.html?paiement=annule",
+      success_url: `${siteOrigin}/inscription.html?paiement=succes&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${siteOrigin}/inscription.html?paiement=annule`,
     });
     if (!session.url) throw new Error("URL Stripe manquante.");
     const { error: insertError } = await supabaseAdmin.from("payments").insert({
