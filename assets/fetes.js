@@ -4,7 +4,7 @@
   bar.className='festive';
   bar.setAttribute('aria-label','Vœux de Place Locale');
   const flakes=Array.from({length:55},(_,i)=>
-    '<i style="left:'+((i*37)%101)+'%;--size:'+(2+i%4)+'px;animation-duration:'+(4+i%7)+'s;animation-delay:-'+((i*1.63)%10)+'s">'+(i%6===0?'❄︎':'')+'</i>').join('');
+    '<i style="left:'+((i*37)%101)+'%;--size:'+(2+i%4)+'px;--fall-time:'+(4+i%7)+'s;animation-delay:-'+((i*1.63)%10)+'s">'+(i%6===0?'❄︎':'')+'</i>').join('');
   bar.innerHTML=`
     <div class="snowfall" aria-hidden="true">${flakes}</div>
     <svg class="snowfight" aria-hidden="true" viewBox="0 0 310 96">

@@ -188,3 +188,8 @@ body.page-home .cta-band .btn-dark:hover{background:#ff9b48!important}
 @media(max-width:680px){body.page-home .cta-band .cta-icon{display:none}body.page-home .cta-band>div{display:block}}
 .snowfall i:nth-child(6n+1){top:-20px;background:none;color:white;font:normal 16px/1 serif;width:auto;height:auto}
 .festive button:focus-visible{outline:2px solid white;outline-offset:2px}
+/* Le mode réduit démarre en pause. Seul un appui sur Lecture relance le décor. */
+.festive .snowfall i{animation-duration:var(--fall-time,6s)!important}
+.festive .snowball,.festive .arm{animation-duration:3.8s!important}
+.festive .sleigh{animation-duration:18s!important}
+.festive :is(.snowball,.arm,.sleigh,.snowfall i){animation-iteration-count:infinite!important}
