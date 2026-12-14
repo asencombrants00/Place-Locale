@@ -13,7 +13,7 @@
 .search-location { min-width:0; }
 .search-location input { min-width:0; width:100%; min-height:32px; }
 @media(max-width:760px){.search-location input{min-height:44px;font-size:16px;}}
-</style>  <link rel="stylesheet" href="marketplace-polish.css?v=local1">
+</style>  <link rel="stylesheet" href="marketplace-polish.css?v=rails1">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/place-locale-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 </head>
@@ -25,8 +25,16 @@
     <div class="header-actions"><a class="btn btn-outline" href="connexion.html" data-account-link>Se connecter</a><a class="btn btn-primary" href="deposer-une-annonce.html">＋ Déposer une annonce</a><button class="mobile-menu" id="mobileMenu" aria-label="Ouvrir le menu">☰</button></div>
   </header>
 
-  <div class="winter-corners" aria-hidden="true"></div><main class="search-page">
+  <div class="winter-corners" aria-hidden="true"></div><main class="search-page with-partners">
     <section class="search-hero">
+  <aside class="partner-slot search-left" aria-label="Publicité – Recherche gauche">
+    <span>Publicité</span>
+    <img alt="" src="assets/annonceurs.svg" width="140" height="165">
+    <h2>Votre pub<br>ici<span>.</span></h2>
+    <p>Faites connaître votre entreprise en Auvergne-Rhône-Alpes.</p>
+    <a href="mailto:placelocal@proton.me?subject=Publicit%C3%A9%20Place%20Locale%20%E2%80%93%20Recherche%20gauche&amp;body=Bonjour%2C%0A%0AJe%20souhaite%20conna%C3%AEtre%20les%20tarifs%20et%20les%20disponibilit%C3%A9s%20de%20l%E2%80%99emplacement%20%C2%AB%20Recherche%20gauche%20%C2%BB.%0A%0AEntreprise%20%3A%20%0AZone%20desservie%20%3A%20%0AP%C3%A9riode%20souhait%C3%A9e%20%3A%20%0A%0AMerci%20%21">Nous contacter ↗</a>
+  </aside>
+
       <div class="search-hero-copy">
         <div class="search-kicker"><span></span> PLACE LOCALE · SECONDE MAIN & PROXIMITÉ</div>
         <h1>Trouvez la bonne affaire.<br><em>Près de chez vous.</em></h1>
@@ -47,6 +55,14 @@
       </div>
 
       <div class="nearby" id="nearby">
+  <aside class="partner-slot search-right" aria-label="Publicité – Recherche droite – filtres">
+    <span>Publicité</span>
+    <img alt="" src="assets/annonceurs.svg" width="140" height="165">
+    <h2>Votre pub<br>ici<span>.</span></h2>
+    <p>Faites connaître votre entreprise en Auvergne-Rhône-Alpes.</p>
+    <a href="mailto:placelocal@proton.me?subject=Publicit%C3%A9%20Place%20Locale%20%E2%80%93%20Recherche%20droite%20%E2%80%93%20filtres&amp;body=Bonjour%2C%0A%0AJe%20souhaite%20conna%C3%AEtre%20les%20tarifs%20et%20les%20disponibilit%C3%A9s%20de%20l%E2%80%99emplacement%20%C2%AB%20Recherche%20droite%20%E2%80%93%20filtres%20%C2%BB.%0A%0AEntreprise%20%3A%20%0AZone%20desservie%20%3A%20%0AP%C3%A9riode%20souhait%C3%A9e%20%3A%20%0A%0AMerci%20%21">Nous contacter ↗</a>
+  </aside>
+
       <div class="near-actions"><span id="nearArea">Auvergne-Rhône-Alpes</span>
       <button type="button" id="nearLocate"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg>Me localiser</button>
 

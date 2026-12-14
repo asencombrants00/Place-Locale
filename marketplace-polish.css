@@ -272,7 +272,7 @@ body .listing-card .listing-details span{white-space:normal;overflow-wrap:anywhe
 @media(min-width:1280px){
   .partner-slot{position:absolute;top:284px;left:calc((100% - 1280px)/4 - 80px);width:160px;min-height:565px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px 10px 24px;border:1px solid #ffd1ad;background:linear-gradient(165deg,#fff8f1,#ffe1c1);border-radius:20px;color:#191919}
   .partner-slot>span{font-size:11px;letter-spacing:.11em;text-transform:uppercase;font-weight:700}
-  .partner-slot svg{width:100%;margin:24px 0 10px}
+  .partner-slot img{display:block;width:100%;height:auto;margin:24px 0 10px}
   .partner-slot h2{font:800 31px/1.05 Manrope,sans-serif;letter-spacing:-.05em;margin:0}
   .partner-slot h2 span{color:#e55d00}
   .partner-slot p{font-size:15px;line-height:1.55;margin:22px 4px 34px}
@@ -295,9 +295,7 @@ body .listing-card .listing-details span{white-space:normal;overflow-wrap:anywhe
 body:has(#localWelcome[open]){overflow:hidden}
 
 @media(min-width:1280px) and (max-width:1639px){
-  body.page-home{--rail:clamp(128px,10vw,160px)}
-  body.page-home main{margin-left:clamp(0px,calc(1590px - 100vw),var(--rail))}
-  body.page-home .partner-slot{width:var(--rail);left:12px;padding-inline:9px;min-height:510px}
+  body.page-home .partner-slot,.with-partners .partner-slot{padding-inline:9px}
   .partner-slot h2{font-size:clamp(23px,1.8vw,29px)}
   .partner-slot p{font-size:14px;overflow-wrap:anywhere}
   .partner-slot a{font-size:12px;padding-inline:4px}
@@ -305,3 +303,17 @@ body:has(#localWelcome[open]){overflow:hidden}
 #localWelcome .welcome-locate:not([hidden]){display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;width:100%;margin-top:8px;color:#191919;font-weight:700;font-size:14px;background:#fff;border:1px solid #ddd;border-radius:12px}
 #localWelcome .welcome-locate:hover{background:#fff3e8}
 #localWelcome .welcome-locate svg{flex-shrink:0;color:#c04c00}
+
+/* Les quatre emplacements sont liés aux sections, sans position fixe. */
+@media(min-width:1280px){
+  .page-home,.with-partners{--rail:clamp(128px,10vw,160px);--edge:calc(var(--rail) + 22px)}
+  .page-home main{max-width:calc(100% - 2 * var(--edge));margin-inline:auto}
+  .page-home .categories-section,.with-partners .search-hero,.with-partners #nearby{position:relative;overflow:visible}
+  .page-home .partner-slot,.with-partners .partner-slot{width:var(--rail);height:600px;box-sizing:border-box;left:auto;top:auto;min-height:0}
+  .page-home .home-left{left:max(12px,calc((100% - 1280px)/4 - var(--rail)/2));top:284px}
+  .page-home .home-right{left:calc(100% + max(10px,(100vw - 1280px - 2 * var(--rail) - 18px)/4));top:78px}
+  .page-search .search-page.with-partners{width:calc(100% - 2 * var(--edge));box-sizing:border-box}
+  .with-partners .search-left{right:calc(100% + max(38px,(100vw - 1164px - 2 * var(--rail) - 18px)/4));top:102px}
+  .with-partners .search-right{left:calc(100% + max(38px,(100vw - 1164px - 2 * var(--rail) - 18px)/4));top:4px}
+  .with-partners .results-section{min-height:760px}
+}
