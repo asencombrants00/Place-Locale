@@ -317,3 +317,4 @@ body:has(#localWelcome[open]){overflow:hidden}
   .with-partners .search-right{left:calc(100% + max(38px,(100vw - 1164px - 2 * var(--rail) - 18px)/4));top:4px}
   .with-partners .results-section{min-height:760px}
 }
+.partner-slot.display-unit{padding:0!important;border:0;background:transparent;border-radius:0}
