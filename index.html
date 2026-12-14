@@ -9,7 +9,7 @@
 .search-panel .location-field { min-width:0; }
 .search-panel .location-field input { min-width:0; width:100%; min-height:32px; }
 @media(max-width:760px){.search-panel .location-field input{min-height:44px;font-size:16px;}}
-</style>  <link rel="stylesheet" href="marketplace-polish.css?v=local1">
+</style>  <link rel="stylesheet" href="marketplace-polish.css?v=local2">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/place-locale-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 </head>
@@ -94,16 +94,17 @@
       <img src="assets/atelier-local.svg" width="640" height="344" alt="">
       <div>
         <h2 id="welcomeHeadline">Bienvenue sur<br>Place <em>Locale</em> !</h2>
-        <p>Le prochain propriétaire de votre lave-linge habite peut-être à deux rues de chez vous.</p>
-        <p>Achetez et vendez votre électroménager en Auvergne-Rhône-Alpes, avec remise en main propre.</p>
+        <p>Achetez et vendez votre électroménager d’occasion en Auvergne-Rhône-Alpes.</p>
+        <p>Choisissez une ville ou utilisez votre position pour trouver les annonces près de chez vous.</p>
         <button class="welcome-enter" type="submit" autofocus>Continuez sur le site <span aria-hidden="true">→</span></button>
+        <button type="button" class="welcome-locate" id="welcomeLocate" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg> Me localiser et voir les annonces</button>
       </div>
     </form>
   </dialog>
   <script>
     (()=>{
       const dialog=document.getElementById('localWelcome');
-      const key='pl-welcome-2026';
+      const key='pl-welcome-nearby-2026';
       if(location.hash||location.search.includes('code=')||!dialog.showModal)return;
       try{if(sessionStorage.getItem(key))return;}catch{}
       dialog.addEventListener('close',()=>{try{sessionStorage.setItem(key,'1');}catch{}});
@@ -111,6 +112,6 @@
       dialog.showModal();
     })();
   </script>
-  <script src="assets/communes-ara.js"></script><script src="app.js?v=local1"></script>
+  <script src="assets/communes-ara.js"></script><script src="app.js?v=local2"></script>
   <script src="appearance.js?v=1"></script>
 </body></html>

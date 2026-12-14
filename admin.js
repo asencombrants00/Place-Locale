@@ -76,6 +76,7 @@
       }finally{pending=false;}
     }
     document.addEventListener('visibilitychange',()=>document.hidden?clear():refresh());
+    window.addEventListener('focus',refresh);
     window.addEventListener('pagehide',clear);
     window.addEventListener('pageshow',event=>{if(event.persisted)refresh();});
     setInterval(refresh,5000);

@@ -68,8 +68,8 @@
         <a href="#members">Inscrits</a><a href="#adminModeration">Modération</a><a href="#adminAppearance">Apparence du site</a><a href="#adminPasswordForm">Sécurité du compte</a>
       </nav>
       <section class="admin-card member-stats" id="members">
-        <div><h2>Inscrits</h2><strong id="memberTotal" aria-live="polite">—</strong><span id="memberVerified"></span><p class="admin-note" id="memberInfo">Chargement…</p></div>
-        <div><h2>Dernières inscriptions</h2><ul id="memberRecent"></ul></div>
+        <div><h2>Total des inscrits</h2><strong id="memberTotal" aria-live="polite">—</strong><span id="memberVerified"></span><p class="admin-note" id="memberInfo">Chargement…</p></div>
+        <div><h2>10 dernières inscriptions</h2><ul id="memberRecent" aria-live="polite" aria-relevant="additions"></ul></div>
       </section>
       <div class="admin-grid" id="adminModeration">
         <section class="admin-card"><h2>Signalements</h2><p class="admin-note">Examiner un signalement, puis mettre à jour l’annonce si nécessaire.</p><div id="adminReports" class="admin-list"><p class="admin-empty">Chargement…</p></div></section>
@@ -106,5 +106,5 @@
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=local1"></script><script src="admin.js?v=members1"></script>
+  <script src="app.js?v=local1"></script><script src="admin.js?v=members2"></script>
 </body></html>
