@@ -665,7 +665,7 @@ function applianceIcon() {
 }
 
 function pinIcon() {
-  return '<svg class="location-pin-icon" width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 8.3c0 4.2-6 9.2-6 9.2S4 12.5 4 8.3a6 6 0 1 1 12 0Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="10" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
+  return '<svg class="location-pin-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></svg>';
 }
 
 /* AFFICHAGE DES ANNONCES */

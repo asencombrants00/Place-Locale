@@ -47,11 +47,12 @@
     else renderReports(reports.data||[]);
     if(listings.error){$('#adminListings').innerHTML='<p class="admin-empty">Impossible de charger les annonces.</p>';console.error(listings.error);}
     else renderListings(listings.data||[]);
+    await loadAppearanceEditor();
   }
   function renderReports(rows){
     const root=$('#adminReports');
     if(!rows.length){root.innerHTML='<p class="admin-empty">Aucun signalement.</p>';return;}
-    root.innerHTML=rows.map(r=>'<article class="admin-row" data-report="'+safe(r.id)+'"><h3>'+safe(r.reason)+'</h3><p>'+safe(r.details||'Aucun détail fourni')+'</p><p>Annonce : '+safe(r.listing_title||'indisponible')+' · '+safe(r.listing_status||'inconnue')+'</p><p>Reçu le '+safe(new Date(r.created_at).toLocaleString('fr-FR'))+' · état '+safe(r.status)+'</p><div class="admin-row-actions"><select aria-label="État du signalement"><option value="pending">À traiter</option><option value="reviewed">Examiné</option><option value="closed">Clos</option></select><button class="btn btn-outline" data-save-report="'+safe(r.id)+'">Enregistrer</button>'+(r.listing_id?'<button class="btn btn-outline admin-danger" data-listing-remove="'+safe(r.listing_id)+'">Retirer l’annonce</button>':'')+'</div></article>').join('');
+    root.innerHTML=rows.map(r=>'<article class="admin-row" data-report="'+safe(r.id)+'"><h3>'+safe(r.reason)+'</h3><p>'+safe(r.details||'Aucun détail fourni')+'</p><p>Annonce : '+safe(r.listing_title||'indisponible')+' · '+safe(r.listing_status||'inconnue')+'</p><p>Reçu le '+safe(new Date(r.created_at).toLocaleString('fr-FR'))+' · état '+safe(r.status)+'</p><div class="admin-row-actions"><select aria-label="État du signalement"><option value="pending">À traiter</option><option value="reviewed">Examiné</option><option value="closed">Clos</option></select><button class="btn btn-outline" data-save-report="'+safe(r.id)+'">Enregistrer</button>'+(r.reported_user_id && r.status !== 'closed' ? '<button type="button" class="btn btn-outline" data-open-thread="'+safe(r.id)+'">Voir la conversation</button>' : '')+(r.listing_id?'<button class="btn btn-outline admin-danger" data-listing-remove="'+safe(r.listing_id)+'">Retirer l’annonce</button>':'')+'</div></article>').join('');
     rows.forEach(r=>{const card=root.querySelector('[data-report="'+CSS.escape(r.id)+'"]');if(card)card.querySelector('select').value=r.status;});
   }
   function renderListings(rows){
@@ -60,6 +61,128 @@
     root.innerHTML=rows.map(l=>'<article class="admin-row" data-listing="'+safe(l.id)+'"><h3>'+safe(l.title)+'</h3><p>'+safe(Number(l.price||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'}))+' · '+safe(l.city||'Lieu non renseigné')+' · '+safe(l.status)+'</p><div class="admin-row-actions"><select aria-label="Statut de l’annonce"><option>pending</option><option>published</option><option>rejected</option><option>sold</option><option>removed</option></select><button class="btn btn-outline" data-save-listing="'+safe(l.id)+'">Enregistrer</button></div></article>').join('');
     rows.forEach(l=>{const card=root.querySelector('[data-listing="'+CSS.escape(l.id)+'"]');if(card)card.querySelector('select').value=l.status;});
   }
+  const threadDialog = $('#adminThread');
+  const moreMessages = $('#adminThreadMore');
+  let activeThread = null;
+
+  async function readReportThread(reportId, before = null) {
+    const thread = activeThread;
+    if (!thread || thread.reportId !== reportId || thread.loading) return;
+    thread.loading = true;
+    moreMessages.disabled = true;
+    $('#adminThreadStatus').textContent = 'Chargement des messages…';
+    try {
+      const {data, error} = await client.rpc('pl_admin_report_messages', {
+        p_report_id:reportId, p_before_id:before
+      });
+      if (error) throw error;
+      if (thread !== activeThread) return;
+      if (data === null) {
+        $('#adminThreadStatus').textContent = 'Aucun échange lié à ce signalement, ou le dossier est clos.';
+        return;
+      }
+      const list = $('#adminThreadMessages');
+      for (const row of data) {
+        const item = document.createElement('li');
+        const author = document.createElement('strong');
+        const date = document.createElement('time');
+        const message = document.createElement('p');
+        author.textContent = row.author;
+        date.dateTime = row.created_at;
+        date.textContent = new Date(row.created_at).toLocaleString('fr-FR');
+        message.textContent = row.message || 'Message sans texte';
+        item.append(author, date, message);
+        list.append(item);
+      }
+      thread.cursor = data.at(-1)?.id || null;
+      $('#adminThreadStatus').textContent = list.children.length ? '' : 'Aucun message avant le signalement.';
+      moreMessages.hidden = data.length < 50;
+    } catch (error) {
+      if (thread === activeThread) {
+        $('#adminThreadStatus').textContent = 'Impossible de charger les messages. Vérifiez votre connexion administrateur.';
+      }
+    } finally {
+      if (thread === activeThread) {
+        thread.loading = false;
+        moreMessages.disabled = false;
+      }
+    }
+  }
+
+  $('#adminReports').addEventListener('click', event => {
+    const button = event.target.closest('[data-open-thread]');
+    if (!button) return;
+    activeThread = {reportId:button.dataset.openThread, cursor:null, loading:false};
+    $('#adminThreadMessages').replaceChildren();
+    moreMessages.hidden = true;
+    threadDialog.showModal();
+    readReportThread(activeThread.reportId);
+  });
+  moreMessages.addEventListener('click', () => {
+    if (activeThread?.cursor) readReportThread(activeThread.reportId, activeThread.cursor);
+  });
+  threadDialog.addEventListener('close', () => {
+    activeThread = null;
+    $('#adminThreadMessages').replaceChildren();
+  });
+
+  const appearanceForm = $('#adminAppearanceForm');
+  const appearanceKeys = ['headline','description','logo_url','image_url','accent','ink','background'];
+  function luminance(color) {
+    return [1,3,5].map(i => parseInt(color.slice(i,i+2),16) / 255)
+      .map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4)
+      .reduce((sum, value, i) => sum + value * [.2126,.7152,.0722][i], 0);
+  }
+  function previewAppearance() {
+    const preview = $('.admin-preview');
+    const {accent,ink,background} = appearanceForm.elements;
+    preview.style.backgroundColor = background.value;
+    preview.style.color = ink.value;
+    preview.querySelector('strong').style.backgroundColor = accent.value;
+    preview.querySelector('strong').style.color = luminance(accent.value) > .179 ? '#000000' : '#ffffff';
+  }
+  async function loadAppearanceEditor() {
+    try {
+      const {data, error} = await client.from('pl_site_appearance').select(appearanceKeys.join(',')).eq('id',1).single();
+      if (error) throw error;
+      for (const field of appearanceKeys) appearanceForm.elements[field].value = data[field];
+      previewAppearance();
+      appearanceForm.hidden = false;
+      status('#adminAppearanceStatus','');
+    } catch (error) {
+      status('#adminAppearanceStatus','Impossible de charger les réglages du site.', 'error');
+    }
+  }
+  appearanceForm.addEventListener('input', previewAppearance);
+  appearanceForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const settings = Object.fromEntries(new FormData(appearanceForm));
+    for (const field of ['logo_url','image_url']) {
+      settings[field] = settings[field].trim();
+      if (settings[field] && !/^https:\/\/[^\s]+$/i.test(settings[field])) {
+        status('#adminAppearanceStatus','Les adresses des images doivent commencer par https://.', 'error');
+        return;
+      }
+    }
+    const colors = [luminance(settings.ink), luminance(settings.background)];
+    if ((Math.max(...colors) + .05) / (Math.min(...colors) + .05) < 4.5) {
+      status('#adminAppearanceStatus','Choisissez un texte et un fond plus contrastés.', 'error');
+      return;
+    }
+    const button = appearanceForm.querySelector('button');
+    button.disabled = true;
+    status('#adminAppearanceStatus','Publication…');
+    try {
+      const {error} = await client.rpc('pl_admin_save_appearance', {p_settings:settings});
+      if (error) throw error;
+      status('#adminAppearanceStatus','Apparence publiée. Actualisez le site pour la voir.', 'success');
+    } catch (error) {
+      status('#adminAppearanceStatus','Publication impossible. Vérifiez les champs ou reconnectez-vous.', 'error');
+    } finally {
+      button.disabled = false;
+    }
+  });
+
   async function requestEmailSecondFactor(email){
     const {error:challengeError}=await client.rpc('pl_admin_begin_email_challenge');
     if(challengeError)throw challengeError;
