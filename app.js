@@ -333,11 +333,11 @@ function installPlaceLocaleNavigationStyles() {
     .header .header-actions > a { display:none !important; }
     .header .header-actions { display:flex; align-items:center; gap:8px; margin-left:auto; }
     .header .mobile-menu { display:none; }
-    @media (max-width: 1050px) {
+    @media (max-width: 1180px) {
       .header .main-nav { gap:3px; }
       .header .main-nav .pl-nav-link { padding:8px 9px; font-size:12px; }
     }
-    @media (max-width: 1050px) {
+    @media (max-width: 1180px) {
       .header { flex-wrap:wrap; }
       .header .brand { order:1; }
       .header .header-actions { order:2; margin-left:auto; }
@@ -378,23 +378,27 @@ function renderPlaceLocaleNavigation() {
   const currentFile = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   const items = [
     { label:'Recherche', href:'recherche.html' },
+    { label:'Les annonces', href:'annonces.html' },
     { label:'Catégories', href:'categories.html' },
     { label:'Comment ça marche ?', href:'fonctionnement.html' },
-    { label:'Professionnels', href:'professionnels.html' }
+    { label:'Professionnels', href:'professionnels.html' },
+    { label:'♡ Favoris', href:'favoris.html' }
   ];
 
   if (connected) {
     items.push(
+      { label:'Notifications', href:'notifications.html' },
       { label:'Ma messagerie', href:'messagerie.html' },
-      { label:'Mon compte', href:'mon-compte.html', style:'outline' },
-      { label:'＋ Déposer une annonce', href:'deposer-une-annonce.html', style:'primary' }
+      { label:'Mon compte', href:'mon-compte.html', style:'outline' }
     );
   } else {
     items.push(
       { label:'Se connecter', href:'connexion.html', style:'outline' },
-      { label:"S'inscrire", href:'inscription.html', style:'primary' }
+      { label:"Créer un compte", href:'inscription.html', style:'outline' }
     );
   }
+
+  items.push({ label:'＋ Déposer une annonce', href:'deposer-une-annonce.html', style:'primary' });
 
   nav.setAttribute('aria-label', 'Navigation principale');
   nav.id = 'pl-main-nav';
