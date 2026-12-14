@@ -129,7 +129,6 @@ dialog.listing-report{margin:auto;padding:clamp(16px,4vw,28px);width:min(490px,9
 /* Fêtes de fin d’année */
 .festive{position:relative;isolation:isolate;overflow:hidden;height:94px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 140%,#ef3430,transparent 70%),linear-gradient(110deg,#9b001c,#c80f25 50%,#94061e);color:white}
 .festive .greeting{font:italic 700 clamp(26px,2.4vw,39px)/1.08 Georgia,serif;text-shadow:0 2px 6px #710016;letter-spacing:-.03em;z-index:2;padding-top:14px;text-align:center}
-.festive button{position:absolute;right:10px;bottom:10px;border:1px solid #ffffff80;border-radius:50%;background:#68002066;color:white;width:32px;height:32px;cursor:pointer;z-index:3}
 .festive svg,.snowfall,.snowfall i{position:absolute;pointer-events:none}
 .snowfall{inset:0}
 .snowfall i{top:-6px;background:white;opacity:.72;border-radius:100%;width:var(--size);height:var(--size);animation:flurry linear infinite}
@@ -139,7 +138,7 @@ dialog.listing-report{margin:auto;padding:clamp(16px,4vw,28px);width:min(490px,9
 .snowfight .arm{transform-origin:55px 62px;animation:toss 3.8s infinite}
 .snowfight .other{transform-origin:255px 62px;animation-name:reply;animation-delay:-1.9s}
 .festive .sleigh{width:186px;top:8px;right:10%;animation:flight 18s linear infinite}
-.festive.paused *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.festive *{animation-play-state:paused!important}}
 @keyframes flurry{to{transform:translate(24px,116px)}}
 @keyframes toss{0%,30%,100%{transform:rotate(0)}12%{transform:rotate(-32deg)}20%{transform:rotate(5deg)}}
 @keyframes reply{0%,30%,100%{transform:rotate(0)}12%{transform:rotate(32deg)}20%{transform:rotate(-5deg)}}
@@ -171,7 +170,6 @@ dialog.listing-report{margin:auto;padding:clamp(16px,4vw,28px);width:min(490px,9
   .festive .greeting span{display:block}
   .festive .snowfight{width:115px;left:2%}
   .festive .sleigh{width:95px;top:50px;right:13%;animation-name:mobile-flight}
-  .festive button{bottom:4px;right:5px}
   @keyframes mobile-flight{0%,18%,100%{transform:translateX(0)}30%{transform:translateX(45vw)}30.1%{transform:translateX(-96vw) scale(.55)}70%{transform:translateX(-30vw) scale(.65)}}
 }
 body.page-home .hero-art.campaign-art{background:transparent!important;height:auto!important;min-height:0!important;aspect-ratio:640/344;box-shadow:none!important;border:0!important}
@@ -187,8 +185,6 @@ body.page-home .cta-band .btn-dark:hover{background:#ff9b48!important}
 @media(min-width:1181px){body .header #pl-main-nav{flex-wrap:nowrap;gap:2px}body .header #pl-main-nav .pl-nav-link{padding-inline:9px}}
 @media(max-width:680px){body.page-home .cta-band .cta-icon{display:none}body.page-home .cta-band>div{display:block}}
 .snowfall i:nth-child(6n+1){top:-20px;background:none;color:white;font:normal 16px/1 serif;width:auto;height:auto}
-.festive button:focus-visible{outline:2px solid white;outline-offset:2px}
-/* Le mode réduit démarre en pause. Seul un appui sur Lecture relance le décor. */
 .festive .snowfall i{animation-duration:var(--fall-time,6s)!important}
 .festive .snowball,.festive .arm{animation-duration:3.8s!important}
 .festive .sleigh{animation-duration:18s!important}
