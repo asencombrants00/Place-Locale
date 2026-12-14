@@ -195,6 +195,7 @@ async function initialiseSupabase() {
     );
     window.placeLocaleClient = db;
     window.supabaseClient = db;
+    window.plMeasure?.(db);
 
     const { data, error } = await db.auth.getSession();
 
@@ -203,6 +204,11 @@ async function initialiseSupabase() {
     authSession = data.session;
 
     if (authSession?.user) {
+      if(!location.pathname.endsWith('/admin.html')){
+        const check=await db.rpc('pl_active');
+        if(check.data===false){await db.auth.signOut({scope:'local'});authSession=null;location.replace('connexion.html');return;}
+        db.rpc('pl_reminder',{p_enabled:null}).then(()=>{});
+      }
       await loadProfile();
     }
 
@@ -1820,170 +1826,7 @@ function setupCityAutocomplete(scope = document) {
 
 /* INSCRIPTION */
 
-function openSignup() {
-  showModal(`<div class="eyebrow">BIENVENUE SUR PLACE LOCALE</div>
-
-    <h2 id="modalTitle">Créer un compte</h2>
-
-    <form class="modal-form" id="signupForm">
-
-      <label>
-        Type de compte
-        <select name="type" id="accountType">
-          <option>Particulier</option>
-          <option>Professionnel</option>
-        </select>
-      </label>
-
-      <label>
-        Nom et prénom
-        <input name="name" required autocomplete="name">
-      </label>
-
-      <label>
-        Adresse e-mail
-        <input name="email" type="email" required autocomplete="email">
-      </label>
-
-      <label>
-        Téléphone
-        <input name="phone" type="tel" required autocomplete="tel">
-      </label>
-
-      <div class="city-autocomplete">
-        <label for="signupCity">Ville</label>
-        <input id="signupCity" name="city" required
-          autocomplete="off"
-          placeholder="Commencez à saisir votre commune">
-
-        <div id="citySuggestions"
-          class="city-suggestions hidden"
-          role="listbox"></div>
-      </div>
-
-      <div class="form-grid">
-        <label>
-          Code postal
-          <input id="signupPostalCode" name="postal_code" required readonly>
-        </label>
-
-        <label>
-          Département
-          <input id="signupDepartment" name="department" required readonly>
-        </label>
-      </div>
-
-      <label id="siretLabel" class="hidden">
-        Numéro SIRET
-        <input name="siret"
-          inputmode="numeric"
-          pattern="[0-9]{14}"
-          maxlength="14"
-          placeholder="14 chiffres">
-      </label>
-
-      <label>
-        Mot de passe
-        <input name="password" type="password"
-          required minlength="8"
-          autocomplete="new-password">
-      </label>
-
-      <button class="btn btn-primary" type="submit">
-        Créer mon compte →
-      </button>
-
-      <p class="form-note">
-        Après inscription, confirmez votre e-mail.
-        Votre compte sera ensuite soumis à validation par l'administrateur.
-      </p>
-    </form>`);
-
-  setupCityAutocomplete($('#modalContent'));
-
-  $('#accountType')?.addEventListener('change', event => {
-    const pro = event.target.value === 'Professionnel';
-
-    $('#siretLabel')?.classList.toggle('hidden', !pro);
-
-    const siret = $('[name="siret"]');
-
-    if (siret) {
-      siret.required = pro;
-    }
-  });
-
-  $('#signupForm')?.addEventListener('submit', async event => {
-    event.preventDefault();
-
-    const data = Object.fromEntries(
-      new FormData(event.currentTarget)
-    );
-
-    if (data.type === 'Professionnel') {
-      location.href = 'inscription.html';
-      return;
-    }
-
-    if (!data.postal_code || !data.department) {
-      notify('Sélectionnez votre commune dans les suggestions.');
-      return;
-    }
-
-    const button = $('button[type="submit"]', event.currentTarget);
-
-    button.disabled = true;
-    button.textContent = 'Création du compte…';
-
-    const { error } = await db.auth.signUp({
-      email: data.email,
-      password: data.password,
-      options: {
-        emailRedirectTo:
-          'https://www.place-local.fr/connexion.html',
-
-        data: {
-          name: data.name,
-          type: 'Particulier',
-          phone: data.phone,
-          city: data.city,
-          postal_code: data.postal_code,
-          department: data.department
-        }
-      }
-    });
-
-    button.disabled = false;
-    button.textContent = 'Créer mon compte →';
-
-    if (error) {
-      notify('Inscription impossible : ' + error.message);
-      return;
-    }
-
-    closeModal();
-
-    showModal(`<div class="eyebrow">INSCRIPTION ENREGISTRÉE</div>
-
-      <h2 id="modalTitle">Vérifiez votre boîte e-mail</h2>
-
-      <p>
-        Un e-mail de confirmation vient de vous être envoyé.
-        Cliquez sur le lien reçu pour confirmer votre adresse.
-      </p>
-
-      <p>
-        Votre compte devra ensuite être validé par l'administrateur
-        avant de pouvoir utiliser les fonctions réservées aux membres.
-      </p>
-
-      <button class="btn btn-primary" id="signupDone">
-        J'ai compris
-      </button>`);
-
-    $('#signupDone')?.addEventListener('click', closeModal);
-  });
-}
+function openSignup() { location.href = 'inscription.html'; }
 
 /* PAGE FAVORIS */
 

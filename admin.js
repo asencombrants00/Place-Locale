@@ -38,6 +38,74 @@
       return Array.isArray(payload.amr)?payload.amr.map(x=>typeof x==='string'?x:(x.method||'')):[];
     }catch(_){return [];}
   }
+  let page=0,query='',activeMember,request=0,detailRequest=0;
+  const dialog=$('#memberCard');
+  const banText=m=>!m.banned?'Actif':new Date(m.banned).getFullYear()>2150?'Banni définitivement':'Suspendu jusqu’au '+new Date(m.banned).toLocaleString('fr-FR',{timeZone:'Europe/Paris'})+' (Paris)';
+  async function directory(){
+    const seq=++request;
+    const {data,error}=await client.rpc('pl_members',{q:query,page_no:page});
+    if(seq!==request)return;
+    const rows=data?.members||[];
+    $('#directoryStatus').textContent=error?'Annuaire indisponible. Vérifiez votre session admin.':rows.length?'':'Aucun membre trouvé.';
+    $('#memberRows').innerHTML=rows.slice(0,20).map(m=>'<button type="button" class="member-row" data-member="'+safe(m.id)+'"><b>'+safe(m.name)+'</b><span>'+safe(m.email)+'</span><small>'+safe(banText(m))+' ›</small></button>').join('');
+    $('#previousPage').disabled=!page;
+    $('#pageNo').textContent=page+1;
+    $('#nextPage').disabled=rows.length<=20;
+  }
+  $('#memberSearch').onsubmit=e=>{e.preventDefault();query=e.target.querySelector('input').value.trim();page=0;directory()};
+  $('#previousPage').onclick=()=>{if(page>0){page--;directory()}};
+  $('#nextPage').onclick=()=>{page++;directory()};
+  $('#closeMember').onclick=()=>dialog.close();
+  dialog.onclose=()=>{detailRequest++;activeMember=null;$('#editMember').reset();$('#memberAds').replaceChildren();};
+  async function detail(target,msg=''){
+    const seq=++detailRequest;
+    activeMember=null;
+    $('#manageMember').hidden=true;
+    $('#profileTitle').textContent='Chargement…';
+    $('#profileInfo').textContent='';
+    $('#memberAds').replaceChildren();
+    $('#editStatus').textContent='';
+    if(!dialog.open)dialog.showModal();
+    const {data,error}=await client.rpc('pl_members',{target});
+    if(seq!==detailRequest||!dialog.open)return;
+    const m=data?.members?.[0];
+    if(error||!m){$('#profileTitle').textContent='Profil indisponible';return}
+    activeMember=m;
+    $('#profileTitle').textContent=m.name;
+    $('#profileInfo').textContent=[m.email,m.locked?'Profil protégé':m.account_type,banText(m)].join(' · ');
+    const labels={sold:'Vendue',published:'Publiée',pending:'En attente',rejected:'Refusée',draft:'Brouillon'};
+    $('#memberAds').innerHTML=data.listings.map(a=>{
+      const text=safe(a.title)+' · '+safe(a.price)+' € · '+safe(a.city)+' · '+safe(labels[a.status]||a.status);
+      return a.status==='published'?'<a target="_blank" rel="noopener" href="annonce.html?id='+encodeURIComponent(a.id)+'">'+text+' ↗</a>':'<div>'+text+'</div>';
+    }).join('')||'Aucune annonce.';
+    $('#manageMember').hidden=m.locked;
+    $('#release').hidden=!m.banned;
+    for(const input of $('#editMember').querySelectorAll('input'))input.value=m[input.name]||'';
+    $('#editStatus').textContent=msg;
+  }
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-member]');if(b)detail(b.dataset.member)});
+  let pendingMember=false;
+  async function change(action,seconds){
+    const m=activeMember;
+    if(!m||m.locked||pendingMember)return;
+    const title={temporary:'Suspendre pendant '+(seconds/60)+' minutes',permanent:'Bannir définitivement',release:'Réactiver'}[action];
+    if(action==='temporary'&&seconds>315360000){$('#editStatus').textContent='Durée maximale de 3 650 jours.';return}
+    if(title&&!confirm(title+' le compte de '+m.name+' ('+m.email+') ?'))return;
+    pendingMember=true;
+    $('#editStatus').textContent='Enregistrement…';
+    try{
+      const {error}=action==='edit'?await client.rpc('pl_edit_member',{target:m.id,fields:Object.fromEntries(new FormData($('#editMember')))}):await client.functions.invoke('member-ban',{body:{action,target:m.id,seconds}});
+      if(error)throw error;
+      directory();
+      if(activeMember===m)await detail(m.id,'Modification enregistrée.');
+    }catch{if(activeMember===m)$('#editStatus').textContent='Modification impossible. Vérifiez les champs et votre session admin.'}
+    finally{pendingMember=false}
+  }
+  $('#editMember').onsubmit=e=>{e.preventDefault();change('edit')};
+  $('#banForm').onsubmit=e=>{e.preventDefault();change('temporary',Number($('#banForm input').value)*Number($('#banForm select').value))};
+  $('#permanent').onclick=()=>change('permanent');
+  $('#release').onclick=()=>change('release');
+
   let watching=false;
   function watchSignups(){
     if(watching)return;
@@ -45,7 +113,7 @@
     const total=$('#memberTotal'), verified=$('#memberVerified'), recent=$('#memberRecent'), info=$('#memberInfo');
     let pending=false,last='';
     function clear(){
-      last='';total.textContent='—';verified.textContent='';recent.replaceChildren();
+      for(const k of ['visitors','views','online'])$('#'+k).textContent='—';last='';total.textContent='—';verified.textContent='';recent.replaceChildren();
     }
     async function refresh(){
       if(pending||document.hidden||$('#adminDashboard').hidden)return;
@@ -57,13 +125,14 @@
         const key=JSON.stringify(data);
         if(key!==last){
           const rows=data.recent.map(member=>{
-            const li=document.createElement('li'), name=document.createElement('b'), time=document.createElement('time');
-            name.textContent=member.member_name;
+            const li=document.createElement('li'), name=document.createElement('button'), time=document.createElement('time');
+            name.dataset.member=member.id;name.textContent=member.member_name;
             time.dateTime=member.created_at;
             time.textContent=new Date(member.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Paris'})+(member.confirmed?'':' · E-mail à confirmer');
             li.append(name,time);
             return li;
           });
+          for(const k of ['visitors','views','online'])$('#'+k).textContent=data.traffic?.[k]??'—';
           total.textContent=data.total;
           verified.textContent=data.confirmed+' avec e-mail confirmé';
           recent.replaceChildren(...rows);
@@ -72,6 +141,7 @@
         info.textContent='Actualisé à '+new Date().toLocaleTimeString('fr-FR')+' · Toutes les 5 secondes';
       }catch(error){
         clear();
+        if(error?.code==='42501'){dialog.close();$('#memberRows').replaceChildren();location.reload();return}
         info.textContent=error?.code==='42501'?'Vérification administrateur requise.':'Données indisponibles. Nouvelle tentative automatique.';
       }finally{pending=false;}
     }
@@ -84,7 +154,7 @@
   }
   async function loadDashboard(){
     $('#adminLoginCard').hidden=true;$('#adminMfaCard').hidden=true;$('#adminDashboard').hidden=false;$('#adminLogout').hidden=false;
-    watchSignups();
+    watchSignups();directory();
     const [reports,listings,media]=await Promise.all([
       client.rpc('pl_admin_list_reports'),client.rpc('pl_admin_list_listings'),client.rpc('pl_admin_report_media')
     ]);

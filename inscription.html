@@ -69,7 +69,7 @@
   <link rel="stylesheet" href="marketplace-polish.css?v=local1">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/place-locale-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-</head>
+<script defer src="assets/password-policy.js?v=1"></script><script src="assets/visits.js?v=1"></script></head>
 
 <body class="page-signup"><script src="assets/fetes.js?v=3"></script>
 
@@ -187,12 +187,12 @@
 
           <label>
             Mot de passe
-            <input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="8 caractères minimum">
+            <input name="password" type="password" required minlength="12" autocomplete="new-password" placeholder="12 caractères minimum">
           </label>
 
           <label>
             Confirmer le mot de passe
-            <input name="passwordConfirm" type="password" required minlength="8" autocomplete="new-password" placeholder="Retapez votre mot de passe">
+            <input name="passwordConfirm" type="password" required minlength="12" autocomplete="new-password" placeholder="Retapez votre mot de passe">
           </label>
 
           <label class="signup-terms">
@@ -299,6 +299,7 @@
       };
 
       const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      window.plMeasure?.(db);
 
       const form = document.getElementById('fullSignupForm');
       const message = document.getElementById('signupMessage');
@@ -537,8 +538,8 @@
           return;
         }
 
-        if (data.password.length < 8) {
-          showMessage('Votre mot de passe doit contenir au moins 8 caractères.');
+        if (Array.from(data.password).length < 12) {
+          showMessage('Votre mot de passe doit contenir au moins 12 caractères.');
           return;
         }
 
@@ -585,6 +586,32 @@
             );
           }
 
+          if(result.needsConfirmation){
+            const email=data.email.trim();
+            form.classList.add('hidden');
+            accountChoice.classList.add('hidden');
+            heading.textContent='Confirmez votre adresse e-mail';
+            subtitle.textContent=result.confirmationSent?'Consultez votre messagerie à '+email+' et cliquez sur le lien de confirmation.':'Votre compte a été créé. Demandez un nouveau lien de confirmation.';
+            const retry=document.createElement('button');
+            retry.className='btn btn-outline';
+            retry.textContent='Renvoyer le lien';
+            retry.onclick=async()=>{
+              retry.disabled=true;
+              const {error}=await db.auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin+'/mon-compte.html'}});
+              subtitle.textContent=error?'Envoi indisponible. Réessayez plus tard ou contactez placelocal@proton.me.':'Vérifiez votre messagerie et vos courriers indésirables.';
+              setTimeout(()=>retry.disabled=false,60000);
+            };
+            const card=document.querySelector('.signup-card');
+            card.append(retry);
+            if(professional && result.url){
+              const pay=document.createElement('a');
+              pay.className='btn btn-primary signup-submit signup-return';
+              pay.href=result.url;
+              pay.textContent='Poursuivre le paiement sécurisé · 6,99 €';
+              card.append(pay);
+            }
+            return;
+          }
           if (professional) {
             const checkoutUrl = result.url || result.checkout_url;
 

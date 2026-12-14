@@ -87,10 +87,10 @@ Deno.serve(async (req) => {
       }, 400);
     }
 
-    if (password.length < 8) {
+    if (Array.from(password).length < 12 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[!@#$%^&*]/.test(password)) {
       return send({
         ok: false,
-        error: "Mot de passe trop court : 8 caractères minimum.",
+        error: "Utilisez au moins 12 caractères avec une majuscule, une minuscule, un chiffre et un symbole parmi !@#$%^&*.",
       }, 400);
     }
 
@@ -104,12 +104,13 @@ Deno.serve(async (req) => {
       }, 400);
     }
 
-    // Création du compte sans confirmation par e-mail.
+    // Activer après installation et test du SMTP et des modèles d’authentification.
+    const needsConfirmation = Deno.env.get('PL_CONFIRM_EMAIL') === 'enabled';
     const { data: created, error: createError } =
       await supabase.auth.admin.createUser({
         email,
         password,
-        email_confirm: true,
+        email_confirm: !needsConfirmation,
         user_metadata: {
           name,
           username,
@@ -132,12 +133,24 @@ Deno.serve(async (req) => {
 
     createdUserId = created.user.id;
 
+    let confirmationSent = false;
+    if (needsConfirmation) {
+      try {
+        const {error} = await supabase.auth.resend({
+          type: 'signup', email,
+          options: {emailRedirectTo: siteOrigin + '/mon-compte.html'}
+        });
+        confirmationSent = !error;
+      } catch { console.warn('Confirmation indisponible'); }
+    }
+
     // Compte particulier : pas de paiement demandé.
     if (accountType === "particulier") {
       return send({
         ok: true,
         success: true,
         message: "Compte particulier créé.",
+        needsConfirmation, confirmationSent,
       });
     }
 
@@ -212,6 +225,7 @@ Deno.serve(async (req) => {
     return send({
       ok: true,
       success: true,
+      needsConfirmation, confirmationSent,
       url: session.url,
       checkout_url: session.url,
       user_id: created.user.id,

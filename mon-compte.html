@@ -575,7 +575,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
   <link rel="stylesheet" href="marketplace-polish.css?v=local1">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/place-locale-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-</head>
+<script src="assets/visits.js?v=1"></script></head>
 
 <body class="account-page"><script src="assets/fetes.js?v=3"></script>
 
@@ -727,6 +727,9 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
               Recevoir un lien de réinitialisation du mot de passe
             </button>
             <p id="passwordMessage" class="empty"></p>
+            <h3>Rappel par e-mail</h3>
+            <label style="display:flex;align-items:start;gap:12px"><input type="checkbox" id="reminderChoice" style="width:20px;flex-shrink:0" disabled>Je souhaite recevoir un e-mail de Place Locale après 21 jours sans visite sur mon compte. Un seul rappel par période d’absence.</label>
+            <p role="status" id="reminderStatus"></p>
           </section>
 
         </div>
@@ -813,6 +816,17 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
 
         const user = session.user;
         initialiseAccountBell(user.id);
+        const choice=document.getElementById('reminderChoice');
+        async function preference(value){
+          choice.disabled=true;
+          const {data,error}=await db.rpc('pl_reminder',{p_enabled:value});
+          document.getElementById('reminderStatus').textContent=error?'Préférence indisponible. Rechargez la page.':value===null?'':'Préférence enregistrée.';
+          if(!error)choice.checked=data===true;
+          else if(value!==null)choice.checked=!value;
+          choice.disabled=!!error;
+        }
+        choice.onchange=()=>preference(choice.checked);
+        preference(null);
 
         if (!user.email_confirmed_at) {
           hideLoading();
@@ -1206,6 +1220,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
         db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
           auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
         });
+        window.plMeasure?.(db);
         window.placeLocaleClient = db;
         const timeout = new Promise((_, reject) =>
           setTimeout(() => reject(new Error("Le serveur met trop de temps à répondre. Réessayez.")), 12000)
