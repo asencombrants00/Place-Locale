@@ -1,4 +1,4 @@
-PLACE LOCALE — PACK DE CORRECTIONS FRONT/BACK
+PLACE LOCAL — PACK DE CORRECTIONS FRONT/BACK
 
 Corrections incluses :
 - le fichier app.js qui contenait en réalité une page HTML est remplacé par un vrai script JavaScript ;

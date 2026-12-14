@@ -1,4 +1,4 @@
--- PLACE LOCALE — réparation des favoris + lecture publique limitée du nom vendeur
+-- PLACE LOCAL — réparation des favoris + lecture publique limitée du nom vendeur
 -- À exécuter dans Supabase > SQL Editor > New query.
 
 -- Table des favoris (créée uniquement si elle n'existe pas déjà).
@@ -36,7 +36,7 @@ security definer
 set search_path = public
 as $$
   select
-    coalesce(nullif(p.display_name, ''), nullif(p.full_name, ''), 'Membre Place Locale')::text,
+    coalesce(nullif(p.display_name, ''), nullif(p.full_name, ''), 'Membre Place Local')::text,
     nullif(p.username, '')::text,
     coalesce(p.account_type::text, 'Particulier')::text
   from public.profiles p

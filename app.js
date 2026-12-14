@@ -1,6 +1,6 @@
 
 /* =========================================================
-   PLACE LOCALE
+   PLACE LOCAL
    Supabase — Authentification — Annonces — Photos — Favoris
    Navigation dynamique : Se connecter / Mon compte
    ========================================================= */
@@ -155,7 +155,7 @@ function requireApproved() {
   }
 
   if (!isApproved()) {
-    notify('Votre compte attend encore la validation de Place Locale.');
+    notify('Votre compte attend encore la validation de Place Local.');
     location.href = 'mon-compte.html';
     return false;
   }
@@ -241,7 +241,7 @@ async function initialiseSupabase() {
 
     updateAccountInterface();
 
-    console.info('Place Locale : Supabase est connecté.');
+    console.info('Place Local : Supabase est connecté.');
   } catch (error) {
     console.error('Erreur Supabase :', error);
     notify('Impossible de joindre le serveur. Vérifiez votre connexion.');
@@ -643,7 +643,7 @@ async function loadListings() {
       item.hide_phone === true ||
       item.hidePhone === true,
     sellerId: item.seller_id || item.user_id || '',
-    seller: item.seller_name || 'Membre Place Locale',
+    seller: item.seller_name || 'Membre Place Local',
     pro:
       item.is_pro === true ||
       item.pro === true,
@@ -1023,7 +1023,7 @@ async function renderListingDetail() {
 
   const sellerName = sellerProfile?.display_name || sellerProfile?.full_name ||
     [sellerProfile?.first_name, sellerProfile?.last_name].filter(Boolean).join(' ') ||
-    item.seller || 'Membre Place Locale';
+    item.seller || 'Membre Place Local';
   const username = sellerProfile?.username ? `@${sellerProfile.username}` : 'Nom d’utilisateur non renseigné';
   const photos = item.images || [];
   const gallery = photos.length
@@ -1064,7 +1064,7 @@ async function renderListingDetail() {
           <button class="detail-secondary" id="detailOffer">Faire une offre</button>
           <button class="detail-secondary detail-report" id="detailReport" type="button">Signaler cette annonce</button>
           ${item.phone && !item.hidePhone ? `<button class="detail-secondary" id="detailRevealPhone">Afficher le téléphone</button><a class="detail-phone hidden" id="detailPhone" href="tel:${escapeHTML(item.phone)}">${escapeHTML(item.phone)}</a>` : ''}
-          <p class="detail-safety">Échangez avec le vendeur via la messagerie Place Locale. Ne transmettez jamais vos codes ou coordonnées bancaires.</p>
+          <p class="detail-safety">Échangez avec le vendeur via la messagerie Place Local. Ne transmettez jamais vos codes ou coordonnées bancaires.</p>
         </div>
       </aside>
     </div>`;

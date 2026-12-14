@@ -1,4 +1,4 @@
-# Audit préproduction — Place Locale
+# Audit préproduction — Place Local
 
 Date : 14 décembre 2026  
 Branche : `audit-improvements-preprod-20261214`  
@@ -27,8 +27,8 @@ Périmètre : dépôt GitHub, pages et scripts actifs, schéma Supabase et avis 
 
 ## Points de blocage avant commercialisation
 
-1. **Hébergement** : le dépôt utilise GitHub Pages. La documentation officielle indique que Pages n’est pas destiné aux sites qui facilitent des transactions commerciales. Place Locale prévoit des inscriptions professionnelles et des boosts payants; l’hébergement de production doit être déplacé avant l’ouverture commerciale.
-2. **Médiation** : la demande de supprimer toute référence à un médiateur n’a pas été appliquée comme une déclaration d’exemption. Le guide officiel Service-Public indique qu’un professionnel qui vend des services à des consommateurs doit normalement désigner un médiateur, sauf activité exclusivement B2B. Le modèle tarifaire de Place Locale rend ce point à confirmer juridiquement. Aucun médiateur n’a été inventé.
+1. **Hébergement** : le dépôt utilise GitHub Pages. La documentation officielle indique que Pages n’est pas destiné aux sites qui facilitent des transactions commerciales. Place Local prévoit des inscriptions professionnelles et des boosts payants; l’hébergement de production doit être déplacé avant l’ouverture commerciale.
+2. **Médiation** : la demande de supprimer toute référence à un médiateur n’a pas été appliquée comme une déclaration d’exemption. Le guide officiel Service-Public indique qu’un professionnel qui vend des services à des consommateurs doit normalement désigner un médiateur, sauf activité exclusivement B2B. Le modèle tarifaire de Place Local rend ce point à confirmer juridiquement. Aucun médiateur n’a été inventé.
 3. **Hébergement légal** : GitHub Pages est décrit uniquement dans le brouillon préproduction; le contact téléphonique de l’hébergeur et le fournisseur de production doivent être établis avant les mentions définitives.
 4. **Inscription / authentification** : le code de `register-account` crée encore les comptes en marquant leur e-mail comme confirmé et ne montre pas de limitation de débit applicative. C’est un risque d’usurpation d’adresse et d’abus d’inscription. La correction fiable nécessite un envoi de confirmation réel (SMTP configuré) et un mécanisme de limitation côté serveur. Les paramètres et secrets de production n’ont pas été modifiés.
 5. **Protection des mots de passe** : l’avis de sécurité Supabase indique que la vérification des mots de passe compromis est désactivée. C’est un réglage Auth du projet de production; aucune modification n’a été faite.

@@ -1,4 +1,4 @@
-/* Place Locale — messagerie enrichie. Dépend de app.js / Supabase. */
+/* Place Local — messagerie enrichie. Dépend de app.js / Supabase. */
 (() => {
   'use strict';
   const $ = (s) => document.querySelector(s);
@@ -15,7 +15,7 @@
     $('#conversationCount').textContent=String(conversations.length);
     const total=conversations.reduce((n,c)=>n+unreadFor(c),0),badge=$('#unreadTotalBadge');
     badge.textContent=total>99?'99+':String(total);badge.hidden=total===0;
-    list.innerHTML=conversations.length?conversations.map(c=>`<button type="button" class="conversation-row ${String(activeConversation)===String(c.id)?'active':''}" data-conversation="${esc(c.id)}"><span class="conversation-row-main"><b>${esc(c.listing_title||'Annonce Place Locale')}</b><small>${esc(c.last_message||'Nouvelle conversation')}</small></span>${unreadFor(c)?`<span class="unread-badge" aria-label="${unreadFor(c)} message(s) non lu(s)">${unreadFor(c)>99?'99+':unreadFor(c)}</span>`:''}</button>`).join(''):'<p class="conversation-empty">Aucune conversation pour le moment.</p>';
+    list.innerHTML=conversations.length?conversations.map(c=>`<button type="button" class="conversation-row ${String(activeConversation)===String(c.id)?'active':''}" data-conversation="${esc(c.id)}"><span class="conversation-row-main"><b>${esc(c.listing_title||'Annonce Place Local')}</b><small>${esc(c.last_message||'Nouvelle conversation')}</small></span>${unreadFor(c)?`<span class="unread-badge" aria-label="${unreadFor(c)} message(s) non lu(s)">${unreadFor(c)>99?'99+':unreadFor(c)}</span>`:''}</button>`).join(''):'<p class="conversation-empty">Aucune conversation pour le moment.</p>';
     const nav=document.querySelector('.main-nav a[href="messagerie.html"]');
     if(nav){let b=nav.querySelector('.nav-unread-badge');if(total){if(!b){b=document.createElement('span');b.className='nav-unread-badge';nav.appendChild(b);}b.textContent=total>99?'99+':String(total);}else if(b)b.remove();}
   }
@@ -26,7 +26,7 @@
       if(!r.error) listing=r.data;
       else console.warn('Annonce liée à la conversation indisponible:',r.error.message);
     }
-    return {title:listing?.title||c.listing_title||'Annonce Place Locale',price:listing?.price,photo:listing?.photo_url||''};
+    return {title:listing?.title||c.listing_title||'Annonce Place Local',price:listing?.price,photo:listing?.photo_url||''};
   }
   async function renderListingHeader(c){
     const card=$('#chatListingLink');if(!card)return;
@@ -74,7 +74,7 @@
   document.addEventListener('click',e=>{if(!e.target.closest('.chat-info-wrap')){$('#chatInfoMenu').hidden=true;$('#chatInfoButton').setAttribute('aria-expanded','false');}});
   $('#blockUser')?.addEventListener('click',async()=>{if(!activeOtherUser||!confirm('Bloquer cet utilisateur ? Il ne pourra plus vous contacter.'))return;const {error}=await client.rpc('pl_block_user',{p_user_id:activeOtherUser});if(error){note(error.message,true);return;}setEnabled(false);$('#chatInfoMenu').hidden=true;note('Utilisateur bloqué.');});
   $('#reportUser')?.addEventListener('click',()=>$('#reportDialog').showModal());
-  $('#reportForm')?.addEventListener('submit',async e=>{e.preventDefault();const reason=$('#reportReason').value,details=$('#reportDetails').value.trim();if(!reason)return;const btn=$('#submitReport');btn.disabled=true;const {error}=await client.rpc('pl_report_user',{p_conversation_id:activeConversation,p_reason:reason,p_details:details});btn.disabled=false;if(error){note(error.message,true);return;}$('#reportDialog').close();$('#reportForm').reset();note('Merci. Votre signalement a été transmis à Place Locale.');});
+  $('#reportForm')?.addEventListener('submit',async e=>{e.preventDefault();const reason=$('#reportReason').value,details=$('#reportDetails').value.trim();if(!reason)return;const btn=$('#submitReport');btn.disabled=true;const {error}=await client.rpc('pl_report_user',{p_conversation_id:activeConversation,p_reason:reason,p_details:details});btn.disabled=false;if(error){note(error.message,true);return;}$('#reportDialog').close();$('#reportForm').reset();note('Merci. Votre signalement a été transmis à Place Local.');});
   document.querySelectorAll('[data-close-dialog]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog')?.close()));
   boot().catch(err=>{console.error(err);note('Impossible de charger la messagerie : '+err.message,true);setEnabled(false);});
 })();

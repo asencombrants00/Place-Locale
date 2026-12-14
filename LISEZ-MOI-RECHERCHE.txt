@@ -1,4 +1,4 @@
-CORRECTION DE LA PAGE RECHERCHE — PLACE LOCALE
+CORRECTION DE LA PAGE RECHERCHE — PLACE LOCAL
 
 Dans ce ZIP :
 - recherche.html : remplacez le fichier recherche.html actuel à la racine du site.

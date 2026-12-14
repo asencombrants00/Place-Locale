@@ -6,7 +6,7 @@
 
   function friendlyAuthError(error){
     const message=String(error?.message||'');
-    if(/over_email_send_rate_limit|email rate limit exceeded/i.test(message))return 'Supabase a temporairement bloqué les e-mails de connexion après trop d’envois. Ce n’est pas lié à votre iPhone : Place Locale doit d’abord être relié à un service d’envoi d’e-mails dédié. Réessayez quand cet envoi sera configuré.';
+    if(/over_email_send_rate_limit|email rate limit exceeded/i.test(message))return 'Supabase a temporairement bloqué les e-mails de connexion après trop d’envois. Ce n’est pas lié à votre iPhone : Place Local doit d’abord être relié à un service d’envoi d’e-mails dédié. Réessayez quand cet envoi sera configuré.';
     return message||'Une erreur est survenue.';
   }
 

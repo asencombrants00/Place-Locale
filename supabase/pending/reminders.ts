@@ -21,7 +21,7 @@ Deno.serve(async req=>{
    const unsubscribe=url+'/functions/v1/reminders?unsubscribe='+row.unsubscribe_key;
    const response=await fetch('https://api.resend.com/emails',{
      method:'POST',headers:{Authorization:'Bearer '+api,'Content-Type':'application/json','Idempotency-Key':row.delivery_key},
-     body:JSON.stringify({from:'Place Locale <'+from+'>',to:[row.recipient],subject:'Vous nous manquez !',html:html+'<p><a href="https://www.place-local.fr/mon-compte.html#parametres">Gérer mes rappels et me désinscrire</a></p>',headers:{'List-Unsubscribe':'<'+unsubscribe+'>','List-Unsubscribe-Post':'List-Unsubscribe=One-Click'}})
+     body:JSON.stringify({from:'Place Local <'+from+'>',to:[row.recipient],subject:'Vous nous manquez !',html:html+'<p><a href="https://www.place-local.fr/mon-compte.html#parametres">Gérer mes rappels et me désinscrire</a></p>',headers:{'List-Unsubscribe':'<'+unsubscribe+'>','List-Unsubscribe-Post':'List-Unsubscribe=One-Click'}})
    }).catch(()=>null);
    if(!response?.ok)failed++;
    await new Promise(resolve=>setTimeout(resolve,600));

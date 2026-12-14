@@ -1,4 +1,4 @@
-PLACE LOCALE — FICHE ANNONCE + FAVORIS
+PLACE LOCAL — FICHE ANNONCE + FAVORIS
 
 CONTENU DU ZIP
 - app.js : version corrigée du script commun. À remplacer à la racine du site.
