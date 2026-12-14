@@ -7,6 +7,7 @@ Périmètre : dépôt GitHub, pages et scripts actifs, schéma Supabase et avis 
 ## Changements préparés
 
 - La page Catégories n’est plus recouverte par la fenêtre « Continuer sur le site » qui bloquait les clics.
+- L’entrée d’administration est mise en évidence sur Connexion. Pour les téléphones incompatibles avec l’application TOTP, l’écran d’administration propose un lien de sécurité par e-mail ; celui-ci dépend d’un SMTP fonctionnel.
 - Les annonces dont le statut est `removed` disparaissent de « Mes annonces » et ne sont plus comptées.
 - Le message de bienvenue est limité aux trois premiers jours à compter de `created_at`.
 - Le lien de compte affiche « Mon compte » après connexion.
@@ -34,7 +35,7 @@ Périmètre : dépôt GitHub, pages et scripts actifs, schéma Supabase et avis 
 6. **Fonctions privilégiées** : l’avis Supabase signale 14 fonctions `SECURITY DEFINER` exécutables par `authenticated`. Leur exposition est intentionnelle pour certaines opérations, mais chaque contrôle d’identité et d’autorisation doit être revu avant commercialisation. La table de challenges admin a RLS sans policy; ne pas ajouter de policy publique.
 7. **Échelle** : l’audit Supabase relève 17 clés étrangères non indexées, plusieurs policies permissives en doublon et un index dupliqué sur les favoris. À corriger dans une migration vérifiée en préproduction lorsque l’environnement de test sera disponible.
 8. **Paiements** : le compte Stripe accessible est en mode live. Aucun appel de mutation ni aucun paiement n’a été effectué. Les deux offres de boost sont bien actives dans Supabase à 2,99 € / 7 jours et 8,99 € / 30 jours. Le code de la branche prépare les sessions Stripe, mais une cause de panne a été corrigée : les fonctions Edge n’autorisaient que l’origine `www.place-local.fr` alors que le site fourni est `place-local.fr`. L’autorisation CORS et les URLs de retour sont maintenant construites pour les deux domaines. Ce correctif n’est pas encore déployé ; le parcours réel ne peut être confirmé qu’avec Stripe test et une préproduction.
-9. **E-mail admin** : le flux de double vérification dépend des e-mails Supabase et a déjà rencontré une limite d’envoi. Un fournisseur SMTP dédié et une configuration test sont nécessaires avant de prétendre que le MFA par e-mail fonctionne de façon fiable.
+9. **E-mail admin** : l’écran propose maintenant la vérification par e-mail en secours lorsque l’application TOTP ne peut pas être utilisée. Ce flux dépend des e-mails Supabase et a déjà rencontré une limite d’envoi. Un fournisseur SMTP dédié et une configuration test restent nécessaires avant de prétendre que le MFA par e-mail fonctionne de façon fiable.
 10. **Politique et conformité de plateforme** : la migration d’hébergement et la validation juridique doivent précéder toute publication de ces mentions ou des tarifs.
 
 ## Vérifications faites
