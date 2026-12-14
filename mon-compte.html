@@ -427,33 +427,166 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
     .listing-actions{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;width:100%;margin-top:14px}
     .listing-actions button,.listing-actions a{flex:1 1 190px;min-width:0;max-width:100%;min-height:46px;white-space:normal;overflow-wrap:anywhere;line-height:1.35;text-align:center}
     .sidebar a,.sidebar button{min-width:0;overflow-wrap:anywhere}
+    body.account-page .account-header {
+      height:auto!important;
+      min-height:64px!important;
+    }
+    .account-header .account-tools {
+      display:flex;
+      flex:0 0 auto;
+      align-items:center;
+      gap:8px;
+    }
+    .account-header .account-bell {
+      position:relative;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:44px;
+      height:44px;
+      border:1px solid #e5e5e5;
+      border-radius:12px;
+      color:#242424;
+    }
+    .account-header [hidden], .account-bell-count[hidden] {display:none!important}
+    .account-bell svg {width:20px;height:20px}
+    .account-bell-count {
+      position:absolute;
+      top:-3px;
+      right:-3px;
+      border-radius:999px;
+      background:#a84200;
+      color:#fff;
+      font-size:11px;
+      padding:1px 5px;
+      line-height:1.4;
+    }
+    .account-header :focus-visible, .account-page .sidebar :focus-visible,
+    .welcome-action:focus-visible {outline:2px solid #a84200;outline-offset:3px}
+    .account-page .welcome {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:16px;
+      background:#242424;
+      box-shadow:none;
+    }
+    .account-page .welcome::after {display:none}
+    .welcome-copy {min-width:0}
+    .account-page .welcome h1 {overflow-wrap:anywhere}
+    .account-page .welcome-label {
+      margin:0 0 6px;
+      color:#ffbd8e;
+      font-size:12px;
+      font-weight:750;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+    }
+    .welcome-action {flex:0 0 auto;min-height:44px}
+    .account-page .notice:empty {display:none}
+    @media(max-width:900px){
+      body.account-page .account-header {
+        position:relative;
+        display:grid!important;
+        grid-template-columns:minmax(0,1fr) auto;
+        gap:0 12px!important;
+        padding:10px 15px!important;
+      }
+      .account-header > .brand {grid-column:1;grid-row:1;min-width:0}
+      .account-header .brand-wordmark {font-size:clamp(20px,6vw,25px)}
+      .account-header .account-tools {grid-column:2;grid-row:1}
+      .account-header .mobile-menu {position:static!important;width:44px;min-height:44px;padding:0!important}
+      body.account-page .account-header .main-nav {
+        position:static!important;
+        grid-column:1/-1;
+        grid-row:2;
+        min-width:0;
+        margin:0!important;
+        padding:0!important;
+        border:0;
+        gap:0!important;
+        box-shadow:none;
+      }
+      body.account-page .account-header .main-nav.is-open {
+        display:flex!important;
+        align-items:stretch!important;
+        margin-top:8px!important;
+        padding-top:6px!important;
+        border-top:1px solid #ececec;
+      }
+      body.account-page .account-header .main-nav a {
+        display:flex;
+        align-items:center;
+        min-height:44px;
+        padding:8px 4px!important;
+      }
+    }
     @media(max-width:760px){
-      .account-header{position:relative;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:10px!important;padding:13px 15px!important}
-      .account-header>.brand{grid-column:1;grid-row:1}
-      .account-header .main-nav{grid-column:1/-1;grid-row:2;margin:0!important}
-      .account-header .main-nav.is-open{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:2px!important;padding:10px 0!important}
-      .account-header .header-actions{grid-column:1/-1;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important;margin:0!important}
-      .account-header .header-actions .btn{min-width:0;white-space:normal!important;text-align:center!important;line-height:1.25!important;padding:10px!important}
-      .account-header .header-actions a[href="deposer-une-annonce.html"]{grid-column:1/-1}
-      .account-header .mobile-menu{position:absolute!important;top:13px!important;right:15px!important;z-index:5;width:44px;min-height:44px!important;padding:8px!important}
+      body.account-page {background:#f5f5f5}
+      .account-page .topline {display:none}
+      body.account-page .container {
+        width:auto!important;
+        margin:0 auto 38px!important;
+        padding:16px 14px 0!important;
+      }
+      .account-page .welcome {
+        display:grid;
+        justify-content:stretch;
+        gap:12px;
+        padding:16px;
+        margin-bottom:12px;
+        border-radius:16px;
+      }
+      .account-page .welcome h1 {margin:0;font-size:clamp(23px,6vw,30px)}
+      .welcome-action {justify-self:start;margin:0}
+      .account-page .layout {gap:12px}
+      .account-page .sidebar {
+        grid-template-columns:repeat(2,minmax(0,1fr))!important;
+        gap:4px;
+        padding:7px;
+        box-shadow:none;
+      }
+      .account-page .sidebar a,.account-page .sidebar button {
+        min-height:44px;
+        margin:0;
+        padding:8px;
+        font-size:13px;
+        white-space:normal;
+      }
+      .account-page .stats {
+        grid-template-columns:repeat(2,minmax(0,1fr))!important;
+        gap:8px;
+        box-shadow:none;
+      }
+      .account-page .stat {min-width:0;padding:11px 12px;box-shadow:none}
+      .account-page .stat-number {font-size:clamp(16px,5vw,22px);overflow-wrap:anywhere}
+      .account-page .stats .stat:last-child {
+        grid-column:1/-1;
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:8px;
+      }
+      .account-page .panel {padding:16px!important}
       .listing-actions{display:grid;grid-template-columns:minmax(0,1fr)}
       .listing-actions button,.listing-actions a{width:100%;min-height:48px}
-    }
-    @media(max-width:420px){
-      .account-header .header-actions .btn{font-size:12px!important}
-      .sidebar{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-      .panel{padding:16px!important}
     }
   </style>
 </head>
 
-<body>
+<body class="account-page">
 
   <div class="topline"><span>Les bonnes affaires, près de chez vous.</span><span>Place Locale</span></div>
   <header class="header account-header">
     <a class="brand" href="index.html" aria-label="Place Locale, accueil"><span class="brand-wordmark">Place <strong>Locale</strong></span></a>
-    <nav class="main-nav"><a href="recherche.html">Recherche</a><a href="annonces.html">Les annonces</a><a href="messagerie.html">Ma messagerie</a><a href="categories.html">Catégories</a><a href="fonctionnement.html">Comment ça marche ?</a></nav>
-    <div class="header-actions"><a class="btn btn-outline" id="accountLoginFallback" data-account-link href="connexion.html">Mon compte</a><a class="btn btn-outline" href="favoris.html">♡ Favoris</a><a class="btn btn-primary" href="deposer-une-annonce.html">＋ Déposer une annonce</a><button class="mobile-menu" id="mobileMenu" aria-label="Ouvrir le menu">☰</button></div>
+    <nav class="main-nav" id="accountMainNav" aria-label="Navigation principale"><a href="recherche.html">Recherche</a><a href="annonces.html">Les annonces</a><a href="messagerie.html">Ma messagerie</a><a href="categories.html">Catégories</a><a href="fonctionnement.html">Comment ça marche ?</a><a id="accountLoginFallback" href="connexion.html" hidden>Se connecter</a></nav>
+    <div class="account-tools">
+      <a class="account-bell" id="accountBell" href="notifications.html" aria-label="Notifications" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+        <span class="account-bell-count" aria-hidden="true" hidden></span>
+      </a>
+      <button type="button" class="mobile-menu" id="mobileMenu" aria-label="Ouvrir le menu" aria-controls="accountMainNav" aria-expanded="false">☰</button>
+    </div>
   </header>
 
   <main class="container" id="mainContent">
@@ -465,8 +598,11 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
     <div id="accountArea" hidden>
 
       <div class="welcome">
-        <h1>Bonjour <span id="memberName">!</span></h1>
-        <p>Bienvenue dans votre espace personnel Place Locale.</p>
+        <div class="welcome-copy">
+          <p class="welcome-label">Mon compte</p>
+          <h1>Bonjour <span id="memberName">!</span></h1>
+        </div>
+        <a class="button welcome-action" href="deposer-une-annonce.html">＋ Déposer une annonce</a>
       </div>
 
       <div id="accountNotice" class="notice"></div>
@@ -481,7 +617,6 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
           <a href="messagerie.html">Messagerie</a>
           <a href="#paiements">Mes paiements</a>
           <a href="#parametres">Paramètres</a>
-          <a href="deposer-une-annonce.html">Déposer une annonce</a>
           <button type="button" id="logoutButton">Déconnexion</button>
         </aside>
 
@@ -674,6 +809,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
         }
 
         const user = session.user;
+        initialiseAccountBell(user.id);
 
         if (!user.email_confirmed_at) {
           hideLoading();
@@ -981,10 +1117,34 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
       }).join("");
     }
 
+    function initialiseAccountBell(userId) {
+      const bell = document.getElementById("accountBell");
+      const badge = bell.querySelector(".account-bell-count");
+      bell.hidden = false;
+      async function refresh() {
+        try {
+          const { count, error } = await db.from("pl_notifications")
+            .select("id", { count: "exact", head: true })
+            .eq("recipient_id", userId)
+            .is("read_at", null);
+          if (error) return;
+          badge.textContent = count > 99 ? "99+" : String(count || "");
+          badge.hidden = !count;
+          bell.setAttribute("aria-label", count ? "Notifications non lues : " + count : "Notifications");
+        } catch (error) {
+          console.warn("Compteur de notifications indisponible.", error);
+        }
+      }
+      refresh();
+      window.addEventListener("pageshow", refresh);
+    }
+
     document.getElementById("mobileMenu")?.addEventListener("click", () => {
       const nav = document.querySelector(".account-header .main-nav");
       const open = nav.classList.toggle("is-open");
-      document.getElementById("mobileMenu").setAttribute("aria-expanded", String(open));
+      const button = document.getElementById("mobileMenu");
+      button.setAttribute("aria-expanded", String(open));
+      button.setAttribute("aria-label", open ? "Fermer le menu" : "Ouvrir le menu");
     });
 
     document.getElementById("logoutButton")
