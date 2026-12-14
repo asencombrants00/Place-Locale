@@ -40,11 +40,15 @@
   }
   async function loadDashboard(){
     $('#adminLoginCard').hidden=true;$('#adminMfaCard').hidden=true;$('#adminDashboard').hidden=false;$('#adminLogout').hidden=false;
-    const [reports,listings]=await Promise.all([
-      client.rpc('pl_admin_list_reports'),client.rpc('pl_admin_list_listings')
+    const [reports,listings,media]=await Promise.all([
+      client.rpc('pl_admin_list_reports'),client.rpc('pl_admin_list_listings'),client.rpc('pl_admin_report_media')
     ]);
     if(reports.error){$('#adminReports').innerHTML='<p class="admin-empty">Impossible de charger les signalements.</p>';console.error(reports.error);}
-    else renderReports(reports.data||[]);
+    else {
+      const byId=new Map((media.data||[]).map(row=>[row.report_id,row]));
+      renderReports((reports.data||[]).map(row=>({...row,...byId.get(row.id)})));
+      if(media.error)status('#adminActionStatus','Pièces jointes indisponibles. Actualisez la page.','error');
+    }
     if(listings.error){$('#adminListings').innerHTML='<p class="admin-empty">Impossible de charger les annonces.</p>';console.error(listings.error);}
     else renderListings(listings.data||[]);
     await loadAppearanceEditor();
@@ -52,13 +56,37 @@
   function renderReports(rows){
     const root=$('#adminReports');
     if(!rows.length){root.innerHTML='<p class="admin-empty">Aucun signalement.</p>';return;}
-    root.innerHTML=rows.map(r=>'<article class="admin-row" data-report="'+safe(r.id)+'"><h3>'+safe(r.reason)+'</h3><p>'+safe(r.details||'Aucun détail fourni')+'</p><p>Annonce : '+safe(r.listing_title||'indisponible')+' · '+safe(r.listing_status||'inconnue')+'</p><p>Reçu le '+safe(new Date(r.created_at).toLocaleString('fr-FR'))+' · état '+safe(r.status)+'</p><div class="admin-row-actions"><select aria-label="État du signalement"><option value="pending">À traiter</option><option value="reviewed">Examiné</option><option value="closed">Clos</option></select><button class="btn btn-outline" data-save-report="'+safe(r.id)+'">Enregistrer</button>'+(r.reported_user_id && r.status !== 'closed' ? '<button type="button" class="btn btn-outline" data-open-thread="'+safe(r.id)+'">Voir la conversation</button>' : '')+(r.listing_id?'<button class="btn btn-outline admin-danger" data-listing-remove="'+safe(r.listing_id)+'">Retirer l’annonce</button>':'')+'</div></article>').join('');
+    root.innerHTML=rows.map(r=>'<article class="admin-row" data-report="'+safe(r.id)+'"><h3>'+safe(r.reason)+'</h3><p>'+safe(r.details||'Aucun détail fourni')+'</p><p>Annonce : '+safe(r.listing_title||'indisponible')+' · '+safe(r.listing_status||'inconnue')+'</p><p>Reçu le '+safe(new Date(r.created_at).toLocaleString('fr-FR'))+' · état '+safe(r.status)+'</p><div class="admin-row-actions"><select aria-label="État du signalement"><option value="pending">À traiter</option><option value="reviewed">Examiné</option><option value="closed">Clos</option></select><button class="btn btn-outline" data-save-report="'+safe(r.id)+'">Enregistrer</button>'+(r.photo_count ? '<button type="button" class="btn btn-outline" data-photos="'+safe(r.id)+'">Voir les photos ('+safe(r.photo_count)+')</button>' : '')+(r.has_thread && r.status !== 'closed' ? '<button type="button" class="btn btn-outline" data-open-thread="'+safe(r.id)+'">Voir la conversation</button>' : '')+(r.listing_id && r.listing_status && r.listing_status!=='removed'?'<button class="btn btn-outline admin-danger" data-listing-remove="'+safe(r.listing_id)+'">Retirer l’annonce</button>':'')+'</div></article>').join('');
     rows.forEach(r=>{const card=root.querySelector('[data-report="'+CSS.escape(r.id)+'"]');if(card)card.querySelector('select').value=r.status;});
   }
+  $('#adminReports').addEventListener('click',async event=>{
+    const button=event.target.closest('[data-photos]');
+    if(!button)return;
+    const card=button.closest('article');
+    const gallery=card.querySelector('.report-gallery');
+    if(gallery){gallery.remove();button.textContent='Voir les photos';return;}
+    button.disabled=true;
+    try{
+      const {data,error}=await client.rpc('pl_admin_photos',{p_report_id:button.dataset.photos});
+      if(error||!data?.length)throw Error();
+      const panel=document.createElement('div');
+      panel.className='report-gallery';
+      data.forEach((value,i)=>{
+        const image=new Image();
+        image.alt='Justificatif '+(i+1);
+        image.src='data:image/jpeg;base64,'+value;
+        panel.append(image);
+      });
+      card.append(panel);
+      button.textContent='Masquer les photos';
+    }catch{status('#adminActionStatus','Impossible de charger les photos. Vérifiez votre session.','error');}
+    finally{button.disabled=false;}
+  });
   function renderListings(rows){
+    rows=rows.filter(row=>!['removed','deleted'].includes(row.status));
     const root=$('#adminListings');
     if(!rows.length){root.innerHTML='<p class="admin-empty">Aucune annonce.</p>';return;}
-    root.innerHTML=rows.map(l=>'<article class="admin-row" data-listing="'+safe(l.id)+'"><h3>'+safe(l.title)+'</h3><p>'+safe(Number(l.price||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'}))+' · '+safe(l.city||'Lieu non renseigné')+' · '+safe(l.status)+'</p><div class="admin-row-actions"><select aria-label="Statut de l’annonce"><option>pending</option><option>published</option><option>rejected</option><option>sold</option><option>removed</option></select><button class="btn btn-outline" data-save-listing="'+safe(l.id)+'">Enregistrer</button></div></article>').join('');
+    root.innerHTML=rows.map(l=>'<article class="admin-row" data-listing="'+safe(l.id)+'"><h3>'+safe(l.title)+'</h3><p>'+safe(Number(l.price||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'}))+' · '+safe(l.city||'Lieu non renseigné')+' · '+safe(l.status)+'</p><div class="admin-row-actions"><select aria-label="Statut de l’annonce"><option value="pending">En attente</option><option value="published">Publiée</option><option value="rejected">Refusée</option><option value="sold">Vendue</option></select><button class="btn btn-outline" data-save-listing="'+safe(l.id)+'">Enregistrer</button><button type="button" class="btn btn-outline admin-danger" data-listing-remove="'+safe(l.id)+'">Supprimer</button></div></article>').join('');
     rows.forEach(l=>{const card=root.querySelector('[data-listing="'+CSS.escape(l.id)+'"]');if(card)card.querySelector('select').value=l.status;});
   }
   const threadDialog = $('#adminThread');
@@ -204,7 +232,7 @@
 
     const {data:aal,error:aalError}=await client.auth.mfa.getAuthenticatorAssuranceLevel();
     if(aalError)throw aalError;
-    if(aal.currentLevel==='aal2'){await loadDashboard();return;}
+    if((await client.rpc('is_admin')).data===true){await loadDashboard();return;}
 
     const {data:factors,error:factorsError}=await client.auth.mfa.listFactors();
     if(factorsError)throw factorsError;
@@ -216,6 +244,11 @@
       const {data:completed,error:completeError}=await client.rpc('pl_admin_complete_email_challenge');
       if(completeError)throw completeError;
       if(completed===true){await loadDashboard();return;}
+      if(user.last_sign_in_at && Date.now()-Date.parse(user.last_sign_in_at)>600000){
+        $('#adminLoginCard').hidden=false;
+        status('#adminLoginStatus','Vérification expirée. Confirmez votre mot de passe pour accéder à la console.');
+        return;
+      }
       showPasswordSetup();
       return;
     }
@@ -273,7 +306,12 @@
     try{
       if(reportButton){const card=reportButton.closest('.admin-row');const {error}=await client.rpc('pl_admin_set_report_status',{p_report_id:reportButton.dataset.saveReport,p_status:card.querySelector('select').value});if(error)throw error;status('#adminActionStatus','Signalement mis à jour.','success');}
       if(listingButton){const card=listingButton.closest('.admin-row');const {error}=await client.rpc('pl_admin_set_listing_status',{p_listing_id:listingButton.dataset.saveListing,p_status:card.querySelector('select').value});if(error)throw error;status('#adminActionStatus','Annonce mise à jour.','success');}
-      if(removeButton){if(!confirm('Retirer cette annonce de la publication ?'))return;const {error}=await client.rpc('pl_admin_set_listing_status',{p_listing_id:removeButton.dataset.listingRemove,p_status:'removed'});if(error)throw error;status('#adminActionStatus','Annonce retirée.','success');}
+      if(removeButton){if(!confirm('Supprimer cette annonce du site et de la liste des annonces récentes ?'))return;const {error}=await client.rpc('pl_admin_set_listing_status',{p_listing_id:removeButton.dataset.listingRemove,p_status:'removed'});if(error)throw error;const id=removeButton.dataset.listingRemove;
+        document.querySelectorAll('[data-listing-remove]').forEach(b=>{if(b.dataset.listingRemove===id)b.remove();});
+        const list=$('#adminListings');
+        list.querySelector('[data-listing="'+CSS.escape(id)+'"]')?.remove();
+        if(!list.querySelector('[data-listing]'))renderListings([]);
+        status('#adminActionStatus','Annonce retirée.','success');}
     }catch(error){status('#adminActionStatus',error.message||'Action impossible.','error');}
   });
   (async()=>{try{await window.placeLocaleReady;client=window.placeLocaleClient;if(!client)throw new Error('Service indisponible.');const {data:{session}}=await client.auth.getSession();if(session)await requireAdminAndMfa();}catch(error){status('#adminLoginStatus',error.message||'Initialisation impossible.','error');}})();
