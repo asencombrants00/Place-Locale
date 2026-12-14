@@ -125,3 +125,66 @@ dialog.listing-report{margin:auto;padding:clamp(16px,4vw,28px);width:min(490px,9
   body .header #pl-main-nav a[href="notifications.html"]{display:none!important}
 }
 @media(max-width:760px){body.page-home .search-panel .location-field{border-left:0!important}}
+
+/* Fêtes de fin d’année */
+.festive{position:relative;isolation:isolate;overflow:hidden;height:94px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 140%,#ef3430,transparent 70%),linear-gradient(110deg,#9b001c,#c80f25 50%,#94061e);color:white}
+.festive .greeting{font:italic 700 clamp(26px,2.4vw,39px)/1.08 Georgia,serif;text-shadow:0 2px 6px #710016;letter-spacing:-.03em;z-index:2;padding-top:14px;text-align:center}
+.festive button{position:absolute;right:10px;bottom:10px;border:1px solid #ffffff80;border-radius:50%;background:#68002066;color:white;width:32px;height:32px;cursor:pointer;z-index:3}
+.festive svg,.snowfall,.snowfall i{position:absolute;pointer-events:none}
+.snowfall{inset:0}
+.snowfall i{top:-6px;background:white;opacity:.72;border-radius:100%;width:var(--size);height:var(--size);animation:flurry linear infinite}
+.festive .snowfight{height:92%;bottom:-1px;left:max(3%,calc(50% - 580px))}
+.snowball{animation:lob 3.8s linear infinite}
+.snowball.back{animation:lob 3.8s linear -1.9s infinite}
+.snowfight .arm{transform-origin:55px 62px;animation:toss 3.8s infinite}
+.snowfight .other{transform-origin:255px 62px;animation-name:reply;animation-delay:-1.9s}
+.festive .sleigh{width:186px;top:8px;right:10%;animation:flight 18s linear infinite}
+.festive.paused *{animation-play-state:paused!important}
+@keyframes flurry{to{transform:translate(24px,116px)}}
+@keyframes toss{0%,30%,100%{transform:rotate(0)}12%{transform:rotate(-32deg)}20%{transform:rotate(5deg)}}
+@keyframes reply{0%,30%,100%{transform:rotate(0)}12%{transform:rotate(32deg)}20%{transform:rotate(-5deg)}}
+@keyframes lob{
+  0%,16%{opacity:0;transform:translate(78px,46px)}
+  17%{opacity:1;transform:translate(78px,46px)}
+  23%{transform:translate(114px,20px)}
+  29%{transform:translate(155px,11px)}
+  35%{transform:translate(204px,19px)}
+  41%{opacity:1;transform:translate(255px,40px)}
+  44%,100%{opacity:0;transform:translate(255px,40px) scale(2)}
+}
+@keyframes flight{
+  0%,19%{transform:translate(0,0) rotate(-4deg)}
+  30%{transform:translate(32vw,-15px)}
+  30.1%{transform:translate(-99vw,-20px) scale(.4)}
+  52%{transform:translate(-66vw,-27px) scale(.37)}
+  75%{transform:translate(-24vw,-27px) scale(.37)}
+  90%{transform:translate(-5vw,-7px) rotate(4deg)}
+  100%{transform:rotate(-4deg)}
+}
+@media(max-width:1050px){
+  .festive .snowfight{width:24%;height:auto;left:1%}
+  .festive .sleigh{width:17%;right:7%}
+}
+@media(max-width:680px){
+  .festive{height:88px}
+  .festive .greeting{font-size:clamp(17px,4.7vw,24px);padding:0 0 28px}
+  .festive .greeting span{display:block}
+  .festive .snowfight{width:115px;left:2%}
+  .festive .sleigh{width:95px;top:50px;right:13%;animation-name:mobile-flight}
+  .festive button{bottom:4px;right:5px}
+  @keyframes mobile-flight{0%,18%,100%{transform:translateX(0)}30%{transform:translateX(45vw)}30.1%{transform:translateX(-96vw) scale(.55)}70%{transform:translateX(-30vw) scale(.65)}}
+}
+body.page-home .hero-art.campaign-art{background:transparent!important;height:auto!important;min-height:0!important;aspect-ratio:640/344;box-shadow:none!important;border:0!important}
+body.page-home .hero-art.campaign-art::before{display:none!important}
+body.page-home .hero-art.campaign-art img.hero-appliances{padding:0!important;width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important;transform:none!important}
+body.page-home .cta-band{background:#202020!important;border:0;box-shadow:none;gap:22px}
+body.page-home .cta-band h2,body.page-home .cta-band p{color:white!important;opacity:1!important;max-width:none;line-height:1.4}
+body.page-home .cta-band h2{font-size:clamp(20px,2vw,26px)}
+body.page-home .cta-band p{font-size:14px;margin-top:5px}
+body.page-home .cta-band .cta-icon{background:#383838;color:#ff821c!important;flex-shrink:0}
+body.page-home .cta-band .btn-dark{background:#ff821c!important;color:#141414!important;border:none;white-space:nowrap;min-height:48px;font-size:14px}
+body.page-home .cta-band .btn-dark:hover{background:#ff9b48!important}
+@media(min-width:1181px){body .header #pl-main-nav{flex-wrap:nowrap;gap:2px}body .header #pl-main-nav .pl-nav-link{padding-inline:9px}}
+@media(max-width:680px){body.page-home .cta-band .cta-icon{display:none}body.page-home .cta-band>div{display:block}}
+.snowfall i:nth-child(6n+1){top:-20px;background:none;color:white;font:normal 16px/1 serif;width:auto;height:auto}
+.festive button:focus-visible{outline:2px solid white;outline-offset:2px}
