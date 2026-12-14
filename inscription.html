@@ -4,64 +4,64 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#FE5E04">
+  <meta name="theme-color" content="#fe6c04">
   <meta name="description" content="Créez votre compte Place Locale et rejoignez la plateforme régionale de l'électroménager d'occasion.">
   <title>Créer un compte — Place Locale</title>
-  <link rel="stylesheet" href="styles.css?v=20261214-marketplace-v4">
+  <link rel="stylesheet" href="styles.css?v=20261214-marketplace-v5">
 
   <style>
     .signup-page{max-width:1160px;margin:auto;padding:55px 24px 85px}
     .signup-intro{text-align:center;max-width:680px;margin:0 auto 38px}
     .signup-intro h1{font-size:clamp(2.4rem,5vw,4.2rem);line-height:1.05;margin:15px 0}
-    .signup-intro h1 em{color:#FE5E04}
-    .signup-intro p{color:#777;line-height:1.7}
+    .signup-intro h1 em{color:#fe6c04}
+    .signup-intro p{color:#777777;line-height:1.7}
     .signup-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:30px;align-items:start}
-    .signup-card{background:#fff;border:1px solid #eee8df;border-radius:22px;padding:clamp(22px,4vw,42px);box-shadow:0 15px 45px rgba(40,30,20,.06)}
+    .signup-card{background:#ffffff;border:1px solid #eee5df;border-radius:22px;padding:clamp(22px,4vw,42px);box-shadow:0 15px 45px rgba(40,30,20,.06)}
     .signup-card h2{font-size:1.55rem;margin:0 0 8px}
-    .signup-subtitle{color:#858078;font-size:.92rem;line-height:1.6;margin-bottom:25px}
+    .signup-subtitle{color:#808080;font-size:.92rem;line-height:1.6;margin-bottom:25px}
     .account-choice{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:27px}
-    .account-option{border:1px solid #e8e1d8;background:#fff;border-radius:14px;padding:17px;text-align:left;cursor:pointer;color:#28231f}
-    .account-option.active{border:2px solid #FE5E04;background:#fff7f1}
+    .account-option{border:1px solid #e8dfd8;background:#ffffff;border-radius:14px;padding:17px;text-align:left;cursor:pointer;color:#242424}
+    .account-option.active{border:2px solid #fe6c04;background:#fff7f1}
     .account-option strong{display:block;margin:5px 0}
-    .account-option small{display:block;color:#827c75;line-height:1.4}
+    .account-option small{display:block;color:#7d7d7d;line-height:1.4}
     .signup-form{display:grid;gap:17px}
-    .signup-form label{display:grid;gap:7px;font-size:.88rem;font-weight:650;color:#38332e}
-    .signup-form input{width:100%;min-width:0;padding:13px 14px;border:1px solid #e3ddd5;border-radius:10px;background:#fff;color:#28231f;font:inherit;outline:none}
-    .signup-form input:focus{border-color:#FE5E04;box-shadow:0 0 0 3px rgba(254,94,4,.10)}
+    .signup-form label{display:grid;gap:7px;font-size:.88rem;font-weight:650;color:#343434}
+    .signup-form input{width:100%;min-width:0;padding:13px 14px;border:1px solid #e3dbd5;border-radius:10px;background:#ffffff;color:#242424;font:inherit;outline:none}
+    .signup-form input:focus{border-color:#fe6c04;box-shadow:0 0 0 3px rgba(254,94,4,.10)}
     .signup-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-    .signup-divider{height:1px;background:#eee8df;margin:8px 0}
-    .signup-section-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:#FE5E04;font-weight:800;margin:5px 0 0}
-    .signup-price{border-radius:13px;background:#fff5ec;padding:15px 17px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #ffe1ca}
-    .signup-price strong{font-size:1.35rem;color:#FE5E04}
-    .signup-price small{display:block;color:#766b61;margin-top:3px}
-    .signup-terms{display:flex!important;align-items:flex-start;gap:10px!important;font-weight:400!important;line-height:1.5;color:#777!important;font-size:.82rem!important}
-    .signup-terms input{width:17px;height:17px;margin-top:2px;accent-color:#FE5E04;flex:0 0 17px}
-    .signup-terms a,.signup-privacy-note a{color:#d94f00;text-decoration:underline;text-underline-offset:2px}
-    .signup-privacy-note{font-size:.78rem;color:#817a72;line-height:1.55;margin:-8px 0 0}
+    .signup-divider{height:1px;background:#eee5df;margin:8px 0}
+    .signup-section-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:#fe6c04;font-weight:800;margin:5px 0 0}
+    .signup-price{border-radius:13px;background:#fff4ec;padding:15px 17px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #ffe0ca}
+    .signup-price strong{font-size:1.35rem;color:#fe6c04}
+    .signup-price small{display:block;color:#6d6d6d;margin-top:3px}
+    .signup-terms{display:flex!important;align-items:flex-start;gap:10px!important;font-weight:400!important;line-height:1.5;color:#777777!important;font-size:.82rem!important}
+    .signup-terms input{width:17px;height:17px;margin-top:2px;accent-color:#fe6c04;flex:0 0 17px}
+    .signup-terms a,.signup-privacy-note a{color:#d95a00;text-decoration:underline;text-underline-offset:2px}
+    .signup-privacy-note{font-size:.78rem;color:#7b7b7b;line-height:1.55;margin:-8px 0 0}
     .signup-submit{width:100%;justify-content:center;min-height:52px;border:0;cursor:pointer;font:inherit;font-weight:750}
     .signup-submit:disabled{opacity:.6;cursor:wait}
-    .signup-login{text-align:center;color:#777;font-size:.9rem;margin:22px 0 0}
-    .signup-login a{color:#FE5E04;font-weight:700}
-    .signup-aside{background:#29241f;color:#fff;border-radius:22px;padding:30px;position:sticky;top:25px}
+    .signup-login{text-align:center;color:#777777;font-size:.9rem;margin:22px 0 0}
+    .signup-login a{color:#fe6c04;font-weight:700}
+    .signup-aside{background:#252525;color:#ffffff;border-radius:22px;padding:30px;position:sticky;top:25px}
     .signup-aside h2{font-size:1.8rem;line-height:1.15;margin:15px 0}
-    .signup-aside h2 em{color:#ff9a5d}
-    .signup-aside>p{color:#d0c8bf;line-height:1.7;font-size:.93rem}
+    .signup-aside h2 em{color:#ffa15d}
+    .signup-aside>p{color:#c9c9c9;line-height:1.7;font-size:.93rem}
     .signup-benefit{display:flex;gap:13px;margin-top:24px;align-items:flex-start}
-    .signup-benefit>span{color:#ff9a5d;font-size:1.2rem}
+    .signup-benefit>span{color:#ffa15d;font-size:1.2rem}
     .signup-benefit b{display:block;margin-bottom:4px}
-    .signup-benefit small{color:#c9c1b8;line-height:1.5}
-    .signup-steps{border-top:1px solid #51483f;margin-top:28px;padding-top:22px;color:#d0c8bf;font-size:.85rem;line-height:1.8}
-    .signup-steps b{color:#fff}
-    .signup-message{display:none;padding:15px;border-radius:10px;background:#fff5ec;color:#71401f;line-height:1.6;font-size:.9rem;overflow-wrap:anywhere}
+    .signup-benefit small{color:#c2c2c2;line-height:1.5}
+    .signup-steps{border-top:1px solid #494949;margin-top:28px;padding-top:22px;color:#c9c9c9;font-size:.85rem;line-height:1.8}
+    .signup-steps b{color:#ffffff}
+    .signup-message{display:none;padding:15px;border-radius:10px;background:#fff4ec;color:#71411f;line-height:1.6;font-size:.9rem;overflow-wrap:anywhere}
     .signup-message.visible{display:block}
     .city-autocomplete{position:relative}
-    .city-suggestions{position:absolute;z-index:20;top:100%;left:0;right:0;max-height:220px;overflow-y:auto;background:#fff;border:1px solid #e8e1d8;border-radius:10px;box-shadow:0 8px 25px rgba(0,0,0,.1)}
+    .city-suggestions{position:absolute;z-index:20;top:100%;left:0;right:0;max-height:220px;overflow-y:auto;background:#ffffff;border:1px solid #e8dfd8;border-radius:10px;box-shadow:0 8px 25px rgba(0,0,0,.1)}
     .city-suggestions.hidden,.hidden{display:none!important}
-    .city-suggestion{display:flex;width:100%;gap:10px;align-items:center;padding:12px;border:0;border-bottom:1px solid #f1ede8;background:#fff;text-align:left;cursor:pointer;color:#29241f}
-    .city-suggestion:hover{background:#fff5ec}
+    .city-suggestion{display:flex;width:100%;gap:10px;align-items:center;padding:12px;border:0;border-bottom:1px solid #f1ece8;background:#ffffff;text-align:left;cursor:pointer;color:#252525}
+    .city-suggestion:hover{background:#fff4ec}
     .city-suggestion b{margin-left:auto}
-    .city-suggestion small{color:#888}
-    .suggestion-empty{padding:13px;color:#777}
+    .city-suggestion small{color:#888888}
+    .suggestion-empty{padding:13px;color:#777777}
     .signup-return{margin-top:15px}
     @media(max-width:850px){.signup-layout{grid-template-columns:1fr}.signup-aside{position:static}}
     @media(max-width:560px){.signup-page{padding:35px 15px 55px}.signup-grid{grid-template-columns:1fr}.account-choice{gap:8px}.account-option{padding:12px}.signup-card{padding:22px 17px}}
