@@ -52,15 +52,6 @@
         <path d="m150 28 11 5" stroke="#ffdf72" stroke-width="3"/>
       </g>
       <use href="#deer" x="55" y="-2"/>
-    </svg>
-    <button type="button" aria-label="Mettre l’animation en pause">Ⅱ</button>`;
-  const toggle=bar.querySelector('button');
-  function pause(value){
-    bar.classList.toggle('paused',value);
-    toggle.textContent=value?'▶':'Ⅱ';
-    toggle.setAttribute('aria-label',value?'Relancer l’animation':'Mettre l’animation en pause');
-  }
-  pause(matchMedia('(prefers-reduced-motion: reduce)').matches);
-  toggle.onclick=()=>pause(!bar.classList.contains('paused'));
+    </svg>`;
   document.body.prepend(bar);
 })();
