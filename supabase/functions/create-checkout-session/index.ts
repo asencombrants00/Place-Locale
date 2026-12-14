@@ -9,7 +9,7 @@ const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const stripe = new Stripe(stripeSecretKey, { httpClient: Stripe.createFetchHttpClient() });
 const allowedOrigins = new Set([
   "https://place-local.fr",
-  "https://www.place-local.fr",
+  "${siteOrigin}",
 ]);
 
 function corsHeadersFor(origin: string | null) {
@@ -29,6 +29,7 @@ function jsonResponse(data: unknown, status = 200, origin: string | null = null)
 
 Deno.serve(async (req: Request) => {
   const requestOrigin = req.headers.get("Origin");
+  const siteOrigin = requestOrigin && allowedOrigins.has(requestOrigin) ? requestOrigin : "https://place-local.fr";
   const send = (data: unknown, status = 200) => jsonResponse(data, status, requestOrigin);
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeadersFor(requestOrigin) });
   if (req.method !== "POST") return send({ error: "Méthode non autorisée." }, 405);
@@ -90,8 +91,8 @@ Deno.serve(async (req: Request) => {
         client_reference_id: authUser.id,
         metadata: { user_id: authUser.id, payment_type: "boost", listing_id: listing.id, boost_option_id: option.id, duration_days: String(days) },
         payment_intent_data: { metadata: { user_id: authUser.id, payment_type: "boost", listing_id: listing.id, boost_option_id: option.id, duration_days: String(days) } },
-        success_url: "https://www.place-local.fr/mon-compte.html?boost=succes",
-        cancel_url: "https://www.place-local.fr/mon-compte.html?boost=annule#annonces",
+        success_url: `${siteOrigin}/mon-compte.html?boost=succes`,
+        cancel_url: `${siteOrigin}/mon-compte.html?boost=annule#annonces`,
       });
       if (!session.url) throw new Error("URL Stripe manquante.");
       const { error: insertError } = await supabaseAdmin.from("payments").insert({
@@ -128,8 +129,8 @@ Deno.serve(async (req: Request) => {
       mode: "payment", line_items: [{ price: stripePriceId, quantity: 1 }], customer_email: authUser.email,
       client_reference_id: authUser.id, metadata: { user_id: authUser.id, payment_type: "professional_lifetime" },
       payment_intent_data: { metadata: { user_id: authUser.id, payment_type: "professional_lifetime" } },
-      success_url: "https://www.place-local.fr/inscription.html?paiement=succes&session_id={CHECKOUT_SESSION_ID}",
-      cancel_url: "https://www.place-local.fr/inscription.html?paiement=annule",
+      success_url: "${siteOrigin}/inscription.html?paiement=succes&session_id={CHECKOUT_SESSION_ID}",
+      cancel_url: "${siteOrigin}/inscription.html?paiement=annule",
     });
     if (!session.url) throw new Error("URL Stripe manquante.");
     const { error: insertError } = await supabaseAdmin.from("payments").insert({
