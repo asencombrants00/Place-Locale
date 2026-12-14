@@ -189,3 +189,62 @@ body.page-home .cta-band .btn-dark:hover{background:#ff9b48!important}
 .festive .snowball,.festive .arm{animation-duration:3.8s!important}
 .festive .sleigh{animation-duration:18s!important}
 .festive :is(.snowball,.arm,.sleigh,.snowfall i){animation-iteration-count:infinite!important}
+
+/* Vitrine des annonces sponsorisées */
+.moments[hidden],.moment-controls[hidden]{display:none!important}
+.moments{margin:8px auto 16px;width:min(1212px,90%);border:1px solid #ffdbc1;background:linear-gradient(112deg,#fff1e5,#fffaf5);border-radius:20px;padding:20px 24px;color:#191919;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.moments.has-moments{display:block}
+.moment-top,.moment-bottom,.moment-controls,.moment-top h2{display:flex;align-items:center;gap:12px}
+.moment-top,.has-moments .moment-bottom{justify-content:space-between}
+.moment-top h2{font:800 clamp(21px,2.1vw,30px)/1.15 Manrope,Arial,sans-serif;letter-spacing:-.04em;margin:0}
+.moment-top h2 svg{color:#eb6400;flex:none}
+.moment-controls{gap:7px;flex-shrink:0}
+.moment-controls button{display:grid;place-items:center;width:40px;height:40px;background:white;border:1px solid #ddd;border-radius:50%;cursor:pointer;color:#191919}
+.moment-controls svg{width:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.moment-controls button:hover{background:#191919;color:white}
+#momentPosition{font-size:13px;font-weight:700;margin-right:5px;font-variant-numeric:tabular-nums}
+#momentTrack{display:none}
+.has-moments #momentTrack{display:flex;position:relative;gap:16px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;overflow-x:auto;scrollbar-width:none;margin:16px 0;container-type:inline-size}
+#momentTrack::-webkit-scrollbar{display:none}
+.moment-card{flex:0 0 100%;position:relative;min-width:0;background:#fff;border:1px solid #eee0d5;border-radius:16px;scroll-snap-align:start;overflow:hidden}
+@container(min-width:900px){.pair .moment-card{flex-basis:calc(50% - 8px)}}
+.moment-card>a{display:grid;grid-template-columns:38% minmax(0,1fr);align-items:center;color:#191919;text-decoration:none}
+.moment-card>a:focus-visible{outline:3px solid #d85300;outline-offset:-4px}
+.moment-photo{height:186px;background:#f3f3f3;color:#b1b1b1;display:grid;place-items:center;overflow:hidden}
+.moment-photo img{width:100%;height:186px;object-fit:cover}
+.moment-photo svg{width:76px}
+.moment-card .favorite-btn{top:10px;right:10px;border:1px solid #eee;box-shadow:none}
+.moment-copy{min-width:0;padding:16px 56px 16px 22px}
+.moment-copy small,.moment-copy span{display:block;font-size:13px;color:#545454;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.moment-copy small{font-weight:700}
+.moment-copy h3{margin:6px 0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:800 21px/1.2 Manrope,Arial,sans-serif}
+.moment-copy strong{display:block;font-size:22px;margin-bottom:8px}
+.moment-bottom{color:#555;font-size:14px;gap:18px}
+.moment-bottom a{color:#191919;font-weight:700;white-space:nowrap;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ec6700}
+.moment-bottom a:hover{color:#b04600}
+@media(max-width:1000px){.moments{display:block}.moment-bottom{justify-content:space-between;margin-top:12px}}
+@media(max-width:680px){
+  .moments{width:calc(100% - 28px);margin:14px auto 0;padding:16px 12px;border-radius:16px}
+  .moment-top h2{font-size:19px;gap:6px}
+  .moment-top h2 svg{width:16px}
+  .moment-controls{gap:4px}
+  .moment-controls button{height:36px;width:36px}
+  #momentPosition{display:none}
+  .moment-bottom{flex-wrap:wrap;font-size:12px;gap:6px}
+  .moment-photo,.moment-photo img{height:156px}
+  .moment-copy{padding:10px}
+  .moment-copy h3,.moment-copy strong{font-size:16px}
+  .moment-copy small,.moment-copy span{font-size:11px}
+  .moment-card .favorite-btn{left:6px;top:6px;right:auto;width:36px;height:36px}
+}
+
+/* Les décorations restent en dehors des zones interactives. */
+.winter-corners,.winter-scene{pointer-events:none;position:relative;width:100%}
+.winter-corners{height:0}
+.winter-scene{margin-top:24px}
+.winter-scene img{display:block;margin:auto;width:clamp(142px,18vw,220px);height:auto}
+.winter-corners::before,.winter-corners::after,.winter-scene::before,.winter-scene::after{content:'';position:absolute;top:0;left:0;width:clamp(28px,5vw,68px);aspect-ratio:80/114;background:url('assets/sapin.svg') center/contain no-repeat}
+.winter-corners::after,.winter-scene::after{left:auto;right:0;transform:scaleX(-1)}
+.winter-scene::before,.winter-scene::after{top:auto;bottom:0;transform:scaleY(-1)}
+.winter-scene::after{transform:scale(-1)}
+@media(max-width:1399px){.winter-corners{display:none}}

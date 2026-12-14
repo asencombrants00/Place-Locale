@@ -1,0 +1,7 @@
+<svg viewBox="0 0 260 65" xmlns="http://www.w3.org/2000/svg">
+<g fill="#333" id="tree"><path d="M20 2 7 26h6L3 41h7L0 57h18v6h4v-6h18L30 41h7L26 26h6Z"/><path d="M11 20l9-18 9 18-8-4-4 5Z" fill="#ddd"/></g>
+<use href="#tree" x="202"/><use href="#tree" transform="translate(229 21) scale(.66)"/><use href="#tree" transform="translate(34 29) scale(.55)"/>
+<g id="cottage"><path fill="#ff862b" d="M65 64V37l23-21 23 21v27Z"/><path d="M59 40 88 12l29 28" stroke="#252525" stroke-width="6" fill="none"/><path fill="#fff" d="M71 42h10v10H71zm24 0h10v10H95Z"/><path fill="#333" d="M83 47h10v17H83Z"/></g>
+<use href="#cottage" transform="translate(99 12) scale(.8)"/>
+<path fill="#c60e25" d="M135 1l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/>
+</svg>

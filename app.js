@@ -557,10 +557,11 @@ async function toggleFavorite(id) {
 async function loadListings() {
   if (!db) return;
 
-  const { data, error } = await db
-    .from('listings')
-    .select('*')
-    .order('created_at', { ascending: false });
+  let query=db.from('listings').select('*');
+  if($('#offres-du-moment')){
+    query=query.eq('status','published').order('boosted_until',{ascending:false,nullsFirst:false});
+  }
+  const { data, error } = await query.order('created_at', { ascending: false });
 
   if (error) {
     console.error('Chargement des annonces :', error);
@@ -691,7 +692,128 @@ function emptyListingsMessage() {
   }
 }
 
+function activeBoost(item) {
+  return Date.parse(item.boostedUntil) > Date.now();
+}
+
+// La sélection reste indépendante des filtres du catalogue.
+function createMoments(){
+  const section=$('#offres-du-moment');
+  if(!section)return null;
+  const track=$('#momentTrack');
+  const controls=$('.moment-controls',section);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  let offers=[],timer,expires,paused=false,hover=false,lastView='';
+  function pages(){
+    const size=step();
+    return size ? 1+Math.round((track.scrollWidth-track.clientWidth)/size) : 1;
+  }
+  function step(){
+    return track.children.length>1 ? track.children[1].offsetLeft-track.children[0].offsetLeft : 0;
+  }
+  function position(){
+    return Math.min(pages()-1,Math.max(0,Math.round(track.scrollLeft/(step()||1))));
+  }
+  function counter(){
+    $('#momentPosition').textContent=(position()+1)+' / '+pages();
+  }
+  function move(delta){
+    const target=(position()+delta+pages())%pages();
+    track.scrollTo({left:step()*target,behavior:reduce.matches?'instant':'smooth'});
+  }
+  function schedule(){
+    clearInterval(timer);
+    if(offers.length>1 && !reduce.matches && !paused && !hover && !document.hidden){
+      timer=setInterval(()=>move(1),5500);
+    }
+  }
+  function stop(){paused=true;schedule();}
+  controls.addEventListener('click',event=>{
+    const button=event.target.closest('[data-step]');
+    if(button){stop();move(Number(button.dataset.step));}
+  });
+  section.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;schedule();}});
+  section.addEventListener('pointerleave',()=>{hover=false;schedule();});
+  section.addEventListener('focusin',stop);
+  track.addEventListener('touchstart',stop,{passive:true});
+  track.addEventListener('scroll',counter,{passive:true});
+  window.addEventListener('resize',counter);
+  reduce.addEventListener?.('change',schedule);
+  // La publication Realtime n'est pas nécessaire au rafraîchissement du carrousel.
+  let checking=false;
+  async function checkBoosts(){
+    if(!db||checking||document.hidden)return;
+    checking=true;
+    try{
+      const {data,error}=await db.from('listings').select('id,boosted_until')
+        .eq('status','published').gt('boosted_until',new Date().toISOString());
+      if(error)return;
+      const current=new Map(offers.map(item=>[item.id,item.boostedUntil]));
+      if(data.length!==current.size||data.some(item=>current.get(String(item.id))!==item.boosted_until)){
+        await loadListings();
+      }
+    }finally{checking=false;}
+  }
+  setInterval(checkBoosts,45000);
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden){update();checkBoosts();}
+    schedule();
+  });
+  window.addEventListener('pageshow',event=>{if(event.persisted)checkBoosts();});
+  track.addEventListener('click',e=>{
+    const fav=e.target.closest('[data-fav]');
+    if(fav)toggleFavorite(fav.dataset.fav);
+  });
+  function update(){
+    clearTimeout(expires);
+    const next=listings.filter(activeBoost);
+    if(next.length){
+      const delay=Math.min(...next.map(item=>Date.parse(item.boostedUntil)))-Date.now();
+      expires=setTimeout(()=>render(),Math.max(20,Math.min(delay+20,2147483647)));
+    }
+    const view=JSON.stringify(next);
+    if(view!==lastView){
+      lastView=view;
+      offers=next;
+      section.hidden=false;
+      section.classList.toggle('has-moments',offers.length>0);
+      controls.hidden=offers.length<2;
+      track.classList.toggle('pair',offers.length>2);
+      $('#momentNote').textContent=offers.length?'Annonces sponsorisées':'Votre annonce ici dès 2,99 € pour 7 jours.';
+      track.innerHTML=offers.map(item=>{
+        const title=escapeHTML(item.title);
+        const photo=item.images[0];
+        return `<article class="moment-card">
+          <a href="annonce.html?id=${encodeURIComponent(item.id)}">
+            <div class="moment-photo">${photo?'<img alt="" src="'+escapeHTML(photo)+'">':applianceIcon()}</div>
+            <div class="moment-copy">
+              <small>${escapeHTML(item.category)}${item.pro?' · Pro':''}</small>
+              <h3>${title}</h3>
+              <strong>${item.price.toLocaleString('fr-FR')} €</strong>
+              <span>${pinIcon()} ${escapeHTML(item.city)} ${escapeHTML(item.postalCode)}</span>
+            </div>
+          </a>
+          <button class="favorite-btn" type="button" data-fav="${escapeHTML(item.id)}"></button>
+        </article>`;
+      }).join('');
+      track.scrollLeft=0;
+      counter();
+      schedule();
+    }
+    for(const button of $$('[data-fav]',track)){
+      const saved=favorites.includes(button.dataset.fav);
+      button.classList.toggle('active',saved);
+      button.textContent=saved?'♥':'♡';
+      button.setAttribute('aria-pressed',String(saved));
+      button.setAttribute('aria-label',saved?'Retirer des favoris':'Ajouter aux favoris');
+    }
+  }
+  return update;
+}
+const renderMoments=createMoments();
+
 function render() {
+  renderMoments?.();
   const grid = $('#listingGrid');
 
   if (!grid) return;
@@ -742,8 +864,8 @@ function render() {
   );
 
   results.sort((a,b) => {
-    const aBoosted = a.boostedUntil && new Date(a.boostedUntil) > new Date();
-    const bBoosted = b.boostedUntil && new Date(b.boostedUntil) > new Date();
+    const aBoosted = activeBoost(a);
+    const bBoosted = activeBoost(b);
     if (aBoosted !== bBoosted) return aBoosted ? -1 : 1;
     if (sort === 'priceAsc') return a.price - b.price;
     if (sort === 'priceDesc') return b.price - a.price;
@@ -774,7 +896,7 @@ function render() {
           ? `<img src="${escapeHTML(photo)}" alt="${escapeHTML(item.title)}" loading="lazy">`
           : `<div class="photo-placeholder">${applianceIcon()}</div>`}
 
-        ${item.boostedUntil && new Date(item.boostedUntil) > new Date() ? '<span class="listing-boost-badge">BOOSTÉE</span>' : ''}
+        ${activeBoost(item) ? '<span class="listing-boost-badge">BOOSTÉE</span>' : ''}
         <span class="listing-badge">
           ${item.pro ? 'VENDEUR PRO' : 'PARTICULIER'}
         </span>
