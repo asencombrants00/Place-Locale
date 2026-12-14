@@ -4,7 +4,7 @@ import Stripe from "npm:stripe@17";
 
 const allowedOrigins = new Set([
   "https://place-local.fr",
-  "https://www.place-local.fr",
+  "${siteOrigin}",
 ]);
 
 function corsHeadersFor(origin: string | null) {
@@ -38,6 +38,7 @@ function respond(data: unknown, status = 200, origin: string | null = null) {
 
 Deno.serve(async (req) => {
   const requestOrigin = req.headers.get("Origin");
+  const siteOrigin = requestOrigin && allowedOrigins.has(requestOrigin) ? requestOrigin : "https://place-local.fr";
   const send = (data: unknown, status = 200) => respond(data, status, requestOrigin);
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeadersFor(requestOrigin) });
@@ -175,8 +176,8 @@ Deno.serve(async (req) => {
         user_id: created.user.id,
         payment_type: "professional_lifetime",
       },
-      success_url: "https://www.place-local.fr/?paiement=succes",
-      cancel_url: "https://www.place-local.fr/?paiement=annule",
+      success_url: `${siteOrigin}/?paiement=succes`,
+      cancel_url: `${siteOrigin}/?paiement=annule`,
     });
 
     if (!session.url) {
