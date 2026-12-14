@@ -27,6 +27,25 @@
   </style>
   <link rel="stylesheet" href="marketplace-polish.css?v=local1">
 <style>
+.admin-shell *{min-width:0;overflow-wrap:anywhere}.admin-shell .btn{white-space:normal}.admin-sections{display:flex;flex-wrap:wrap;gap:8px}.admin-shell input,.admin-shell select,.admin-shell textarea{max-width:100%}@media(max-width:720px){.admin-shell .admin-grid,.admin-shell .admin-form{grid-template-columns:minmax(0,1fr)}.admin-colors{grid-template-columns:minmax(0,1fr)}.admin-preview{max-width:100%}.admin-preview img{max-width:100%}}
+.traffic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:10px;margin:18px 0}
+.traffic-grid div{background:#f6f6f6;padding:16px;border-radius:16px;font-weight:600}
+.traffic-grid strong{display:block;font-size:32px;color:#b24700}
+#directory,#traffic{margin-bottom:20px}
+.member-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:15px 0}
+.member-tools input,.member-tools select{border:1px solid #ccc;padding:12px;border-radius:10px;flex:1;min-width:100px;max-width:100%;font-size:16px}
+.member-row,#memberRecent button{background:white;color:#171717;text-align:left;overflow-wrap:anywhere;cursor:pointer;border:none;font:inherit}
+.member-row{display:grid;grid-template-columns:1fr 1.4fr 1fr;width:100%;gap:8px;padding:14px 6px;border-bottom:1px solid #eee}
+.member-row:hover,#memberRecent button:hover{background:#fff1e5}
+#memberRecent button,.member-row b,#memberAds a{text-decoration:underline;text-decoration-color:#fa7400;text-underline-offset:4px;font-weight:700}
+#memberCard{box-sizing:border-box;width:min(620px,96vw);max-height:90vh;overflow:auto;overflow-wrap:anywhere;border:none;border-radius:20px;padding:clamp(16px,3vw,30px);margin:auto;color:#171717}
+#memberCard::backdrop{background:#1119}
+#memberCard h3{margin:24px 0 12px}
+#memberCard [hidden]{display:none!important}
+#memberCard input{min-width:0}
+#memberAds>*{display:block;padding:10px;background:#f7f7f7;margin-bottom:6px;border-radius:8px}
+#editStatus:not(:empty){position:sticky;bottom:0;padding:10px;background:#fff0df;font-weight:700}
+@media(max-width:640px){.member-row{grid-template-columns:minmax(0,1fr)}#memberCard .btn{white-space:normal}}
 .member-stats{display:grid;grid-template-columns:1fr 2fr;gap:24px;margin:18px 0}
 #memberTotal{display:block;font:bold 48px Manrope,sans-serif;letter-spacing:-.05em}
 #memberVerified{font-size:14px;font-weight:600}
@@ -36,7 +55,7 @@
 @media(max-width:680px){.member-stats{grid-template-columns:minmax(0,1fr);gap:10px}}
 </style><link rel="icon" type="image/png" sizes="192x192" href="/assets/place-locale-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-</head>
+<script defer src="assets/password-policy.js?v=1"></script></head>
 <body>
   <div class="topline"><span>Place Locale · accès sécurisé</span><span>Administration <b>●</b></span></div>
   <header class="header"><a class="brand" href="index.html" aria-label="Place Locale, accueil"><img src="assets/logo-place-locale.png" alt="Place Locale"><span class="brand-tag">Administration</span></a><div class="header-actions"><a class="btn btn-outline" href="index.html">Retour au site</a></div></header>
@@ -65,13 +84,47 @@
     </section>
     <section id="adminDashboard" hidden>
       <nav class="admin-sections" aria-label="Sections d’administration">
-        <a href="#members">Inscrits</a><a href="#adminModeration">Modération</a><a href="#adminAppearance">Apparence du site</a><a href="#adminPasswordForm">Sécurité du compte</a>
+        <a href="#members">Inscrits</a><a href="#traffic">Audience</a><a href="#directory">Membres</a><a href="#adminModeration">Modération</a><a href="#adminAppearance">Apparence du site</a><a href="#adminPasswordForm">Sécurité du compte</a>
       </nav>
       <section class="admin-card member-stats" id="members">
         <div><h2>Total des inscrits</h2><strong id="memberTotal" aria-live="polite">—</strong><span id="memberVerified"></span><p class="admin-note" id="memberInfo">Chargement…</p></div>
         <div><h2>10 dernières inscriptions</h2><ul id="memberRecent" aria-live="polite" aria-relevant="additions"></ul></div>
       </section>
-      <div class="admin-grid" id="adminModeration">
+      <section class="admin-card" id="traffic">
+ <h2>Audience du jour</h2>
+ <div class="traffic-grid"><div>Visiteurs uniques<strong id="visitors">—</strong></div><div>Pages vues<strong id="views">—</strong></div><div>Actifs sur 5 min<strong id="online">—</strong></div></div>
+ <small>Un visiteur par navigateur mesuré · Hors console · Remise à zéro à 23 h 59, heure de Paris</small>
+</section>
+<section class="admin-card" id="directory">
+ <h2>Gérer les membres</h2>
+ <form id="memberSearch" class="member-tools"><input type="search" maxlength="100" aria-label="Nom ou e-mail" placeholder="Nom, pseudo ou e-mail"><button class="btn btn-primary">Chercher</button></form>
+ <div id="memberRows"></div>
+ <div class="member-tools"><button class="btn btn-outline" id="previousPage">Précédent</button><span id="pageNo"></span><button class="btn btn-outline" id="nextPage">Suivant</button></div>
+ <p role="status" id="directoryStatus"></p>
+</section>
+<dialog id="memberCard">
+ <div class="admin-thread-head"><h2 id="profileTitle"></h2><button class="btn btn-outline" id="closeMember">Fermer</button></div>
+ <p id="profileInfo"></p>
+ <h3>Annonces du membre</h3><div id="memberAds"></div>
+ <div id="manageMember">
+ <h3>Modifier le profil</h3>
+ <form id="editMember" class="admin-form">
+ <label>Nom affiché<input name="name" required maxlength="80"></label><label>Prénom<input name="first_name" maxlength="80"></label>
+ <label>Nom<input name="last_name" maxlength="80"></label><label>Téléphone<input type="tel" name="phone" maxlength="24"></label>
+ <label>Ville<input name="city" maxlength="100"></label><label>Code postal<input name="postal_code" pattern="[0-9]{5}" inputmode="numeric"></label>
+ <button class="btn btn-primary">Enregistrer le profil</button>
+ </form>
+ <h3>Accès au compte</h3>
+ <form id="banForm" class="member-tools">
+ <input aria-label="Durée" type="number" value="7" min="1" max="5256000" required>
+ <select aria-label="Unité de durée"><option value="60">minutes</option><option value="3600">heures</option><option value="86400" selected>jours</option></select>
+ <button class="btn btn-outline">Suspendre</button>
+ </form>
+ <div class="member-tools"><button class="btn btn-outline admin-danger" id="permanent">Bannir définitivement</button><button class="btn btn-primary" id="release">Lever la suspension</button></div>
+ </div>
+ <p role="status" id="editStatus"></p>
+</dialog>
+<div class="admin-grid" id="adminModeration">
         <section class="admin-card"><h2>Signalements</h2><p class="admin-note">Examiner un signalement, puis mettre à jour l’annonce si nécessaire.</p><div id="adminReports" class="admin-list"><p class="admin-empty">Chargement…</p></div></section>
         <section class="admin-card"><h2>Annonces récentes</h2><p class="admin-note">Gérer la visibilité et le statut des annonces.</p><div id="adminListings" class="admin-list"><p class="admin-empty">Chargement…</p></div></section>
       </div>
@@ -106,5 +159,5 @@
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=local1"></script><script src="admin.js?v=members2"></script>
+  <script src="app.js?v=members3"></script><script src="admin.js?v=members4"></script>
 </body></html>
