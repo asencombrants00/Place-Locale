@@ -2,12 +2,22 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import Stripe from "npm:stripe@17";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://www.place-local.fr",
-  "Access-Control-Allow-Headers":
+const allowedOrigins = new Set([
+  "https://place-local.fr",
+  "https://www.place-local.fr",
+]);
+
+function corsHeadersFor(origin: string | null) {
+  return {
+    "Access-Control-Allow-Origin": origin && allowedOrigins.has(origin)
+      ? origin
+      : "https://place-local.fr",
+    "Vary": "Origin",
+    "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+  };
+}
 
 const supabase = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -16,23 +26,26 @@ const supabase = createClient(
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!);
 
-function respond(data: unknown, status = 200) {
+function respond(data: unknown, status = 200, origin: string | null = null) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
-      ...corsHeaders,
+      ...corsHeadersFor(origin),
       "Content-Type": "application/json",
     },
   });
 }
 
 Deno.serve(async (req) => {
+  const requestOrigin = req.headers.get("Origin");
+  const siteOrigin = requestOrigin && allowedOrigins.has(requestOrigin) ? requestOrigin : "https://place-local.fr";
+  const send = (data: unknown, status = 200) => respond(data, status, requestOrigin);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response("ok", { headers: corsHeadersFor(requestOrigin) });
   }
 
   if (req.method !== "POST") {
-    return respond(
+    return send(
       { ok: false, error: "Méthode non autorisée." },
       405,
     );
@@ -57,7 +70,7 @@ Deno.serve(async (req) => {
     const siret = String(body.siret ?? "").replace(/\s/g, "");
 
     if (email === "placelocal@proton.me") {
-      return respond({
+      return send({
         ok: false,
         error: "Cette adresse est réservée à l’accès propriétaire. Utilisez la page d’administration."
       }, 403);
@@ -68,14 +81,14 @@ Deno.serve(async (req) => {
       !password ||
       !["particulier", "professionnel"].includes(accountType)
     ) {
-      return respond({
+      return send({
         ok: false,
         error: "Informations d'inscription invalides.",
       }, 400);
     }
 
     if (password.length < 8) {
-      return respond({
+      return send({
         ok: false,
         error: "Mot de passe trop court : 8 caractères minimum.",
       }, 400);
@@ -85,7 +98,7 @@ Deno.serve(async (req) => {
       accountType === "professionnel" &&
       !/^\d{14}$/.test(siret)
     ) {
-      return respond({
+      return send({
         ok: false,
         error: "Le SIRET doit contenir 14 chiffres.",
       }, 400);
@@ -110,7 +123,7 @@ Deno.serve(async (req) => {
       });
 
     if (createError || !created.user) {
-      return respond({
+      return send({
         ok: false,
         error: createError?.message ??
           "Impossible de créer le compte.",
@@ -121,7 +134,7 @@ Deno.serve(async (req) => {
 
     // Compte particulier : pas de paiement demandé.
     if (accountType === "particulier") {
-      return respond({
+      return send({
         ok: true,
         success: true,
         message: "Compte particulier créé.",
@@ -163,8 +176,8 @@ Deno.serve(async (req) => {
         user_id: created.user.id,
         payment_type: "professional_lifetime",
       },
-      success_url: "https://www.place-local.fr/?paiement=succes",
-      cancel_url: "https://www.place-local.fr/?paiement=annule",
+      success_url: `${siteOrigin}/?paiement=succes`,
+      cancel_url: `${siteOrigin}/?paiement=annule`,
     });
 
     if (!session.url) {
@@ -196,7 +209,7 @@ Deno.serve(async (req) => {
     }
 
     // Redirection immédiate vers Stripe.
-    return respond({
+    return send({
       ok: true,
       success: true,
       url: session.url,
@@ -207,7 +220,7 @@ Deno.serve(async (req) => {
   } catch (error) {
     console.error("Erreur register-account :", error);
 
-    return respond({
+    return send({
       ok: false,
       error: error instanceof Error
         ? error.message

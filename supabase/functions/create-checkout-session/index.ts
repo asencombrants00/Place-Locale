@@ -7,31 +7,44 @@ const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const stripe = new Stripe(stripeSecretKey, { httpClient: Stripe.createFetchHttpClient() });
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://www.place-local.fr",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Content-Type": "application/json",
-};
-function jsonResponse(data: unknown, status = 200) {
-  return new Response(JSON.stringify(data), { status, headers: corsHeaders });
+const allowedOrigins = new Set([
+  "https://place-local.fr",
+  "https://www.place-local.fr",
+]);
+
+function corsHeadersFor(origin: string | null) {
+  return {
+    "Access-Control-Allow-Origin": origin && allowedOrigins.has(origin)
+      ? origin
+      : "https://place-local.fr",
+    "Vary": "Origin",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Content-Type": "application/json",
+  };
+}
+function jsonResponse(data: unknown, status = 200, origin: string | null = null) {
+  return new Response(JSON.stringify(data), { status, headers: { ...corsHeadersFor(origin), "Content-Type": "application/json" } });
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method !== "POST") return jsonResponse({ error: "Méthode non autorisée." }, 405);
+  const requestOrigin = req.headers.get("Origin");
+  const siteOrigin = requestOrigin && allowedOrigins.has(requestOrigin) ? requestOrigin : "https://place-local.fr";
+  const send = (data: unknown, status = 200) => jsonResponse(data, status, requestOrigin);
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeadersFor(requestOrigin) });
+  if (req.method !== "POST") return send({ error: "Méthode non autorisée." }, 405);
   try {
     if (!stripeSecretKey || !supabaseUrl || !anonKey || !serviceRoleKey) {
-      return jsonResponse({ error: "Configuration serveur incomplète." }, 500);
+      return send({ error: "Configuration serveur incomplète." }, 500);
     }
     const authorization = req.headers.get("Authorization");
-    if (!authorization?.startsWith("Bearer ")) return jsonResponse({ error: "Connexion nécessaire." }, 401);
+    if (!authorization?.startsWith("Bearer ")) return send({ error: "Connexion nécessaire." }, 401);
     const token = authorization.replace("Bearer ", "");
     const supabaseAuth = createClient(supabaseUrl, anonKey);
     const { data: authData, error: authError } = await supabaseAuth.auth.getUser(token);
-    if (authError || !authData.user) return jsonResponse({ error: "Session utilisateur invalide." }, 401);
+    if (authError || !authData.user) return send({ error: "Session utilisateur invalide." }, 401);
     const authUser = authData.user;
-    if (!authUser.email || !authUser.email_confirmed_at) return jsonResponse({ error: "Confirmez votre adresse e-mail avant de payer." }, 403);
+    if (!authUser.email || !authUser.email_confirmed_at) return send({ error: "Confirmez votre adresse e-mail avant de payer." }, 403);
 
     const body = await req.json();
     const paymentType = String(body.payment_type || "professional_lifetime");
@@ -44,25 +57,25 @@ Deno.serve(async (req: Request) => {
     if (paymentType === "boost") {
       const listingId = String(body.listing_id || "");
       const days = Number(body.duration_days);
-      if (!listingId || ![7, 30].includes(days)) return jsonResponse({ error: "Offre de boost invalide." }, 400);
+      if (!listingId || ![7, 30].includes(days)) return send({ error: "Offre de boost invalide." }, 400);
       const { data: listing, error: listingError } = await supabaseUser
         .from("listings").select("id,seller_id,status,title").eq("id", listingId).maybeSingle();
       if (listingError) {
         console.error("Boost listing lookup failed:", listingError);
-        return jsonResponse({ error: "Impossible de vérifier cette annonce. Rechargez la page puis réessayez." }, 500);
+        return send({ error: "Impossible de vérifier cette annonce. Rechargez la page puis réessayez." }, 500);
       }
-      if (!listing) return jsonResponse({ error: "Annonce introuvable. Vérifiez qu’elle est toujours publiée." }, 404);
-      if (listing.seller_id !== authUser.id) return jsonResponse({ error: "Vous pouvez uniquement booster vos propres annonces." }, 403);
-      if (listing.status !== "published") return jsonResponse({ error: "Seules les annonces publiées peuvent être boostées." }, 409);
+      if (!listing) return send({ error: "Annonce introuvable. Vérifiez qu’elle est toujours publiée." }, 404);
+      if (listing.seller_id !== authUser.id) return send({ error: "Vous pouvez uniquement booster vos propres annonces." }, 403);
+      if (listing.status !== "published") return send({ error: "Seules les annonces publiées peuvent être boostées." }, 409);
       const { data: option, error: optionError } = await supabaseUser
         .from("boost_options").select("id,name,price_cents,duration_days,active")
         .eq("duration_days", days).eq("active", true).limit(1).maybeSingle();
       if (optionError) {
         console.error("Boost option lookup failed:", optionError);
-        return jsonResponse({ error: "Impossible de vérifier l’offre de boost. Réessayez dans quelques instants." }, 500);
+        return send({ error: "Impossible de vérifier l’offre de boost. Réessayez dans quelques instants." }, 500);
       }
       if (!option || Number(option.price_cents) !== (days === 7 ? 299 : 899)) {
-        return jsonResponse({ error: "Cette offre de boost n’est pas disponible." }, 409);
+        return send({ error: "Cette offre de boost n’est pas disponible." }, 409);
       }
       const session = await stripe.checkout.sessions.create({
         mode: "payment",
@@ -78,8 +91,8 @@ Deno.serve(async (req: Request) => {
         client_reference_id: authUser.id,
         metadata: { user_id: authUser.id, payment_type: "boost", listing_id: listing.id, boost_option_id: option.id, duration_days: String(days) },
         payment_intent_data: { metadata: { user_id: authUser.id, payment_type: "boost", listing_id: listing.id, boost_option_id: option.id, duration_days: String(days) } },
-        success_url: "https://www.place-local.fr/mon-compte.html?boost=succes",
-        cancel_url: "https://www.place-local.fr/mon-compte.html?boost=annule#annonces",
+        success_url: `${siteOrigin}/mon-compte.html?boost=succes`,
+        cancel_url: `${siteOrigin}/mon-compte.html?boost=annule#annonces`,
       });
       if (!session.url) throw new Error("URL Stripe manquante.");
       const { error: insertError } = await supabaseAdmin.from("payments").insert({
@@ -89,35 +102,35 @@ Deno.serve(async (req: Request) => {
       if (insertError) {
         try { await stripe.checkout.sessions.expire(session.id); } catch (expireError) { console.error("Erreur expiration Stripe:", expireError); }
         console.error("Erreur enregistrement boost:", insertError);
-        return jsonResponse({ error: "Impossible d'enregistrer le paiement." }, 500);
+        return send({ error: "Impossible d'enregistrer le paiement." }, 500);
       }
-      return jsonResponse({ url: session.url });
+      return send({ url: session.url });
     }
 
-    if (paymentType !== "professional_lifetime") return jsonResponse({ error: "Type de paiement invalide." }, 400);
-    if (!stripePriceId) return jsonResponse({ error: "Tarif professionnel indisponible." }, 500);
+    if (paymentType !== "professional_lifetime") return send({ error: "Type de paiement invalide." }, 400);
+    if (!stripePriceId) return send({ error: "Tarif professionnel indisponible." }, 500);
     const metadata = authUser.user_metadata || {};
     const declaredType = String(metadata.account_type || metadata.type || "").toLowerCase();
-    if (!declaredType.includes("professionnel")) return jsonResponse({ error: "Ce paiement est réservé aux comptes professionnels." }, 403);
+    if (!declaredType.includes("professionnel")) return send({ error: "Ce paiement est réservé aux comptes professionnels." }, 403);
     const { data: profile, error: profileError } = await supabaseAdmin.from("profiles")
       .select("id,email,account_type,siret,approval_status,professional_paid_at").eq("id", authUser.id).maybeSingle();
-    if (profileError) return jsonResponse({ error: "Impossible de vérifier le profil." }, 500);
-    if (!profile || profile.account_type !== "professionnel") return jsonResponse({ error: "Profil professionnel introuvable." }, 409);
-    if (!profile.siret || !/^[0-9]{14}$/.test(profile.siret)) return jsonResponse({ error: "Numéro SIRET invalide." }, 400);
-    if (profile.approval_status === "rejected" || profile.approval_status === "suspended") return jsonResponse({ error: "Ce compte ne peut pas effectuer de paiement." }, 403);
-    if (profile.professional_paid_at) return jsonResponse({ error: "Ce compte professionnel a déjà été payé." }, 409);
+    if (profileError) return send({ error: "Impossible de vérifier le profil." }, 500);
+    if (!profile || profile.account_type !== "professionnel") return send({ error: "Profil professionnel introuvable." }, 409);
+    if (!profile.siret || !/^[0-9]{14}$/.test(profile.siret)) return send({ error: "Numéro SIRET invalide." }, 400);
+    if (profile.approval_status === "rejected" || profile.approval_status === "suspended") return send({ error: "Ce compte ne peut pas effectuer de paiement." }, 403);
+    if (profile.professional_paid_at) return send({ error: "Ce compte professionnel a déjà été payé." }, 409);
     const { data: previousPayment, error: previousPaymentError } = await supabaseAdmin.from("payments")
       .select("id").eq("user_id", authUser.id).eq("payment_type", "professional_lifetime").eq("status", "paid").limit(1).maybeSingle();
-    if (previousPaymentError) return jsonResponse({ error: "Impossible de vérifier les paiements." }, 500);
-    if (previousPayment) return jsonResponse({ error: "Un paiement existe déjà pour ce compte." }, 409);
+    if (previousPaymentError) return send({ error: "Impossible de vérifier les paiements." }, 500);
+    if (previousPayment) return send({ error: "Un paiement existe déjà pour ce compte." }, 409);
     const price = await stripe.prices.retrieve(stripePriceId);
-    if (!price.active || price.unit_amount !== 699 || price.currency !== "eur") return jsonResponse({ error: "Le tarif Stripe doit être actif et fixé à 6,99 €." }, 500);
+    if (!price.active || price.unit_amount !== 699 || price.currency !== "eur") return send({ error: "Le tarif Stripe doit être actif et fixé à 6,99 €." }, 500);
     const session = await stripe.checkout.sessions.create({
       mode: "payment", line_items: [{ price: stripePriceId, quantity: 1 }], customer_email: authUser.email,
       client_reference_id: authUser.id, metadata: { user_id: authUser.id, payment_type: "professional_lifetime" },
       payment_intent_data: { metadata: { user_id: authUser.id, payment_type: "professional_lifetime" } },
-      success_url: "https://www.place-local.fr/inscription.html?paiement=succes&session_id={CHECKOUT_SESSION_ID}",
-      cancel_url: "https://www.place-local.fr/inscription.html?paiement=annule",
+      success_url: `${siteOrigin}/inscription.html?paiement=succes&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${siteOrigin}/inscription.html?paiement=annule`,
     });
     if (!session.url) throw new Error("URL Stripe manquante.");
     const { error: insertError } = await supabaseAdmin.from("payments").insert({
@@ -127,11 +140,11 @@ Deno.serve(async (req: Request) => {
     if (insertError) {
       try { await stripe.checkout.sessions.expire(session.id); } catch (expireError) { console.error("Erreur expiration Stripe:", expireError); }
       console.error("Erreur enregistrement paiement:", insertError);
-      return jsonResponse({ error: "Impossible d'enregistrer le paiement." }, 500);
+      return send({ error: "Impossible d'enregistrer le paiement." }, 500);
     }
-    return jsonResponse({ url: session.url });
+    return send({ url: session.url });
   } catch (error) {
     console.error("Erreur create-checkout-session:", error);
-    return jsonResponse({ error: "Impossible de créer le paiement. Vérifiez la configuration Stripe." }, 500);
+    return send({ error: "Impossible de créer le paiement. Vérifiez la configuration Stripe." }, 500);
   }
 });

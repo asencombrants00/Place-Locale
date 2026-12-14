@@ -1,42 +1,30 @@
-# PLACE LOCALE — version GitHub Pages
+# Place Locale
 
-Cette version est un site **statique multi-pages**, conçu pour être publié directement dans le dépôt GitHub Pages `PLACE-LOCALE` (sans Next.js, Node ou serveur).
+Place Locale est une marketplace régionale consacrée à l’achat, la vente et au réemploi d’électroménager d’occasion en Auvergne-Rhône-Alpes. Le dépôt contient un site statique multi-pages connecté à Supabase.
 
-## Installation
+## Architecture actuelle
 
-1. Décompressez l'archive.
-2. Ouvrez le dossier `place-locale-gh`.
-3. Envoyez **tout le contenu** de ce dossier à la racine du dépôt GitHub, en conservant le dossier caché `.github`.
-4. Dans GitHub, ouvrez **Settings → Pages → Build and deployment**.
-5. Sélectionnez **GitHub Actions** comme source.
-6. Dans l'onglet **Actions**, attendez que le workflow « Publier Place Locale sur GitHub Pages » soit terminé.
+- Frontend : HTML, CSS et JavaScript sans framework ni étape de compilation.
+- Authentification et données : Supabase Auth, Postgres avec Row Level Security, Storage et Realtime.
+- Backend : fonctions Supabase Edge pour l’inscription, la création de sessions Stripe Checkout et le traitement des webhooks.
+- Paiements : Stripe pour l’inscription professionnelle et les options de boost.
+- Localisation : API officielle geo.api.gouv.fr.
+- Déploiement historique : le dépôt est associé à GitHub Pages et au domaine personnalisé indiqué dans `CNAME`.
 
-Le site sera publié à l'adresse `https://asencombrants00.github.io/PLACE-LOCALE/`.
+Les principales pages sont `index.html`, `recherche.html`, `annonces.html`, `categories.html`, `mon-compte.html`, `messagerie.html`, `notifications.html`, `professionnels.html` et `fonctionnement.html`. Les scripts principaux sont `app.js`, `admin.js`, `messagerie.js` et `notifications.js`. Les fonctions backend sont dans `supabase/functions/`; les migrations versionnées sont dans `database/`.
 
-## Pages séparées
+## Sécurité et environnement
 
-- `index.html` : accueil et fenêtre de bienvenue « Continuer sur le site ».
-- `annonces.html` : toutes les annonces et les filtres.
-- `categories.html` : catégories d'appareils.
-- `fonctionnement.html` : explication des étapes.
-- `professionnels.html` : espace de présentation des professionnels.
-- `favoris.html` : favoris enregistrés dans le navigateur.
-- `connexion.html` : formulaire de connexion de démonstration.
-- `inscription.html` : formulaire d'inscription de démonstration.
-- `deposer-une-annonce.html` : formulaire de dépôt de démonstration.
+- La clé Supabase intégrée au frontend est une clé publique `publishable`; elle ne doit jamais être remplacée par une clé secrète ou `service_role`.
+- Les secrets Stripe et Supabase doivent rester dans les variables d’environnement du projet, jamais dans le frontend ou le dépôt.
+- La création de compte est une fonction publique. Elle doit être protégée contre l’abus et vérifier l’adresse e-mail avant d’autoriser les actions du compte.
+- Les changements de schéma doivent être préparés dans une migration puis vérifiés sur un environnement Supabase non productif avant tout déploiement.
+- Les tests de parcours doivent utiliser un compte de test et Stripe test mode; ne jamais créer de vrai paiement pendant les vérifications.
 
-Chaque onglet du menu ouvre maintenant une page distincte. Les catégories conduisent à la page des annonces avec le filtre correspondant.
+## Blocage d’hébergement avant commercialisation
 
-## Identité visuelle
+La documentation officielle de GitHub précise que GitHub Pages n’est pas destiné à héberger une activité en ligne qui facilite des transactions commerciales. Place Locale prévoit des inscriptions professionnelles et des options payantes : l’hébergement de production doit donc être déplacé vers un service compatible avant une ouverture commerciale. Voir [les limites de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
 
-- Orange principal repris du visuel fourni : `#FE5E04`.
-- Noir : `#191919`.
-- Gris utilisé avec parcimonie pour les informations secondaires.
-- Le visuel « La seconde vie, c'est ici ! » fourni est intégré dans le bloc illustré de l'accueil.
-- Logo : `assets/logo-place-locale.png`.
+## État de l’audit
 
-## Limites à connaître
-
-GitHub Pages héberge uniquement des fichiers statiques. Les annonces de démonstration sont intégrées au site ; les annonces ajoutées et favoris sont conservés dans le navigateur de l'utilisateur (`localStorage`). Les formulaires de connexion et d'inscription sont visuels et ne créent pas encore de comptes partagés. La messagerie, les e-mails, la modération, les paiements et l'administration sécurisée nécessitent un backend séparé (par exemple Supabase avec des fonctions serveur hébergées ailleurs).
-
-Ne placez jamais de clé secrète dans ce dépôt public.
+La version de travail associée à la branche `audit-improvements-preprod-20261214` n’a pas été déployée. Le rapport détaillé, les correctifs de navigation et de compte, ainsi que les limites de validation sont dans [AUDIT_PREPRODUCTION.md](AUDIT_PREPRODUCTION.md).
