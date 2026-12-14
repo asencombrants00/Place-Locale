@@ -1158,7 +1158,7 @@ async function openPublish() {
           postal_code: data.postalCode,
           department: currentProfile?.department || '',
           description: data.description,
-          phone: data.phone || '',
+          phone: data.hidePhone === 'on' ? '' : (data.phone || ''),
           hide_phone: data.hidePhone === 'on',
           status: 'published',
           is_pro: accountType() === 'Professionnel'
