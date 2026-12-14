@@ -32,6 +32,7 @@
         <label>Créer ou remplacer votre mot de passe<input name="password" type="password" autocomplete="new-password" minlength="12" required></label>
         <button class="btn btn-primary" type="submit">Enregistrer le mot de passe</button>
       </form>
+      <button class="btn btn-outline admin-email-fallback" id="adminEmailFallbackButton" type="button" hidden>Recevoir un lien de sécurité par e-mail</button>
       <form class="admin-form" id="adminMfaForm"><label>Code à six chiffres<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button class="btn btn-primary" type="submit">Vérifier le code</button></form>
       <p id="adminMfaStatus" class="admin-status" role="status"></p>
     </section>
