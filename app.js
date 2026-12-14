@@ -1543,7 +1543,7 @@ function updateNearby(){
     area.textContent='Auvergne-Rhône-Alpes';
   }
   $('#nearReset').hidden=!origin;
-  if($('#nearTitle'))$('#nearTitle').textContent=origin?'près de vous':'de la région';
+  if($('#nearTitle'))$('#nearTitle').textContent=origin && distance.value?'près de vous':'de la région';
   if(!origin && !$('#locationInput').value)distance.value='';
 }
 function setOrigin(city,range='30'){
@@ -1554,16 +1554,25 @@ function setOrigin(city,range='30'){
   render();
 }
 function chooseProfileCity(){
-  if(!$('#nearby')||locationChoice||!document.body.classList.contains('page-home')||!cityIndex.size)return;
+  if(!$('#nearby')||locationChoice||$('#nearLocate').disabled||!document.body.classList.contains('page-home')||!cityIndex.size)return;
   const profile=currentProfile||authSession?.user?.user_metadata;
   const city=profile && resolveCity(profile.city,profile.postal_code);
-  if(city)setOrigin(city);
+  if(city && !selectedSearchCity)setOrigin(city);
 }
 function initNearby(){
   if(!$('#nearby'))return;
   const input=$('#locationInput'),info=$('#nearInfo'),button=$('#nearLocate');
   const params=new URLSearchParams(location.search);
   locationChoice=!!params.get('lieu');
+  const welcomeLocate=$('#welcomeLocate');
+  if(welcomeLocate && navigator.geolocation){
+    welcomeLocate.hidden=false;
+    welcomeLocate.onclick=()=>{
+      $('#localWelcome').close();
+      button.click();
+      $('#annonces').scrollIntoView({block:'start',behavior:'instant'});
+    };
+  }
   const fail=()=>{
     info.textContent='Position indisponible. Choisissez une ville ou un code postal dans la recherche.';
     button.disabled=false;
@@ -1576,18 +1585,19 @@ function initNearby(){
     locationChoice=true;locateRequest++;button.disabled=false;setOrigin(null);
   };
   button.onclick=()=>{
+    if(button.disabled)return;
     if(!navigator.geolocation){fail();return;}
     const id=++locateRequest;
     button.disabled=true;
     info.textContent='Localisation en cours…';
-    navigator.geolocation.getCurrentPosition(async({coords})=>{
+    try{navigator.geolocation.getCurrentPosition(async({coords})=>{
       try{
         await loadCommunes();
         if(id!==locateRequest)return;
         locationChoice=true;button.disabled=false;
         setOrigin({latitude:coords.latitude,longitude:coords.longitude,gps:true},$('#distanceFilter').value||'30');
       }catch{if(id===locateRequest)fail();}
-    },()=>{if(id===locateRequest)fail();},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
+    },()=>{if(id===locateRequest)fail();},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});}catch{fail();}
   };
   loadCommunes().then(()=>{
     const city=resolveCity(params.get('lieu'),params.get('cp'));

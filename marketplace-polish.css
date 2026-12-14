@@ -269,7 +269,7 @@ body .listing-card .listing-details span{white-space:normal;overflow-wrap:anywhe
   .near-actions select{flex:1}
 }
 .partner-slot{display:none}
-@media(min-width:1640px){
+@media(min-width:1280px){
   .partner-slot{position:absolute;top:284px;left:calc((100% - 1280px)/4 - 80px);width:160px;min-height:565px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px 10px 24px;border:1px solid #ffd1ad;background:linear-gradient(165deg,#fff8f1,#ffe1c1);border-radius:20px;color:#191919}
   .partner-slot>span{font-size:11px;letter-spacing:.11em;text-transform:uppercase;font-weight:700}
   .partner-slot svg{width:100%;margin:24px 0 10px}
@@ -293,3 +293,15 @@ body .listing-card .listing-details span{white-space:normal;overflow-wrap:anywhe
 #localWelcome .welcome-exit{position:absolute;right:12px;top:12px;font-size:25px;background:white;color:#191919;width:40px;height:40px;line-height:1;border-radius:50%}
 #localWelcome button:focus-visible{outline:2px solid #171717;outline-offset:3px}
 body:has(#localWelcome[open]){overflow:hidden}
+
+@media(min-width:1280px) and (max-width:1639px){
+  body.page-home{--rail:clamp(128px,10vw,160px)}
+  body.page-home main{margin-left:clamp(0px,calc(1590px - 100vw),var(--rail))}
+  body.page-home .partner-slot{width:var(--rail);left:12px;padding-inline:9px;min-height:510px}
+  .partner-slot h2{font-size:clamp(23px,1.8vw,29px)}
+  .partner-slot p{font-size:14px;overflow-wrap:anywhere}
+  .partner-slot a{font-size:12px;padding-inline:4px}
+}
+#localWelcome .welcome-locate:not([hidden]){display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;width:100%;margin-top:8px;color:#191919;font-weight:700;font-size:14px;background:#fff;border:1px solid #ddd;border-radius:12px}
+#localWelcome .welcome-locate:hover{background:#fff3e8}
+#localWelcome .welcome-locate svg{flex-shrink:0;color:#c04c00}
