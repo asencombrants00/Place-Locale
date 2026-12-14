@@ -18,6 +18,7 @@
     $('#adminPasswordSetupForm').hidden=true;
     $('#adminEmailChallengeMessage').hidden=mode!=='email';
     $('#adminMfaForm').hidden=mode==='email';
+    $('#adminEmailFallbackButton').hidden=mode!=='totp';
   }
   function showPasswordSetup(){
     mode='bootstrap';
@@ -65,7 +66,7 @@
     mode='email';
     const {error}=await client.auth.signInWithOtp({
       email,
-      options:{shouldCreateUser:false,emailRedirectTo:'https://www.place-local.fr/admin.html'}
+      options:{shouldCreateUser:false,emailRedirectTo:location.origin+'/admin.html'}
     });
     if(error)throw error;
     showMfa('Confirmez cette connexion par e-mail','Un lien temporaire vient d’être envoyé à l’adresse propriétaire. Ouvrez-le sur ce navigateur pour terminer la double vérification. Il n’y a aucune application à installer.','');
@@ -85,7 +86,7 @@
     const {data:factors,error:factorsError}=await client.auth.mfa.listFactors();
     if(factorsError)throw factorsError;
     const verified=(factors.totp||[]).find(item=>item.status==='verified');
-    if(verified){factorId=verified.id;mode='challenge';showMfa('Vérification en deux étapes','Saisissez le code à six chiffres de votre application d’authentification.');return;}
+    if(verified){factorId=verified.id;mode='totp';showMfa('Vérification en deux étapes','Saisissez le code de votre application, ou choisissez la vérification par e-mail si vous ne pouvez pas l’utiliser.');return;}
 
     const methods=await currentAuthMethods();
     if(methods.some(method=>method==='otp'||method==='magiclink')){
@@ -112,6 +113,11 @@
     try{await window.placeLocaleReady;client=window.placeLocaleClient;const {error}=await client.auth.signInWithPassword({email:form.elements.email.value.trim(),password:form.elements.password.value});if(error)throw error;await requireAdminAndMfa();}
     catch(error){status('#adminLoginStatus',friendlyAuthError(error),'error');}
     finally{button.disabled=false;}
+  });
+  $('#adminEmailFallbackButton')?.addEventListener('click',async e=>{
+    const button=e.currentTarget;button.disabled=true;status('#adminMfaStatus','Envoi du lien sécurisé…');
+    try{const {data:{user},error}=await client.auth.getUser();if(error||!user?.email)throw error||new Error('Adresse propriétaire introuvable.');await requestEmailSecondFactor(user.email);}
+    catch(error){status('#adminMfaStatus',friendlyAuthError(error),'error');button.disabled=false;}
   });
   $('#adminMfaForm').addEventListener('submit',async e=>{
     e.preventDefault();const code=e.currentTarget.elements.code.value.trim();const button=e.currentTarget.querySelector('button');button.disabled=true;status('#adminMfaStatus','Vérification…');
