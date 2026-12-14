@@ -4,7 +4,7 @@ import Stripe from "npm:stripe@17";
 
 const allowedOrigins = new Set([
   "https://place-local.fr",
-  "${siteOrigin}",
+  "https://www.place-local.fr",
 ]);
 
 function corsHeadersFor(origin: string | null) {
