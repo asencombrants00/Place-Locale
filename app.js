@@ -264,6 +264,7 @@ async function loadProfile() {
   }
 
   currentProfile = data;
+  chooseProfileCity();
 }
 
 /* =========================================================
@@ -814,6 +815,7 @@ const renderMoments=createMoments();
 
 function render() {
   renderMoments?.();
+  updateNearby();
   const grid = $('#listingGrid');
 
   if (!grid) return;
@@ -836,6 +838,13 @@ function render() {
   const radius = $('#distanceFilter')?.value || '';
   const sort = $('#sortSelect')?.value || 'recent';
 
+  const distances=new Map();
+  if(selectedSearchCity){
+    for(const item of listings){
+      const city=resolveCity(item.city,item.postalCode);
+      if(city)distances.set(item.id,distanceKm(selectedSearchCity,city));
+    }
+  }
   let results = listings.filter(item =>
     (!q || normalize([
       item.title,
@@ -855,12 +864,7 @@ function render() {
     (maxPrice === null || item.price <= maxPrice) &&
     (!sellerType ||
       (sellerType === 'pro' ? item.pro : !item.pro)) &&
-    (!selectedSearchCity || (() => {
-      const city = communes.find(c => c.postalCode === String(item.postalCode || '') && normalize(c.name) === normalize(item.city || ''));
-      if (!city || city.latitude == null || selectedSearchCity.latitude == null) return false;
-      const km = distanceKm(selectedSearchCity, city);
-      return radius ? km <= Number(radius) : km < 1;
-    })())
+    (!selectedSearchCity || !radius || distances.get(item.id)<=Number(radius))
   );
 
   results.sort((a,b) => {
@@ -869,6 +873,10 @@ function render() {
     if (aBoosted !== bBoosted) return aBoosted ? -1 : 1;
     if (sort === 'priceAsc') return a.price - b.price;
     if (sort === 'priceDesc') return b.price - a.price;
+    if(selectedSearchCity){
+      const delta=(distances.get(a.id)??Infinity)-(distances.get(b.id)??Infinity);
+      if(delta)return delta;
+    }
     return new Date(b.date) - new Date(a.date);
   });
 
@@ -885,6 +893,9 @@ function render() {
   );
 
   emptyListingsMessage();
+  if(selectedSearchCity && !results.length && radius && $('#emptyState p')){
+    $('#emptyState p').textContent='Aucun résultat dans un rayon de '+radius+' km. Élargissez la distance ou choisissez toute la région.';
+  }
 
   grid.innerHTML = results.map(item => {
     const photo = item.images?.[0] || '';
@@ -924,6 +935,7 @@ function render() {
             ${pinIcon()}
             ${escapeHTML(item.city)}
             ${item.postalCode ? '(' + escapeHTML(item.postalCode) + ')' : ''}
+            ${distances.has(item.id)?'<b class="km"> · '+(distances.get(item.id)<1?'&lt; 1':Math.round(distances.get(item.id)))+' km</b>':''}
           </span>
           <span class="listing-state">${escapeHTML(item.state)}</span>
         </div>
@@ -1497,7 +1509,100 @@ async function signOut() {
 
 /* COMMUNES */
 
+// La position précise reste en mémoire sur cet onglet. Les distances sont
+// estimées jusqu’au centre de la commune de l’annonce, jamais au domicile.
+let locationChoice=false, locateRequest=0;
+const cityIndex=new Map();
+function cityKey(value){
+  return normalize(value).replace(/[^a-z0-9]/g,'').replace(/^lyon0?[1-9](er|e|eme)?(arrondissement)?$/,'lyon');
+}
+function indexCommunes(){
+  cityIndex.clear();
+  for(const city of communes){
+    if(!Number.isFinite(city.latitude)||!Number.isFinite(city.longitude))continue;
+    const name=cityKey(city.name);
+    cityIndex.set(name+':'+city.postalCode,city);
+    for(const key of [name,city.postalCode]){
+      if(!cityIndex.has(key))cityIndex.set(key,city);
+      else if(cityIndex.get(key)?.code!==city.code)cityIndex.set(key,null);
+    }
+  }
+}
+function resolveCity(name,postal){
+  const key=cityKey(name||'');
+  return cityIndex.get(key+':'+postal)||cityIndex.get(key)||cityIndex.get(String(postal||''));
+}
+function updateNearby(){
+  if(!$('#nearby'))return;
+  const origin=selectedSearchCity;
+  const distance=$('#distanceFilter');
+  const area=$('#nearArea');
+  if(origin){
+    area.textContent=origin.gps?'Autour de moi':origin.name+' ('+origin.postalCode+')';
+  } else {
+    area.textContent='Auvergne-Rhône-Alpes';
+  }
+  $('#nearReset').hidden=!origin;
+  if($('#nearTitle'))$('#nearTitle').textContent=origin?'près de vous':'de la région';
+  if(!origin && !$('#locationInput').value)distance.value='';
+}
+function setOrigin(city,range='30'){
+  selectedSearchCity=city;
+  $('#locationInput').value=city&&!city.gps?city.name:'';
+  $('#distanceFilter').value=city?range:'';
+  $('#nearInfo').textContent=city?'Distances estimées à vol d’oiseau jusqu’au centre des communes.':'';
+  render();
+}
+function chooseProfileCity(){
+  if(!$('#nearby')||locationChoice||!document.body.classList.contains('page-home')||!cityIndex.size)return;
+  const profile=currentProfile||authSession?.user?.user_metadata;
+  const city=profile && resolveCity(profile.city,profile.postal_code);
+  if(city)setOrigin(city);
+}
+function initNearby(){
+  if(!$('#nearby'))return;
+  const input=$('#locationInput'),info=$('#nearInfo'),button=$('#nearLocate');
+  const params=new URLSearchParams(location.search);
+  locationChoice=!!params.get('lieu');
+  const fail=()=>{
+    info.textContent='Position indisponible. Choisissez une ville ou un code postal dans la recherche.';
+    button.disabled=false;
+  };
+  input.addEventListener('input',()=>{
+    locationChoice=true;locateRequest++;button.disabled=false;
+    info.textContent='';
+  });
+  $('#nearReset').onclick=()=>{
+    locationChoice=true;locateRequest++;button.disabled=false;setOrigin(null);
+  };
+  button.onclick=()=>{
+    if(!navigator.geolocation){fail();return;}
+    const id=++locateRequest;
+    button.disabled=true;
+    info.textContent='Localisation en cours…';
+    navigator.geolocation.getCurrentPosition(async({coords})=>{
+      try{
+        await loadCommunes();
+        if(id!==locateRequest)return;
+        locationChoice=true;button.disabled=false;
+        setOrigin({latitude:coords.latitude,longitude:coords.longitude,gps:true},$('#distanceFilter').value||'30');
+      }catch{if(id===locateRequest)fail();}
+    },()=>{if(id===locateRequest)fail();},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
+  };
+  loadCommunes().then(()=>{
+    const city=resolveCity(params.get('lieu'),params.get('cp'));
+    if(city && input.value===params.get('lieu'))setOrigin(city,params.get('distance')||'30');
+    else chooseProfileCity();
+  }).catch(()=>{info.textContent='Les distances sont indisponibles. La recherche par nom de ville reste accessible.';});
+}
+
 async function loadCommunes() {
+  if(!communes.length && window.plRegion){
+    communes=window.plRegion.flatMap(([name,code,codes,longitude,latitude])=>codes.map(postalCode=>({
+      name,code,postalCode,longitude,latitude,department:departments[code.slice(0,2)]||code.slice(0,2)
+    })));
+    indexCommunes();
+  }
   if (communes.length) return communes;
 
   if (!communesPromise) {
@@ -1527,6 +1632,7 @@ async function loadCommunes() {
           a.name.localeCompare(b.name,'fr')
         );
 
+        indexCommunes();
         return communes;
       });
   }
@@ -1565,7 +1671,7 @@ function setupSearchCityAutocomplete() {
       const all = await loadCommunes();
       if (id !== request) return;
       const matches = all
-        .filter(city => normalize(city.name).includes(query) || String(city.postalCode).startsWith(query))
+        .filter(city => cityKey(city.name).includes(cityKey(query)) || String(city.postalCode).startsWith(query))
         .sort((a, b) => {
           const aStarts = normalize(a.name).startsWith(query) || String(a.postalCode).startsWith(query);
           const bStarts = normalize(b.name).startsWith(query) || String(b.postalCode).startsWith(query);
@@ -1584,7 +1690,10 @@ function setupSearchCityAutocomplete() {
         const dep = document.createElement('small'); dep.textContent = city.department;
         button.append(name, postal, dep);
         button.addEventListener('click', () => {
-          selectedSearchCity = city;
+          if($('#nearby')){
+            locationChoice=true;
+            setOrigin(city,$('#distanceFilter').value||'30');
+          }else selectedSearchCity=city;
           input.value = city.name;
           list.classList.add('hidden');
           render();
@@ -1940,12 +2049,17 @@ $('#searchForm')?.addEventListener('submit', event => {
   const cat = $('#categoryFilter')?.value;
 
   if (q) params.set('q', q);
+  if($('#nearby')&&lieu&&!selectedSearchCity){
+    const city=resolveCity(lieu);
+    if(city)setOrigin(city,$('#distanceFilter').value||'30');
+  }
+  if(selectedSearchCity?.postalCode)params.set('cp',selectedSearchCity.postalCode);
   if (lieu) params.set('lieu', lieu);
   if (cat) params.set('categorie', cat);
   const radius = $('#distanceFilter')?.value;
   if (radius) params.set('distance', radius);
 
-  if (document.body.classList.contains('page-search')) {
+  if (document.body.classList.contains('page-search')||selectedSearchCity?.gps) {
     render();
 
     $('#annonces')?.scrollIntoView({
@@ -1988,6 +2102,8 @@ $('#filterToggle')?.addEventListener('click', () => {
 });
 
 $('#clearFilters')?.addEventListener('click', () => {
+  locationChoice=true;locateRequest++;
+  if($('#nearby')){$('#nearInfo').textContent='';$('#nearLocate').disabled=false;}
   selectedSearchCity = null;
   [
     '#categoryFilter',
@@ -2147,7 +2263,7 @@ if (params.get('categorie') && $('#categoryFilter')) {
   $('#filters')?.classList.add('visible');
 }
 
-/* La page d’accueil reste immédiatement accessible, sans écran bloquant. */
+initNearby();
 
 /* Repli typographique si le fichier logo n'est pas présent dans le dépôt. */
 document.querySelectorAll('.brand img').forEach(image => {
