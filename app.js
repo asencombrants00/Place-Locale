@@ -331,6 +331,21 @@ function installPlaceLocaleNavigationStyles() {
       background:#d94b00;
     }
     .header .header-actions > a { display:none !important; }
+    .header .header-actions > .notification-shortcut {
+      display:inline-flex !important; position:relative; align-items:center;
+      justify-content:center; width:44px; height:44px; flex:none;
+      border:1px solid #dedede; border-radius:12px; color:#292929;
+      background:#fff; text-decoration:none;
+    }
+    .notification-shortcut:hover { background:#fff2e8; }
+    .notification-shortcut:focus-visible { outline:2px solid #a84200; outline-offset:3px; }
+    .notification-shortcut svg { width:21px; height:21px; }
+    .notification-shortcut-badge {
+      position:absolute; top:-4px; right:-4px; min-width:17px;
+      padding:2px 4px; border-radius:999px; background:#a84200;
+      color:#fff; text-align:center; font-size:11px; line-height:1.2;
+    }
+    .notification-shortcut-badge[hidden] { display:none !important; }
     .header .header-actions { display:flex; align-items:center; gap:8px; margin-left:auto; }
     .header .mobile-menu { display:none; }
     @media (max-width: 1180px) {
@@ -452,6 +467,7 @@ function updateAccountInterface() {
 
   installPlaceLocaleNavigationStyles();
   renderPlaceLocaleNavigation();
+  renderNotificationShortcut();
 
   const favCount = $('#favCount');
   if (favCount) favCount.textContent = favorites.length;
@@ -2090,12 +2106,61 @@ window.placeLocaleReady?.then(async () => {
 
 
 /* RACCOURCI ET COMPTEUR DES NOTIFICATIONS */
-(function addNotificationShortcut(){
-  const actions=document.querySelector('header .header-actions');
-  if(!actions||actions.querySelector('.notification-shortcut'))return;
-  const link=document.createElement('a');link.className='notification-shortcut';link.href='notifications.html';link.setAttribute('aria-label','Notifications');
-  link.innerHTML='<span aria-hidden="true">♧</span><span class="notification-shortcut-label">Notifications</span><span class="notification-shortcut-badge" hidden></span>';
-  actions.insertBefore(link,actions.firstChild);
-  const style=document.createElement('style');style.textContent='.notification-shortcut{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 10px;color:#514e4a;font-size:12px;font-weight:700}.notification-shortcut>span:first-child{font-size:20px;color:#FE5E04}.notification-shortcut-badge{position:absolute;top:1px;left:22px;min-width:16px;padding:2px 4px;border-radius:10px;background:#d92d20;color:#fff;text-align:center;font:700 9px/1.2 "DM Sans",sans-serif}.notification-shortcut-badge[hidden]{display:none}@media(max-width:760px){.notification-shortcut-label{display:none}}';document.head.appendChild(style);
-  window.placeLocaleReady?.then(async()=>{if(!db||!authSession?.user)return;try{const {count,error}=await db.from('pl_notifications').select('id',{count:'exact',head:true}).eq('recipient_id',authSession.user.id).is('read_at',null);if(error||!count)return;const badge=link.querySelector('.notification-shortcut-badge');badge.textContent=count>99?'99+':String(count);badge.hidden=false;link.setAttribute('aria-label',count+' notification'+(count>1?'s':'')+' non lue'+(count>1?'s':''));}catch(error){console.warn('Compteur notifications indisponible.',error);}});
-})();
+
+function renderNotificationShortcut() {
+  const header = $('header.header') || $('header');
+  if (!header) return;
+  let actions = $('.header-actions', header);
+  if (!actions && authSession?.user) {
+    actions = document.createElement('div');
+    actions.className = 'header-actions';
+    header.appendChild(actions);
+    const menuButton = $('#mobileMenu', header);
+    if (menuButton) actions.appendChild(menuButton);
+  }
+
+  let link = actions?.querySelector('.notification-shortcut');
+  if (!authSession?.user) {
+    link?.remove();
+    return;
+  }
+  if (!actions) return;
+  if (!link) {
+    link = document.createElement('a');
+    link.className = 'notification-shortcut';
+    link.href = 'notifications.html';
+    link.setAttribute('aria-label', 'Notifications');
+    link.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="notification-shortcut-badge" aria-hidden="true" hidden></span>';
+    actions.prepend(link);
+  }
+  // Auth callbacks must release the Supabase lock before querying the API.
+  setTimeout(refreshNotificationCount, 0);
+}
+
+let notificationCountRequest = 0;
+async function refreshNotificationCount() {
+  const request = ++notificationCountRequest;
+  const link = $('.notification-shortcut');
+  const userId = authSession?.user?.id;
+  if (!link || !userId || !db) return;
+  try {
+    const {count, error} = await db.from('pl_notifications')
+      .select('id', {count:'exact', head:true}).eq('recipient_id', userId).is('read_at', null);
+    if (error || request !== notificationCountRequest || authSession?.user?.id !== userId) return;
+    const badge = $('.notification-shortcut-badge', link);
+    badge.textContent = count > 99 ? '99+' : String(count || '');
+    badge.hidden = !count;
+    link.setAttribute('aria-label', count ? 'Notifications : ' + count + ' non lue' + (count > 1 ? 's' : '') : 'Notifications');
+  } catch (error) {
+    console.warn('Compteur des notifications indisponible.', error);
+  }
+}
+
+window.addEventListener('place-locale:notifications-changed', refreshNotificationCount);
+window.addEventListener('pageshow', refreshNotificationCount);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshNotificationCount();
+});
+setInterval(() => {
+  if (!document.hidden) refreshNotificationCount();
+}, 30000);

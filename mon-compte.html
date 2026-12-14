@@ -923,7 +923,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
 
       container.querySelectorAll('[data-remove-listing]').forEach(button => {
         button.addEventListener('click', async () => {
-          if (!window.confirm('Retirer cette annonce de la publication ? Elle restera dans votre compte et vos échanges seront conservés.')) return;
+          if (!window.confirm('Retirer cette annonce de la publication ? Elle disparaîtra de Mes annonces. Vos échanges seront conservés.')) return;
           button.disabled = true;
           const { error } = await db.from('listings').update({ status: 'removed' }).eq('id', button.dataset.removeListing).eq('seller_id', userId);
           if (error) {
