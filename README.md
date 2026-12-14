@@ -1,6 +1,6 @@
-# Place Locale
+# Place Local
 
-Place Locale est une marketplace régionale consacrée à l’achat, la vente et au réemploi d’électroménager d’occasion en Auvergne-Rhône-Alpes. Le dépôt contient un site statique multi-pages connecté à Supabase.
+Place Local est une marketplace régionale consacrée à l’achat, la vente et au réemploi d’électroménager d’occasion en Auvergne-Rhône-Alpes. Le dépôt contient un site statique multi-pages connecté à Supabase.
 
 ## Architecture actuelle
 
@@ -23,7 +23,7 @@ Les principales pages sont `index.html`, `recherche.html`, `annonces.html`, `cat
 
 ## Blocage d’hébergement avant commercialisation
 
-La documentation officielle de GitHub précise que GitHub Pages n’est pas destiné à héberger une activité en ligne qui facilite des transactions commerciales. Place Locale prévoit des inscriptions professionnelles et des options payantes : l’hébergement de production doit donc être déplacé vers un service compatible avant une ouverture commerciale. Voir [les limites de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
+La documentation officielle de GitHub précise que GitHub Pages n’est pas destiné à héberger une activité en ligne qui facilite des transactions commerciales. Place Local prévoit des inscriptions professionnelles et des options payantes : l’hébergement de production doit donc être déplacé vers un service compatible avant une ouverture commerciale. Voir [les limites de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
 
 ## État de l’audit
 

@@ -41,7 +41,7 @@
         const image = new Image();
         image.className = original.className || '';
         if (original.tagName !== 'IMG') image.className = 'account-brand-image';
-        image.alt = original.alt || 'Place Locale';
+        image.alt = original.alt || 'Place Local';
         image.referrerPolicy = 'no-referrer';
         image.addEventListener('load', () => {
           const brand = original.closest('.brand');
@@ -55,7 +55,7 @@
     }
     const hero = document.querySelector('.hero-art');
     if (heroUrl && hero) {
-      applyImage(hero, heroUrl, 'hero-appliances custom-hero-image', 'Électroménager d’occasion sur Place Locale', hero.querySelector('.hero-appliances'));
+      applyImage(hero, heroUrl, 'hero-appliances custom-hero-image', 'Électroménager d’occasion sur Place Local', hero.querySelector('.hero-appliances'));
     }
 
     const root = document.documentElement;

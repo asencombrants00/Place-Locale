@@ -2,7 +2,7 @@
 (() => {
   const bar=document.createElement('aside');
   bar.className='festive';
-  bar.setAttribute('aria-label','Vœux de Place Locale');
+  bar.setAttribute('aria-label','Vœux de Place Local');
   const flakes=Array.from({length:55},(_,i)=>
     '<i style="left:'+((i*37)%101)+'%;--size:'+(2+i%4)+'px;--fall-time:'+(4+i%7)+'s;animation-delay:-'+((i*1.63)%10)+'s">'+(i%6===0?'❄︎':'')+'</i>').join('');
   bar.innerHTML=`

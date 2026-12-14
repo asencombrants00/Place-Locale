@@ -1,4 +1,4 @@
-PLACE LOCALE — CORRECTIFS DU 09/12/2026
+PLACE LOCAL — CORRECTIFS DU 09/12/2026
 
 FICHIERS MODIFIÉS
 - app.js : connexion Supabase exposée pour la messagerie, affichage uniquement des annonces publiées (status = published),
@@ -9,7 +9,7 @@ FICHIERS MODIFIÉS
 - favoris.html : conservé dans le paquet pour retrouver la page des favoris.
 
 À FAIRE DANS SUPABASE
-1. Ouvrir le tableau de bord Supabase du projet Place Locale.
+1. Ouvrir le tableau de bord Supabase du projet Place Local.
 2. Aller dans SQL Editor > New query.
 3. Copier-coller le contenu de supabase-corrections.sql puis cliquer sur Run.
 4. Vérifier que les tables listings et favorites ont bien les colonnes utilisées par le site :
