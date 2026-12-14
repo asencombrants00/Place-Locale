@@ -48,3 +48,80 @@
   [data-pl-catalog] .search-field {padding:6px 9px}
   [data-pl-catalog] .search-field input {min-height:44px;font-size:16px}
 }
+
+/* Un pied de page clair, y compris dans l’espace membre. */
+html body footer:is(.footer,.account-footer),html body footer {
+  background:#f6f6f6!important;border-top:1px solid #dedede!important;
+  color:#000!important;opacity:1!important;
+}
+html body footer:is(.footer,.account-footer) *,html body footer *,
+html body footer::after,html body footer *::after {
+  color:#000!important;-webkit-text-fill-color:#000!important;opacity:1!important;
+}
+html body footer .footer-logo{filter:brightness(0)!important}
+html body footer a:hover,html body footer a:focus-visible{text-decoration:underline;text-underline-offset:4px}
+footer .footer-bottom,footer .account-footer-legal{border-color:#d6d6d6!important}
+body .account-footer::after{display:none!important}
+body[data-pl-catalog] .topline{display:none!important}
+body.page-home .hero{padding-block:26px!important}
+body.page-home .hero h1{font-size:clamp(34px,4vw,54px)!important}
+body.page-home .hero-intro{max-width:48ch;line-height:1.55;margin:12px 0 20px}
+body.page-home .hero-art.campaign-art{min-height:240px!important;max-height:300px!important}
+body.page-home .hero-appliances{max-height:290px}
+body[data-pl-catalog] .search-panel{box-shadow:0 3px 14px #0000000a!important;border:1px solid #dedede!important}
+body[data-pl-catalog] .section-heading h2{font-size:clamp(23px,3vw,32px)!important;letter-spacing:-.035em}
+body[data-pl-catalog] .listings-section{padding-block:24px!important}
+body[data-pl-catalog] .listing-card{box-shadow:none!important;border-radius:16px!important;overflow:hidden}
+body[data-pl-catalog] .listing-card:hover{border-color:#aaa}
+body[data-pl-catalog] .results-line{margin-block:12px}
+body[data-pl-catalog] .category-card{border:1px solid #e8e8e8!important;background:#fff!important}
+body .sidebar #accountAdminLink{background:#191919!important;color:#fff!important;font-weight:700}
+body .sidebar #accountAdminLink:hover{background:#363636!important}
+body.account-page #accountType{font-size:clamp(15px,3.8vw,22px)!important;overflow-wrap:anywhere}
+.pl-mobile-nav a[href="messagerie.html"]{position:relative}
+.pl-mobile-unread-badge{position:absolute;top:0;left:54%;min-width:17px;padding:2px 4px;border-radius:10px;background:#191919;color:white;font:700 11px/1.2 sans-serif}
+body:has(.listing-report[open]){overflow:hidden}
+dialog.listing-report{margin:auto;padding:clamp(16px,4vw,28px);width:min(490px,94vw);max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;border:none;border-radius:20px;background:white;color:#191919;box-sizing:border-box}
+.listing-report::backdrop{background:rgb(0 0 0 / .52)}
+.listing-report header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.listing-report h2{font-size:22px;line-height:1.2;margin:0}
+.listing-report header button{border:0;border-radius:50%;width:40px;height:40px;background:#f4f4f4;color:#191919;font:24px sans-serif;cursor:pointer}
+.listing-report form,.listing-report label{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.listing-report label{gap:6px;font-size:14px;font-weight:700}
+.listing-report :is(select,textarea,input){box-sizing:border-box;width:100%;min-width:0;background:#fafafa;border:1px solid #ccc;border-radius:10px;padding:12px;color:#191919;font-weight:400;line-height:1.35;font-family:inherit;font-size:16px}
+.listing-report textarea{resize:vertical}
+.listing-report :focus-visible{outline:2px solid #cf5400;outline-offset:2px}
+.listing-report small{margin-top:-8px;color:#555;line-height:1.45}
+.listing-report p:empty{display:none}
+.listing-report .btn{min-height:46px}
+.report-gallery img{display:block;width:100%;height:auto;margin:14px 0;border-radius:10px}
+.admin-row{overflow-wrap:anywhere}
+@media(max-width:760px){
+  body.page-home .hero-art.campaign-art:not(:has(.custom-hero-image)){display:none!important}
+  body.page-home .hero{padding-block:20px 10px!important;display:block!important}
+  body.page-home .hero-intro{font-size:14px;margin:10px 0 16px}
+  body.page-home .search-panel input{font-size:16px}
+  body.page-home .section-heading{gap:14px}
+  body.page-home .listing-controls{display:flex;gap:10px;flex-wrap:wrap}
+  body.page-home .listing-controls select{flex:1;min-width:0}
+}
+.pl-mobile-nav .pl-mobile-icon{display:grid;place-items:center;width:30px;height:28px}
+.pl-mobile-nav a[href="deposer-une-annonce.html"] .pl-mobile-icon{color:#191919;background:var(--orange,#fe6c04);border-radius:9px}
+.pl-mobile-nav a[aria-current="page"] span:last-child{color:#a84200}
+@media(max-width:760px){
+  body.page-home .hero h1 br{display:initial}
+  body.page-home .hero h1 em{margin-left:0}
+  body.page-home .search-panel{padding:10px!important;gap:4px!important}
+  body.page-home .search-panel .search-field{padding:8px 10px!important}
+  body.page-home .search-panel .search-field input{min-height:36px!important}
+  body.page-home .search-panel .search-submit{margin-top:4px!important}
+  body.account-page .topline{display:none!important}
+  body .header .brand img{max-height:52px!important;object-fit:contain}
+}
+@media(min-width:1181px){
+  body .header .brand-tag{display:none!important}
+  body .header #pl-main-nav{gap:clamp(2px,.5vw,10px)}
+  body .header #pl-main-nav .pl-nav-link{padding-inline:clamp(7px,.8vw,14px)}
+  body .header #pl-main-nav a[href="notifications.html"]{display:none!important}
+}
+@media(max-width:760px){body.page-home .search-panel .location-field{border-left:0!important}}

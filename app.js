@@ -403,7 +403,7 @@ function renderPlaceLocaleNavigation() {
   if (connected) {
     items.push(
       { label:'Notifications', href:'notifications.html' },
-      { label:'Ma messagerie', href:'messagerie.html' },
+      { label:'Messages', href:'messagerie.html' },
       { label:'Mon compte', href:'mon-compte.html', style:'outline' }
     );
   } else {
@@ -837,6 +837,30 @@ function openDetail(id) {
   location.href = `annonce.html?id=${encodeURIComponent(id)}`;
 }
 
+async function reportPhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src=url;
+    await img.decode();
+    const canvas=document.createElement('canvas');
+    const scale=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight));
+    canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+    canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#fff';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    for(const quality of [.8,.6,.4,.25]){
+      const jpeg=canvas.toDataURL('image/jpeg',quality).split(',')[1];
+      if(jpeg && jpeg.length<530000)return jpeg;
+    }
+    throw Error();
+  } catch {
+    throw Error('Photo illisible ou trop lourde. Choisissez une autre image.');
+  } finally { URL.revokeObjectURL(url); }
+}
+
 async function renderListingDetail() {
   const root = $('#listingDetail');
   if (!root) return;
@@ -916,40 +940,90 @@ async function renderListingDetail() {
   $('#detailContact')?.addEventListener('click', () => startContact('message'));
   $('#detailOffer')?.addEventListener('click', () => startContact('offer'));
   $('#detailReport')?.addEventListener('click', () => {
-    if (!authSession?.user) {
-      notify('Connectez-vous pour signaler cette annonce.');
-      location.href = 'connexion.html';
-      return;
-    }
-    showModal(`<div class="eyebrow">AIDE À LA MODÉRATION</div>
-      <h2 id="modalTitle">Signaler cette annonce</h2>
-      <form class="modal-form" id="reportListingForm">
-        <label>Motif<select name="reason" required><option value="">Choisir un motif</option><option value="suspect">Annonce suspecte ou frauduleuse</option><option value="prohibited">Produit interdit ou inadapté</option><option value="incorrect">Informations trompeuses</option><option value="duplicate">Annonce en double</option><option value="other">Autre problème</option></select></label>
-        <label>Précisions<textarea name="details" maxlength="1500" rows="4" placeholder="Décrivez le problème (facultatif)"></textarea></label>
+    const dialog = document.createElement('dialog');
+    dialog.className = 'listing-report';
+    dialog.setAttribute('aria-labelledby','reportTitle');
+    dialog.innerHTML = `
+      <header><h2 id="reportTitle">Signaler l’annonce</h2><button type="button" aria-label="Fermer">×</button></header>
+      <form id="reportListingForm">
+        <label>Raison du signalement
+          <select name="reason" required>
+            <option value="">Choisir une raison</option>
+            <optgroup label="Sécurité et fraude">
+              <option>Arnaque ou demande de paiement suspecte</option>
+              <option>Usurpation d’identité ou faux vendeur</option>
+              <option>Produit volé ou contrefait</option>
+              <option>Appareil dangereux ou rappelé</option>
+            </optgroup>
+            <optgroup label="Informations incorrectes">
+              <option>Prix trompeur</option><option>État ou description mensongère</option>
+              <option>Photos trompeuses ou copiées</option><option>Mauvaise catégorie ou localisation</option>
+              <option>Produit déjà vendu ou indisponible</option>
+            </optgroup>
+            <optgroup label="Règles de publication">
+              <option>Annonce en double ou publicité abusive</option><option>Produit interdit ou hors sujet</option>
+              <option>Contenu offensant ou discriminatoire</option><option>Données personnelles exposées</option>
+              <option>Vendeur professionnel non déclaré</option>
+            </optgroup>
+            <option>Autre problème</option>
+          </select>
+        </label>
+        <label>Détails<textarea name="details" rows="4" required minlength="50" maxlength="1500" placeholder="Décrivez les faits qui vous semblent anormaux." aria-describedby="reportLength"></textarea></label>
+        <small id="reportLength">50 caractères minimum</small>
+        <label>Photos facultatives<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+        <small>3 photos maximum, 10 Mo chacune. Seule la modération pourra les consulter. Masquez vos informations personnelles.</small>
+        <p role="status"></p>
         <button class="btn btn-primary" type="submit">Envoyer le signalement</button>
-        <p id="reportListingStatus" role="status"></p>
-      </form>`);
-    $('#reportListingForm')?.addEventListener('submit', async event => {
+      </form>`;
+    document.body.append(dialog);
+    const form = dialog.querySelector('form');
+    const close = dialog.querySelector('header button');
+    const {details,photos,reason} = form.elements;
+    const message = form.querySelector('p');
+    const send = form.querySelector('button');
+    close.onclick = () => dialog.close();
+    dialog.onclose = () => {dialog.remove(); $('#detailReport')?.focus();};
+    details.oninput = () => {
+      const n = [...details.value.trim()].length;
+      details.setCustomValidity(n<50?'Saisissez au moins 50 caractères.':'');
+      form.querySelector('small').textContent = n<50 ? 'Encore '+(50-n)+' caractères minimum' : n+' / 1 500 caractères';
+    };
+    photos.onchange = () => {
+      const invalid = photos.files.length>3 || Array.from(photos.files).some(f=>f.size>10000000 || !['image/jpeg','image/png','image/webp'].includes(f.type));
+      message.textContent = invalid ? 'Choisissez jusqu’à 3 images JPG, PNG ou WebP de 10 Mo maximum chacune.' : '';
+      photos.setCustomValidity(message.textContent);
+    };
+    if (!authSession?.user) {
+      form.innerHTML='<p>Connectez-vous pour transmettre votre signalement à la modération.</p><a class="btn btn-primary" href="connexion.html">Se connecter</a>';
+    } else if (item.sellerId===authSession.user.id) {
+      form.innerHTML='<p>Cette annonce vous appartient. Vous pouvez la gérer depuis votre compte.</p><a class="btn btn-primary" href="mon-compte.html#annonces">Mes annonces</a>';
+    }
+    dialog.showModal();
+    form.onsubmit = async event => {
       event.preventDefault();
-      const form = event.currentTarget;
-      const button = form.querySelector('button[type="submit"]');
-      button.disabled = true;
+      if(send.disabled) return;
+      details.oninput();
+      photos.onchange();
+      if(!form.reportValidity()) return;
+      const files = Array.from(photos.files);
+      const payload = {p_listing_id:item.id,p_reason:reason.value,p_details:details.value.trim(),p_photos:[]};
+      send.disabled = close.disabled = true;
+      dialog.oncancel = e=>e.preventDefault();
+      message.textContent='Envoi en cours…';
       try {
-        const { error } = await db.from('reports').insert({
-          reporter_id: authSession.user.id,
-          reported_user_id: item.sellerId || null,
-          listing_id: item.id,
-          reason: form.elements.reason.value,
-          details: form.elements.details.value.trim() || null
-        });
-        if (error) throw error;
-        notify('Merci. Votre signalement a été transmis à la modération.');
-        closeModal();
-      } catch (error) {
-        $('#reportListingStatus').textContent = 'Envoi impossible. Vérifiez votre connexion puis réessayez.';
-        button.disabled = false;
+        for(const file of files) payload.p_photos.push(await reportPhoto(file));
+        const {error} = await db.rpc('pl_report_listing',payload);
+        if(error) throw error;
+        form.innerHTML='<p role="status">Merci, votre signalement a été transmis à la modération.</p><button class="btn btn-primary" type="button">Terminer</button>';
+        form.querySelector('button').onclick=()=>dialog.close();
+        form.querySelector('button').focus();
+      } catch(error) {
+        message.textContent = /^(Vous avez déjà|Trop de signalements|Annonce indisponible|Photo illisible)/.test(error.message) ? error.message : 'Envoi impossible. Vérifiez votre connexion et réessayez.';
+      } finally {
+        send.disabled = close.disabled = false;
+        dialog.oncancel=null;
       }
-    });
+    };
   });
   $('#detailRevealPhone')?.addEventListener('click', () => {
     $('#detailPhone')?.classList.remove('hidden');
@@ -2047,11 +2121,11 @@ new MutationObserver(records => records.forEach(record => record.addedNodes.forE
 (function addMobileNavigation(){
   if (!document.body || document.querySelector('.pl-mobile-nav')) return;
   const items = [
-    {href:'index.html', icon:'⌂', label:'Accueil', match:['/','index.html']},
-    {href:'recherche.html', icon:'⌕', label:'Recherche', match:['recherche.html','annonces.html']},
-    {href:'deposer-une-annonce.html', icon:'＋', label:'Déposer', match:['deposer-une-annonce.html']},
-    {href:'messagerie.html', icon:'▤', label:'Messages', match:['messagerie.html']},
-    {href:'mon-compte.html', icon:'◉', label:'Mon compte', match:['mon-compte.html','connexion.html','inscription.html','profil.html']}
+    {href:'index.html', icon:'M3 10 12 3l9 7v10H15v-7H9v7H3Z', label:'Accueil', match:['/','index.html']},
+    {href:'recherche.html', icon:'M17 17l4 4 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z', label:'Recherche', match:['recherche.html','annonces.html']},
+    {href:'deposer-une-annonce.html', icon:'M5 12h14M12 5v14', label:'Déposer', match:['deposer-une-annonce.html']},
+    {href:'messagerie.html', icon:'M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4ZM8 8h8M8 12h5', label:'Messages', match:['messagerie.html']},
+    {href:'mon-compte.html', icon:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0Z', label:'Mon compte', match:['mon-compte.html','connexion.html','inscription.html','profil.html']}
   ];
   const path = location.pathname.toLowerCase();
   const nav = document.createElement('nav');
@@ -2059,7 +2133,7 @@ new MutationObserver(records => records.forEach(record => record.addedNodes.forE
   nav.setAttribute('aria-label','Navigation mobile');
   nav.innerHTML = items.map(item => {
     const active = item.match.some(part => part === '/' ? path === '/' : path.endsWith(part));
-    return '<a href="'+item.href+'"'+(active?' aria-current="page"':'')+'><span class="pl-mobile-icon" aria-hidden="true">'+item.icon+'</span><span>'+item.label+'</span></a>';
+    return '<a href="'+item.href+'"'+(active?' aria-current="page"':'')+'><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+item.icon+'"/></svg></span><span>'+item.label+'</span></a>';
   }).join('');
   document.body.appendChild(nav);
   const style = document.createElement('style');
@@ -2069,41 +2143,29 @@ new MutationObserver(records => records.forEach(record => record.addedNodes.forE
 
 
 /* COMPTEUR DE MESSAGES NON LUS POUR LA NAVIGATION MOBILE */
-window.placeLocaleReady?.then(async () => {
+let inboxRequest = 0;
+async function refreshInboxBadge(){
+  const request = ++inboxRequest;
   const link = document.querySelector('.pl-mobile-nav a[href="messagerie.html"]');
-  const userId = authSession?.user?.id;
-  if (!link || !userId || !db) return;
-  try {
-    const { data: threads, error } = await db.from('pl_conversations')
-      .select('id,buyer_id,seller_id,buyer_last_read_at,seller_last_read_at')
-      .or('buyer_id.eq.' + userId + ',seller_id.eq.' + userId);
-    if (error || !threads?.length) return;
-    const ids = threads.map(thread => thread.id);
-    const { data: incoming, error: messageError } = await db.from('pl_messages')
-      .select('conversation_id,created_at')
-      .in('conversation_id', ids)
-      .neq('sender_id', userId);
-    if (messageError) return;
-    const unreadCount = (incoming || []).filter(message => {
-      const thread = threads.find(item => item.id === message.conversation_id);
-      if (!thread) return false;
-      const readAt = thread.buyer_id === userId ? thread.buyer_last_read_at : thread.seller_last_read_at;
-      return !readAt || new Date(message.created_at) > new Date(readAt);
-    }).length;
-    if (!unreadCount) return;
-    const badge = document.createElement('span');
-    badge.className = 'pl-mobile-unread-badge';
-    badge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
-    badge.setAttribute('aria-label', unreadCount + ' message' + (unreadCount > 1 ? 's' : '') + ' non lu' + (unreadCount > 1 ? 's' : ''));
-    link.appendChild(badge);
-    const style = document.createElement('style');
-    style.textContent = '.pl-mobile-nav a[href="messagerie.html"]{position:relative}.pl-mobile-unread-badge{position:absolute;top:2px;right:calc(50% - 23px);min-width:16px;padding:2px 4px;border-radius:10px;background:#d92d20;color:#fff;font:700 9px/1.2 "DM Sans",sans-serif;text-align:center}';
-    document.head.appendChild(style);
-  } catch (error) {
-    console.warn('Compteur de messages indisponible.', error);
-  }
-});
-
+  if (!link) return;
+  const user = authSession?.user?.id;
+  if (!user || !db) {link.querySelector('.pl-mobile-unread-badge')?.remove();return;}
+  const {data,error} = await db.rpc('pl_unread_counts');
+  if(error || request!==inboxRequest || user!==authSession?.user?.id)return;
+  const count = data.reduce((sum,row)=>sum+Number(row.unread_count),0);
+  link.querySelector('.pl-mobile-unread-badge')?.remove();
+  if(!count)return;
+  const badge=document.createElement('span');
+  badge.className='pl-mobile-unread-badge';
+  badge.textContent=count>99?'99+':String(count);
+  badge.setAttribute('aria-label',count+' message'+(count>1?'s non lus':' non lu'));
+  link.append(badge);
+}
+window.placeLocaleReady.then(refreshInboxBadge);
+window.addEventListener('place-locale:notifications-changed',refreshInboxBadge);
+window.addEventListener('pageshow',refreshInboxBadge);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshInboxBadge();});
+setInterval(()=>{if(!document.hidden)refreshInboxBadge();},30000);
 
 /* RACCOURCI ET COMPTEUR DES NOTIFICATIONS */
 
