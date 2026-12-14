@@ -1,0 +1,50 @@
+/* Place Locale : recherche, catalogue et repères. */
+.location-pin-icon,
+.listing-details .location-pin-icon,
+.detail-location .location-pin-icon,
+.location-field .location-pin-icon,
+.search-location .location-pin-icon {
+  display:inline-block;
+  flex:0 0 13px;
+  width:13px!important;
+  height:13px!important;
+  max-width:13px;
+  max-height:13px;
+  vertical-align:-2px;
+  color:#626262;
+}
+.location-field > div {gap:8px;min-width:0}
+.search-location > span {display:flex;align-items:center;gap:6px}
+.detail-location {display:flex;align-items:center;gap:6px}
+[data-pl-catalog] .hero {min-height:0;gap:clamp(20px,4vw,48px);padding-block:34px}
+[data-pl-catalog] .hero h1 {font-size:clamp(38px,5vw,63px);line-height:1.04;letter-spacing:-.055em}
+[data-pl-catalog] .hero-art.campaign-art {min-height:300px;max-height:360px;box-shadow:none}
+[data-pl-catalog] .hero-appliances {animation:none}
+[data-pl-catalog] .trust-strip {border-block:1px solid #e8e8e8;background:#f6f6f6;color:#242424}
+[data-pl-catalog] .trust-strip b {color:#242424}
+[data-pl-catalog] .trust-strip span {color:#545454}
+[data-pl-catalog] .trust-strip > div {border-color:#ddd}
+[data-pl-catalog] .listings-section {background:transparent}
+[data-pl-catalog] .listing-card {box-shadow:none}
+[data-pl-catalog] .category-card {box-shadow:none}
+[data-pl-catalog] .custom-hero-image {width:100%;height:100%;object-fit:contain;max-height:360px}
+.account-brand-image {width:110px;max-height:44px;object-fit:contain}
+.site-appearance-active {--orange:var(--site-accent,#f4751a);--ink:var(--site-ink,#191919)}
+.site-appearance-active body {background-color:var(--site-background,#fff);color:var(--ink)}
+.site-appearance-active .hero h1,.site-appearance-active .section-heading h2 {color:var(--ink)}
+.site-appearance-active .hero h1 em,.site-appearance-active .section-heading h2 em {color:var(--orange)}
+.site-appearance-active .btn-primary,.site-appearance-active .pl-nav-primary {
+  background:var(--orange)!important;
+  border-color:var(--orange)!important;
+  color:var(--site-on-accent,#191919)!important;
+}
+.site-appearance-active .btn-primary:hover,.site-appearance-active .pl-nav-primary:hover {filter:brightness(.93)}
+@media(max-width:760px) {
+  [data-pl-catalog] .hero {padding-block:24px;gap:12px}
+  [data-pl-catalog] .hero-copy {order:0}
+  [data-pl-catalog] .hero-art.campaign-art {order:1;min-height:120px;max-height:152px;border-radius:16px}
+  [data-pl-catalog] .hero-appliances {max-height:146px;padding:4px}
+  [data-pl-catalog] .hero h1 {font-size:clamp(34px,9vw,48px)}
+  [data-pl-catalog] .search-field {padding:6px 9px}
+  [data-pl-catalog] .search-field input {min-height:44px;font-size:16px}
+}

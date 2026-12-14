@@ -572,6 +572,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
       .listing-actions button,.listing-actions a{width:100%;min-height:48px}
     }
   </style>
+  <link rel="stylesheet" href="marketplace-polish.css?v=1">
 </head>
 
 <body class="account-page">
@@ -1190,6 +1191,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
         db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
           auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
         });
+        window.placeLocaleClient = db;
         const timeout = new Promise((_, reject) =>
           setTimeout(() => reject(new Error("Le serveur met trop de temps à répondre. Réessayez.")), 12000)
         );
@@ -1205,5 +1207,6 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
     })();
   </script>
 
+  <script src="appearance.js?v=1"></script>
 </body>
 </html>
