@@ -21,6 +21,14 @@ Deno.serve(async req=>{
     if(payment.status==="paid")return reply({received:true,duplicate:true});
     if(payment.payment_type!==paymentType||payment.amount_cents!==session.amount_total)return new Response("Payment record mismatch",{status:400});
 
+    if(paymentType==="urgent"){
+      const id=session.metadata?.listing_id;
+      if(!id||id!==payment.listing_id||session.amount_total!==199||session.metadata?.duration_days!=="7"||session.metadata?.boost_option_id!=="urgent7"||session.client_reference_id!==userId)
+        return new Response("Urgent metadata invalid",{status:400});
+      const {error}=await supabase.rpc("pl_paid_urgent",{p_ref:session.id,p_listing:id,p_owner:userId});
+      if(error)return new Response("Urgent activation failed",{status:500});
+      return reply({received:true});
+    }
     if(paymentType==="professional_lifetime"){
       if(session.amount_total!==699)return new Response("Payment amount invalid",{status:400});
       const {data:profile,error}=await supabase.from("profiles").update({professional_paid_at:new Date().toISOString(),approval_status:"approved"})
