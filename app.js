@@ -795,7 +795,7 @@ function createMoments(){
       track.innerHTML=offers.map(item=>{
         const title=escapeHTML(item.title);
         const photo=item.images[0];
-        return `<article class="moment-card">
+        return `<article class="moment-card">${flagButton(item)}
           <a href="annonce.html?id=${encodeURIComponent(item.id)}">
             <div class="moment-photo">${photo?'<img alt="" src="'+escapeHTML(photo)+'">':applianceIcon()}</div>
             <div class="moment-copy">
@@ -824,6 +824,33 @@ function createMoments(){
 }
 const renderMoments=createMoments();
 
+const kindTabs=[...document.querySelectorAll('#plKinds button')];
+let resultKind=kindTabs.length?(new URLSearchParams(location.search).get('type')==='recherche'?'wanted':'sale'):null;
+function pickResults(kind,refresh=true){
+  resultKind=kind;
+  for(const tab of kindTabs){
+    const active=tab.dataset.kind===kind;
+    tab.tabIndex=active?0:-1;
+    tab.setAttribute('aria-selected',String(active));
+    if(active)$('#listingGrid').setAttribute('aria-labelledby',tab.id);
+  }
+  if(refresh){
+    const url=new URL(location.href);
+    url.searchParams.set('type',kind==='wanted'?'recherche':'vente');
+    history.replaceState(history.state,'',url);
+    render();
+  }
+}
+kindTabs.forEach((tab,i)=>{
+  tab.onclick=()=>pickResults(tab.dataset.kind);
+  tab.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+    e.preventDefault();
+    const next=kindTabs[e.key==='Home'?0:e.key==='End'?1:1-i];
+    next.focus();next.click();
+  };
+});
+if(kindTabs.length)pickResults(resultKind,false);
 function render() {
   renderMoments?.();
   updateNearby();
@@ -857,6 +884,7 @@ function render() {
     }
   }
   let results = listings.filter(item =>
+    (!resultKind || item.wanted===(resultKind==="wanted")) &&
     (!q || normalize([
       item.title,
       item.brand,
@@ -904,6 +932,11 @@ function render() {
   );
 
   emptyListingsMessage();
+  if(resultKind && !results.length && !listings.some(x=>x.wanted===(resultKind==='wanted'))){
+    const title=$('#emptyState h3'), text=$('#emptyState p');
+    if(title)title.textContent=resultKind==='wanted'?'Aucune recherche publiée pour le moment':'Aucun appareil en vente pour le moment';
+    if(text)text.textContent=resultKind==='wanted'?'Les demandes des membres apparaîtront ici.':'Les appareils proposés par les membres apparaîtront ici.';
+  }
   if(selectedSearchCity && !results.length && radius && $('#emptyState p')){
     $('#emptyState p').textContent='Aucun résultat dans un rayon de '+radius+' km. Élargissez la distance ou choisissez toute la région.';
   }
@@ -913,7 +946,8 @@ function render() {
     const isFav = favorites.includes(String(item.id));
 
     return `<article class="listing-card" data-id="${escapeHTML(item.id)}" role="link" tabindex="0" aria-label="Voir l’annonce : ${escapeHTML(item.title)}">
-      <div class="listing-photo">
+      <div class="listing-photo" style="position:relative">
+        ${flagButton(item)}
         ${photo
           ? `<img src="${escapeHTML(photo)}" alt="${escapeHTML(item.title)}" loading="lazy">`
           : `<div class="photo-placeholder">${applianceIcon()}</div>`}
@@ -982,6 +1016,142 @@ function openDetail(id) {
   location.href = `annonce.html?id=${encodeURIComponent(id)}`;
 }
 
+function flagSVG(){
+  return '<svg aria-hidden="true" viewBox="0 0 24 24" style="width:18px;height:18px;vertical-align:middle;flex:none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4c5-4 9 4 15 0v11c-6 4-10-4-15 0"/></svg>';
+}
+function flagButton(item){
+  if(authSession?.user.id===item.sellerId)return '';
+  return `<button type="button" class="pl-flag" data-report="${escapeHTML(item.id)}" title="Signaler cette annonce" aria-label="Signaler ${item.wanted?'la recherche':'la vente'} – ${escapeHTML(item.title)}">${flagSVG()}</button>`;
+}
+const plStyles=document.createElement('style');
+plStyles.textContent=`
+body button.pl-flag{position:absolute;bottom:9px;right:9px;display:grid;place-items:center;min-width:40px;height:40px;padding:0;border:1px solid #0001;background:#fff;color:#222;border-radius:50%;box-shadow:0 2px 6px #0001;cursor:pointer;z-index:3}
+body button.pl-flag:is(:hover,:focus-visible){color:#ae3d00;background:#fff1e5;outline:2px solid #ff7100}
+#detailReport{display:flex;align-items:center;justify-content:center;gap:8px}
+body img.pl-avatar{width:56px;height:56px;display:block;border-radius:50%;object-fit:cover;margin:8px 0}
+body .conversation-row img.pl-avatar{width:34px;height:34px;flex:none;margin:0 8px 0 0}
+body img.pl-avatar[hidden]{display:none}
+#plKinds{display:flex;gap:4px;padding:5px;border:1px solid #ddd;background:#fff;border-radius:18px;margin:18px 0;width:min(100%,400px)}
+#plKinds button{flex:1;min-width:0;padding:12px 0;border:none;border-radius:13px;line-height:1.35;font-family:inherit;font-weight:750;font-size:15px;cursor:pointer;color:#292929;background:transparent}
+#plKinds [aria-selected=true]{background:#ff790e;color:#191919}
+#plKinds [aria-selected=false]:hover{background:#fff0df}
+`;
+document.head.append(plStyles);
+document.addEventListener('click',event=>{
+  const trigger=event.target.closest('button[data-report]');
+  if(!trigger)return;
+  event.preventDefault();event.stopPropagation();
+  const item=listings.find(x=>x.id===trigger.dataset.report);
+  if(item&&!document.querySelector('.listing-report'))showReport(item,trigger);
+},true);
+function showReport(item,trigger){
+    const dialog = document.createElement('dialog');
+    dialog.className = 'listing-report';
+    dialog.setAttribute('aria-labelledby','reportTitle');
+    dialog.innerHTML = `
+      <header><h2 id="reportTitle">Signaler ${item.wanted?"la recherche":"la vente"}</h2><button type="button" aria-label="Fermer">×</button></header>
+      <div style="font-weight:700;overflow-wrap:anywhere;margin-bottom:14px">${escapeHTML(item.title)}</div><form id="reportListingForm">
+        <label>Raison du signalement
+          <select name="reason" required>
+            <option value="">Choisir une raison</option>
+            <optgroup label="Sécurité et fraude">
+              <option>Arnaque ou demande de paiement suspecte</option>
+              <option>${item.wanted?'Usurpation d’identité ou faux acheteur':'Usurpation d’identité ou faux vendeur'}</option>
+              <option>Produit volé ou contrefait</option>
+              <option>Appareil dangereux ou rappelé</option>
+            </optgroup>
+            <optgroup label="Informations incorrectes">
+              <option>${item.wanted?'Budget trompeur':'Prix trompeur'}</option><option>État ou description mensongère</option>
+              <option>Photos trompeuses ou copiées</option><option>Mauvaise catégorie ou localisation</option>
+              <option>${item.wanted?'Recherche déjà satisfaite':'Produit déjà vendu ou indisponible'}</option>
+            </optgroup>
+            <optgroup label="Règles de publication">
+              <option>Annonce en double ou publicité abusive</option><option>Produit interdit ou hors sujet</option>
+              <option>Contenu offensant ou discriminatoire</option><option>Données personnelles exposées</option>
+              <option>Vendeur professionnel non déclaré</option>
+            </optgroup>
+            <option>Autre problème</option>
+          </select>
+        </label>
+        <label>Détails<textarea name="details" rows="4" required minlength="50" maxlength="1500" placeholder="Décrivez les faits qui vous semblent anormaux." aria-describedby="reportLength"></textarea></label>
+        <small id="reportLength">50 caractères minimum</small>
+        <label>Photos facultatives<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+        <small>3 photos maximum, 10 Mo chacune. Seule la modération pourra les consulter. Masquez vos informations personnelles.</small>
+        <p role="status"></p>
+        <button class="btn btn-primary" type="submit">Envoyer le signalement</button>
+      </form>`;
+    document.body.append(dialog);
+    const form = dialog.querySelector('form');
+    const close = dialog.querySelector('header button');
+    const {details,photos,reason} = form.elements;
+    const message = form.querySelector('p');
+    const send = form.querySelector('button');
+    close.onclick = () => dialog.close();
+    dialog.onclose = () => {dialog.remove(); trigger?.focus();};
+    details.oninput = () => {
+      const n = [...details.value.trim()].length;
+      details.setCustomValidity(n<50?'Saisissez au moins 50 caractères.':'');
+      form.querySelector('small').textContent = n<50 ? 'Encore '+(50-n)+' caractères minimum' : n+' / 1 500 caractères';
+    };
+    photos.onchange = () => {
+      const invalid = photos.files.length>3 || Array.from(photos.files).some(f=>f.size>10000000 || !['image/jpeg','image/png','image/webp'].includes(f.type));
+      message.textContent = invalid ? 'Choisissez jusqu’à 3 images JPG, PNG ou WebP de 10 Mo maximum chacune.' : '';
+      photos.setCustomValidity(message.textContent);
+    };
+    if (!authSession?.user) {
+      form.innerHTML='<p>Connectez-vous pour transmettre votre signalement à la modération.</p><a class="btn btn-primary" href="connexion.html">Se connecter</a>';
+    } else if (item.sellerId===authSession.user.id) {
+      form.innerHTML='<p>Cette annonce vous appartient. Vous pouvez la gérer depuis votre compte.</p><a class="btn btn-primary" href="mon-compte.html#annonces">Mes annonces</a>';
+    }
+    dialog.showModal();
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if(send.disabled) return;
+      details.oninput();
+      photos.onchange();
+      if(!form.reportValidity()) return;
+      const files = Array.from(photos.files);
+      const payload = {p_listing_id:item.id,p_reason:reason.value,p_details:details.value.trim(),p_photos:[]};
+      send.disabled = close.disabled = true;
+      dialog.oncancel = e=>e.preventDefault();
+      message.textContent='Envoi en cours…';
+      try {
+        for(const file of files) payload.p_photos.push(await reportPhoto(file));
+        const {error} = await db.rpc('pl_report_listing',payload);
+        if(error) throw error;
+        form.innerHTML='<p role="status">Merci, votre signalement a été transmis à la modération.</p><button class="btn btn-primary" type="button">Terminer</button>';
+        form.querySelector('button').onclick=()=>dialog.close();
+        form.querySelector('button').focus();
+      } catch(error) {
+        message.textContent = /^(Vous avez déjà|Trop de signalements|Annonce indisponible|Photo illisible)/.test(error.message) ? error.message : 'Envoi impossible. Vérifiez votre connexion et réessayez.';
+      } finally {
+        send.disabled = close.disabled = false;
+        dialog.oncancel=null;
+      }
+    };
+}
+
+const photoCache=new Map();
+window.plShowPhotos=async root=>{
+  if(!db||!root)return;
+  const imgs=[...root.querySelectorAll('img[data-avatar]')];
+  const ids=[...new Set(imgs.map(el=>el.dataset.avatar).filter(id=>id&&!photoCache.has(id)))];
+  try{
+    for(let i=0;i<ids.length;i+=20){
+      const batch=ids.slice(i,i+20);
+      const {data,error}=await db.from('pl_avatars').select('user_id,jpeg').in('user_id',batch);
+      if(error)continue;
+      batch.forEach(id=>photoCache.set(id,null));
+      for(const row of data||[])photoCache.set(row.user_id,row.jpeg);
+    }
+    for(const img of imgs){
+      const jpg=photoCache.get(img.dataset.avatar);
+      if(!jpg)continue;
+      img.onerror=()=>img.hidden=true;
+      img.src='data:image/jpeg;base64,'+jpg; img.hidden=false;
+    }
+  }catch{ /* Une photo indisponible ne doit pas bloquer les annonces. */ }
+};
 async function reportPhoto(file) {
   const url = URL.createObjectURL(file);
   try {
@@ -1062,12 +1232,12 @@ async function renderListingDetail() {
           <div class="detail-location">${pinIcon()} ${escapeHTML(locationLabel)}</div>
           <div class="detail-divider"></div>
           <div class="detail-seller-label">${item.wanted?'Demande publiée par':'Vendeur'}</div>
-          <strong class="detail-seller-name">${escapeHTML(sellerName)}</strong>
+          <img class="pl-avatar" hidden alt="Photo de profil" data-avatar="${escapeHTML(item.sellerId)}"><strong class="detail-seller-name">${escapeHTML(sellerName)}</strong>
           <span class="detail-username">${escapeHTML(username)}</span>
           <span class="detail-seller-type">${item.pro ? 'Professionnel' : 'Particulier'}</span>
           <button class="detail-primary" id="detailContact">${item.wanted?'Proposer mon appareil':'Contacter le vendeur'}</button>
           <button class="detail-secondary" id="detailOffer">${item.wanted?'Proposer un prix':'Faire une offre'}</button>
-          <button class="detail-secondary detail-report" id="detailReport" type="button">Signaler cette annonce</button>
+          <button class="detail-secondary detail-report" id="detailReport" type="button" data-report="${escapeHTML(item.id)}">${flagSVG()} Signaler cette annonce</button>
           ${item.phone && !item.hidePhone ? `<button class="detail-secondary" id="detailRevealPhone">Afficher le téléphone</button><a class="detail-phone hidden" id="detailPhone" href="tel:${escapeHTML(item.phone)}">${escapeHTML(item.phone)}</a>` : ''}
           <p class="detail-safety">Échangez via la messagerie Place Local. Ne transmettez jamais vos codes ou coordonnées bancaires.</p>
         </div>
@@ -1082,94 +1252,9 @@ async function renderListingDetail() {
     }
     location.href = `messagerie.html?listing=${encodeURIComponent(item.id)}&intent=${intent}`;
   };
+  window.plShowPhotos(root);
   $('#detailContact')?.addEventListener('click', () => startContact('message'));
   $('#detailOffer')?.addEventListener('click', () => startContact('offer'));
-  $('#detailReport')?.addEventListener('click', () => {
-    const dialog = document.createElement('dialog');
-    dialog.className = 'listing-report';
-    dialog.setAttribute('aria-labelledby','reportTitle');
-    dialog.innerHTML = `
-      <header><h2 id="reportTitle">Signaler l’annonce</h2><button type="button" aria-label="Fermer">×</button></header>
-      <form id="reportListingForm">
-        <label>Raison du signalement
-          <select name="reason" required>
-            <option value="">Choisir une raison</option>
-            <optgroup label="Sécurité et fraude">
-              <option>Arnaque ou demande de paiement suspecte</option>
-              <option>Usurpation d’identité ou faux vendeur</option>
-              <option>Produit volé ou contrefait</option>
-              <option>Appareil dangereux ou rappelé</option>
-            </optgroup>
-            <optgroup label="Informations incorrectes">
-              <option>Prix trompeur</option><option>État ou description mensongère</option>
-              <option>Photos trompeuses ou copiées</option><option>Mauvaise catégorie ou localisation</option>
-              <option>Produit déjà vendu ou indisponible</option>
-            </optgroup>
-            <optgroup label="Règles de publication">
-              <option>Annonce en double ou publicité abusive</option><option>Produit interdit ou hors sujet</option>
-              <option>Contenu offensant ou discriminatoire</option><option>Données personnelles exposées</option>
-              <option>Vendeur professionnel non déclaré</option>
-            </optgroup>
-            <option>Autre problème</option>
-          </select>
-        </label>
-        <label>Détails<textarea name="details" rows="4" required minlength="50" maxlength="1500" placeholder="Décrivez les faits qui vous semblent anormaux." aria-describedby="reportLength"></textarea></label>
-        <small id="reportLength">50 caractères minimum</small>
-        <label>Photos facultatives<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
-        <small>3 photos maximum, 10 Mo chacune. Seule la modération pourra les consulter. Masquez vos informations personnelles.</small>
-        <p role="status"></p>
-        <button class="btn btn-primary" type="submit">Envoyer le signalement</button>
-      </form>`;
-    document.body.append(dialog);
-    const form = dialog.querySelector('form');
-    const close = dialog.querySelector('header button');
-    const {details,photos,reason} = form.elements;
-    const message = form.querySelector('p');
-    const send = form.querySelector('button');
-    close.onclick = () => dialog.close();
-    dialog.onclose = () => {dialog.remove(); $('#detailReport')?.focus();};
-    details.oninput = () => {
-      const n = [...details.value.trim()].length;
-      details.setCustomValidity(n<50?'Saisissez au moins 50 caractères.':'');
-      form.querySelector('small').textContent = n<50 ? 'Encore '+(50-n)+' caractères minimum' : n+' / 1 500 caractères';
-    };
-    photos.onchange = () => {
-      const invalid = photos.files.length>3 || Array.from(photos.files).some(f=>f.size>10000000 || !['image/jpeg','image/png','image/webp'].includes(f.type));
-      message.textContent = invalid ? 'Choisissez jusqu’à 3 images JPG, PNG ou WebP de 10 Mo maximum chacune.' : '';
-      photos.setCustomValidity(message.textContent);
-    };
-    if (!authSession?.user) {
-      form.innerHTML='<p>Connectez-vous pour transmettre votre signalement à la modération.</p><a class="btn btn-primary" href="connexion.html">Se connecter</a>';
-    } else if (item.sellerId===authSession.user.id) {
-      form.innerHTML='<p>Cette annonce vous appartient. Vous pouvez la gérer depuis votre compte.</p><a class="btn btn-primary" href="mon-compte.html#annonces">Mes annonces</a>';
-    }
-    dialog.showModal();
-    form.onsubmit = async event => {
-      event.preventDefault();
-      if(send.disabled) return;
-      details.oninput();
-      photos.onchange();
-      if(!form.reportValidity()) return;
-      const files = Array.from(photos.files);
-      const payload = {p_listing_id:item.id,p_reason:reason.value,p_details:details.value.trim(),p_photos:[]};
-      send.disabled = close.disabled = true;
-      dialog.oncancel = e=>e.preventDefault();
-      message.textContent='Envoi en cours…';
-      try {
-        for(const file of files) payload.p_photos.push(await reportPhoto(file));
-        const {error} = await db.rpc('pl_report_listing',payload);
-        if(error) throw error;
-        form.innerHTML='<p role="status">Merci, votre signalement a été transmis à la modération.</p><button class="btn btn-primary" type="button">Terminer</button>';
-        form.querySelector('button').onclick=()=>dialog.close();
-        form.querySelector('button').focus();
-      } catch(error) {
-        message.textContent = /^(Vous avez déjà|Trop de signalements|Annonce indisponible|Photo illisible)/.test(error.message) ? error.message : 'Envoi impossible. Vérifiez votre connexion et réessayez.';
-      } finally {
-        send.disabled = close.disabled = false;
-        dialog.oncancel=null;
-      }
-    };
-  });
   $('#detailRevealPhone')?.addEventListener('click', () => {
     $('#detailPhone')?.classList.remove('hidden');
     $('#detailRevealPhone')?.classList.add('hidden');
@@ -1847,7 +1932,8 @@ function showFavorites() {
   grid.innerHTML = filtered.map(item => `
     <article class="listing-card" data-id="${escapeHTML(item.id)}" role="link" tabindex="0" aria-label="Voir l’annonce : ${escapeHTML(item.title)}">
 
-      <div class="listing-photo">
+      <div class="listing-photo" style="position:relative">
+        ${flagButton(item)}
         ${item.images?.[0]
           ? `<img src="${escapeHTML(item.images[0])}" alt="${escapeHTML(item.title)}">`
           : applianceIcon()}
@@ -2007,7 +2093,7 @@ $('#listingGrid')?.addEventListener('click', event => {
 $('#listingGrid')?.addEventListener('keydown', event => {
   if (event.key !== 'Enter' && event.key !== ' ') return;
   const card = event.target.closest('.listing-card[data-id]');
-  if (!card || event.target.closest('[data-fav]')) return;
+  if (!card || event.target.closest('button')) return;
   event.preventDefault();
   openDetail(card.dataset.id);
 });
