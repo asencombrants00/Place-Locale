@@ -630,6 +630,7 @@ async function loadListings() {
   listings = rows.map(item => ({
     id: String(item.id),
     wanted: item.listing_kind === 'wanted',
+    urgentUntil:item.urgent_until,
     title: item.title || '',
     category: item.category || '',
     brand: item.brand || '',
@@ -705,6 +706,9 @@ function emptyListingsMessage() {
   }
 }
 
+function isUrgent(item){return item.wanted && Date.parse(item.urgentUntil)>Date.now()}
+function urgentStamp(item){return isUrgent(item)?'<span class="pl-urgent">URGENT</span>':''}
+let urgentTimer;
 function activeBoost(item) {
   return Date.parse(item.boostedUntil) > Date.now();
 }
@@ -907,7 +911,11 @@ function render() {
     (!selectedSearchCity || !radius || distances.get(item.id)<=Number(radius))
   );
 
+  clearTimeout(urgentTimer);
+  const nearest=results.filter(isUrgent).reduce((min,x)=>Math.min(min,Date.parse(x.urgentUntil)),Infinity);
+  if(Number.isFinite(nearest))urgentTimer=setTimeout(render,Math.max(30,Math.min(2147483647,nearest-Date.now()+10)));
   results.sort((a,b) => {
+    if(isUrgent(a)!==isUrgent(b))return isUrgent(a)?-1:1;
     const aBoosted = activeBoost(a);
     const bBoosted = activeBoost(b);
     if (aBoosted !== bBoosted) return aBoosted ? -1 : 1;
@@ -958,7 +966,7 @@ function render() {
 
         ${activeBoost(item) ? '<span class="listing-boost-badge">BOOSTÉE</span>' : ''}
         <span class="listing-badge">
-          ${item.wanted ? 'RECHERCHE' : item.pro ? 'VENDEUR PRO' : 'PARTICULIER'}
+          ${isUrgent(item)?urgentStamp(item):item.wanted ? 'RECHERCHE' : item.pro ? 'VENDEUR PRO' : 'PARTICULIER'}
         </span>
 
         <button class="favorite-btn ${isFav ? 'active' : ''}"
@@ -1039,6 +1047,8 @@ function flagButton(item){
 }
 const plStyles=document.createElement('style');
 plStyles.textContent=`
+.pl-urgent{display:inline-block;background:#c61424;color:white;padding:5px 9px;border-radius:20px;font:bold 11px/1.2 system-ui;letter-spacing:.04em}
+.listing-badge:has(.pl-urgent){padding:0!important;background:transparent!important}
 body button.pl-flag{position:absolute;bottom:9px;right:9px;display:grid;place-items:center;min-width:40px;height:40px;padding:0;border:1px solid #0001;background:#fff;color:#222;border-radius:50%;box-shadow:0 2px 6px #0001;cursor:pointer;z-index:3}
 body button.pl-flag:is(:hover,:focus-visible){color:#ae3d00;background:#fff1e5;outline:2px solid #ff7100}
 #detailReport{display:flex;align-items:center;justify-content:center;gap:8px}
@@ -1153,16 +1163,17 @@ window.plShowPhotos=async root=>{
   try{
     for(let i=0;i<ids.length;i+=20){
       const batch=ids.slice(i,i+20);
-      const {data,error}=await db.from('pl_avatars').select('user_id,jpeg').in('user_id',batch);
+      const {data,error}=await db.from('pl_avatars').select('user_id,jpeg,preset').in('user_id',batch);
       if(error)continue;
       batch.forEach(id=>photoCache.set(id,null));
-      for(const row of data||[])photoCache.set(row.user_id,row.jpeg);
+      for(const row of data||[])photoCache.set(row.user_id,row);
     }
     for(const img of imgs){
-      const jpg=photoCache.get(img.dataset.avatar);
-      if(!jpg)continue;
-      img.onerror=()=>img.hidden=true;
-      img.src='data:image/jpeg;base64,'+jpg; img.hidden=false;
+      const picture=photoCache.get(img.dataset.avatar);
+      const monster=()=>{img.onerror=null;img.dataset.monster=picture?.preset??0;img.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'};
+      if(picture?.jpeg){img.onerror=monster;img.src='data:image/jpeg;base64,'+picture.jpeg}
+      else monster();
+      img.hidden=false;
     }
   }catch{ /* Une photo indisponible ne doit pas bloquer les annonces. */ }
 };
@@ -1227,7 +1238,7 @@ async function renderListingDetail() {
       <section class="detail-main">
         ${gallery}
         <div class="detail-description-block">
-          <div class="detail-eyebrow">${item.wanted?'Recherche · ':''}${escapeHTML(item.category || 'Électroménager')} · Publiée le ${escapeHTML(dateLabel)}</div>
+          <div class="detail-eyebrow">${urgentStamp(item)} ${item.wanted?'Recherche · ':''}${escapeHTML(item.category || 'Électroménager')} · Publiée le ${escapeHTML(dateLabel)}</div>
           <h1>${escapeHTML(item.title)}</h1>
           <div class="detail-price">${listingAmount(item)}</div>
           <div class="detail-specs">
