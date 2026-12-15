@@ -1,17 +1,56 @@
-// Adcash Display uniquement. Exclusions demandées au support, confirmation en attente.
+// Adcash Display uniquement. Exclusions confirmées par le support pour le site.
 // Par défaut, seules les promotions internes sont affichées.
 (() => {
   const zones = {
-    'home-left':    {160:'12561954', 120:'12561986'},
-    'home-right':   {160:'12561962', 120:'12561994'},
-    'search-left':  {160:'12561970', 120:'12562002'},
-    'search-right': {160:'12561978', 120:'12562010'}
+    'home-left':    {160:'12561954', 120:'12561986', 300:'12562062'},
+    'home-right':   {160:'12561962', 120:'12561994', 300:'12563018'},
+    'search-left':  {160:'12561970', 120:'12562002', 300:'12563026'},
+    'search-right': {160:'12561978', 120:'12562010', 300:'12563054'}
   };
   const slots = new Map();
   for (const [name, ids] of Object.entries(zones)) {
     const box = document.querySelector('.partner-slot.' + name);
     if (box) slots.set(box, {ids, original:[...box.childNodes], label:box.getAttribute('aria-label')});
   }
+  const desktop = matchMedia('(min-width:1280px)');
+  const mobileStyle = document.createElement('style');
+  mobileStyle.textContent = `
+  @media not all and (min-width:1280px) {
+    body .partner-slot.inline-promo {
+      position:relative;display:flex;align-items:center;justify-content:center;
+      width:min(300px,100vw);left:50%;transform:translateX(-50%);margin:26px 0 20px;
+      padding:0;box-sizing:border-box;min-height:100px;border-radius:16px;
+      background:linear-gradient(110deg,#fff5ed,#ffdfbe);color:#171717;
+    }
+    .inline-promo::before{content:'PUBLICITÉ';position:absolute;top:-16px;left:0;font:600 9px/12px system-ui;letter-spacing:1.2px;color:#585858}
+    .inline-promo>span,.inline-promo>p,.inline-promo>h2{display:none}
+    .inline-promo>img{width:72px;height:82px;object-fit:contain;flex:none;margin:0 6px}
+    .inline-promo>a{flex:1;display:block;text-align:left;padding:10px 6px;color:#161616;font:700 13px/1.35 system-ui;text-decoration:none}
+    .inline-promo>a::before{display:block;font:800 16px/1.25 system-ui;margin-bottom:6px;content:'Boost dès 2,99 € pour 7 j'}
+    .inline-promo:is(.home-right,.search-right)>a::before{content:'Votre espace pro'}
+    body .inline-promo.display-unit{background:transparent}
+  }`;
+  document.head.append(mobileStyle);
+  const anchors = new Map();
+  for (const box of slots.keys()) {
+    const marker = document.createComment('Emplacement ordinateur');
+    box.before(marker);
+    anchors.set(box,marker);
+  }
+  function positionSlots() {
+    for (const [box,marker] of anchors) {
+      const first = box.matches('.home-left,.search-left');
+      const section = document.querySelector(first ? 'main .hero,main .search-hero' : 'main #annonces');
+      const inline = !desktop.matches && !!section;
+      if (box.classList.contains('inline-promo') === inline) continue;
+      const slot = slots.get(box);
+      if (slot.frame) reset(box,slot);
+      slot.failed = false;
+      box.classList.toggle('inline-promo',inline);
+      (inline ? section : marker).after(box);
+    }
+  }
+  positionSlots();
   let allowed = false;
   function reset(box, slot) {
     clearTimeout(slot.timer);
@@ -24,19 +63,19 @@
   }
   function render(box, slot) {
     const width = Math.floor(box.getBoundingClientRect().width);
-    const size = width >= 160 ? 160 : width >= 120 ? 120 : 0;
+    const size = !desktop.matches ? (width >= 300 ? 300 : 0) : width >= 160 ? 160 : width >= 120 ? 120 : 0;
     if (slot.frame && (!allowed || size !== slot.size)) reset(box,slot);
     if (!allowed || !size || slot.frame || slot.failed) return;
     slot.size = size;
     const frame = slot.frame = document.createElement('iframe');
     frame.title = 'Publicité Adcash';
     frame.width = size;
-    frame.height = 600;
+    frame.height = size === 300 ? 100 : 600;
     frame.style.cssText = 'border:0;visibility:hidden;position:absolute;pointer-events:none';
     frame.referrerPolicy = 'strict-origin';
     frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
     // Origine isolée pour empêcher la régie de lire la session Place Local.
-    frame.src = 'assets/display.html';
+    frame.src = 'assets/display.html?v=mobile1';
     slot.timer = setTimeout(() => {
       slot.failed = true;
       reset(box,slot);
@@ -121,11 +160,6 @@
   });
   window.addEventListener('pageshow', () => apply(choice()));
   apply(choice());
-  const desktop = matchMedia('(min-width:1280px)');
-  function promptVisitor() {
-    if (!desktop.matches && dialog.open && !dialog.matches(':modal')) dialog.close();
-    if (desktop.matches && !choice() && !allowed && !dialog.open && slots.size) dialog.show();
-  }
-  desktop.addEventListener('change', promptVisitor);
-  promptVisitor();
+  desktop.addEventListener('change', () => {positionSlots();update();});
+  if (!choice() && !allowed && !dialog.open && slots.size) dialog.show();
 })();
