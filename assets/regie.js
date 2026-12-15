@@ -77,7 +77,7 @@
     frame.referrerPolicy = 'strict-origin';
     frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
     // Origine isolée pour empêcher la régie de lire la session Place Local.
-    frame.src = 'assets/display.html?v=cible3';
+    frame.src = 'assets/display-direct.html?v=direct4#' + slot.ids[size];
     slot.wait = (ms,reason) => {
       clearTimeout(slot.timer);
       slot.timer = setTimeout(() => {
@@ -100,13 +100,13 @@
         slot.wait(15000,'Aucune réponse du serveur de script après 15 s');
         slot.status = 'Chargement du script Adcash…';
         showStatus();
-        slot.frame.contentWindow.postMessage({zone:slot.ids[slot.size]},'*');
         return;
       }
       if (!slot.started) return;
       const errors = new Map([
         ['display-network','Impossible de charger le script Adcash'],
-        ['display-api','Script reçu, fonction de diffusion indisponible'],
+        ['display-api','Script reçu sans fonction de diffusion'],
+        ['display-execution','Erreur pendant l’initialisation du script Adcash'],
         ['display-security','Accès refusé par le navigateur pendant la diffusion'],
         ['display-error','Erreur pendant l’appel à Adcash']
       ]);
