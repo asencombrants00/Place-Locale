@@ -605,7 +605,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
           <p class="welcome-label">Mon compte</p>
           <h1>Bonjour <span id="memberName">!</span></h1>
         </div>
-        <a class="button welcome-action" href="deposer-une-annonce.html">＋ Déposer une annonce</a>
+        <a class="button welcome-action" href="deposer-une-annonce.html">＋ Créer une annonce</a>
       </div>
 
       <div id="accountNotice" class="notice"></div>
@@ -699,7 +699,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
               <p class="empty">Chargement de vos annonces...</p>
             </div>
             <a class="button" href="deposer-une-annonce.html">
-              + Déposer une annonce
+              + Créer une annonce
             </a>
           </section>
 
@@ -1043,11 +1043,11 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
 
         return `
           <article class="listing">
-            <h3>${escapeHTML(title)}</h3>
+            <h3>${item.listing_kind==='wanted'?'Recherche · ':''}${escapeHTML(title)}</h3>
             <p>${escapeHTML(description).slice(0, 220)}</p>
             <div class="listing-meta">
               ${price !== undefined && price !== null
-                ? `<strong>${escapeHTML(price)} €</strong>`
+                ? `<strong>${item.listing_kind==='wanted'?'Budget max. ':''}${escapeHTML(price)} €</strong>`
                 : ""}
               ${city ? `<span>${escapeHTML(city)}</span>` : ""}
               <span>${escapeHTML(status)}</span>
