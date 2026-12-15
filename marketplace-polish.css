@@ -311,9 +311,18 @@ body:has(#localWelcome[open]){overflow:hidden}
   .page-home .partner-slot,.with-partners .partner-slot{width:var(--rail);height:600px;box-sizing:border-box;left:auto;top:auto;min-height:0}
   .page-home .home-left{left:max(12px,calc((100% - 1280px)/4 - var(--rail)/2));top:284px}
   .page-home .home-right{left:calc(100% + max(10px,(100vw - 1280px - 2 * var(--rail) - 18px)/4));top:78px}
-  .page-search .search-page.with-partners{width:calc(100% - 2 * var(--edge));box-sizing:border-box}
-  .with-partners .search-left{right:calc(100% + max(38px,(100vw - 1164px - 2 * var(--rail) - 18px)/4));top:102px}
-  .with-partners .search-right{left:calc(100% + max(38px,(100vw - 1164px - 2 * var(--rail) - 18px)/4));top:4px}
+  .page-search .search-page.with-partners{
+    width:calc(100% - 2 * var(--edge));box-sizing:border-box;
+    /* La colonne Recherche fait 1164px, celle de l'accueil 1280px.
+       Aligner les encarts dans les marges sans toucher aux filtres. */
+    --search-gutter:max(38px,min(
+      (100vw - 1164px) / 2 - var(--rail) - 21px,
+      58px + (100vw - 1280px - 2 * var(--rail) - 18px) / 4
+    ));
+  }
+  .with-partners .search-left{right:calc(100% + var(--search-gutter));top:102px}
+  .with-partners .search-right{left:calc(100% + var(--search-gutter));top:4px}
+  .with-partners .partner-slot{font-family:'DM Sans',sans-serif;line-height:1.55}
   .with-partners .results-section{min-height:760px}
 }
 .partner-slot.display-unit{padding:0!important;border:0;background:transparent;border-radius:0}
