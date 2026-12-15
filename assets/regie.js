@@ -54,6 +54,7 @@
   let allowed = false;
   function reset(box, slot) {
     clearTimeout(slot.timer);
+    slot.visibility?.disconnect();
     slot.frame?.remove();
     slot.frame = null;
     slot.started = false;
@@ -77,7 +78,7 @@
     frame.referrerPolicy = 'strict-origin';
     frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
     // Origine isolée pour empêcher la régie de lire la session Place Local.
-    frame.src = 'assets/display-direct.html?v=isol5#' + slot.ids[size];
+    frame.src = 'assets/display-direct.html?v=display6#' + slot.ids[size];
     slot.wait = (ms,reason) => {
       clearTimeout(slot.timer);
       slot.timer = setTimeout(() => {
@@ -126,13 +127,29 @@
         slot.wait(12000,'La fonction de diffusion ne répond pas');
       }
       if (event.data === 'display-called') {
-        slot.wait(20000,'Adcash lancé, aucune bannière détectée après 20 s');
-        slot.status = 'Adcash lancé, en attente d’une bannière…';
+        const waitForBanner = () => {
+          slot.status = 'Adcash lancé, en attente d’une bannière…';
+          slot.wait(30000,'Aucune bannière visible après 30 s. Promotion Place Local maintenue.');
+          showStatus();
+        };
+        if (slot.size === 300 && 'IntersectionObserver' in window) {
+          clearTimeout(slot.timer);
+          slot.status = 'Adcash lancé, emplacement hors écran';
+          const frame = slot.frame;
+          slot.visibility?.disconnect();
+          slot.visibility = new IntersectionObserver(entries => {
+            if (frame !== slot.frame || box.classList.contains('display-unit') || !entries.some(e=>e.isIntersecting)) return;
+            slot.visibility.disconnect();
+            waitForBanner();
+          });
+          slot.visibility.observe(box);
+        } else waitForBanner();
       }
       if (event.data !== 'display-ready') {showStatus();return;}
       slot.status = 'Contenu détecté dans le cadre Adcash';
       showStatus();
       clearTimeout(slot.timer);
+      slot.visibility?.disconnect();
       box.classList.add('display-unit');
       box.setAttribute('aria-label','Publicité Adcash');
       slot.original.forEach(node => node.remove());
