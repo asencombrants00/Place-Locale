@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <title>Publicité Place Local</title>
-<style>html,body,#banner{margin:0;width:100%;height:100%;overflow:hidden}iframe{border:0}@media(max-height:110px){#banner{height:auto;line-height:0}body{display:grid;align-content:center}}</style>
+<style>html,body,#banner{margin:0;width:100%;height:100%;overflow:hidden}iframe{border:0}@media(max-height:110px){#banner{position:relative;width:300px;height:100px;line-height:normal}#banner>iframe,#banner>img{display:block;margin:auto}}</style>
 <script>
 const plDisplay = (() => {
   if (parent === window || !document.referrer ||
@@ -56,6 +56,16 @@ if (plDisplay) document.write('<script id="aclib" type="text/javascript" src="ht
     const {zoneId,notify,origin} = plDisplay;
     if (plDisplay.network) return notify('display-network',origin);
     let ended = false, invoked = false, poll, scan;
+    let lastIssue='';
+    function issue(code){
+      if(ended || !invoked || code===lastIssue || innerHeight>110)return;
+      lastIssue=code;
+      report(code);
+    }
+    addEventListener('error',event=>{
+      if(event.target instanceof HTMLScriptElement || event.target instanceof HTMLImageElement)issue('resource');
+      else if(event instanceof ErrorEvent)issue('runtime');
+    },true);
     function report(code, terminal = false) {
       if (ended) return;
       if (terminal) {
@@ -69,10 +79,13 @@ if (plDisplay) document.write('<script id="aclib" type="text/javascript" src="ht
     function inspect() {
       if (!invoked || ended) return;
       const mobile = innerHeight <= 110;
-      const visible = [...document.body.querySelectorAll('iframe,img,video,canvas,a[href]')].some(el => {
+      let candidate=false;
+      const visible = [...document.body.querySelectorAll('iframe,img,video,canvas,a[href],#banner div,#banner ins')].some(el => {
+        if((el.tagName==='DIV'||el.tagName==='INS')&&!getComputedStyle(el).backgroundImage.includes('url('))return false;
         const rect = el.getBoundingClientRect();
         const width = Math.min(innerWidth,rect.right)-Math.max(0,rect.left);
         const height = Math.min(innerHeight,rect.bottom)-Math.max(0,rect.top);
+        if (rect.width>=100 && rect.height>=20)candidate=true;
         if (width < innerWidth * .8 || height < (mobile ? 45 : innerHeight * .85)) return false;
         for (let node=el; node; node=node.parentElement) {
           const css = getComputedStyle(node);
@@ -84,10 +97,11 @@ if (plDisplay) document.write('<script id="aclib" type="text/javascript" src="ht
           try { return !!el.contentDocument?.body?.querySelector('img,video,canvas,svg,a[href]'); }
           catch { return false; }
         }
-        if (el.tagName === 'A') return getComputedStyle(el).backgroundImage.includes('url(') || !!el.querySelector('svg');
+        if (['DIV','INS','A'].includes(el.tagName)) return getComputedStyle(el).backgroundImage.includes('url(') || !!el.querySelector('svg') || (el.tagName==='A' && el.innerText.trim().length>12);
         return el.tagName === 'CANVAS' || el.readyState >= 2;
       });
       if (visible) report('ready',true);
+      else if(candidate && !lastIssue)issue('partial');
     }
     const observer = new MutationObserver(inspect);
     function failed(err) {
@@ -104,7 +118,10 @@ if (plDisplay) document.write('<script id="aclib" type="text/javascript" src="ht
         document.body.addEventListener('load',inspect,true);
         scan = setInterval(inspect,300);
         report('calling');
-        const result = api.runBanner({zoneId,renderIn:'#banner'});
+        // Le tag mobile standard cible le parent du script en cours.
+        const result = innerHeight<=110 && document.currentScript?.parentElement?.id==='banner'
+          ? api.runBanner({zoneId}) : api.runBanner({zoneId,renderIn:'#banner'});
+        setTimeout(()=>clearInterval(scan),30000);
         report('called');
         if (typeof result?.then === 'function') Promise.resolve(result).catch(failed);
         inspect();
