@@ -12,8 +12,34 @@
 </style>  <link rel="stylesheet" href="marketplace-polish.css?v=alpes1">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/place-locale-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-  <script defer src="assets/regie.js?v=display6"></script>
-<script src="assets/visits.js?v=1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"></head>
+  <script defer src="assets/regie.js?v=mobile7"></script>
+<script src="assets/visits.js?v=1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><style>
+#annonces .region-row{display:flex!important;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding:2px 0 8px;align-items:stretch}
+#annonces .region-row:empty{display:none!important}
+#annonces .region-row .listing-card{flex:0 0 calc((100% - 42px)/4);min-width:min(222px,88%);scroll-snap-align:start;height:auto;margin:0}
+#annonces .region-row .listing-photo{height:clamp(124px,11vw,155px);aspect-ratio:auto}
+#annonces .region-row .photo-placeholder svg{width:74px;height:74px;color:#969696}
+#annonces .region-row .listing-info{padding:10px 13px 12px}
+#annonces .region-row .listing-category,#annonces .region-row .listing-state{display:none}
+#annonces .region-row h3{margin:0 0 4px;line-height:1.35;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:0}
+#annonces .region-row .listing-price{font-size:18px;margin:0 0 4px}
+#annonces .region-row .listing-details{margin:0;padding:4px 0 0;border:0;font-size:12px}
+#annonces .region-line{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:650;color:#555}
+#annonces .region-line a{color:#191919;display:inline-flex;gap:8px;align-items:center;min-height:42px;text-decoration:none}
+#annonces .region-line a:hover{text-decoration:underline}
+#annonces .region-line b{color:#bc4900;font-size:19px}
+#annonces .region-heading{margin:22px 0 0;letter-spacing:-.04em;font-size:clamp(23px,2.1vw,32px);line-height:1.15}
+#annonces .region-heading em{font-style:normal;color:#fe6c04}
+#annonces .empty-state,#wantedEmpty{padding:13px 16px;margin:0;border-radius:14px;background:white;font-size:14px;color:#444;text-align:left}
+#annonces .empty-state>span,#annonces .empty-state p{display:none}
+#annonces .empty-state h3{display:inline;font-size:14px;margin:0 8px 0 0}
+#annonces .empty-state button{font-size:13px;min-height:36px;padding:6px 12px}
+#wantedEmpty a{font-weight:700;color:#181818}
+#wantedEmpty[hidden]{display:none}
+@media(max-width:980px){#annonces .region-row .listing-card{flex-basis:calc((100% - 28px)/3)}}
+@media(max-width:740px){#annonces .region-row .listing-card{flex-basis:calc((100% - 14px)/2)}}
+@media(max-width:525px){#annonces .region-row .listing-card{flex-basis:min(82%,280px)}#annonces .region-heading{margin-top:16px}}
+</style></head>
 <body data-pl-catalog class="page-home"><script src="assets/fetes.js?v=seasons1"></script>
   <div class="topline"><span>La seconde vie des appareils commence près de chez vous.</span><span>100 % Auvergne-Rhône-Alpes <b>↗</b></span></div>
   <header class="header">
@@ -56,7 +82,11 @@
       <button type="button" id="nearReset" hidden>Toute la région</button></div>
       <small id="nearInfo" role="status"></small></div>
       <div class="filters" id="filters"><select id="categoryFilter"><option value="">Toutes les catégories</option><option>Lavage</option><option>Froid</option><option>Lave-vaisselle</option><option>Cuisson</option><option>Petit électroménager</option><option>Pièces détachées</option></select><select id="stateFilter"><option value="">Tous les états</option><option>Fonctionnel</option><option>Fonctionnel avec défaut</option><option>À réparer</option><option>Reconditionné</option></select><select id="departmentFilter"><option value="">Toute la région</option><option>Ain</option><option>Allier</option><option>Ardèche</option><option>Cantal</option><option>Drôme</option><option>Isère</option><option>Loire</option><option>Haute-Loire</option><option>Puy-de-Dôme</option><option>Rhône</option><option>Savoie</option><option>Haute-Savoie</option></select><button class="clear-filters" id="clearFilters">Effacer</button></div>
-      <div class="results-line"><span id="resultsCount" aria-live="polite">Chargement des annonces…</span></div><div class="listing-grid" id="listingGrid"></div><div class="empty-state hidden" id="emptyState"><span>⌕</span><h3>Pas de résultat pour cette recherche</h3><p>Essayez un autre mot-clé ou élargissez la zone.</p><button class="btn btn-outline" id="resetSearch">Réinitialiser la recherche</button></div>
+      <div class="region-line"><span id="resultsCount" aria-live="polite">Chargement des annonces…</span><a href="recherche.html?type=vente#annonces">Toutes les ventes <b>→</b></a></div><div class="listing-grid region-row" id="listingGrid"></div><div class="empty-state hidden" id="emptyState"><span>⌕</span><h3>Pas de résultat pour cette recherche</h3><p>Essayez un autre mot-clé ou élargissez la zone.</p><button class="btn btn-outline" id="resetSearch">Réinitialiser la recherche</button></div>
+      <h2 class="region-heading">Les recherches <em id="wantedNearTitle">de la région</em></h2>
+      <div class="region-line"><span id="wantedCount" aria-live="polite">Chargement…</span><a href="recherche.html?type=recherche#annonces">Toutes les recherches <b>→</b></a></div>
+      <div class="listing-grid region-row" id="wantedGrid"></div>
+      <div id="wantedEmpty" hidden><span></span> <a href="deposer-une-annonce.html?type=recherche">Publier une recherche →</a></div>
     </section><section class="section categories-section" id="categories">
   <aside class="partner-slot home-right" aria-label="Publicité Place Local">
     <span>Place Local</span>
@@ -111,6 +141,6 @@
       dialog.showModal();
     })();
   </script>
-  <script src="assets/communes-ara.js"></script><script src="app.js?v=members2"></script>
+  <script src="assets/communes-ara.js"></script><script src="app.js?v=regional7"></script>
   <script src="appearance.js?v=brand-local1"></script>
 </body></html>
