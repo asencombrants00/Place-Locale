@@ -577,6 +577,7 @@ async function loadListings() {
     const heading = empty ? $('h3', empty) : null;
     const paragraph = empty ? $('p', empty) : null;
     if (count) count.textContent = 'Chargement impossible';
+    if($('#wantedCount'))$('#wantedCount').textContent='Chargement impossible';
     if (heading) heading.textContent = 'Les annonces ne sont pas disponibles';
     if (paragraph) paragraph.textContent = 'Le serveur n’a pas pu transmettre les annonces. Réessayez dans quelques instants.';
     empty?.classList.remove('hidden');
@@ -919,6 +920,9 @@ function render() {
     return new Date(b.date) - new Date(a.date);
   });
 
+  const wantedGrid=$('#wantedGrid');
+  const requests=wantedGrid?results.filter(item=>item.wanted):[];
+  if(wantedGrid)results=results.filter(item=>!item.wanted);
   const count = $('#resultsCount');
 
   if (count) {
@@ -941,7 +945,7 @@ function render() {
     $('#emptyState p').textContent='Aucun résultat dans un rayon de '+radius+' km. Élargissez la distance ou choisissez toute la région.';
   }
 
-  grid.innerHTML = results.map(item => {
+  const renderCards = items => items.map(item => {
     const photo = item.images?.[0] || '';
     const isFav = favorites.includes(String(item.id));
 
@@ -987,6 +991,16 @@ function render() {
       </div>
     </article>`;
   }).join('');
+
+  grid.innerHTML=renderCards(wantedGrid?results.slice(0,4):results);
+  if(wantedGrid){
+    wantedGrid.innerHTML=renderCards(requests.slice(0,4));
+    $('#wantedCount').textContent=requests.length+' recherche'+(requests.length>1?'s':'');
+    $('#wantedNearTitle').textContent=$('#nearTitle').textContent;
+    $('#wantedEmpty').hidden=!!requests.length;
+    $('#wantedEmpty span').textContent=listings.some(x=>x.wanted)?'Aucune recherche avec ces critères.':'Aucune recherche pour le moment.';
+    if(!results.length && $('#emptyState h3'))$('#emptyState h3').textContent=listings.some(x=>!x.wanted)?'Aucune vente avec ces critères.':'Aucune vente pour le moment.';
+  }
 
   updateAccountInterface();
 }
@@ -2074,7 +2088,8 @@ $('#resetSearch')?.addEventListener('click', () => {
 
 /* CLICS SUR LES ANNONCES */
 
-$('#listingGrid')?.addEventListener('click', event => {
+for (const regionGrid of $$('#listingGrid, #wantedGrid')) {
+regionGrid.addEventListener('click', event => {
   const favorite = event.target.closest('[data-fav]');
 
   if (favorite) {
@@ -2090,13 +2105,14 @@ $('#listingGrid')?.addEventListener('click', event => {
   }
 });
 
-$('#listingGrid')?.addEventListener('keydown', event => {
+regionGrid.addEventListener('keydown', event => {
   if (event.key !== 'Enter' && event.key !== ' ') return;
   const card = event.target.closest('.listing-card[data-id]');
   if (!card || event.target.closest('button')) return;
   event.preventDefault();
   openDetail(card.dataset.id);
 });
+}
 
 /* =========================================================
    BOUTONS DU SITE
