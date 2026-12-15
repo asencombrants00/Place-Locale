@@ -8,7 +8,8 @@
   <style>
     body{background:#f8f4f2}.admin-shell{max-width:1180px;margin:auto;padding:40px 22px 90px}.admin-top{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:28px}.admin-title{margin:0;font:800 clamp(30px,5vw,46px)/1.1 Manrope,sans-serif;letter-spacing:-.05em}.admin-title em{color:var(--orange);font-style:normal}.admin-note{color:#6b6b6b;line-height:1.6}.admin-card{background:#ffffff;border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,32px);box-shadow:0 12px 35px #291f180a;margin:22px 0}.admin-form{display:grid;gap:14px;max-width:500px}.admin-form label{display:grid;gap:7px;font-size:13px;font-weight:700}.admin-form input{width:100%;min-height:48px;padding:12px 14px;border:1px solid #d9d9d9;border-radius:9px;font:inherit}.admin-form input:focus{outline:2px solid #fe6c0440;border-color:var(--orange)}.admin-status{min-height:24px;color:#5c5c5c;line-height:1.5}.admin-status.error{color:#a2541d}.admin-status.success{color:#656565}.admin-qr{max-width:220px;width:100%;height:auto;border:1px solid var(--line);padding:10px;border-radius:12px}.admin-secret{overflow-wrap:anywhere;background:#f8f4f2;border-radius:8px;padding:10px;font:12px monospace}.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.admin-list{display:grid;gap:12px}.admin-row{border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:10px}.admin-row h3{margin:0;font-size:16px}.admin-row p{margin:0;color:#666666;font-size:13px;line-height:1.5}.admin-row-actions{display:flex;flex-wrap:wrap;gap:8px}.admin-row select{min-height:42px;border:1px solid var(--line);border-radius:8px;padding:8px;background:#ffffff}.admin-empty{padding:18px;border-radius:10px;background:#f8f4f2;color:#666666}.admin-danger{color:#a2541d}.admin-logout{background:white;border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-weight:700;min-height:44px;cursor:pointer}
     @media(max-width:720px){.admin-shell{padding:28px 15px 70px}.admin-top{align-items:flex-start;flex-direction:column}.admin-grid{grid-template-columns:1fr}.admin-row-actions>*{flex:1}}
-  .admin-email-step{padding:14px 16px;background:#fff2e9;border-radius:10px;color:#664b37}\n    .admin-sections{display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}
+  .admin-email-step{padding:14px 16px;background:#fff2e9;border-radius:10px;color:#664b37}
+    .admin-sections{display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}
     .admin-sections a{padding:10px 14px;min-height:44px;border:1px solid #e5e5e5;background:#fff;border-radius:10px;font-weight:700}
     .admin-appearance-form{max-width:680px}
     .admin-appearance-form textarea{width:100%;padding:12px;border:1px solid #d9d9d9;border-radius:9px;font:inherit;resize:vertical}
@@ -84,7 +85,7 @@
     </section>
     <section id="adminDashboard" hidden>
       <nav class="admin-sections" aria-label="Sections d’administration">
-        <a href="#members">Inscrits</a><a href="#traffic">Audience</a><a href="#directory">Membres</a><a href="#adminModeration">Modération</a><a href="#adminAppearance">Apparence du site</a><a href="#adminPasswordForm">Sécurité du compte</a>
+        <a href="#members">Inscrits</a><a href="#traffic">Audience</a><a href="#directory">Membres</a><a href="#profileModeration">Photos de profil</a><a href="#adminModeration">Modération</a><a href="#adminAppearance">Apparence du site</a><a href="#adminPasswordForm">Sécurité du compte</a>
       </nav>
       <section class="admin-card member-stats" id="members">
         <div><h2>Total des inscrits</h2><strong id="memberTotal" aria-live="polite">—</strong><span id="memberVerified"></span><p class="admin-note" id="memberInfo">Chargement…</p></div>
