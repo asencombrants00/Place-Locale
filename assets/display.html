@@ -7,7 +7,7 @@
 (() => {
   if (parent === window) return;
   const banner = document.getElementById('banner');
-  const ids = ['12561954','12561962','12561970','12561978','12561986','12561994','12562002','12562010'];
+  const ids = ['12561954','12561962','12561970','12561978','12561986','12561994','12562002','12562010','12562062','12563018','12563026','12563054'];
   function start(event) {
     if (event.source !== parent || event.origin !== location.origin ||
         !ids.includes(event.data?.zone)) return;
@@ -30,7 +30,7 @@
         banner.append(tag);
         const watch = setInterval(() => {
           if (![...banner.querySelectorAll('iframe,img')].some(el =>
-              el.offsetWidth >= innerWidth - 2 && el.offsetHeight >= 598 &&
+              el.offsetWidth >= innerWidth - 2 && el.offsetHeight >= innerHeight - 2 &&
               (el.tagName === 'IMG' ? el.naturalWidth > 0 : el.src || el.srcdoc))) return;
           clearInterval(watch);
           parent.postMessage('display-ready',event.origin);
