@@ -1,0 +1,84 @@
+/* Les illustrations sont cantonnées au bandeau et aux marges. */
+body .festive.pl-season:not(.pl-noel){background:radial-gradient(ellipse at 50% 140%,#ffffff20,transparent 65%),linear-gradient(110deg,var(--light),var(--tone) 40% 60%,var(--light))}
+body .festive.pl-ete{background:linear-gradient(to bottom,transparent 58%,#008bb8 59%,#40c5cd 78%),linear-gradient(120deg,#5fcfe7,#00648c 38% 62%,#7ddbed)!important}
+body .festive.pl-season:not(.pl-noel) .greeting{padding:0 0 6px;font-size:clamp(23px,2.4vw,39px);color:white;text-shadow:0 2px 6px #0005}
+body .festive.pl-ete .greeting{padding-bottom:26px!important}
+.pl-season .pl-bank{bottom:0;height:100%;max-width:29%;overflow:visible}
+.pl-west{left:max(1%,calc(50% - 620px))}
+.pl-east{right:max(1%,calc(50% - 620px))}
+.pl-ete .pl-shore{width:100%;height:33%;left:0;bottom:0}
+.pl-ete .pl-bank{bottom:-2px}
+.pl-hiver::after{content:"";position:absolute;inset:auto 0 0;height:9%;background:white}
+@media(max-width:780px){
+ .pl-ete .pl-shore{height:24%}
+ .pl-ete .pl-bank{bottom:6%}
+ .pl-hiver::after{height:5%}
+}
+.pl-confetti{position:absolute;top:-18px;display:block;width:16px;height:16px;opacity:.72;animation:pl-fall linear infinite;pointer-events:none}
+.pl-confetti svg{inset:0;width:100%;height:100%}
+.pl-walk{animation:pl-stroll 8s linear infinite alternate}
+.pl-bob{animation:pl-step .42s ease-in-out infinite alternate}
+.pl-leg{transform-box:fill-box;transform-origin:center top;animation:pl-stride .42s ease-in-out infinite alternate}
+.pl-leg.pl-other{animation-delay:-.42s}
+.pl-fly{animation:pl-glide 7s ease-in-out infinite alternate}
+.pl-flap{animation:pl-wings .42s ease-in-out infinite alternate}
+.pl-burst{animation:pl-fire 3.2s ease-out infinite}
+.pl-east .pl-burst{animation-delay:-1.6s}
+.pl-bank>g:nth-child(2) .pl-burst{animation-delay:-2.4s}
+@keyframes pl-fire{0%{transform:scale(.06);opacity:0}10%{opacity:1}55%{opacity:1}90%,100%{transform:scale(1.16);opacity:0}}
+@keyframes pl-stroll{to{transform:translateX(215px)}}
+@keyframes pl-stride{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}
+@keyframes pl-step{to{transform:translateY(-3px) rotate(4deg)}}
+@keyframes pl-glide{0%{transform:translate(-30px,5px) rotate(-6deg)}50%{transform:translate(31px,-6px) rotate(6deg)}100%{transform:translate(76px,3px) rotate(-4deg)}}
+@keyframes pl-wings{to{transform:scaleX(.55)}}
+@keyframes pl-fall{to{transform:translate(32px,135px) rotate(245deg)}}
+body[data-season]:not([data-season=noel]) :is(.winter-corners,.winter-scene)::before,body[data-season]:not([data-season=noel]) :is(.winter-corners,.winter-scene)::after,body[data-season]:not([data-season=noel]) .winter-scene img{display:none!important}
+.pl-trim{position:absolute;top:3px;left:6px;width:clamp(28px,4vw,62px);height:auto;transform:rotate(-14deg);animation:pl-sway 5s ease-in-out infinite alternate}
+.pl-trim.pl-right{left:auto;right:6px;animation-delay:-4s}
+.winter-scene .pl-trim{top:auto;bottom:0}
+.pl-medley{width:clamp(132px,16vw,185px);height:auto;display:block;margin:auto}
+@keyframes pl-sway{to{transform:rotate(10deg) translateY(3px)}}
+html body[data-season] .topline.pl-ticker{display:flex!important;position:relative;align-items:center!important;justify-content:flex-start!important;overflow:hidden!important;background:#151515!important;color:#fff!important;padding:0!important;margin:0!important;width:100%!important;max-width:none!important;height:32px!important;min-height:32px!important;border:none!important}
+.pl-ticker .pl-belt{display:flex!important;flex:none;width:max-content;animation:pl-scroll 29s linear infinite!important}
+.pl-ticker:hover .pl-belt,.pl-ticker:focus-within .pl-belt{animation-play-state:paused!important}
+html body .pl-ticker .pl-belt span{display:inline-flex!important;justify-content:center;align-items:center;gap:14px;white-space:nowrap;letter-spacing:0;color:white!important;width:max(440px,33.333vw);font:500 12px/1.3 system-ui,sans-serif}
+.pl-ticker .pl-belt strong{color:white!important}
+.pl-ticker .pl-belt b{color:#ff841d!important}
+@keyframes pl-scroll{from{transform:translateX(-16.6666667%)}to{transform:translateX(0)}}
+@media(max-width:780px){
+ .pl-season .pl-bank{height:auto;max-width:none;width:39%}
+ body .festive.pl-season:not(.pl-noel) .greeting{font-size:clamp(19px,5.5vw,25px);padding:0 0 36px}
+ body .festive.pl-ete .greeting{padding-bottom:40px!important}
+ .pl-west{left:0}.pl-east{right:0}
+ html body .pl-ticker .pl-belt span{width:max(340px,100vw);font-size:11px;gap:8px}
+ .pl-ticker .pl-belt{animation-duration:23s!important}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ body :is(.btn,.button,.category-card,.pl-nav-link,.favorite-btn):not(:disabled){transition:transform .23s ease,box-shadow .3s ease,background-color .2s,color .2s,border-color .2s}
+ body :is(.btn,.button,.category-card,.pl-nav-link,.favorite-btn):not(:disabled):hover{transform:translateY(-2px);box-shadow:0 5px 16px #30160014,0 0 14px #ff790027!important}
+ body :is(.btn-primary,.button.primary):not(:disabled):hover{box-shadow:0 6px 19px #ff6c004d,0 0 0 3px #ff74001f!important}
+ body :is(.btn,.button,.category-card,.favorite-btn):active{transform:scale(.978)!important}
+}
+#seasonPanel{padding:18px 0 25px;margin-bottom:24px;border-bottom:1px solid #ddd}
+#seasonPanel :is(.pl-four,.pl-specials){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+#seasonPanel .pl-specials{grid-template-columns:repeat(3,minmax(0,1fr))}
+#seasonPanel [data-option]{display:flex;justify-content:center;align-items:center;gap:10px;min-height:68px;border:2px solid transparent;border-radius:14px;background:linear-gradient(120deg,var(--tone),var(--light));color:#fff;font:700 15px system-ui;cursor:pointer;text-shadow:0 1px 3px #0006}
+#seasonPanel [aria-pressed=true]{border-color:white;outline:3px solid #ff7900}
+#seasonPanel [data-option] svg{width:39px;height:39px}
+#seasonPanel .pl-season{border-radius:14px;margin:16px 0}
+#seasonPanel .pl-bank{width:27%;height:auto;max-height:100%}
+#seasonPanel .pl-west{left:0}#seasonPanel .pl-east{right:0}
+#seasonPanel output{display:block;font-weight:600;margin:12px 0}
+#publishSeason:disabled{opacity:.55;cursor:default}
+@media(max-width:760px){
+ #seasonPanel .pl-four{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #seasonPanel [data-option]{flex-direction:column;gap:0;font-size:12px;padding:4px}
+ #seasonPanel .pl-bank{width:40%}
+ #seasonPanel .greeting{font-size:17px!important;padding-bottom:38px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body .pl-season *,body .pl-trim,html body .pl-ticker .pl-belt{animation:none!important;transition:none!important}
+ html body .pl-ticker .pl-belt{width:100%;justify-content:center}
+ html body .pl-ticker .pl-belt span[aria-hidden]{display:none!important}
+ html body .pl-ticker .pl-belt span{width:auto;font-size:clamp(9px,3.2vw,12px)}
+}
