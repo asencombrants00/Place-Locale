@@ -10,7 +10,7 @@
   const slots = new Map();
   for (const [name, ids] of Object.entries(zones)) {
     const box = document.querySelector('.partner-slot.' + name);
-    if (box) slots.set(box, {ids, original:[...box.childNodes], label:box.getAttribute('aria-label')});
+    if (box) slots.set(box, {name,ids, original:[...box.childNodes], label:box.getAttribute('aria-label')});
   }
   const desktop = matchMedia('(min-width:1280px)');
   const mobileStyle = document.createElement('style');
@@ -57,6 +57,7 @@
     slot.frame?.remove();
     slot.frame = null;
     slot.started = false;
+    slot.called = false;
     box.classList.remove('display-unit');
     box.setAttribute('aria-label',slot.label);
     box.replaceChildren(...slot.original);
@@ -65,19 +66,23 @@
     const width = Math.floor(box.getBoundingClientRect().width);
     const size = !desktop.matches ? (width >= 300 ? 300 : 0) : width >= 160 ? 160 : width >= 120 ? 120 : 0;
     if (slot.frame && (!allowed || size !== slot.size)) reset(box,slot);
+    if (slot.size !== size) slot.failed = false;
     if (!allowed || !size || slot.frame || slot.failed) return;
+    slot.status = 'Connexion au cadre…';
     slot.size = size;
     const frame = slot.frame = document.createElement('iframe');
     frame.title = 'Publicité Adcash';
     frame.width = size;
     frame.height = size === 300 ? 100 : 600;
-    frame.style.cssText = 'border:0;visibility:hidden;position:absolute;pointer-events:none';
+    frame.style.cssText = 'border:0;position:absolute;inset:0;margin:auto;pointer-events:none;background:transparent';
     frame.referrerPolicy = 'strict-origin';
     frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
     // Origine isolée pour empêcher la régie de lire la session Place Local.
-    frame.src = 'assets/display.html?v=mobile1';
+    frame.src = 'assets/display.html?v=etat2';
     slot.timer = setTimeout(() => {
+      slot.status = !slot.started ? 'Cadre indisponible' : slot.called ? 'Aucune bannière détectée après 15 s' : 'Chargement Adcash trop long';
       slot.failed = true;
+      showStatus();
       reset(box,slot);
     },15000);
     box.append(frame);
@@ -88,10 +93,32 @@
       if (!slot.frame || event.source !== slot.frame.contentWindow) continue;
       if (event.data === 'display-init' && !slot.started) {
         slot.started = true;
+        slot.status = 'Chargement du script Adcash…';
+        showStatus();
         slot.frame.contentWindow.postMessage({zone:slot.ids[slot.size]},'*');
         return;
       }
-      if (event.data !== 'display-ready' || !slot.started) return;
+      if (!slot.started) return;
+      const errors = new Map([
+        ['display-network','Impossible de charger le script Adcash'],
+        ['display-api','Script reçu, fonction de diffusion indisponible'],
+        ['display-error','Erreur de la fonction de diffusion']
+      ]);
+      if (errors.has(event.data)) {
+        slot.status = errors.get(event.data);
+        slot.failed = true;
+        reset(box,slot);
+        showStatus();
+        return;
+      }
+      if (event.data === 'display-loaded') slot.status = 'Script reçu, initialisation…';
+      if (event.data === 'display-called') {
+        slot.called = true;
+        slot.status = 'Adcash lancé, en attente d’une bannière…';
+      }
+      if (event.data !== 'display-ready') {showStatus();return;}
+      slot.status = 'Contenu détecté dans le cadre Adcash';
+      showStatus();
       clearTimeout(slot.timer);
       box.classList.add('display-unit');
       box.setAttribute('aria-label','Publicité Adcash');
@@ -99,7 +126,7 @@
       slot.frame.style.cssText = 'border:0;display:block;flex:none';
     }
   });
-  const update = () => slots.forEach((slot,box) => render(box,slot));
+  const update = () => {slots.forEach((slot,box) => render(box,slot));showStatus();};
   const observer = new ResizeObserver(update);
   slots.forEach((_,box) => observer.observe(box));
   const footer = document.querySelector('footer');
@@ -117,12 +144,26 @@
     <p>Avec votre accord, Adcash et ses partenaires peuvent utiliser des cookies et votre adresse IP pour sélectionner, personnaliser et mesurer les publicités sur l’accueil et la recherche.</p>
     <p>Si vous refusez, seules les promotions Place Local s’affichent. Vous pouvez changer votre choix à tout moment en bas de page.</p>
     <p><a href="https://adcash.com/legal/" target="_blank" rel="noopener noreferrer">Informations Adcash</a></p>
+    <details hidden style="margin:12px 0;font:14px/1.45 system-ui"><summary style="cursor:pointer;font-weight:700">État des publicités</summary><p aria-live="polite" style="white-space:pre-line"></p></details>
     <div style="display:flex;flex-wrap:wrap;gap:12px"></div>`;
   footer.append(launcher);
   document.body.append(dialog);
+  const info = dialog.querySelector('details');
+  function showStatus() {
+    if (!dialog.open || info.hidden) return;
+    info.querySelector('p').textContent = !allowed ? 'Publicités externes désactivées sur ce navigateur.' :
+      [...slots.values()].map(s => {
+        const first = s.name.endsWith('left');
+        const where = desktop.matches ? (first ? 'Gauche' : 'Droite') : (first ? 'Après la recherche' : 'Après les annonces');
+        return where + ' · ' + (s.size ? s.ids[s.size] + ' — ' + s.status : 'Espace insuffisant');
+      }).join('\n');
+  }
   launcher.onclick = () => {
+    info.hidden = false;
+    info.open = true;
     if (dialog.open) dialog.close();
     dialog.showModal();
+    showStatus();
   };
   const style = document.createElement('style');
   style.textContent = `
