@@ -27,16 +27,16 @@
   }
   async function getListingInfo(c){
     let listing=null,photo='';
-    if(c.listing_id){const r=await client.from('listings').select('id,title,price').eq('id',c.listing_id).maybeSingle();if(!r.error)listing=r.data;}
+    if(c.listing_id){const r=await client.from('listings').select('id,title,price,listing_kind').eq('id',c.listing_id).maybeSingle();if(!r.error)listing=r.data;}
     if(c.listing_id){const p=await client.from('listing_photos').select('*').eq('listing_id',c.listing_id).limit(1).maybeSingle();if(!p.error&&p.data){const x=p.data,path=x.storage_path||x.path;if(path){const u=client.storage.from('listing-photos').getPublicUrl(path);photo=u.data?.publicUrl||'';}else photo=x.url||x.image_url||'';}}
-    return {title:listing?.title||c.listing_title||'Annonce Place Local',price:listing?.price,photo};
+    return {title:listing?.title||c.listing_title||'Annonce Place Local',wanted:listing?.listing_kind==='wanted',price:listing?.price,photo};
   }
   async function renderListingHeader(c){
     const card=$('#chatListingLink');if(!card)return;
     card.hidden=false;card.href=c.listing_id?`annonce.html?id=${encodeURIComponent(c.listing_id)}`:'#';
     const info=await getListingInfo(c);
-    $('#chatTitle').textContent=info.title;$('#chatSubtitle').textContent='Conversation liée à cette annonce';
-    $('#chatListingPrice').textContent=info.price!=null?money(info.price):'';
+    $('#chatTitle').textContent=info.title;$('#chatSubtitle').textContent=info.wanted?'Recherche d’un appareil':'Conversation liée à cette annonce';
+    $('#chatListingPrice').textContent=info.price!=null?(info.wanted?'Budget max. ':'')+money(info.price):'';
     const img=$('#chatListingImage'),placeholder=$('#chatListingPlaceholder');
     if(info.photo){img.src=info.photo;img.alt=info.title;img.hidden=false;placeholder.hidden=true;img.onerror=()=>{img.hidden=true;placeholder.hidden=false;};}
     else{img.hidden=true;placeholder.hidden=false;}
