@@ -575,7 +575,17 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
   <link rel="stylesheet" href="marketplace-polish.css?v=local1">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/place-locale-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<script src="assets/visits.js?v=1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"></head>
+<script src="assets/visits.js?v=1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><style>
+#photoEditor{display:flex;gap:18px;align-items:center;padding:18px 0;margin-bottom:20px;border-bottom:1px solid #e6e6e6}
+#photoEditor p,#photoStatus{font-size:13px;color:#525252;margin:6px 0 10px;line-height:1.55}
+#photoPreview,#photoPreview img{width:84px;height:84px;flex:none;border-radius:50%;object-fit:cover}
+#photoPreview{display:grid;place-items:center;background:#ffeddc;color:#171717;font-size:30px;font-weight:800}
+#photoEditor button{font:inherit;font-weight:700;font-size:14px;cursor:pointer;background:#ff790e;border-radius:14px;color:#161616;padding:11px 15px;min-height:44px;border:0;margin:3px 4px 3px 0}
+#photoEditor [hidden]{display:none}
+#photoEditor #photoDelete{background:#eee}
+#photoEditor button:disabled{opacity:.55}
+@media(max-width:520px){#photoEditor{align-items:flex-start;flex-direction:column;gap:10px}}
+</style></head>
 
 <body class="account-page"><script src="assets/fetes.js?v=seasons1"></script>
 
@@ -644,6 +654,17 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
 
           <section class="panel" id="profil">
             <h2>Mon profil</h2>
+            <div id="photoEditor">
+              <div id="photoPreview" aria-hidden="true"></div>
+              <div>
+                <strong>Photo de profil</strong>
+                <p>Visible sur vos annonces et dans vos conversations. JPG, PNG ou WebP, 10 Mo maximum.</p>
+                <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" hidden>
+                <button id="photoPick" type="button" disabled>Ajouter une photo</button>
+                <button id="photoDelete" type="button" hidden>Retirer</button>
+                <div role="status" id="photoStatus"></div>
+              </div>
+            </div>
 
             <div class="profile-grid">
               <div>
@@ -750,6 +771,64 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     let db = null;
+    async function setupPhoto(userId,name){
+      const pick=document.getElementById('photoPick'),del=document.getElementById('photoDelete');
+      const input=document.getElementById('photoInput'),status=document.getElementById('photoStatus'),box=document.getElementById('photoPreview');
+      function draw(jpeg){
+        box.textContent=Array.from(name||'?')[0].toUpperCase();
+        if(jpeg){
+          const img=new Image();
+          img.alt='Votre photo de profil';
+          img.src='data:image/jpeg;base64,'+jpeg;
+          box.replaceChildren(img);
+        }
+        pick.textContent=jpeg?'Changer la photo':'Ajouter une photo';
+        del.hidden=!jpeg;
+      }
+      async function resize(file){
+        if(!['image/jpeg','image/webp','image/png'].includes(file.type)||file.size>10000000)throw Error();
+        const url=URL.createObjectURL(file);
+        try{
+          const img=new Image();
+          img.src=url;
+          await img.decode();
+          const canvas=document.createElement('canvas');
+          canvas.width=canvas.height=256;
+          const ctx=canvas.getContext('2d'),size=Math.min(img.naturalWidth,img.naturalHeight);
+          ctx.fillStyle='#fff';ctx.fillRect(0,0,256,256);
+          ctx.drawImage(img,(img.naturalWidth-size)/2,(img.naturalHeight-size)/2,size,size,0,0,256,256);
+          const jpeg=canvas.toDataURL('image/jpeg',.84).split(',')[1];
+          if(!jpeg||jpeg.length>110000)throw Error();
+          return jpeg;
+        }finally{URL.revokeObjectURL(url)}
+      }
+      async function change(file){
+        pick.disabled=del.disabled=true;
+        status.textContent='Enregistrement…';
+        try{
+          let jpeg=null;
+          if(file){
+            try{jpeg=await resize(file)}catch{status.textContent='Image illisible. Choisissez un JPG, PNG ou WebP de 10 Mo maximum.';return}
+          }
+          const table=db.from('pl_avatars');
+          const result=await (jpeg?table.upsert({user_id:userId,jpeg}):table.delete().eq('user_id',userId)).select('user_id');
+          if(result.error||!result.data?.length)throw Error();
+          draw(jpeg);
+          status.textContent=jpeg?'Photo enregistrée.':'Photo retirée.';
+        }catch{status.textContent='Modification impossible. Réessayez dans un instant.'}
+        finally{pick.disabled=del.disabled=false;input.value=''}
+      }
+      draw(null);
+      pick.onclick=()=>input.click();
+      input.onchange=()=>{if(input.files[0])change(input.files[0])};
+      del.onclick=()=>{if(confirm('Retirer votre photo de profil ?'))change(null)};
+      try{
+        const {data,error}=await withTimeout(db.from('pl_avatars').select('jpeg').eq('user_id',userId).maybeSingle());
+        if(error)throw error;
+        draw(data?.jpeg);
+      }catch{status.textContent='Impossible de charger votre photo. Rechargez la page.'}
+      finally{pick.disabled=false}
+    }
     const SUPABASE_URL = "https://mrxcbtighrkgbcuyyrof.supabase.co";
     const SUPABASE_KEY = "sb_publishable_mbcD5s5iRE8HVyAYQql1-g_fm6SS8UF";
 
@@ -865,6 +944,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
           user.email;
 
         document.getElementById("memberName").textContent = name;
+        setupPhoto(user.id,name);
         document.getElementById("profileName").textContent = name;
         document.getElementById("profileEmail").textContent = user.email;
         document.getElementById("profileUsername").textContent =
