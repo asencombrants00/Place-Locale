@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <title>Publicité Place Local</title>
-<style>html,body,#banner{margin:0;width:100%;height:100%;overflow:hidden}iframe{border:0}</style>
+<style>html,body,#banner{margin:0;width:100%;height:100%;overflow:hidden}iframe{border:0}@media(max-height:110px){#banner{height:auto;line-height:0}body{display:grid;align-content:center}}</style>
 <script>
 const plDisplay = (() => {
   if (parent === window || !document.referrer ||
@@ -54,7 +54,6 @@ if (plDisplay) document.write('<script id="aclib" type="text/javascript" src="ht
 (() => {
     if (!plDisplay) return;
     const {zoneId,notify,origin} = plDisplay;
-    const banner = document.getElementById('banner');
     if (plDisplay.network) return notify('display-network',origin);
     let ended = false, invoked = false, poll, scan;
     function report(code, terminal = false) {
@@ -69,13 +68,23 @@ if (plDisplay) document.write('<script id="aclib" type="text/javascript" src="ht
     }
     function inspect() {
       if (!invoked || ended) return;
-      const visible = [...banner.querySelectorAll('iframe,img,video,canvas')].some(el => {
+      const mobile = innerHeight <= 110;
+      const visible = [...document.body.querySelectorAll('iframe,img,video,canvas,a[href]')].some(el => {
         const rect = el.getBoundingClientRect();
-        const css = getComputedStyle(el);
-        if (rect.width < innerWidth * .85 || rect.height < innerHeight * .85 ||
-            css.visibility === 'hidden' || css.opacity === '0') return false;
-        if (el.tagName === 'IMG') return el.naturalWidth > 0;
-        if (el.tagName === 'IFRAME') return !!(el.srcdoc || (el.src && el.src !== 'about:blank'));
+        const width = Math.min(innerWidth,rect.right)-Math.max(0,rect.left);
+        const height = Math.min(innerHeight,rect.bottom)-Math.max(0,rect.top);
+        if (width < innerWidth * .8 || height < (mobile ? 45 : innerHeight * .85)) return false;
+        for (let node=el; node; node=node.parentElement) {
+          const css = getComputedStyle(node);
+          if (css.visibility !== 'visible' || css.opacity === '0') return false;
+        }
+        if (el.tagName === 'IMG') return el.naturalWidth > 10 && el.naturalHeight > 10;
+        if (el.tagName === 'IFRAME') {
+          if (el.srcdoc?.trim() || (el.src && el.src !== 'about:blank')) return true;
+          try { return !!el.contentDocument?.body?.querySelector('img,video,canvas,svg,a[href]'); }
+          catch { return false; }
+        }
+        if (el.tagName === 'A') return getComputedStyle(el).backgroundImage.includes('url(') || !!el.querySelector('svg');
         return el.tagName === 'CANVAS' || el.readyState >= 2;
       });
       if (visible) report('ready',true);
@@ -91,8 +100,8 @@ if (plDisplay) document.write('<script id="aclib" type="text/javascript" src="ht
         if (typeof api?.runBanner !== 'function') return;
         invoked = true;
         clearInterval(poll);
-        observer.observe(banner,{childList:true,subtree:true,attributes:true});
-        banner.addEventListener('load',inspect,true);
+        observer.observe(document.body,{childList:true,subtree:true,attributes:true});
+        document.body.addEventListener('load',inspect,true);
         scan = setInterval(inspect,300);
         report('calling');
         const result = api.runBanner({zoneId,renderIn:'#banner'});
