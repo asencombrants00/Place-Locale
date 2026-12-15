@@ -54,12 +54,13 @@ Deno.serve(async (req: Request) => {
       global: { headers: { Authorization: `Bearer ${token}` } },
     });
 
-    if (paymentType === "boost") {
+    if (paymentType === "boost" || paymentType === "urgent") {
+      const urgent=paymentType==="urgent";
       const listingId = String(body.listing_id || "");
       const days = Number(body.duration_days);
-      if (!listingId || ![7, 30].includes(days)) return send({ error: "Offre de boost invalide." }, 400);
+      if (!listingId || ![7, 30].includes(days) || (urgent && days!==7)) return send({ error: "Offre de boost invalide." }, 400);
       const { data: listing, error: listingError } = await supabaseUser
-        .from("listings").select("id,seller_id,status,title").eq("id", listingId).maybeSingle();
+        .from("listings").select("id,seller_id,status,title,listing_kind,urgent_until").eq("id", listingId).maybeSingle();
       if (listingError) {
         console.error("Boost listing lookup failed:", listingError);
         return send({ error: "Impossible de vérifier cette annonce. Rechargez la page puis réessayez." }, 500);
@@ -67,14 +68,18 @@ Deno.serve(async (req: Request) => {
       if (!listing) return send({ error: "Annonce introuvable. Vérifiez qu’elle est toujours publiée." }, 404);
       if (listing.seller_id !== authUser.id) return send({ error: "Vous pouvez uniquement booster vos propres annonces." }, 403);
       if (listing.status !== "published") return send({ error: "Seules les annonces publiées peuvent être boostées." }, 409);
-      const { data: option, error: optionError } = await supabaseUser
+      if(urgent && listing.listing_kind!=="wanted")return send({error:"Option réservée aux recherches."},400);
+      if(urgent && Date.parse(listing.urgent_until)>Date.now())return send({error:"Cette recherche est déjà urgente."},409);
+      const { data: option, error: optionError } = urgent
+        ? {data:{id:"urgent7",name:"Place Local • Recherche URGENT – 7 jours",price_cents:199},error:null}
+        : await supabaseUser
         .from("boost_options").select("id,name,price_cents,duration_days,active")
         .eq("duration_days", days).eq("active", true).limit(1).maybeSingle();
       if (optionError) {
         console.error("Boost option lookup failed:", optionError);
         return send({ error: "Impossible de vérifier l’offre de boost. Réessayez dans quelques instants." }, 500);
       }
-      if (!option || Number(option.price_cents) !== (days === 7 ? 299 : 899)) {
+      if (!option || Number(option.price_cents) !== (urgent ? 199 : days === 7 ? 299 : 899)) {
         return send({ error: "Cette offre de boost n’est pas disponible." }, 409);
       }
       const session = await stripe.checkout.sessions.create({
@@ -84,19 +89,19 @@ Deno.serve(async (req: Request) => {
           price_data: {
             currency: "eur",
             unit_amount: option.price_cents,
-            product_data: { name: option.name, description: "Remontée de votre annonce pendant " + days + " jours." },
+            product_data: { name: option.name, description: urgent ? "Badge URGENT et priorité parmi les recherches pendant 7 jours. Paiement unique." : "Remontée de votre annonce pendant " + days + " jours." },
           },
         }],
         customer_email: authUser.email,
         client_reference_id: authUser.id,
-        metadata: { user_id: authUser.id, payment_type: "boost", listing_id: listing.id, boost_option_id: option.id, duration_days: String(days) },
-        payment_intent_data: { metadata: { user_id: authUser.id, payment_type: "boost", listing_id: listing.id, boost_option_id: option.id, duration_days: String(days) } },
-        success_url: `${siteOrigin}/mon-compte.html?boost=succes`,
-        cancel_url: `${siteOrigin}/mon-compte.html?boost=annule#annonces`,
+        metadata: { user_id: authUser.id, payment_type: paymentType, listing_id: listing.id, boost_option_id: option.id, duration_days: String(days) },
+        payment_intent_data: { metadata: { user_id: authUser.id, payment_type: paymentType, listing_id: listing.id, boost_option_id: option.id, duration_days: String(days) } },
+        success_url: `${siteOrigin}/mon-compte.html?${paymentType}=succes`,
+        cancel_url: `${siteOrigin}/mon-compte.html?${paymentType}=annule#annonces`,
       });
       if (!session.url) throw new Error("URL Stripe manquante.");
       const { error: insertError } = await supabaseAdmin.from("payments").insert({
-        user_id: authUser.id, listing_id: listing.id, payment_type: "boost",
+        user_id: authUser.id, listing_id: listing.id, payment_type: paymentType,
         amount_cents: option.price_cents, currency: "eur", provider_reference: session.id, status: "pending",
       });
       if (insertError) {
