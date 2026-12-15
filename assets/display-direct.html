@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>Publicité Place Local</title>
+<style>html,body,#banner{margin:0;width:100%;height:100%;overflow:hidden}iframe{border:0}</style>
+<script>
+const plDisplay = (() => {
+  if (parent === window || !document.referrer ||
+      new URL(document.referrer).origin !== location.origin) return null;
+  const ids = ['12561954','12561962','12561970','12561978','12561986','12561994','12562002','12562010','12562062','12563018','12563026','12563054'];
+  const zoneId = location.hash.slice(1);
+  if (!ids.includes(zoneId)) return null;
+  const notify = parent.postMessage.bind(parent);
+  const origin = location.origin;
+  const state = {zoneId, notify, origin};
+  notify('display-init',origin);
+  addEventListener('error', e => {
+    if (e.target?.id === 'aclib') state.network = true;
+    if (e instanceof ErrorEvent) state.failure = e.error?.name === 'SecurityError' ? 'security' : 'execution';
+  },true);
+  return state;
+})();
+// Balise constante lue par le parseur dans le cadre isolé. Aucune valeur d’URL injectée.
+if (plDisplay) document.write('<script id="aclib" type="text/javascript" src="https://acscdn.com/script/aclib.js"><\/script>');
+</script>
+</head><body><div id="banner"><script>
+(() => {
+    if (!plDisplay) return;
+    const {zoneId,notify,origin} = plDisplay;
+    const banner = document.getElementById('banner');
+    if (plDisplay.network) return notify('display-network',origin);
+    let ended = false, invoked = false, poll, scan;
+    function report(code, terminal = false) {
+      if (ended) return;
+      if (terminal) {
+        ended = true;
+        clearInterval(poll);
+        clearInterval(scan);
+        observer.disconnect();
+      }
+      notify('display-' + code,origin);
+    }
+    function inspect() {
+      if (!invoked || ended) return;
+      const visible = [...banner.querySelectorAll('iframe,img,video,canvas')].some(el => {
+        const rect = el.getBoundingClientRect();
+        const css = getComputedStyle(el);
+        if (rect.width < innerWidth * .85 || rect.height < innerHeight * .85 ||
+            css.visibility === 'hidden' || css.opacity === '0') return false;
+        if (el.tagName === 'IMG') return el.naturalWidth > 0;
+        if (el.tagName === 'IFRAME') return !!(el.srcdoc || (el.src && el.src !== 'about:blank'));
+        return el.tagName === 'CANVAS' || el.readyState >= 2;
+      });
+      if (visible) report('ready',true);
+    }
+    const observer = new MutationObserver(inspect);
+    function failed(err) {
+      report(err?.name === 'SecurityError' ? 'security' : 'error', true);
+    }
+    function mount() {
+      if (ended || invoked) return;
+      try {
+        const api = typeof aclib !== 'undefined' ? aclib : window.aclib;
+        if (typeof api?.runBanner !== 'function') return;
+        invoked = true;
+        clearInterval(poll);
+        observer.observe(banner,{childList:true,subtree:true,attributes:true});
+        banner.addEventListener('load',inspect,true);
+        scan = setInterval(inspect,300);
+        report('calling');
+        const result = api.runBanner({zoneId,renderIn:'#banner'});
+        report('called');
+        if (typeof result?.then === 'function') Promise.resolve(result).catch(failed);
+        inspect();
+      } catch(err) { failed(err); }
+    }
+    report('loaded');
+    mount();
+    if (!invoked && !ended) {
+      // Certains navigateurs ou fournisseurs diffèrent l’initialisation.
+      addEventListener('load',mount,{once:true});
+      poll = setInterval(mount,100);
+      setTimeout(() => {
+        if (!invoked) report(plDisplay.failure || 'api',true);
+      },10000);
+    }
+})();
+</script></div></body></html>
