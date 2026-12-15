@@ -420,7 +420,7 @@ function renderPlaceLocaleNavigation() {
     );
   }
 
-  items.push({ label:'＋ Déposer une annonce', href:'deposer-une-annonce.html', style:'primary' });
+  items.push({ label:'＋ Créer une annonce', href:'deposer-une-annonce.html', style:'primary' });
 
   nav.setAttribute('aria-label', 'Navigation principale');
   nav.id = 'pl-main-nav';
@@ -628,6 +628,7 @@ async function loadListings() {
 
   listings = rows.map(item => ({
     id: String(item.id),
+    wanted: item.listing_kind === 'wanted',
     title: item.title || '',
     category: item.category || '',
     brand: item.brand || '',
@@ -678,6 +679,10 @@ function pinIcon() {
 
 /* AFFICHAGE DES ANNONCES */
 
+function listingAmount(item) {
+  const amount=Number(item.price||0).toLocaleString('fr-FR')+' €';
+  return item.wanted ? 'Budget max. '+amount : amount;
+}
 function emptyListingsMessage() {
   const empty = $('#emptyState');
 
@@ -794,9 +799,9 @@ function createMoments(){
           <a href="annonce.html?id=${encodeURIComponent(item.id)}">
             <div class="moment-photo">${photo?'<img alt="" src="'+escapeHTML(photo)+'">':applianceIcon()}</div>
             <div class="moment-copy">
-              <small>${escapeHTML(item.category)}${item.pro?' · Pro':''}</small>
+              <small>${item.wanted?'Recherche · ':''}${escapeHTML(item.category)}${item.pro?' · Pro':''}</small>
               <h3>${title}</h3>
-              <strong>${item.price.toLocaleString('fr-FR')} €</strong>
+              <strong>${listingAmount(item)}</strong>
               <span>${pinIcon()} ${escapeHTML(item.city)} ${escapeHTML(item.postalCode)}</span>
             </div>
           </a>
@@ -915,7 +920,7 @@ function render() {
 
         ${activeBoost(item) ? '<span class="listing-boost-badge">BOOSTÉE</span>' : ''}
         <span class="listing-badge">
-          ${item.pro ? 'VENDEUR PRO' : 'PARTICULIER'}
+          ${item.wanted ? 'RECHERCHE' : item.pro ? 'VENDEUR PRO' : 'PARTICULIER'}
         </span>
 
         <button class="favorite-btn ${isFav ? 'active' : ''}"
@@ -930,10 +935,10 @@ function render() {
           ${escapeHTML(item.category)} · ${escapeHTML(item.brand)}
         </div>
 
-        <h3>${escapeHTML(item.title)}</h3>
+        <h3>${item.wanted?'Recherche · ':''}${escapeHTML(item.title)}</h3>
 
         <div class="listing-price">
-          ${item.price.toLocaleString('fr-FR')} €
+          ${listingAmount(item)}
         </div>
 
         <div class="listing-details">
@@ -1028,7 +1033,7 @@ async function renderListingDetail() {
   const photos = item.images || [];
   const gallery = photos.length
     ? `<div class="detail-gallery">${photos.map((src, index) => `<img src="${escapeHTML(src)}" alt="${escapeHTML(item.title)} – photo ${index + 1}" loading="lazy">`).join('')}</div>`
-    : `<div class="detail-no-photo">${applianceIcon()}<span>Aucune photo disponible</span></div>`;
+    : `<div class="detail-no-photo">${applianceIcon()}<span>${item.wanted?'Appareil recherché':'Aucune photo disponible'}</span></div>`;
   const dateLabel = item.date ? new Date(item.date).toLocaleDateString('fr-FR') : 'Date non précisée';
   const locationLabel = [item.city, item.postalCode, item.department].filter(Boolean).join(' · ') || 'Localisation non renseignée';
 
@@ -1038,13 +1043,13 @@ async function renderListingDetail() {
       <section class="detail-main">
         ${gallery}
         <div class="detail-description-block">
-          <div class="detail-eyebrow">${escapeHTML(item.category || 'Électroménager')} · Publiée le ${escapeHTML(dateLabel)}</div>
+          <div class="detail-eyebrow">${item.wanted?'Recherche · ':''}${escapeHTML(item.category || 'Électroménager')} · Publiée le ${escapeHTML(dateLabel)}</div>
           <h1>${escapeHTML(item.title)}</h1>
-          <div class="detail-price">${Number(item.price || 0).toLocaleString('fr-FR')} €</div>
+          <div class="detail-price">${listingAmount(item)}</div>
           <div class="detail-specs">
             <div><small>Marque</small><strong>${escapeHTML(item.brand || 'Non renseignée')}</strong></div>
             <div><small>Modèle</small><strong>${escapeHTML(item.model || 'Non renseigné')}</strong></div>
-            <div><small>État</small><strong>${escapeHTML(item.state || 'Non renseigné')}</strong></div>
+            <div><small>${item.wanted?'État souhaité':'État'}</small><strong>${escapeHTML(item.state || 'Non renseigné')}</strong></div>
             <div><small>Catégorie</small><strong>${escapeHTML(item.category || 'Non renseignée')}</strong></div>
           </div>
           <h2>Description</h2>
@@ -1053,18 +1058,18 @@ async function renderListingDetail() {
       </section>
       <aside class="detail-sidebar">
         <div class="detail-seller-card">
-          <div class="detail-price detail-sidebar-price">${Number(item.price || 0).toLocaleString('fr-FR')} €</div>
+          <div class="detail-price detail-sidebar-price">${listingAmount(item)}</div>
           <div class="detail-location">${pinIcon()} ${escapeHTML(locationLabel)}</div>
           <div class="detail-divider"></div>
-          <div class="detail-seller-label">Vendeur</div>
+          <div class="detail-seller-label">${item.wanted?'Demande publiée par':'Vendeur'}</div>
           <strong class="detail-seller-name">${escapeHTML(sellerName)}</strong>
           <span class="detail-username">${escapeHTML(username)}</span>
-          <span class="detail-seller-type">${item.pro ? 'Vendeur professionnel' : 'Particulier'}</span>
-          <button class="detail-primary" id="detailContact">Contacter le vendeur</button>
-          <button class="detail-secondary" id="detailOffer">Faire une offre</button>
+          <span class="detail-seller-type">${item.pro ? 'Professionnel' : 'Particulier'}</span>
+          <button class="detail-primary" id="detailContact">${item.wanted?'Proposer mon appareil':'Contacter le vendeur'}</button>
+          <button class="detail-secondary" id="detailOffer">${item.wanted?'Proposer un prix':'Faire une offre'}</button>
           <button class="detail-secondary detail-report" id="detailReport" type="button">Signaler cette annonce</button>
           ${item.phone && !item.hidePhone ? `<button class="detail-secondary" id="detailRevealPhone">Afficher le téléphone</button><a class="detail-phone hidden" id="detailPhone" href="tel:${escapeHTML(item.phone)}">${escapeHTML(item.phone)}</a>` : ''}
-          <p class="detail-safety">Échangez avec le vendeur via la messagerie Place Local. Ne transmettez jamais vos codes ou coordonnées bancaires.</p>
+          <p class="detail-safety">Échangez via la messagerie Place Local. Ne transmettez jamais vos codes ou coordonnées bancaires.</p>
         </div>
       </aside>
     </div>`;
@@ -1852,10 +1857,10 @@ function showFavorites() {
       </div>
 
       <div class="listing-info">
-        <h3>${escapeHTML(item.title)}</h3>
+        <h3>${item.wanted?'Recherche · ':''}${escapeHTML(item.title)}</h3>
 
         <div class="listing-price">
-          ${item.price.toLocaleString('fr-FR')} €
+          ${listingAmount(item)}
         </div>
 
         <div class="listing-details">
@@ -2030,7 +2035,7 @@ $$('[data-open="login"]').forEach(button => {
 $$('[data-open="publish"]').forEach(button => {
   button.addEventListener('click', event => {
     event.preventDefault();
-    openPublish();
+    location.href='deposer-une-annonce.html';
   });
 });
 
@@ -2214,7 +2219,7 @@ new MutationObserver(records => records.forEach(record => record.addedNodes.forE
   const items = [
     {href:'index.html', icon:'M3 10 12 3l9 7v10H15v-7H9v7H3Z', label:'Accueil', match:['/','index.html']},
     {href:'recherche.html', icon:'M17 17l4 4 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z', label:'Recherche', match:['recherche.html','annonces.html']},
-    {href:'deposer-une-annonce.html', icon:'M5 12h14M12 5v14', label:'Déposer', match:['deposer-une-annonce.html']},
+    {href:'deposer-une-annonce.html', icon:'M5 12h14M12 5v14', label:'Créer', match:['deposer-une-annonce.html']},
     {href:'messagerie.html', icon:'M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4ZM8 8h8M8 12h5', label:'Messages', match:['messagerie.html']},
     {href:'mon-compte.html', icon:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0Z', label:'Mon compte', match:['mon-compte.html','connexion.html','inscription.html','profil.html']}
   ];
