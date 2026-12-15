@@ -55,8 +55,8 @@
 @media(max-width:680px){.member-stats{grid-template-columns:minmax(0,1fr);gap:10px}}
 </style><link rel="icon" type="image/png" sizes="192x192" href="/assets/place-locale-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<script defer src="assets/password-policy.js?v=1"></script></head>
-<body>
+<script defer src="assets/password-policy.js?v=1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"></head>
+<body><script src="assets/fetes.js?v=seasons1"></script>
   <div class="topline"><span>Place Local · accès sécurisé</span><span>Administration <b>●</b></span></div>
   <header class="header"><a class="brand" href="index.html" aria-label="Place Local, accueil"><img src="assets/logo-place-locale.png" alt="Place Local"><span class="brand-tag">Administration</span></a><div class="header-actions"><a class="btn btn-outline" href="index.html">Retour au site</a></div></header>
   <main class="admin-shell">
@@ -130,6 +130,16 @@
       </div>
       <section class="admin-card" id="adminAppearance">
         <h2>Apparence du site</h2>
+        <section id="seasonPanel" aria-label="Décorations du site">
+          <h3>Saisons</h3>
+          <p class="admin-note">Choisissez une ambiance et vérifiez l’aperçu avant de la publier sur toutes les pages.</p>
+          <div class="pl-four"></div>
+          <h3>Fêtes</h3>
+          <div class="pl-specials"></div>
+          <div class="pl-preview"></div>
+          <output aria-live="polite"></output>
+          <button type="button" class="btn btn-primary" id="publishSeason" disabled>Publier pour tous</button>
+        </section>
         <p class="admin-note">Modifiez l’accueil et les éléments communs du site. Laissez les textes et images vides pour utiliser ceux de Place Local.</p>
         <form class="admin-form admin-appearance-form" id="adminAppearanceForm" hidden>
           <label>Titre d’accueil<input name="headline" maxlength="90" placeholder="La bonne affaire. Juste à côté."></label>
