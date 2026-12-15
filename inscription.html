@@ -69,7 +69,7 @@
   <link rel="stylesheet" href="marketplace-polish.css?v=local1">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/place-locale-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<script defer src="assets/password-policy.js?v=1"></script><script src="assets/visits.js?v=1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"></head>
+<script defer src="assets/password-policy.js?v=1"></script><script src="assets/visits.js?v=1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><link rel="stylesheet" href="assets/portraits.css?v=8"><script src="assets/portraits.js?v=8"></script></head>
 
 <body class="page-signup"><script src="assets/fetes.js?v=seasons1"></script>
 
@@ -123,7 +123,7 @@
         <form class="signup-form" id="fullSignupForm">
           <input type="hidden" name="type" id="signupType" value="Particulier">
 
-          <div class="signup-section-title">Mes informations</div>
+          <div id="plPortraits"></div><div class="signup-section-title">Mes informations</div>
 
           <label id="nameFieldLabel">
             Nom et prénom
@@ -302,6 +302,7 @@
       window.plMeasure?.(db);
 
       const form = document.getElementById('fullSignupForm');
+      window.plPortraits?.();
       const message = document.getElementById('signupMessage');
       const submit = document.getElementById('signupSubmit');
       const heading = document.getElementById('signupHeading');
@@ -513,6 +514,7 @@
         event.preventDefault();
         message.classList.remove('visible');
 
+        if(document.querySelector('#plPortraits[aria-busy=true]')){showMessage('La photo est en cours de préparation. Réessayez dans un instant.');return}
         const data = Object.fromEntries(new FormData(form));
         const professional = isProfessional();
 
@@ -560,6 +562,7 @@
             'register-account',
             {
               body: {
+                avatar:window.plSignupPicture?.(),
                 email: data.email.trim().toLowerCase(),
                 password: data.password,
                 account_type: professional ? 'professionnel' : 'particulier',
@@ -586,7 +589,8 @@
             );
           }
 
-          if(result.needsConfirmation){
+          if(result.avatarSaved===false)alert('Compte créé. Choisissez à nouveau votre image dans Mon compte.');
+        if(result.needsConfirmation){
             const email=data.email.trim();
             form.classList.add('hidden');
             accountChoice.classList.add('hidden');
