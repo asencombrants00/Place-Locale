@@ -1214,6 +1214,33 @@ async function renderListingDetail() {
     return;
   }
 
+  // Search metadata for public listing detail pages (no visual changes).
+  const seoTitle = [item.title, item.city].filter(Boolean).join(' — ') + ' | Place Local';
+  document.title = seoTitle;
+  const seoMeta = (attribute, key, value) => {
+    let node = document.head.querySelector('meta[' + attribute + '="' + key + '"]');
+    if (!node) {
+      node = document.createElement('meta');
+      node.setAttribute(attribute, key);
+      document.head.appendChild(node);
+    }
+    node.content = value;
+  };
+  const seoDescription = [item.wanted ? 'Recherche' : 'Annonce d’électroménager', item.title, item.city, item.state].filter(Boolean).join(' · ') + '. Retrouvez cette annonce sur Place Local.';
+  const seoUrl = 'https://www.place-local.fr/annonce.html?id=' + encodeURIComponent(item.id);
+  seoMeta('name', 'description', seoDescription);
+  seoMeta('property', 'og:title', seoTitle);
+  seoMeta('property', 'og:description', seoDescription);
+  seoMeta('property', 'og:url', seoUrl);
+  seoMeta('property', 'og:type', 'website');
+  let canonical = document.head.querySelector('link[rel="canonical"]');
+  if (!canonical) {
+    canonical = document.createElement('link');
+    canonical.rel = 'canonical';
+    document.head.appendChild(canonical);
+  }
+  canonical.href = seoUrl;
+
   let sellerProfile = null;
   if (item.sellerId && db) {
     const { data, error } = await db.rpc('pl_public_seller_profile', { p_user_id: item.sellerId });
