@@ -15,22 +15,26 @@
     const zone = event.data.zone;
     const library = document.createElement('script');
     library.id = 'aclib';
+    library.type = 'text/javascript';
+    library.async = false;
     library.src = 'https://acscdn.com/script/aclib.js';
-    library.onerror = () => console.warn('Place Local : bibliothèque Adcash inaccessible');
+    library.onerror = () => parent.postMessage('display-network',event.origin);
     library.onload = () => {
+      parent.postMessage('display-loaded',event.origin);
       let tries = 0;
       function mount() {
         if (typeof window.aclib?.runBanner !== 'function') {
           if (++tries < 40) return setTimeout(mount,100);
-          console.warn('Place Local : méthode Adcash runBanner indisponible');
+          parent.postMessage('display-api',event.origin);
           return;
         }
         const tag = document.createElement('script');
-        tag.textContent = "aclib.runBanner({zoneId:'" + zone + "'});";
+        tag.textContent = "try { aclib.runBanner({zoneId:'" + zone + "'}); parent.postMessage('display-called',location.origin); } catch { parent.postMessage('display-error',location.origin); }";
         banner.append(tag);
         const watch = setInterval(() => {
           if (![...banner.querySelectorAll('iframe,img')].some(el =>
-              el.offsetWidth >= innerWidth - 2 && el.offsetHeight >= innerHeight - 2 &&
+              el.offsetWidth >= innerWidth * .85 && el.offsetHeight >= innerHeight * .85 &&
+              getComputedStyle(el).visibility !== 'hidden' &&
               (el.tagName === 'IMG' ? el.naturalWidth > 0 : el.src || el.srcdoc))) return;
           clearInterval(watch);
           parent.postMessage('display-ready',event.origin);
