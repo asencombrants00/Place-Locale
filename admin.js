@@ -152,9 +152,47 @@
     setInterval(refresh,5000);
     refresh();
   }
+  async function reviewPhotos(){
+    const root=$('#profileModeration');
+    if(!root)return;
+    const queue=root.querySelector('div');
+    queue.textContent='Chargement…';
+    const {data,error}=await client.rpc('pl_photo_queue');
+    if(error){queue.textContent='Photos indisponibles. Vérifiez votre session administrateur.';return}
+    queue.textContent=data?.length?'':'Aucune photo à examiner.';
+    for(const row of data||[]){
+      const card=document.createElement('article');
+      card.className='admin-row';
+      card.innerHTML='<div style="width:130px;height:130px;border-radius:20px;overflow:hidden"><img width="130" height="130" style="filter:blur(16px)" alt="Photo en attente"></div><p></p><button type="button" class="btn btn-outline">Afficher la photo</button> <button type="button" class="btn btn-primary" disabled>Accepter</button> <button type="button" class="btn btn-outline">Refuser</button>';
+      const img=card.querySelector('img'), [see,yes,no]=card.querySelectorAll('button'),note=card.querySelector('p');
+      note.textContent='Reçue le '+new Date(row.submitted).toLocaleString('fr-FR');
+      img.src='data:image/jpeg;base64,'+row.jpeg;
+      see.onclick=()=>{
+        const reveal=img.style.filter!=='none';
+        img.style.filter=reveal?'none':'blur(16px)';
+        see.textContent=reveal?'Flouter':'Afficher la photo';
+        yes.disabled=!reveal||!img.naturalWidth;
+      };
+      async function decide(accept){
+        if(!accept&&!confirm('Refuser cette photo et la retirer de la file ?'))return;
+        yes.disabled=no.disabled=see.disabled=true;
+        img.style.filter='blur(16px)';
+        const {error}=await client.rpc('pl_review_picture',{p_ticket:row.ticket,p_accept:accept});
+        if(error){note.textContent='Décision non enregistrée. Actualisez la file.';return}
+        await reviewPhotos();
+      }
+      yes.onclick=()=>decide(true);no.onclick=()=>decide(false);
+      queue.append(card);
+    }
+  }
+  $('#updatePhotos')?.addEventListener('click',reviewPhotos);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)$('#profileModeration div')?.replaceChildren();
+    else if(client&&!$('#adminDashboard').hidden)reviewPhotos();
+  });
   async function loadDashboard(){
     $('#adminLoginCard').hidden=true;$('#adminMfaCard').hidden=true;$('#adminDashboard').hidden=false;$('#adminLogout').hidden=false;
-    watchSignups();directory();
+    watchSignups();directory();reviewPhotos();
     const [reports,listings,media]=await Promise.all([
       client.rpc('pl_admin_list_reports'),client.rpc('pl_admin_list_listings'),client.rpc('pl_admin_report_media')
     ]);
