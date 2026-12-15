@@ -77,7 +77,7 @@
     frame.referrerPolicy = 'strict-origin';
     frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
     // Origine isolée pour empêcher la régie de lire la session Place Local.
-    frame.src = 'assets/display-direct.html?v=direct4#' + slot.ids[size];
+    frame.src = 'assets/display-direct.html?v=isol5#' + slot.ids[size];
     slot.wait = (ms,reason) => {
       clearTimeout(slot.timer);
       slot.timer = setTimeout(() => {
