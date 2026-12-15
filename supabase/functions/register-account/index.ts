@@ -56,6 +56,13 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json();
 
+    const preset=body.avatar?.preset??0, jpeg=body.avatar?.jpeg??null;
+    if(!Number.isInteger(preset)||preset<0||preset>5|| (jpeg!==null&&(typeof jpeg!=="string"||jpeg.length>110000||jpeg.length<100||!jpeg.startsWith("/9j/")||!/^[a-zA-Z0-9+/]+={0,2}$/.test(jpeg))))
+      return send({ok:false,error:"Image de profil invalide."},400);
+    if(jpeg){
+      try{if(!atob(jpeg).endsWith("\xff\xd9"))throw Error()}
+      catch{return send({ok:false,error:"Photo illisible."},400)}
+    }
     const email = String(body.email ?? "").trim().toLowerCase();
     const password = String(body.password ?? "");
     const accountType = String(
@@ -133,6 +140,8 @@ Deno.serve(async (req) => {
 
     createdUserId = created.user.id;
 
+    const {error:portraitError}=await supabase.rpc("pl_set_picture",{p_preset:preset,p_jpeg:jpeg,p_signup:createdUserId});
+    if(portraitError)console.warn("Avatar non enregistré",portraitError.code);
     let confirmationSent = false;
     if (needsConfirmation) {
       try {
@@ -150,7 +159,7 @@ Deno.serve(async (req) => {
         ok: true,
         success: true,
         message: "Compte particulier créé.",
-        needsConfirmation, confirmationSent,
+        avatarSaved:!portraitError, needsConfirmation, confirmationSent,
       });
     }
 
@@ -225,7 +234,7 @@ Deno.serve(async (req) => {
     return send({
       ok: true,
       success: true,
-      needsConfirmation, confirmationSent,
+      avatarSaved:!portraitError, needsConfirmation, confirmationSent,
       url: session.url,
       checkout_url: session.url,
       user_id: created.user.id,
@@ -242,3 +251,4 @@ Deno.serve(async (req) => {
     }, 500);
   }
 });
+
