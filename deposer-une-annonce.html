@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fe6c04"><meta name="description" content="Déposez votre annonce sur Place Local.">
-  <title>Déposer une annonce — Place Local</title><link rel="stylesheet" href="styles.css?v=20261214-marketplace-v5">
+  <title>Créer une annonce — Place Local</title><link rel="stylesheet" href="styles.css?v=20261214-marketplace-v5">
   <style>
     .city-autocomplete{position:relative;min-width:0}.city-suggestions{position:absolute;z-index:30;top:100%;left:0;right:0;max-height:230px;overflow:auto;background:#ffffff;border:1px solid #e8dfd8;border-radius:10px;box-shadow:0 10px 28px #21170f20}.city-suggestions.hidden{display:none}.city-suggestion{display:flex;width:100%;gap:10px;align-items:center;padding:12px;border:0;border-bottom:1px solid #f1ece8;background:#ffffff;text-align:left;cursor:pointer;color:#252525}.city-suggestion:hover{background:#fff4ec}.city-suggestion b{margin-left:auto}.city-suggestion small{color:#888888}.publish-page{max-width:900px;margin:0 auto;padding:52px 20px 80px}.publish-intro{max-width:650px;margin-bottom:28px}.publish-intro h1{font:800 clamp(36px,6vw,54px)/1.05 Manrope,sans-serif;letter-spacing:-.06em;margin:13px 0}.publish-intro h1 em{font-style:normal;color:var(--orange)}.publish-intro p{color:#777777;line-height:1.7;font-size:14px}.publish-card{border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,34px);box-shadow:0 12px 35px #291f180b}.publish-form{display:grid;gap:17px}.publish-form label{display:grid;gap:7px;font-size:13px;font-weight:700;color:#4e4e4e}.publish-form input,.publish-form select,.publish-form textarea{width:100%;min-width:0;padding:13px 14px;border:1px solid #e4ddd8;border-radius:8px;background:white;font:inherit;font-size:14px;color:var(--ink)}.publish-form textarea{min-height:145px;resize:vertical;line-height:1.6}.publish-form input:focus,.publish-form select:focus,.publish-form textarea:focus{outline:2px solid #fe6c0433;border-color:var(--orange)}.publish-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.publish-help{font-size:12px;color:#868686;line-height:1.6}.publish-check{display:flex!important;grid-template-columns:18px 1fr;align-items:start;gap:10px!important;font-weight:500!important;line-height:1.5}.publish-check input{width:17px;height:17px;margin-top:2px;accent-color:var(--orange)}.publish-submit{min-height:50px;width:100%;font-size:14px}.publish-message{padding:13px;border-radius:8px;background:#fff3eb;color:#75421e;font-size:13px;line-height:1.6}.publish-message:empty{display:none}.publish-footer-note{font-size:12px;color:#848484;line-height:1.6;margin-top:18px}
     .brand-wordmark{font:800 25px Manrope,sans-serif;letter-spacing:-1.7px;color:#191919}.brand-wordmark strong,.brand-wordmark i{color:var(--orange)}.brand-wordmark i{font-style:normal}
@@ -12,7 +12,18 @@
   <link rel="stylesheet" href="marketplace-polish.css?v=local1">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/place-locale-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<script src="assets/visits.js?v=1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"></head>
+<script src="assets/visits.js?v=1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><style>
+#publishPageForm,.publish-card,.publish-grid>*{min-width:0}
+#publishPageForm input,#publishPageForm select{min-width:0;max-width:100%}
+.kind-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:5px;border-radius:16px;background:#f1f1f1}
+.kind-picker button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:0;border-radius:12px;background:transparent;color:#373737;cursor:pointer;font:800 clamp(13px,3.55vw,16px)/1.2 Manrope,system-ui;padding:8px 3px}
+.kind-picker button[aria-selected="true"]{background:#ff811a;color:#161616;box-shadow:0 2px 6px #0001}
+.kind-picker button:focus-visible{outline:2px solid #111;outline-offset:1px}
+.kind-picker svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#kindHint{font-size:14px;line-height:1.5;color:#484848;margin:0}
+#kindFields{display:grid;gap:18px;min-width:0}
+@media(max-width:620px){#publishPageForm .publish-submit{position:static} .publish-page{padding-bottom:105px}#publishPageForm input,#publishPageForm select,#publishPageForm textarea{font-size:16px}}
+</style></head>
 <body><script src="assets/fetes.js?v=seasons1"></script>
   <div class="topline"><span>Les bonnes affaires, près de chez vous.</span><span>Place Local <b>♥</b></span></div>
   <header class="header"><a class="brand" href="index.html" aria-label="Place Local, accueil"><span class="brand-wordmark">place<strong>local</strong><i>•</i></span></a>
@@ -20,9 +31,16 @@
     <div class="header-actions"><a class="btn btn-outline" href="mon-compte.html">Mon compte</a><button class="mobile-menu" id="mobileMenu" aria-label="Ouvrir le menu">☰</button></div>
   </header>
   <div class="winter-corners" aria-hidden="true"></div><main class="publish-page">
-    <div class="publish-intro"><div class="eyebrow">VENDEZ PRÈS DE CHEZ VOUS</div><h1>Déposer une <em>annonce.</em></h1><p>Quelques informations claires, un prix juste et votre appareil peut trouver une seconde vie.</p></div>
+    <div class="publish-intro"><div class="eyebrow">PRÈS DE CHEZ VOUS</div><h1>Créer une <em>annonce.</em></h1><p>Vous cherchez un appareil ou vous en vendez un ?</p></div>
     <section class="publish-card">
       <form class="publish-form" id="publishPageForm">
+        <div class="kind-picker" role="tablist" aria-label="Type d’annonce">
+          <button type="button" role="tab" id="wantedTab" data-kind="wanted" aria-selected="false" tabindex="-1" aria-controls="kindFields"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Je recherche</button>
+          <button type="button" role="tab" id="saleTab" data-kind="sale" aria-selected="true" aria-controls="kindFields"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h10l9 9-10 10-9-9Z"/><circle cx="8" cy="8" r="1.5"/></svg>Je vends</button>
+        </div>
+        <input type="hidden" name="listing_kind" value="sale">
+        <div id="kindFields" role="tabpanel" aria-labelledby="saleTab">
+        <p id="kindHint" aria-live="polite"></p>
         <label>Titre de l’annonce<input name="title" maxlength="70" placeholder="Ex. : Lave-linge Bosch en très bon état" required></label>
         <div class="publish-grid">
           <label>Catégorie<select name="category" required><option value="">Choisir une catégorie</option><option>Lavage</option><option>Froid</option><option>Lave-vaisselle</option><option>Cuisson</option><option>Petit électroménager</option><option>Pièces détachées</option></select></label>
@@ -44,21 +62,58 @@
         <input type="hidden" id="publishDepartment" name="department">
         <div class="publish-grid">
           <label>Téléphone de contact<input name="phone" type="tel" autocomplete="tel" placeholder="06 00 00 00 00" required></label>
-          <label>Photos <span class="publish-help">JPG, PNG ou WEBP · 4 maximum</span><input id="publishPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+          <label>Photos <span class="publish-help">Facultatives · JPG, PNG ou WEBP · 4 maximum</span><input id="publishPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
         </div>
-        <label class="publish-check"><input name="hidePhone" type="checkbox"> Masquer mon numéro de téléphone sur l’annonce (les acheteurs pourront vous contacter via la messagerie du site).</label>
+        <label class="publish-check"><input name="hidePhone" type="checkbox"> Masquer mon numéro de téléphone sur l’annonce (les membres pourront vous contacter via la messagerie du site).</label>
         <div id="publishPageMessage" class="publish-message" role="status" aria-live="polite"></div>
         <p class="form-note">Remise en main propre uniquement : aucun envoi ni service de livraison sur Place Local.</p>
         <button class="btn btn-primary publish-submit" type="submit">Publier mon annonce →</button>
+        </div>
       </form>
       <p class="publish-footer-note">La publication est réservée aux comptes connectés et validés. Vos informations sont utilisées pour créer votre annonce sur Place Local.</p>
     </section>
   </main>
   <div class="winter-scene" aria-hidden="true"><img src="assets/village.svg" alt="" width="260" height="65" loading="lazy"></div><footer class="footer"><div class="footer-main"><div><b>Place Local</b><p>Les bonnes affaires, près de chez vous.</p></div><div><b>Explorer</b><a href="annonces.html">Les annonces</a><a href="categories.html">Catégories</a></div><div><b>Informations</b><a href="fonctionnement.html">Comment ça marche ? / CGU</a><a href="confidentialite.html">Confidentialité</a></div><div><b>Contact</b><a href="tel:+33784730525">07 84 73 05 25</a></div></div><div class="footer-bottom">© 2026 Place Local</div></footer>
-  <script src="app.js?v=brand-local1"></script>
+  <script src="app.js?v=types1"></script>
   <script>
   (()=>{
     const form=document.getElementById('publishPageForm'), message=document.getElementById('publishPageMessage');
+    const tabs=[...form.querySelectorAll('[role=tab]')];
+    const fields=form.elements;
+    const submit=form.querySelector('[type=submit]');
+    const setLabel=(field,text)=>{field.closest('label').firstChild.textContent=text;};
+    function choose(kind){
+      if(submit.disabled)return;
+      const wanted=kind==='wanted';
+      fields.listing_kind.value=kind;
+      for(const tab of tabs){
+        const on=tab.dataset.kind===kind;
+        tab.setAttribute('aria-selected',String(on));
+        tab.tabIndex=on?0:-1;
+        if(on)document.getElementById('kindFields').setAttribute('aria-labelledby',tab.id);
+      }
+      document.getElementById('kindHint').textContent=wanted?'Décrivez ce que vous cherchez. Les membres près de chez vous pourront vous proposer leur appareil.':'Décrivez votre appareil et fixez votre prix pour le vendre près de chez vous.';
+      setLabel(fields.title,wanted?'Quel appareil recherchez-vous ?':'Titre de l’annonce');
+      fields.title.placeholder=wanted?'Ex. : Lave-linge 8 kg près de Lyon':'Ex. : Lave-linge Bosch en très bon état';
+      setLabel(fields.price,wanted?'Budget maximum (€)':'Prix (€)');
+      setLabel(fields.brand,wanted?'Marque souhaitée (facultatif)':'Marque');
+      fields.brand.required=!wanted;
+      fields.brand.placeholder=wanted?'Toutes marques':'Ex. : Bosch';
+      setLabel(fields.state,wanted?'État souhaité':'État');
+      fields.description.placeholder=wanted?'Précisez les dimensions, la capacité et vos disponibilités pour la remise en main propre…':'Décrivez l’appareil, son état et ses éventuels défauts…';
+      submit.textContent=wanted?'Publier ma recherche →':'Publier mon annonce →';
+      message.textContent='';
+    }
+    tabs.forEach((tab,i)=>{
+      tab.onclick=()=>choose(tab.dataset.kind);
+      tab.onkeydown=e=>{
+        if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+        e.preventDefault();
+        const next=tabs[e.key==='Home'?0:e.key==='End'?1:1-i];
+        next.focus();choose(next.dataset.kind);
+      };
+    });
+    choose('sale');
     const photos=document.getElementById('publishPhotos');
     const cityInput=document.getElementById('publishCity'), postalInput=document.getElementById('publishPostalCode'), departmentInput=document.getElementById('publishDepartment'), cityList=document.getElementById('publishCitySuggestions');
     const deptNames={'01':'Ain','03':'Allier','07':'Ardèche','15':'Cantal','26':'Drôme','38':'Isère','42':'Loire','43':'Haute-Loire','63':'Puy-de-Dôme','69':'Rhône','73':'Savoie','74':'Haute-Savoie'};
@@ -67,7 +122,7 @@
     cityInput.addEventListener('input',async()=>{selectedCity=false;postalInput.value='';departmentInput.value='';const id=++requestId;const q=cityInput.value.trim().toLocaleLowerCase('fr');if(q.length<1){cityList.classList.add('hidden');return;}try{const all=await getCommunes();if(id!==requestId)return;const found=all.filter(c=>c.name.toLocaleLowerCase('fr').startsWith(q)||c.postalCode.startsWith(q));cityList.innerHTML='';found.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='city-suggestion';const n=document.createElement('span');n.textContent=c.name;const cp=document.createElement('b');cp.textContent=c.postalCode;const d=document.createElement('small');d.textContent=c.department;b.append(n,cp,d);b.addEventListener('click',()=>{cityInput.value=c.name;postalInput.value=c.postalCode;departmentInput.value=c.department;selectedCity=true;cityList.classList.add('hidden');});cityList.append(b);});if(!found.length)cityList.textContent='Aucune commune trouvée en Auvergne-Rhône-Alpes.';cityList.classList.remove('hidden');}catch(e){message.textContent=e.message;}});
     document.addEventListener('click',e=>{if(!e.target.closest('.publish-city-field'))cityList.classList.add('hidden');});
     form.addEventListener('submit',async e=>{
-      e.preventDefault(); const button=form.querySelector('button[type="submit"]'); button.disabled=true; button.textContent='Publication en cours…'; message.textContent='';
+      e.preventDefault(); const button=submit, originalText=button.textContent; button.disabled=true; button.textContent='Publication en cours…'; message.textContent='';
       try{
         if(window.placeLocaleReady) await window.placeLocaleReady;
         const client=window.placeLocaleClient; if(!client) throw new Error('Le service est momentanément indisponible. Réessayez plus tard.');
@@ -75,8 +130,8 @@
         const {data:profile,error:profileError}=await client.from('profiles').select('*').eq('id',user.id).maybeSingle(); if(profileError) throw new Error('Accès au profil refusé par Supabase. Appliquez le correctif SQL fourni dans le fichier supabase-fix-permissions.sql.');
         if(!profile||profile.approval_status!=='approved') throw new Error('Votre compte doit être validé avant de publier une annonce.');
         if(profile.account_type==='professionnel'&&!profile.professional_paid_at) throw new Error('Le paiement professionnel doit être confirmé avant la publication.');
-        const data=Object.fromEntries(new FormData(form)); if(!selectedCity||!data.postalCode)throw new Error('Choisissez une ville dans les suggestions.'); if(!data.phone?.trim())throw new Error('Le téléphone de contact est obligatoire.'); const id=crypto.randomUUID();
-        const {error}=await client.from('listings').insert({id,seller_id:user.id,title:data.title,category:data.category,brand:data.brand,price:Number(data.price),state:data.state,city:data.city,postal_code:data.postalCode,department:data.department||profile.department||'',description:data.description,phone:data.phone.trim(),hide_phone:data.hidePhone==='on',status:'published',is_pro:profile.account_type==='professionnel'});
+        const data=Object.fromEntries(new FormData(form)); if(!data.title.trim()||!data.description.trim()||(data.listing_kind==='sale'&&!data.brand.trim()))throw new Error('Complétez les champs obligatoires.'); if(!selectedCity||!data.postalCode)throw new Error('Choisissez une ville dans les suggestions.'); if(!data.phone?.trim())throw new Error('Le téléphone de contact est obligatoire.'); const id=crypto.randomUUID();
+        const {error}=await client.from('listings').insert({id,seller_id:user.id,listing_kind:data.listing_kind,title:data.title.trim(),category:data.category,brand:data.brand.trim()||'Toutes marques',price:Number(data.price),state:data.state,city:data.city,postal_code:data.postalCode,department:data.department||profile.department||'',description:data.description,phone:data.hidePhone==='on'?'':data.phone.trim(),hide_phone:data.hidePhone==='on',status:'published',is_pro:profile.account_type==='professionnel'});
         if(error) throw error;
         const files=[...photos.files].slice(0,4);
         for(let i=0;i<files.length;i++){
@@ -87,7 +142,7 @@
         }
         message.textContent='Votre annonce a été publiée. Vous pouvez la retrouver dans votre compte.'; form.reset(); location.href='mon-compte.html';
       }catch(err){message.textContent=err.message||'Une erreur est survenue.';}
-      finally{button.disabled=false;button.textContent='Publier mon annonce →';}
+      finally{button.disabled=false;button.textContent=originalText;}
     });
   })();
   </script>
