@@ -1,0 +1,77 @@
+name: Refresh public listing sitemap
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: public-listing-sitemap
+  cancel-in-progress: false
+jobs:
+  sitemap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate sitemap from published listings
+        run: |
+          python3 - <<'PY'
+          import re, json, urllib.request, urllib.parse, xml.etree.ElementTree as ET
+          from pathlib import Path
+          source = Path('app.js').read_text()
+          def config(name):
+              return re.search(r"const " + name + r"\s*=\s*['\"]([^'\"]+)['\"]", source).group(1)
+          base = config('SUPABASE_URL')
+          key = config('SUPABASE_KEY')
+          if key.startswith('eyJ'):
+              import base64
+              payload = key.split('.')[1]
+              role = json.loads(base64.urlsafe_b64decode(payload + '=' * (-len(payload) % 4))).get('role')
+              if role != 'anon':
+                  raise RuntimeError('Expected public anonymous key')
+          elif not key.startswith('sb_publishable_'):
+              raise RuntimeError('Expected public publishable key')
+          ns = 'http://www.sitemaps.org/schemas/sitemap/0.9'
+          ET.register_namespace('', ns)
+          tree = ET.parse('sitemap.xml')
+          root = tree.getroot()
+          for entry in list(root):
+              loc = entry.find('{' + ns + '}loc')
+              if loc is not None and loc.text.startswith('https://www.place-local.fr/annonce.html?id='):
+                  root.remove(entry)
+          offset = 0
+          seen = set()
+          while True:
+              query = urllib.parse.urlencode({'select':'id','status':'eq.published','order':'id.asc','limit':500,'offset':offset})
+              headers = {'apikey':key}
+              if key.startswith('eyJ'):
+                  headers['Authorization'] = 'Bearer ' + key
+              req = urllib.request.Request(base + '/rest/v1/listings?' + query, headers=headers)
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  rows = json.load(response)
+              if not isinstance(rows, list):
+                  raise RuntimeError('Unexpected listing response')
+              if not rows:
+                  break
+              for row in rows:
+                  ident = str(row['id'])
+                  if ident in seen:
+                      continue
+                  seen.add(ident)
+                  entry = ET.SubElement(root, '{' + ns + '}url')
+                  ET.SubElement(entry, '{' + ns + '}loc').text = 'https://www.place-local.fr/annonce.html?id=' + urllib.parse.quote(ident, safe='')
+              offset += len(rows)
+              if len(seen) + len(root) > 50000:
+                  raise RuntimeError('Sitemap limit reached')
+          ET.indent(tree, space='  ')
+          tree.write('sitemap.xml', encoding='UTF-8', xml_declaration=True)
+          print('Published listing URLs:', len(seen))
+          PY
+      - name: Commit only sitemap changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sitemap.xml
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Refresh public listing sitemap"
+          git push
