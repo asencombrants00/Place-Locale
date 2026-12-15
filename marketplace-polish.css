@@ -97,7 +97,6 @@ dialog.listing-report{margin:auto;padding:clamp(16px,4vw,28px);width:min(490px,9
 .report-gallery img{display:block;width:100%;height:auto;margin:14px 0;border-radius:10px}
 .admin-row{overflow-wrap:anywhere}
 @media(max-width:760px){
-  body.page-home .hero-art.campaign-art:not(:has(.custom-hero-image)){display:none!important}
   body.page-home .hero{padding-block:20px 10px!important;display:block!important}
   body.page-home .hero-intro{font-size:14px;margin:10px 0 16px}
   body.page-home .search-panel input{font-size:16px}
@@ -318,3 +317,35 @@ body:has(#localWelcome[open]){overflow:hidden}
   .with-partners .results-section{min-height:760px}
 }
 .partner-slot.display-unit{padding:0!important;border:0;background:transparent;border-radius:0}
+
+/* Le panorama est transparent et conserve ses proportions, y compris dans Safari. */
+body.page-home .hero-art.campaign-art img.hero-appliances:not(.custom-hero-image){
+  object-fit:contain!important;filter:none;border-radius:0;animation:none;
+}
+@media(max-width:760px){
+  body.page-home .hero-art.campaign-art:not(:has(.custom-hero-image)){
+    width:min(80%,310px);margin:14px auto 0;max-height:none!important;
+  }
+}
+.page-home #pros{
+  background:radial-gradient(ellipse at 32% 0%,#ff7b13,transparent 58%),linear-gradient(110deg,#c34600,#cd4900 53%,#bc4000);
+  box-shadow:0 12px 30px #85350018;
+}
+.page-home #pros .pro-shape{color:#0000000a}
+.page-home #pros :is(.eyebrow,h2 em,.benefit-mark){color:#080808}
+.page-home #pros .eyebrow{font-weight:800;letter-spacing:.1em}
+.page-home #pros :is(h2,p,.pro-benefits>div){color:#fff}
+.page-home #pros p{font-weight:600}
+.page-home #pros .pro-benefits>div{font-size:14px;font-weight:700;border-color:#ffffff59;gap:14px}
+.page-home #pros .pro-benefits>div:last-child{border-bottom:0}
+.page-home #pros .benefit-mark{background:white}
+.page-home #pros a.btn-dark{
+  background:#c54000;color:white;border:2px solid white;box-shadow:none;
+  transition:background .2s,transform .2s;
+}
+.page-home #pros a.btn-dark:hover{background:#a93300}
+.page-home #pros a.btn-dark:focus-visible{outline:3px solid #111;outline-offset:4px}
+@media(max-width:760px){
+  .page-home #pros .pro-shape{display:none}
+  .page-home #pros{background:linear-gradient(170deg,#ff7308,#c74400 36%,#be4000)}
+}

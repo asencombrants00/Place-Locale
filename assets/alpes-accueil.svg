@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 344" width="640" height="344">
+<title>Électroménager au pied des Alpes</title>
+<defs>
+ <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ff6800"/><stop offset="1" stop-color="#ffc16b"/></linearGradient>
+ <linearGradient id="ridge" x2="0" y2="1"><stop stop-color="#ff994c"/><stop offset="1" stop-color="#ffdec1"/></linearGradient>
+ <linearGradient id="ice"><stop stop-color="#e4e6e8"/><stop offset=".09" stop-color="#fff"/><stop offset=".66" stop-color="#fcfcfc"/><stop offset=".98" stop-color="#e5e6e7"/><stop offset="1" stop-color="#c1c2c3"/></linearGradient>
+ <linearGradient id="edge"><stop stop-color="#acaeb0"/><stop offset="1" stop-color="#6e7072"/></linearGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#78797b"/><stop offset=".23" stop-color="white"/><stop offset=".42" stop-color="#c3c4c6"/><stop offset=".71" stop-color="#77787a"/><stop offset=".91" stop-color="#eaeaec"/><stop offset="1" stop-color="#88898a"/></linearGradient>
+ <linearGradient id="window" x2=".65" y2="1"><stop stop-color="#42464a"/><stop offset=".57" stop-color="#171a1e"/><stop offset="1" stop-color="#06090a"/></linearGradient>
+ <linearGradient id="copper"><stop stop-color="#ce4400"/><stop offset=".25" stop-color="#ff7606"/><stop offset=".54" stop-color="#ff9636"/><stop offset="1" stop-color="#e74900"/></linearGradient>
+ <radialGradient id="shade"><stop stop-color="#2e201b" stop-opacity=".28"/><stop offset="1" stop-color="#391e0a" stop-opacity="0"/></radialGradient>
+ <g id="tree"><path d="M-1 0h3v-14l18 3-13-19 10 3L6-45l7 3L3-59l6 2-9-24-9 24 6-2-10 17 7-3-11 18 10-3-13 19 19-3Z"/><path d="M0-81v68l20 2-13-19 10 3L6-45l7 3L3-59l6 2Z" fill="#141414" opacity=".22"/></g>
+ <g id="hut"><path d="M0 0v-20l16-12 16 12V0" fill="#fff"/><path d="M32 0v-20H51V0" fill="#f1bc94"/><path d="M16-33h24l14 14H32Z" fill="#5a4034"/><path d="M-2-18l18-15 18 15" stroke="#382d29" stroke-width="4" fill="none"/><path d="M8-17h5v6H8zm11 0h5v6h-5zM13 0v-8h6v8M40-15h5v6h-5" fill="#833c1a"/></g>
+ <path id="cloud" d="M0 18Q6 10 19 12Q33-7 52 6Q65-3 78 13Q90 10 99 18Z" fill="#fff"/>
+ <path id="steam" d="M0 0c-13-13 14-18 2-33s4-22 4-22"/>
+</defs>
+<style>
+@media (prefers-reduced-motion:no-preference){
+ .clouds{animation:drift 13s ease-in-out infinite alternate}
+ .birds{animation:glide 9s ease-in-out infinite alternate}
+ .drum{transform-origin:231px 226px;animation:turn 8s ease-in-out infinite}
+ .vapour use{animation:rise 3.8s ease-in-out infinite}
+ .vapour use+use{animation-delay:-1.9s}
+ .led{animation:glow 2.7s ease-in-out infinite alternate}
+}
+@keyframes drift{to{transform:translateX(31px)}}
+@keyframes glide{to{transform:translate(24px,-9px)}}
+@keyframes rise{0%{opacity:0;transform:translateY(4px)}35%{opacity:.9}100%{opacity:0;transform:translateY(-21px)}}
+@keyframes turn{0%,100%{transform:rotate(-25deg)}45%,55%{transform:rotate(145deg)}}
+@keyframes glow{to{opacity:.32}}
+</style>
+<!-- Le ciel et les bords restent entièrement transparents. -->
+<circle cx="488" cy="107" r="79" fill="url(#sun)"/>
+<g class="clouds"><use href="#cloud" x="48" y="82"/><use href="#cloud" transform="translate(465 63) scale(.86)"/></g>
+<g class="birds" fill="none" stroke="#474442" stroke-width="2.2" stroke-linecap="round"><path d="M177 38q6-1 12 5 4-9 12-10M208 52q5 0 9 4 3-6 10-7M154 53q5 0 8 4 3-5 8-6"/></g>
+<path d="M17 186l81-69 28 11 63-63 56 48 30-10 101 77 83-42 26 1 43-46 97 91-50 73H91Z" fill="url(#ridge)"/>
+<path d="M189 65l-17 53 24-11 32 53 65 21-48-68zm339 28 1 40 14-1 31 44 51 8Z" fill="#e97230"/>
+<path d="M75 137l23-20 23 10-22-3-7 9-5-3zm57-15 57-57 56 48-36-17 4 15-24-25-14 17-8-4-18 18 2-10zm353 17 43-46 60 56-46-27-2 7-12-17-21 22 5-12z" fill="#fffdf8"/>
+<path d="M30 198l50-30 34 8 39-27 90 53 194-6 39-30 34 7 42-19 70 42-45 60H100Z" fill="#ed8845"/>
+<path d="M21 218q64-47 153 7l224-7q94-44 133-30l78 20-40 68H109Z" fill="#c96023"/>
+<g fill="#85503a"><use href="#tree" transform="translate(96 251) scale(.7)"/><use href="#tree" transform="translate(521 223) scale(.53)"/><use href="#tree" transform="translate(543 226) scale(.36)"/><use href="#tree" transform="translate(608 230) scale(.56)"/></g>
+<use href="#hut" transform="translate(506 237) scale(.82)"/><use href="#hut" transform="translate(546 234) scale(.58)"/>
+<path d="M12 222Q134 201 285 257Q470 201 628 242Q595 272 538 280L128 283Q47 266 12 222" fill="#ffdec1"/>
+<g fill="#393334"><use href="#tree" transform="translate(54 248) scale(1.47)"/><use href="#tree" transform="translate(25 242) scale(.72)"/><use href="#tree" transform="translate(92 275) scale(1.14)"/><use href="#tree" transform="translate(584 257) scale(1.35)"/><use href="#tree" transform="translate(613 250) scale(.77)"/></g>
+<path fill="#fff9f3" d="M11 241Q135 230 276 251Q434 229 627 248Q553 310 321 312Q88 308 11 241"/>
+<path d="M48 269Q141 244 264 268T593 270Q520 313 305 313T48 269" fill="#ffe9d6"/>
+<ellipse cx="320" cy="303" rx="283" ry="25" fill="url(#shade)"/>
+<ellipse cx="386" cy="293" rx="113" ry="13" fill="url(#shade)"/>
+<!-- Réfrigérateur -->
+<g transform="translate(305 19)">
+ <rect x="14" y="268" width="139" height="9" rx="3" fill="#323334"/>
+ <path fill="url(#edge)" d="M138 0h10q17 1 20 15v243q0 12-17 14h-17Z"/>
+ <path d="M145 4q13 2 14 12v248" fill="none" stroke="#fff" opacity=".47"/>
+ <rect width="151" height="272" rx="14" fill="#434445"/>
+ <rect width="151" height="177" rx="12" fill="url(#ice)" stroke="#d7d7d7"/>
+ <rect y="181" width="151" height="91" rx="9" fill="url(#ice)" stroke="#d4d4d4"/>
+ <path d="M151 178h17" stroke="#37383a" stroke-width="3"/>
+ <path d="M17 85v79m0 29v54" stroke="#acadae" stroke-width="7" stroke-linecap="round"/>
+ <path d="M15 85v79m0 29v54" stroke="#444447" stroke-width="5" stroke-linecap="round"/>
+ <rect x="60" y="33" width="34" height="61" rx="6" fill="url(#window)"/>
+ <path d="M69 46h16m-16 5h10m-10 3h7" stroke="#fff" opacity=".8"/>
+ <circle class="led" cx="77" cy="83" r="2.5" fill="#ff7900"/>
+</g>
+<!-- Hublot à reflets fixes, tambour en mouvement -->
+<ellipse cx="233" cy="305" rx="129" ry="13" fill="url(#shade)"/>
+<rect x="156" y="295" width="158" height="10" rx="3" fill="#333"/>
+<rect x="145" y="108" width="192" height="193" rx="12" fill="url(#edge)"/>
+<rect x="138" y="108" width="185" height="193" rx="10" fill="url(#ice)" stroke="#cacaca"/>
+<path d="M138 147h185m-185 135h185" stroke="#b1b1b1"/>
+<rect x="149" y="118" width="52" height="18" rx="3" fill="#c7c7c7"/><rect x="149" y="118" width="52" height="14" rx="3" fill="#fafafa"/>
+<circle cx="231" cy="127" r="15" fill="url(#metal)"/><circle cx="231" cy="127" r="11" fill="white"/><path d="M231 116v6" stroke="#4c4c4c" stroke-width="2"/>
+<rect x="254" y="117" width="58" height="21" rx="4" fill="#222"/><circle cx="299" cy="127" r="4" fill="#ff7900"/>
+<path d="M261 125h21m-21 4h13" stroke="white" opacity=".8"/>
+<circle cx="231" cy="226" r="61" fill="url(#metal)"/><circle cx="231" cy="226" r="55" fill="#111316"/><circle cx="231" cy="226" r="46" fill="url(#window)" stroke="#5f6063" stroke-width="2"/>
+<g class="drum" fill="none" stroke-linecap="round"><circle cx="231" cy="226" r="39" stroke="#8a959c" stroke-width="3" stroke-dasharray="54 38 13 140" opacity=".55"/><circle cx="231" cy="226" r="34" stroke="#d5dde0" stroke-dasharray="2 6" stroke-width="2" opacity=".42"/></g>
+<path d="M192 228a40 40 0 0 1 43-42" fill="none" stroke="white" stroke-width="4" opacity=".64" stroke-linecap="round"/>
+<path d="M188 224a44 44 0 0 1 79-24l-67 56q-12-11-12-32" fill="#fff" opacity=".09"/>
+<!-- Bouilloire -->
+<ellipse cx="459" cy="305" rx="81" ry="10" fill="url(#shade)"/>
+<g class="vapour" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"><use href="#steam" x="406" y="231"/><use href="#steam" x="418" y="222"/></g>
+<g transform="translate(405 218)">
+ <path d="M59 13Q126-1 101 45T64 71" stroke="#222" stroke-width="11" fill="none"/>
+ <path d="M28 29L0 15l18 37" fill="#383838"/>
+ <path d="M23 15h46l15 59q2 11-9 11H16Q6 85 8 74Z" fill="url(#copper)"/>
+ <path d="M21 15q24-18 50 0M11 84h70M42 5h8" stroke="#242424" stroke-width="7" fill="#343434" stroke-linecap="round"/>
+ <path d="M30 27l-9 39" stroke="#ffe0a6" stroke-width="5" stroke-linecap="round"/>
+ <path d="M62 41l5 27" stroke="#a53b05" stroke-width="4" stroke-linecap="round"/>
+</g>
+</svg>
