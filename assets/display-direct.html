@@ -13,6 +13,34 @@ const plDisplay = (() => {
   const origin = location.origin;
   const state = {zoneId, notify, origin};
   notify('display-init',origin);
+  // Dans le cadre d’origine opaque, les accesseurs natifs peuvent lever
+  // SecurityError dès la lecture. Ne jamais emprunter le stockage du parent.
+  if (window.origin === 'null') {
+    function fallback(target, name, create) {
+      try { void target[name]; }
+      catch (err) {
+        if (err.name !== 'SecurityError') return;
+        try { Object.defineProperty(target,name,{configurable:true,...create()}); }
+        catch { /* Conserver les protections natives si le navigateur les impose. */ }
+      }
+    }
+    function ephemeral() {
+      const data = new Map();
+      const storage = {
+        get length() { return data.size; },
+        key(i) { return Array.from(data.keys())[Number(i)] ?? null; },
+        getItem(k) { return data.get(String(k)) ?? null; },
+        setItem(k,v) { data.set(String(k),String(v)); },
+        removeItem(k) { data.delete(String(k)); },
+        clear() { data.clear(); }
+      };
+      return {get: () => storage};
+    }
+    fallback(window,'localStorage',ephemeral);
+    fallback(window,'sessionStorage',ephemeral);
+    // Aucun cookie de la page hôte n’est lu ni écrit.
+    fallback(document,'cookie',() => ({get: () => '', set: () => {}}));
+  }
   addEventListener('error', e => {
     if (e.target?.id === 'aclib') state.network = true;
     if (e instanceof ErrorEvent) state.failure = e.error?.name === 'SecurityError' ? 'security' : 'execution';
