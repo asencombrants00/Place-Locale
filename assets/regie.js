@@ -58,6 +58,7 @@
     slot.frame?.remove();
     slot.frame = null;
     slot.started = false;
+    slot.issue='';
     box.classList.remove('display-unit');
     box.setAttribute('aria-label',slot.label);
     box.replaceChildren(...slot.original);
@@ -78,7 +79,7 @@
     frame.referrerPolicy = 'strict-origin';
     frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
     // Origine isolée pour empêcher la régie de lire la session Place Local.
-    frame.src = 'assets/display-direct.html?v=display6#' + slot.ids[size];
+    frame.src = 'assets/display-direct.html?v=mobile7#' + slot.ids[size];
     slot.wait = (ms,reason) => {
       clearTimeout(slot.timer);
       slot.timer = setTimeout(() => {
@@ -126,10 +127,30 @@
         slot.status = 'Démarrage de la diffusion…';
         slot.wait(12000,'La fonction de diffusion ne répond pas');
       }
+      const diagnostics = new Map([
+        ['display-runtime','Erreur JavaScript pendant la diffusion'],
+        ['display-resource','Échec de chargement d’une ressource publicitaire'],
+        ['display-partial','Élément reçu mais incomplet ou hors format']
+      ]);
+      if (diagnostics.has(event.data)) {
+        slot.status=slot.issue=diagnostics.get(event.data);
+        showStatus();
+        return;
+      }
       if (event.data === 'display-called') {
         const waitForBanner = () => {
           slot.status = 'Adcash lancé, en attente d’une bannière…';
-          slot.wait(30000,'Aucune bannière visible après 30 s. Promotion Place Local maintenue.');
+          if(slot.size!==300)slot.wait(30000,'Aucune bannière visible après 30 s. Promotion Place Local maintenue.');
+          else {
+            const pending=slot.frame;
+            clearTimeout(slot.timer);
+            slot.timer=setTimeout(()=>{
+              if(slot.frame!==pending||box.classList.contains('display-unit'))return;
+              slot.status=(slot.issue||'Aucun visuel mobile détecté')+' après 30 s. Promotion Place Local affichée.';
+              showStatus();
+              // Laisser les réponses tardives arriver sans redemander une impression.
+            },30000);
+          }
           showStatus();
         };
         if (slot.size === 300 && 'IntersectionObserver' in window) {
