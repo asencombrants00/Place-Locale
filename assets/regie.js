@@ -57,7 +57,6 @@
     slot.frame?.remove();
     slot.frame = null;
     slot.started = false;
-    slot.called = false;
     box.classList.remove('display-unit');
     box.setAttribute('aria-label',slot.label);
     box.replaceChildren(...slot.original);
@@ -78,13 +77,18 @@
     frame.referrerPolicy = 'strict-origin';
     frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
     // Origine isolée pour empêcher la régie de lire la session Place Local.
-    frame.src = 'assets/display.html?v=etat2';
-    slot.timer = setTimeout(() => {
-      slot.status = !slot.started ? 'Cadre indisponible' : slot.called ? 'Aucune bannière détectée après 15 s' : 'Chargement Adcash trop long';
-      slot.failed = true;
-      showStatus();
-      reset(box,slot);
-    },15000);
+    frame.src = 'assets/display.html?v=cible3';
+    slot.wait = (ms,reason) => {
+      clearTimeout(slot.timer);
+      slot.timer = setTimeout(() => {
+        if (slot.frame !== frame) return;
+        slot.status = reason;
+        slot.failed = true;
+        reset(box,slot);
+        showStatus();
+      },ms);
+    };
+    slot.wait(12000,'Cadre indisponible');
     box.append(frame);
   }
   window.addEventListener('message', event => {
@@ -93,6 +97,7 @@
       if (!slot.frame || event.source !== slot.frame.contentWindow) continue;
       if (event.data === 'display-init' && !slot.started) {
         slot.started = true;
+        slot.wait(15000,'Aucune réponse du serveur de script après 15 s');
         slot.status = 'Chargement du script Adcash…';
         showStatus();
         slot.frame.contentWindow.postMessage({zone:slot.ids[slot.size]},'*');
@@ -102,7 +107,8 @@
       const errors = new Map([
         ['display-network','Impossible de charger le script Adcash'],
         ['display-api','Script reçu, fonction de diffusion indisponible'],
-        ['display-error','Erreur de la fonction de diffusion']
+        ['display-security','Accès refusé par le navigateur pendant la diffusion'],
+        ['display-error','Erreur pendant l’appel à Adcash']
       ]);
       if (errors.has(event.data)) {
         slot.status = errors.get(event.data);
@@ -111,9 +117,16 @@
         showStatus();
         return;
       }
-      if (event.data === 'display-loaded') slot.status = 'Script reçu, initialisation…';
+      if (event.data === 'display-loaded') {
+        slot.status = 'Script reçu, initialisation…';
+        slot.wait(12000,'Script reçu, méthode de diffusion non initialisée');
+      }
+      if (event.data === 'display-calling') {
+        slot.status = 'Démarrage de la diffusion…';
+        slot.wait(12000,'La fonction de diffusion ne répond pas');
+      }
       if (event.data === 'display-called') {
-        slot.called = true;
+        slot.wait(20000,'Adcash lancé, aucune bannière détectée après 20 s');
         slot.status = 'Adcash lancé, en attente d’une bannière…';
       }
       if (event.data !== 'display-ready') {showStatus();return;}
