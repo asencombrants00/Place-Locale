@@ -1,14 +1,12 @@
-// Adcash Display uniquement. Activation après confirmation écrite des exclusions.
+// Adcash Display uniquement. Exclusions demandées au support, confirmation en attente.
 // Par défaut, seules les promotions internes sont affichées.
 (() => {
-  const filtersConfirmed = false;
   const zones = {
     'home-left':    {160:'12561954', 120:'12561986'},
     'home-right':   {160:'12561962', 120:'12561994'},
     'search-left':  {160:'12561970', 120:'12562002'},
     'search-right': {160:'12561978', 120:'12562010'}
   };
-  if (!filtersConfirmed) return;
   const slots = new Map();
   for (const [name, ids] of Object.entries(zones)) {
     const box = document.querySelector('.partner-slot.' + name);
@@ -34,7 +32,7 @@
     frame.width = size;
     frame.height = 600;
     frame.style.cssText = 'border:0;visibility:hidden;position:absolute;pointer-events:none';
-    frame.referrerPolicy = 'no-referrer';
+    frame.referrerPolicy = 'strict-origin';
     frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
     // Origine isolée pour empêcher la régie de lire la session Place Local.
     frame.srcdoc = `<!doctype html><html><head><style>body{margin:0;overflow:hidden}</style>
@@ -89,11 +87,25 @@
     <div style="display:flex;flex-wrap:wrap;gap:12px"></div>`;
   footer.append(launcher);
   document.body.append(dialog);
-  launcher.onclick = () => dialog.showModal();
+  launcher.onclick = () => {
+    if (dialog.open) dialog.close();
+    dialog.showModal();
+  };
+  const style = document.createElement('style');
+  style.textContent = `
+    #pl-ad-choice:not([open]){display:none}
+    #pl-ad-choice[open]{position:fixed;inset:auto 0 16px;z-index:1100;max-height:80vh;overflow:auto;width:min(680px,92vw)!important;text-align:left}
+    #pl-ad-choice h2{font-size:20px;margin:0}
+    #pl-ad-choice p{font-size:14px;line-height:1.45;margin:8px 0}
+    #pl-ad-choice a{color:#222;text-decoration:underline}
+  `;
+  dialog.id = 'pl-ad-choice';
+  document.head.append(style);
   function choice() {
     try { return localStorage.getItem(key); } catch { return null; }
   }
   function apply(value) {
+    if (value && dialog.open) dialog.close();
     allowed = value === 'yes';
     if (!allowed) slots.forEach(slot => {slot.failed = false;});
     update();
@@ -115,4 +127,11 @@
   });
   window.addEventListener('pageshow', () => apply(choice()));
   apply(choice());
+  const desktop = matchMedia('(min-width:1280px)');
+  function promptVisitor() {
+    if (!desktop.matches && dialog.open && !dialog.matches(':modal')) dialog.close();
+    if (desktop.matches && !choice() && !allowed && !dialog.open && slots.size) dialog.show();
+  }
+  desktop.addEventListener('change', promptVisitor);
+  promptVisitor();
 })();
