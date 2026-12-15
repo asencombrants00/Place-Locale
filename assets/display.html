@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>Publicité Place Local</title>
+<style>body{margin:0;overflow:hidden}</style>
+</head><body><div id="banner"></div>
+<script>
+(() => {
+  if (parent === window) return;
+  const banner = document.getElementById('banner');
+  const ids = ['12561954','12561962','12561970','12561978','12561986','12561994','12562002','12562010'];
+  function start(event) {
+    if (event.source !== parent || event.origin !== location.origin ||
+        !ids.includes(event.data?.zone)) return;
+    removeEventListener('message',start);
+    const zone = event.data.zone;
+    const library = document.createElement('script');
+    library.id = 'aclib';
+    library.src = 'https://acscdn.com/script/aclib.js';
+    library.onerror = () => console.warn('Place Local : bibliothèque Adcash inaccessible');
+    library.onload = () => {
+      let tries = 0;
+      function mount() {
+        if (typeof window.aclib?.runBanner !== 'function') {
+          if (++tries < 40) return setTimeout(mount,100);
+          console.warn('Place Local : méthode Adcash runBanner indisponible');
+          return;
+        }
+        const tag = document.createElement('script');
+        tag.textContent = "aclib.runBanner({zoneId:'" + zone + "'});";
+        banner.append(tag);
+        const watch = setInterval(() => {
+          if (![...banner.querySelectorAll('iframe,img')].some(el =>
+              el.offsetWidth >= innerWidth - 2 && el.offsetHeight >= 598 &&
+              (el.tagName === 'IMG' ? el.naturalWidth > 0 : el.src || el.srcdoc))) return;
+          clearInterval(watch);
+          parent.postMessage('display-ready',event.origin);
+        },200);
+        setTimeout(() => clearInterval(watch),12000);
+      }
+      mount();
+    };
+    document.head.append(library);
+  }
+  addEventListener('message',start);
+  parent.postMessage('display-init',location.origin);
+})();
+</script></body></html>
