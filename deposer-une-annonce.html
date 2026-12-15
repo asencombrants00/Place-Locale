@@ -74,7 +74,7 @@
     </section>
   </main>
   <div class="winter-scene" aria-hidden="true"><img src="assets/village.svg" alt="" width="260" height="65" loading="lazy"></div><footer class="footer"><div class="footer-main"><div><b>Place Local</b><p>Les bonnes affaires, près de chez vous.</p></div><div><b>Explorer</b><a href="annonces.html">Les annonces</a><a href="categories.html">Catégories</a></div><div><b>Informations</b><a href="fonctionnement.html">Comment ça marche ? / CGU</a><a href="confidentialite.html">Confidentialité</a></div><div><b>Contact</b><a href="tel:+33784730525">07 84 73 05 25</a></div></div><div class="footer-bottom">© 2026 Place Local</div></footer>
-  <script src="app.js?v=types1"></script>
+  <script src="app.js?v=members2"></script>
   <script>
   (()=>{
     const form=document.getElementById('publishPageForm'), message=document.getElementById('publishPageMessage');
@@ -96,9 +96,9 @@
       setLabel(fields.title,wanted?'Quel appareil recherchez-vous ?':'Titre de l’annonce');
       fields.title.placeholder=wanted?'Ex. : Lave-linge 8 kg près de Lyon':'Ex. : Lave-linge Bosch en très bon état';
       setLabel(fields.price,wanted?'Budget maximum (€)':'Prix (€)');
-      setLabel(fields.brand,wanted?'Marque souhaitée (facultatif)':'Marque');
-      fields.brand.required=!wanted;
-      fields.brand.placeholder=wanted?'Toutes marques':'Ex. : Bosch';
+      setLabel(fields.brand,wanted?'Marque souhaitée':'Marque');
+      fields.brand.required=true;
+      fields.brand.placeholder=wanted?'Ex. : Bosch ou toutes marques':'Ex. : Bosch';
       setLabel(fields.state,wanted?'État souhaité':'État');
       fields.description.placeholder=wanted?'Précisez les dimensions, la capacité et vos disponibilités pour la remise en main propre…':'Décrivez l’appareil, son état et ses éventuels défauts…';
       submit.textContent=wanted?'Publier ma recherche →':'Publier mon annonce →';
@@ -130,7 +130,7 @@
         const {data:profile,error:profileError}=await client.from('profiles').select('*').eq('id',user.id).maybeSingle(); if(profileError) throw new Error('Accès au profil refusé par Supabase. Appliquez le correctif SQL fourni dans le fichier supabase-fix-permissions.sql.');
         if(!profile||profile.approval_status!=='approved') throw new Error('Votre compte doit être validé avant de publier une annonce.');
         if(profile.account_type==='professionnel'&&!profile.professional_paid_at) throw new Error('Le paiement professionnel doit être confirmé avant la publication.');
-        const data=Object.fromEntries(new FormData(form)); if(!data.title.trim()||!data.description.trim()||(data.listing_kind==='sale'&&!data.brand.trim()))throw new Error('Complétez les champs obligatoires.'); if(!selectedCity||!data.postalCode)throw new Error('Choisissez une ville dans les suggestions.'); if(!data.phone?.trim())throw new Error('Le téléphone de contact est obligatoire.'); const id=crypto.randomUUID();
+        const data=Object.fromEntries(new FormData(form)); if(!data.title.trim()||!data.description.trim()||!data.brand.trim())throw new Error('Complétez les champs obligatoires.'); if(!selectedCity||!data.postalCode)throw new Error('Choisissez une ville dans les suggestions.'); if(!data.phone?.trim())throw new Error('Le téléphone de contact est obligatoire.'); const id=crypto.randomUUID();
         const {error}=await client.from('listings').insert({id,seller_id:user.id,listing_kind:data.listing_kind,title:data.title.trim(),category:data.category,brand:data.brand.trim()||'Toutes marques',price:Number(data.price),state:data.state,city:data.city,postal_code:data.postalCode,department:data.department||profile.department||'',description:data.description,phone:data.hidePhone==='on'?'':data.phone.trim(),hide_phone:data.hidePhone==='on',status:'published',is_pro:profile.account_type==='professionnel'});
         if(error) throw error;
         const files=[...photos.files].slice(0,4);
