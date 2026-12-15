@@ -17,6 +17,7 @@
     clearTimeout(slot.timer);
     slot.frame?.remove();
     slot.frame = null;
+    slot.started = false;
     box.classList.remove('display-unit');
     box.setAttribute('aria-label',slot.label);
     box.replaceChildren(...slot.original);
@@ -35,30 +36,23 @@
     frame.referrerPolicy = 'strict-origin';
     frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
     // Origine isolée pour empêcher la régie de lire la session Place Local.
-    frame.srcdoc = `<!doctype html><html><head><style>body{margin:0;overflow:hidden}</style>
-      <script id="aclib" src="https://acscdn.com/script/aclib.js"></script></head>
-      <body><div id="banner"><script>
-      const banner = document.getElementById('banner');
-      const watch = setInterval(() => {
-        if ([...banner.querySelectorAll('iframe,img')].some(el =>
-          el.offsetWidth >= ${size} - 2 && el.offsetHeight >= 598 &&
-          (el.tagName === 'IMG' ? el.naturalWidth > 0 : el.src || el.srcdoc))) {
-          clearInterval(watch);
-          parent.postMessage('display-ready','*');
-        }
-      },200);
-      aclib.runBanner({zoneId:'${slot.ids[size]}'});
-      </script></div></body></html>`;
+    frame.src = 'assets/display.html';
     slot.timer = setTimeout(() => {
       slot.failed = true;
       reset(box,slot);
-    },10000);
+    },15000);
     box.append(frame);
   }
   window.addEventListener('message', event => {
-    if (!allowed || event.data !== 'display-ready' || event.origin !== 'null') return;
+    if (!allowed || event.origin !== 'null') return;
     for (const [box,slot] of slots) {
       if (!slot.frame || event.source !== slot.frame.contentWindow) continue;
+      if (event.data === 'display-init' && !slot.started) {
+        slot.started = true;
+        slot.frame.contentWindow.postMessage({zone:slot.ids[slot.size]},'*');
+        return;
+      }
+      if (event.data !== 'display-ready' || !slot.started) return;
       clearTimeout(slot.timer);
       box.classList.add('display-unit');
       box.setAttribute('aria-label','Publicité Adcash');
