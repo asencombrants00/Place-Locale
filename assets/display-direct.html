@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <title>Publicité Place Local</title>
-<style>html,body,#banner{margin:0;width:100%;height:100%;overflow:hidden}iframe{border:0}@media(max-height:110px){#banner{position:relative;width:300px;height:100px;line-height:normal}#banner>iframe,#banner>img{display:block;margin:auto}}</style>
+<style>html,body,#banner{margin:0;width:100%;height:100%;overflow:hidden}iframe{border:0}@media(max-height:110px){#banner{position:relative;width:300px;height:100px;line-height:normal}#mobile-ad{position:absolute;top:0;left:0;width:300px;height:100px;margin:0;padding:0;overflow:hidden}#mobile-ad>iframe,#mobile-ad>img,#banner>iframe,#banner>img{display:block;margin:auto}}</style>
 <script>
 const plDisplay = (() => {
   if (parent === window || !document.referrer ||
@@ -143,9 +143,27 @@ if (plDisplay) document.write('<script id="aclib" type="text/javascript" src="ht
         document.body.addEventListener('load',onMediaLoad,true);
         scan = setInterval(inspect,300);
         report('calling');
-        // Le tag mobile standard cible le parent du script en cours.
-        const result = innerHeight<=110 && document.currentScript?.parentElement?.id==='banner'
-          ? api.runBanner({zoneId}) : api.runBanner({zoneId,renderIn:'#banner'});
+        let renderIn='#banner';
+        if(mobileZone){
+          const target=document.createElement('div');
+          target.id='mobile-ad';
+          document.getElementById('banner').prepend(target);
+          renderIn='#mobile-ad';
+          // Seul un indicateur d’activité est transmis, sans URL ni identifiant.
+          if(typeof PerformanceObserver==='function'){
+            try{
+              const traffic=new PerformanceObserver(list=>{
+                if(!list.getEntries().some(e=>e.entryType==='resource' && /^https?:/.test(e.name)))return;
+                traffic.disconnect();
+                report('activity');
+              });
+              traffic.observe({entryTypes:['resource']});
+              report('monitor');
+              setTimeout(()=>traffic.disconnect(),30000);
+            }catch{}
+          }
+        }
+        const result=api.runBanner({zoneId,renderIn});
         setTimeout(()=>clearInterval(scan),30000);
         report('called');
         if (typeof result?.then === 'function') Promise.resolve(result).catch(failed);

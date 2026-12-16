@@ -59,6 +59,7 @@
     slot.frame = null;
     slot.started = false;
     slot.issue='';
+    slot.activity=null;
     box.classList.remove('display-unit');
     box.setAttribute('aria-label',slot.label);
     box.replaceChildren(...slot.original);
@@ -89,7 +90,7 @@
     frame.referrerPolicy = 'strict-origin';
     frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
     // Origine isolée pour empêcher la régie de lire la session Place Local.
-    frame.src = 'assets/display-direct.html?v=' + (size===300?'stable10':'mobile7') + '#' + slot.ids[size];
+    frame.src = 'assets/display-direct.html?v=' + (size===300?'slot11':'mobile7') + '#' + slot.ids[size];
     slot.wait = (ms,reason) => {
       clearTimeout(slot.timer);
       slot.timer = setTimeout(() => {
@@ -115,6 +116,10 @@
         return;
       }
       if (!slot.started) return;
+      if(slot.size===300 && ['display-monitor','display-activity'].includes(event.data)){
+        slot.activity=event.data==='display-activity';
+        return;
+      }
       if(slot.size===300 && event.data==='display-withdrawn'){
         box.classList.remove('display-unit');
         box.setAttribute('aria-label',slot.label);
@@ -164,7 +169,9 @@
           clearTimeout(slot.timer);
           slot.timer=setTimeout(()=>{
             if(slot.frame!==pending||box.classList.contains('display-unit'))return;
-            slot.status=(slot.issue||'Aucun visuel mobile détecté')+' après 30 s. Promotion Place Local affichée.';
+            const detail=slot.activity===true ? 'Activité réseau détectée sans visuel' :
+              slot.activity===false ? 'Aucune activité réseau détectée après le lancement' : 'Aucun visuel détecté';
+            slot.status='300 × 100 · '+(slot.issue||detail)+' (30 s). Promotion Place Local affichée.';
             showStatus();
           },30000);
         }
