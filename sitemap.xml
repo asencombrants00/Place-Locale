@@ -1,10 +1,33 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://www.place-local.fr/</loc></url>
-<url><loc>https://www.place-local.fr/annonces.html</loc></url>
-<url><loc>https://www.place-local.fr/recherche.html</loc></url>
-<url><loc>https://www.place-local.fr/categories.html</loc></url>
-<url><loc>https://www.place-local.fr/fonctionnement.html</loc></url>
-<url><loc>https://www.place-local.fr/professionnels.html</loc></url>
-<url><loc>https://www.place-local.fr/confidentialite.html</loc></url>
+  <url>
+    <loc>https://www.place-local.fr/</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/annonces.html</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/recherche.html</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/categories.html</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/fonctionnement.html</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/professionnels.html</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/confidentialite.html</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/annonce.html?id=11ce6d5d-4365-46e5-80ae-aacfadd616cb</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/annonce.html?id=6b2c1131-b4bf-4210-9ba5-be91e3ef4756</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/annonce.html?id=8e38fbd0-1c7e-4915-8305-cb0f7da3d368</loc>
+  </url>
 </urlset>
