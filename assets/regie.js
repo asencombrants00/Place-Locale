@@ -54,7 +54,6 @@
   let allowed = false;
   function reset(box, slot) {
     clearTimeout(slot.timer);
-    slot.visibility?.disconnect();
     slot.frame?.remove();
     slot.frame = null;
     slot.started = false;
@@ -71,6 +70,16 @@
     if (!allowed || !size || slot.frame || slot.failed) return;
     slot.status = 'Connexion au cadre…';
     slot.size = size;
+    if (size===300) {
+      const area=box.getBoundingClientRect();
+      const viewport=window.visualViewport;
+      const top=viewport?.offsetTop||0;
+      const bottom=top+(viewport?.height||innerHeight);
+      if (document.hidden || area.bottom<=top || area.top>=bottom) {
+        slot.status='Chargement au défilement';
+        return;
+      }
+    }
     const frame = slot.frame = document.createElement('iframe');
     frame.title = 'Publicité Adcash';
     frame.width = size;
@@ -138,39 +147,22 @@
         return;
       }
       if (event.data === 'display-called') {
-        const waitForBanner = () => {
-          slot.status = 'Adcash lancé, en attente d’une bannière…';
-          if(slot.size!==300)slot.wait(30000,'Aucune bannière visible après 30 s. Promotion Place Local maintenue.');
-          else {
-            const pending=slot.frame;
-            clearTimeout(slot.timer);
-            slot.timer=setTimeout(()=>{
-              if(slot.frame!==pending||box.classList.contains('display-unit'))return;
-              slot.status=(slot.issue||'Aucun visuel mobile détecté')+' après 30 s. Promotion Place Local affichée.';
-              showStatus();
-              // Laisser les réponses tardives arriver sans redemander une impression.
-            },30000);
-          }
-          showStatus();
-        };
-        if (slot.size === 300 && 'IntersectionObserver' in window) {
+        slot.status='Adcash contacté, en attente d’une bannière…';
+        if(slot.size!==300)slot.wait(30000,'Aucune bannière visible après 30 s. Promotion Place Local maintenue.');
+        else {
+          const pending=slot.frame;
           clearTimeout(slot.timer);
-          slot.status = 'Adcash lancé, emplacement hors écran';
-          const frame = slot.frame;
-          slot.visibility?.disconnect();
-          slot.visibility = new IntersectionObserver(entries => {
-            if (frame !== slot.frame || box.classList.contains('display-unit') || !entries.some(e=>e.isIntersecting)) return;
-            slot.visibility.disconnect();
-            waitForBanner();
-          });
-          slot.visibility.observe(box);
-        } else waitForBanner();
+          slot.timer=setTimeout(()=>{
+            if(slot.frame!==pending||box.classList.contains('display-unit'))return;
+            slot.status=(slot.issue||'Aucun visuel mobile détecté')+' après 30 s. Promotion Place Local affichée.';
+            showStatus();
+          },30000);
+        }
       }
       if (event.data !== 'display-ready') {showStatus();return;}
       slot.status = 'Contenu détecté dans le cadre Adcash';
       showStatus();
       clearTimeout(slot.timer);
-      slot.visibility?.disconnect();
       box.classList.add('display-unit');
       box.setAttribute('aria-label','Publicité Adcash');
       slot.original.forEach(node => node.remove());
@@ -180,6 +172,24 @@
   const update = () => {slots.forEach((slot,box) => render(box,slot));showStatus();};
   const observer = new ResizeObserver(update);
   slots.forEach((_,box) => observer.observe(box));
+  // Une seule demande par emplacement et par format, même en cas de défilement rapide.
+  let scheduled=false;
+  function checkMobile(){
+    if(!allowed||desktop.matches||scheduled)return;
+    scheduled=true;
+    requestAnimationFrame(()=>{
+      scheduled=false;
+      if(allowed&&!desktop.matches)update();
+    });
+  }
+  window.addEventListener('scroll',checkMobile,{passive:true});
+  window.addEventListener('resize',checkMobile);
+  window.visualViewport?.addEventListener('resize',checkMobile);
+  document.addEventListener('visibilitychange',checkMobile);
+  if('IntersectionObserver' in window){
+    const visible=new IntersectionObserver(checkMobile);
+    slots.forEach((_,box)=>visible.observe(box));
+  }
   const footer = document.querySelector('footer');
   if (!footer) return;
   const key = 'pl.adcash.display.v1';
@@ -200,8 +210,26 @@
   footer.append(launcher);
   document.body.append(dialog);
   const info = dialog.querySelector('details');
+  const jumps=document.createElement('nav');
+  jumps.setAttribute('aria-label','Emplacements publicitaires');
+  for(const [box,slot] of slots){
+    const jump=document.createElement('button');
+    jump.type='button';
+    jump.style.cssText='padding:10px 12px;min-height:44px;background:white;color:#191919;border-radius:12px;border:1px solid #ccc;font:600 13px system-ui;margin:0 6px 6px 0';
+    jump.textContent=slot.name.endsWith('left')?'Voir le 1er emplacement':'Voir le 2e emplacement';
+    jump.onclick=()=>{
+      dialog.close();
+      requestAnimationFrame(()=>{
+        box.scrollIntoView({block:'center',behavior:'instant'});
+        checkMobile();
+      });
+    };
+    jumps.append(jump);
+  }
+  info.append(jumps);
   function showStatus() {
     if (!dialog.open || info.hidden) return;
+    jumps.hidden=desktop.matches||!allowed;
     info.querySelector('p').textContent = !allowed ? 'Publicités externes désactivées sur ce navigateur.' :
       [...slots.values()].map(s => {
         const first = s.name.endsWith('left');
