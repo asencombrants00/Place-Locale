@@ -963,13 +963,35 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
         // L'accès aux fonctionnalités membres est réservé
         // aux comptes confirmés, payés si professionnels,
         // et approuvés par l'administrateur.
-        const paid = !isProfessional || !!safeProfile.professional_paid_at;
+        const paid = !isProfessional || !!safeProfile.professional_paid_at || safeProfile.is_ambassador===true;
+        document.getElementById('plProAccess')?.remove();
+        if(isProfessional && safeProfile.is_ambassador && approval==='approved'){
+          document.getElementById('accountType').insertAdjacentHTML('afterend','<span title="Statut Ambassadeur confirmé par Place Local" style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;margin:5px 0;padding:5px 9px;border-radius:12px;background:#fff0df;color:#1b1917;font:700 12px/1.3 system-ui;text-transform:none;letter-spacing:normal">Ambassadeur Place Local <span style="display:inline-flex;align-items:center;gap:4px;color:#823800"><i aria-hidden="true" style="font:800 12px/17px system-ui;text-align:center;width:17px;border-radius:50%;background:#ff810a;color:#151515">✓</i> Vérifié</span></span>');
+          document.getElementById('profileApproval').append(' · Accès gratuit à vie');
+        }else if(isProfessional&&!paid&&['pending','approved'].includes(approval)){
+          const pay=document.createElement('button');
+          pay.id='plProAccess';pay.type='button';pay.className='btn btn-primary';
+          const label='Activer mon compte pro · 8,99 € en une fois';
+          pay.textContent=label;
+          pay.onclick=async()=>{
+            pay.disabled=true;pay.textContent='Ouverture de Stripe…';
+            try{
+              const {data,error}=await db.functions.invoke('create-checkout-session',{body:{payment_type:'professional_lifetime'}});
+              if(error||!data?.url||new URL(data.url).origin!=='https://checkout.stripe.com')throw new Error();
+              location.assign(data.url);
+            }catch{
+              showNotice('Paiement indisponible ou en cours de validation. Actualisez votre compte avant de réessayer.','warning');
+              pay.disabled=false;pay.textContent=label;
+            }
+          };
+          notice.after(pay);
+        }
         const isApproved = approval === "approved";
 
         if (approval === "pending") {
           showNotice(
             isProfessional && !paid
-              ? "Votre adresse e-mail est confirmée. Le paiement professionnel de 6,99 € reste à effectuer et votre compte devra ensuite être validé par l'administrateur."
+              ? "Votre adresse e-mail est confirmée. L’offre Ambassadeur ne s’applique pas à ce compte. Activez votre accès à vie pour 8,99 €, sans abonnement."
               : "Votre compte est en attente de validation par l'administrateur. Vous pourrez utiliser toutes les fonctionnalités après approbation."
           );
         } else if (approval === "rejected") {
@@ -984,7 +1006,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
           );
         } else if (isApproved && isProfessional && !paid) {
           showNotice(
-            "Votre compte professionnel est approuvé, mais le paiement de 6,99 € n'est pas encore enregistré.",
+            "Votre compte professionnel est approuvé, mais le paiement de 8,99 € n'est pas encore enregistré.",
             "warning"
           );
         } else if (profile) {
@@ -1020,6 +1042,11 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
           loadListings(user.id).catch(error => console.error("Annonces:", error));
         }
 
+        if(!paid && new URLSearchParams(location.search).get('paiement')==='succes'){
+          showNotice('Vérification du paiement auprès de Stripe…');
+          document.getElementById('plProAccess')?.remove();
+          setTimeout(()=>location.replace('mon-compte.html'),3500);
+        }
         const outcome=new URLSearchParams(location.search).get('urgent');
         if(outcome==='annule')showNotice('Paiement annulé. Votre recherche reste inchangée.');
         if(outcome==='succes'){

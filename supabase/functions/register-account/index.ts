@@ -1,6 +1,6 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
-import Stripe from "npm:stripe@17";
+
 
 const allowedOrigins = new Set([
   "https://place-local.fr",
@@ -24,7 +24,7 @@ const supabase = createClient(
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
 );
 
-const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!);
+
 
 function respond(data: unknown, status = 200, origin: string | null = null) {
   return new Response(JSON.stringify(data), {
@@ -112,7 +112,7 @@ Deno.serve(async (req) => {
     }
 
     // Activer après installation et test du SMTP et des modèles d’authentification.
-    const needsConfirmation = Deno.env.get('PL_CONFIRM_EMAIL') === 'enabled';
+    const needsConfirmation = accountType === 'professionnel' || Deno.env.get('PL_CONFIRM_EMAIL') === 'enabled';
     const { data: created, error: createError } =
       await supabase.auth.admin.createUser({
         email,
@@ -163,81 +163,10 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Vérification du tarif Stripe.
-    const priceId = Deno.env.get("STRIPE_PRICE_ID");
-
-    if (!priceId) {
-      throw new Error("Le secret STRIPE_PRICE_ID est manquant.");
-    }
-
-    const price = await stripe.prices.retrieve(priceId);
-
-    if (
-      !price.active ||
-      price.unit_amount !== 699 ||
-      price.currency !== "eur"
-    ) {
-      throw new Error(
-        "Le tarif Stripe doit être actif et fixé à 6,99 €.",
-      );
-    }
-
-    // Création de la session de paiement.
-    const session = await stripe.checkout.sessions.create({
-      mode: "payment",
-      payment_method_types: ["card"],
-      line_items: [
-        {
-          price: priceId,
-          quantity: 1,
-        },
-      ],
-      customer_email: email,
-      client_reference_id: created.user.id,
-      metadata: {
-        user_id: created.user.id,
-        payment_type: "professional_lifetime",
-      },
-      success_url: `${siteOrigin}/?paiement=succes`,
-      cancel_url: `${siteOrigin}/?paiement=annule`,
-    });
-
-    if (!session.url) {
-      throw new Error(
-        "Stripe n'a pas fourni de lien de paiement.",
-      );
-    }
-
-    // Enregistrement du paiement.
-    // Une erreur ici ne bloque plus l'accès à Stripe.
-    const { error: paymentError } = await supabase
-      .from("payments")
-      .insert({
-        user_id: created.user.id,
-        provider_reference: session.id,
-        payment_type: "professional_lifetime",
-        amount_cents: 699,
-        currency: "eur",
-        status: "pending",
-      });
-
-    if (paymentError) {
-      console.error(
-        "ERREUR TABLE PAYMENTS :",
-        paymentError.message,
-        paymentError.details,
-        paymentError.hint,
-      );
-    }
-
-    // Redirection immédiate vers Stripe.
+    // L’attribution intervient uniquement après confirmation par e-mail.
     return send({
-      ok: true,
-      success: true,
-      avatarSaved:!portraitError, needsConfirmation, confirmationSent,
-      url: session.url,
-      checkout_url: session.url,
-      user_id: created.user.id,
+      ok: true, success: true, avatarSaved: !portraitError,
+      needsConfirmation, confirmationSent, checkoutAfterConfirmation: true,
     });
 
   } catch (error) {

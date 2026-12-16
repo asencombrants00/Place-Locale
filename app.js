@@ -138,7 +138,7 @@ function isEmailConfirmed() {
 function isProfessionalPaid() {
   return (
     accountType() !== 'Professionnel' ||
-    !!currentProfile?.professional_paid_at
+    !!currentProfile?.professional_paid_at || currentProfile?.is_ambassador === true
   );
 }
 
@@ -161,7 +161,7 @@ function requireApproved() {
   }
 
   if (!isProfessionalPaid()) {
-    notify('Le paiement professionnel de 6,99 € doit être confirmé.');
+    notify('Activez votre accès professionnel dans Mon compte.');
     location.href = 'mon-compte.html';
     return false;
   }
@@ -194,6 +194,13 @@ async function initialiseSupabase() {
       SUPABASE_KEY
     );
     window.placeLocaleClient = db;
+    if(document.querySelector('[data-ambassador-count]')){
+      db.rpc('pl_ambassador_info',{}).then(({data})=>{
+        if(Number.isInteger(data?.remaining))document.querySelectorAll('[data-ambassador-count]').forEach(el=>{
+          el.textContent=data.remaining ? data.remaining+' / 10 places disponibles' : 'Offre de lancement terminée';
+        });
+      }).catch(()=>{});
+    }
     window.supabaseClient = db;
     window.plMeasure?.(db);
 
@@ -627,7 +634,16 @@ async function loadListings() {
     }
   }
 
+  const owners=[...new Set(rows.map(r=>r.seller_id).filter(Boolean))];
+  const ambassadors=new Set();
+  if(owners.length){
+    try{
+      const {data}=await db.rpc('pl_ambassador_info',{p_ids:owners});
+      for(const id of data?.verified||[]) ambassadors.add(id);
+    }catch{ /* Une erreur de badge ne doit pas masquer les annonces. */ }
+  }
   listings = rows.map(item => ({
+    ambassador: ambassadors.has(item.seller_id),
     id: String(item.id),
     wanted: item.listing_kind === 'wanted',
     urgentUntil:item.urgent_until,
@@ -681,6 +697,10 @@ function pinIcon() {
 
 /* AFFICHAGE DES ANNONCES */
 
+function ambassadorBadge(item){
+  return item.ambassador ? '<span title="Statut Ambassadeur confirmé par Place Local" style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;margin:5px 0;padding:5px 9px;border-radius:12px;background:#fff0df;color:#1b1917;font:700 12px/1.3 system-ui;text-transform:none;letter-spacing:normal">Ambassadeur Place Local <span style="display:inline-flex;align-items:center;gap:4px;color:#823800"><i aria-hidden="true" style="font:800 12px/17px system-ui;text-align:center;width:17px;border-radius:50%;background:#ff810a;color:#151515">✓</i> Vérifié</span></span>' : '';
+}
+window.plAmbassadorBadge=ambassadorBadge;
 function listingAmount(item) {
   const amount=Number(item.price||0).toLocaleString('fr-FR')+' €';
   return item.wanted ? 'Budget max. '+amount : amount;
@@ -977,6 +997,7 @@ function render() {
       </div>
 
       <div class="listing-info">
+        ${ambassadorBadge(item)}
         <div class="listing-category">
           ${escapeHTML(item.category)} · ${escapeHTML(item.brand)}
         </div>
@@ -1287,6 +1308,7 @@ async function renderListingDetail() {
           <img class="pl-avatar" hidden alt="Photo de profil" data-avatar="${escapeHTML(item.sellerId)}"><strong class="detail-seller-name">${escapeHTML(sellerName)}</strong>
           <span class="detail-username">${escapeHTML(username)}</span>
           <span class="detail-seller-type">${item.pro ? 'Professionnel' : 'Particulier'}</span>
+          ${ambassadorBadge(item)}
           <button class="detail-primary" id="detailContact">${item.wanted?'Proposer mon appareil':'Contacter le vendeur'}</button>
           <button class="detail-secondary" id="detailOffer">${item.wanted?'Proposer un prix':'Faire une offre'}</button>
           <button class="detail-secondary detail-report" id="detailReport" type="button" data-report="${escapeHTML(item.id)}">${flagSVG()} Signaler cette annonce</button>
@@ -1995,6 +2017,7 @@ function showFavorites() {
       </div>
 
       <div class="listing-info">
+        ${ambassadorBadge(item)}
         <h3>${item.wanted?'Recherche · ':''}${escapeHTML(item.title)}</h3>
 
         <div class="listing-price">

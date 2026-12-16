@@ -2,7 +2,7 @@ import Stripe from "https://esm.sh/stripe@22.6.2?target=deno";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY")!;
-const stripePriceId = Deno.env.get("STRIPE_PRICE_ID");
+
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -113,35 +113,44 @@ Deno.serve(async (req: Request) => {
     }
 
     if (paymentType !== "professional_lifetime") return send({ error: "Type de paiement invalide." }, 400);
-    if (!stripePriceId) return send({ error: "Tarif professionnel indisponible." }, 500);
+
     const metadata = authUser.user_metadata || {};
     const declaredType = String(metadata.account_type || metadata.type || "").toLowerCase();
     if (!declaredType.includes("professionnel")) return send({ error: "Ce paiement est réservé aux comptes professionnels." }, 403);
     const { data: profile, error: profileError } = await supabaseAdmin.from("profiles")
-      .select("id,email,account_type,siret,approval_status,professional_paid_at").eq("id", authUser.id).maybeSingle();
+      .select("id,email,account_type,siret,approval_status,is_ambassador,professional_paid_at").eq("id", authUser.id).maybeSingle();
     if (profileError) return send({ error: "Impossible de vérifier le profil." }, 500);
     if (!profile || profile.account_type !== "professionnel") return send({ error: "Profil professionnel introuvable." }, 409);
     if (!profile.siret || !/^[0-9]{14}$/.test(profile.siret)) return send({ error: "Numéro SIRET invalide." }, 400);
     if (profile.approval_status === "rejected" || profile.approval_status === "suspended") return send({ error: "Ce compte ne peut pas effectuer de paiement." }, 403);
+    if (profile.is_ambassador) return send({error:"Votre accès Ambassadeur est gratuit à vie."},409);
     if (profile.professional_paid_at) return send({ error: "Ce compte professionnel a déjà été payé." }, 409);
     const { data: previousPayment, error: previousPaymentError } = await supabaseAdmin.from("payments")
       .select("id").eq("user_id", authUser.id).eq("payment_type", "professional_lifetime").eq("status", "paid").limit(1).maybeSingle();
     if (previousPaymentError) return send({ error: "Impossible de vérifier les paiements." }, 500);
     if (previousPayment) return send({ error: "Un paiement existe déjà pour ce compte." }, 409);
-    const price = await stripe.prices.retrieve(stripePriceId);
-    if (!price.active || price.unit_amount !== 699 || price.currency !== "eur") return send({ error: "Le tarif Stripe doit être actif et fixé à 6,99 €." }, 500);
+    const amount=899;
+    const { data: pending, error: lookupError } = await supabaseAdmin.from("payments")
+      .select("provider_reference").eq("user_id",authUser.id).eq("payment_type","professional_lifetime")
+      .eq("status","pending").eq("amount_cents",amount).order("created_at",{ascending:false}).limit(1).maybeSingle();
+    if(lookupError) return send({error:"Vérification du paiement indisponible."},503);
+    if(pending){
+      const prior=await stripe.checkout.sessions.retrieve(pending.provider_reference);
+      if(prior.status==="complete")return send({error:"Paiement en cours de validation."},409);
+      if(prior.status==="open" && prior.url && prior.client_reference_id===authUser.id && prior.amount_total===amount && prior.currency==="eur")return send({url:prior.url});
+    }
     const session = await stripe.checkout.sessions.create({
-      mode: "payment", line_items: [{ price: stripePriceId, quantity: 1 }], customer_email: authUser.email,
+      mode: "payment", line_items: [{ price_data:{currency:"eur",unit_amount:amount,product_data:{name:"Place Local • Compte professionnel à vie"}}, quantity: 1 }], customer_email: authUser.email,
       client_reference_id: authUser.id, metadata: { user_id: authUser.id, payment_type: "professional_lifetime" },
       payment_intent_data: { metadata: { user_id: authUser.id, payment_type: "professional_lifetime" } },
-      success_url: `${siteOrigin}/inscription.html?paiement=succes&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${siteOrigin}/inscription.html?paiement=annule`,
-    });
+      success_url: `${siteOrigin}/mon-compte.html?paiement=succes&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${siteOrigin}/mon-compte.html?paiement=annule`,
+    },{idempotencyKey:"pl-pro-899-"+authUser.id+"-"+(pending?.provider_reference||"first")});
     if (!session.url) throw new Error("URL Stripe manquante.");
-    const { error: insertError } = await supabaseAdmin.from("payments").insert({
+    const { error: insertError } = await supabaseAdmin.from("payments").upsert({
       user_id: authUser.id, listing_id: null, payment_type: "professional_lifetime",
-      amount_cents: 699, currency: "eur", provider_reference: session.id, status: "pending",
-    });
+      amount_cents: amount, currency: "eur", provider_reference: session.id, status: "pending",
+    },{onConflict:"provider_reference",ignoreDuplicates:true});
     if (insertError) {
       try { await stripe.checkout.sessions.expire(session.id); } catch (expireError) { console.error("Erreur expiration Stripe:", expireError); }
       console.error("Erreur enregistrement paiement:", insertError);

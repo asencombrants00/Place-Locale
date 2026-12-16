@@ -175,12 +175,10 @@
               Numéro SIRET
               <input name="siret" id="signupSiret" type="text" inputmode="numeric" pattern="[0-9]{14}" maxlength="14" placeholder="14 chiffres">
             </label>
-            <div class="signup-price">
-              <div>
-                <b>Activation du compte professionnel</b>
-                <small>Paiement unique, sans abonnement.</small>
-              </div>
-              <strong>6,99 €</strong>
+            <div class="signup-price" style="display:block">
+              <b>10 premiers pros confirmés · gratuit à vie</b><br><span title="Statut Ambassadeur confirmé par Place Local" style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;margin:5px 0;padding:5px 9px;border-radius:12px;background:#fff0df;color:#1b1917;font:700 12px/1.3 system-ui;text-transform:none;letter-spacing:normal">Ambassadeur Place Local <span style="display:inline-flex;align-items:center;gap:4px;color:#823800"><i aria-hidden="true" style="font:800 12px/17px system-ui;text-align:center;width:17px;border-radius:50%;background:#ff810a;color:#151515">✓</i> Vérifié</span></span>
+              <small id="plRemaining">Une place par SIRET.</small>
+              <small>Les places sont attribuées à la confirmation de votre e-mail. Hors offre, l’accès coûte 8,99 € une seule fois. Aucun débit automatique.</small>
             </div>
           </div>
 
@@ -236,15 +234,14 @@
         </div>
         <div class="signup-benefit">
           <span>✓</span>
-          <div><b>Une offre professionnelle simple</b><small>6,99 € en paiement unique, sans abonnement.</small></div>
+          <div><b>Une offre professionnelle simple</b><small>10 premiers pros confirmés gratuits à vie, puis 8,99 € en une fois.</small></div>
         </div>
 
         <div class="signup-steps">
           <b>Comment ça se passe ?</b><br>
-          01 · Vous créez votre compte.<br>
-          02 · Le particulier accède gratuitement à son compte.<br>
-          03 · Le professionnel règle les 6,99 €.<br>
-          04 · Place Local valide le compte professionnel.
+          Vous créez votre compte.<br>
+          Le particulier accède gratuitement à son compte.<br>
+          Les professionnels confirment leur e-mail et découvrent leur statut dans Mon compte.
         </div>
       </aside>
     </div>
@@ -302,6 +299,10 @@
 
       const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
       window.plMeasure?.(db);
+      db.rpc('pl_ambassador_info',{}).then(({data})=>{
+        if(Number.isInteger(data?.remaining))document.getElementById('plRemaining').textContent=
+          (data.remaining?data.remaining+' / 10 places disponibles':'Offre terminée')+' · Une place par SIRET.';
+      }).catch(()=>{});
 
       const form = document.getElementById('fullSignupForm');
       window.plPortraits?.();
@@ -357,7 +358,7 @@
           : 'Votre nom et prénom';
 
         submit.textContent = professional
-          ? 'Créer mon compte et payer 6,99 € →'
+          ? 'Créer mon compte professionnel →'
           : 'Créer mon compte gratuitement →';
 
         message.classList.remove('visible');
@@ -491,8 +492,7 @@
         if (professional) {
           subtitle.textContent = 'Votre compte professionnel a été créé.';
           showMessage(
-            'Le paiement de 6,99 € a été effectué ou est en attente de finalisation. ' +
-            'Vous pourrez accéder à votre compte après validation du paiement.'
+            'Consultez Mon compte pour vérifier votre accès professionnel.'
           );
         } else {
           subtitle.textContent = 'Vous pouvez maintenant vous connecter à Place Local.';
@@ -609,29 +609,14 @@
             };
             const card=document.querySelector('.signup-card');
             card.append(retry);
-            if(professional && result.url){
-              const pay=document.createElement('a');
-              pay.className='btn btn-primary signup-submit signup-return';
-              pay.href=result.url;
-              pay.textContent='Poursuivre le paiement sécurisé · 6,99 €';
-              card.append(pay);
+            if(professional){
+              const info=document.createElement('p');
+              info.textContent='Après confirmation, ouvrez Mon compte. Si vous êtes ambassadeur, votre accès est gratuit à vie. Sinon, vous pourrez régler 8,99 € en une fois via Stripe.';
+              card.append(info);
             }
             return;
           }
-          if (professional) {
-            const checkoutUrl = result.url || result.checkout_url;
-
-            if (!checkoutUrl) {
-              throw new Error(
-                'Le compte a été créé, mais aucun lien de paiement Stripe n’a été retourné. Contactez le support avant de refaire une inscription.'
-              );
-            }
-
-            showMessage('Compte créé. Ouverture du paiement sécurisé Stripe…');
-            window.location.assign(checkoutUrl);
-            return;
-          }
-
+          if(professional){showCompletedAccount(true,data.email.trim());return;}
           showCompletedAccount(false, data.email.trim());
 
         } catch (error) {
@@ -642,7 +627,7 @@
 
           submit.disabled = false;
           submit.textContent = professional
-            ? 'Réessayer la création et le paiement →'
+            ? 'Réessayer la création du compte →'
             : 'Réessayer la création du compte →';
         }
       });
