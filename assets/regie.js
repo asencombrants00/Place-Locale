@@ -28,6 +28,7 @@
     .inline-promo>a{flex:1;display:block;text-align:left;padding:10px 6px;color:#161616;font:700 13px/1.35 system-ui;text-decoration:none}
     .inline-promo>a::before{display:block;font:800 16px/1.25 system-ui;margin-bottom:6px;content:'Boost dès 2,99 € pour 7 j'}
     .inline-promo:is(.home-right,.search-right)>a::before{content:'Votre espace pro'}
+    .partner-slot.inline-promo:not(.display-unit)>:is(a,img){position:relative;z-index:1}
     body .inline-promo.display-unit{background:transparent}
   }`;
   document.head.append(mobileStyle);
@@ -88,7 +89,7 @@
     frame.referrerPolicy = 'strict-origin';
     frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
     // Origine isolée pour empêcher la régie de lire la session Place Local.
-    frame.src = 'assets/display-direct.html?v=mobile7#' + slot.ids[size];
+    frame.src = 'assets/display-direct.html?v=' + (size===300?'stable10':'mobile7') + '#' + slot.ids[size];
     slot.wait = (ms,reason) => {
       clearTimeout(slot.timer);
       slot.timer = setTimeout(() => {
@@ -114,6 +115,15 @@
         return;
       }
       if (!slot.started) return;
+      if(slot.size===300 && event.data==='display-withdrawn'){
+        box.classList.remove('display-unit');
+        box.setAttribute('aria-label',slot.label);
+        box.prepend(...slot.original);
+        slot.frame.style.cssText='border:0;position:absolute;inset:0;margin:auto;pointer-events:none;background:transparent';
+        slot.status='Visuel retiré par la régie. Promotion Place Local affichée.';
+        showStatus();
+        return;
+      }
       const errors = new Map([
         ['display-network','Impossible de charger le script Adcash'],
         ['display-api','Script reçu sans fonction de diffusion'],
@@ -141,7 +151,7 @@
         ['display-resource','Échec de chargement d’une ressource publicitaire'],
         ['display-partial','Élément reçu mais incomplet ou hors format']
       ]);
-      if (diagnostics.has(event.data)) {
+      if (diagnostics.has(event.data) && !box.classList.contains('display-unit')) {
         slot.status=slot.issue=diagnostics.get(event.data);
         showStatus();
         return;
@@ -160,7 +170,7 @@
         }
       }
       if (event.data !== 'display-ready') {showStatus();return;}
-      slot.status = 'Contenu détecté dans le cadre Adcash';
+      slot.status = slot.size===300 ? 'Élément chargé au format mobile · visibilité à vérifier sur la page' : 'Contenu détecté dans le cadre Adcash';
       showStatus();
       clearTimeout(slot.timer);
       box.classList.add('display-unit');
@@ -185,6 +195,7 @@
   window.addEventListener('scroll',checkMobile,{passive:true});
   window.addEventListener('resize',checkMobile);
   window.visualViewport?.addEventListener('resize',checkMobile);
+  window.visualViewport?.addEventListener('scroll',checkMobile,{passive:true});
   document.addEventListener('visibilitychange',checkMobile);
   if('IntersectionObserver' in window){
     const visible=new IntersectionObserver(checkMobile);

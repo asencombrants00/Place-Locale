@@ -56,6 +56,13 @@ if (plDisplay) document.write('<script id="aclib" type="text/javascript" src="ht
     const {zoneId,notify,origin} = plDisplay;
     if (plDisplay.network) return notify('display-network',origin);
     let ended = false, invoked = false, poll, scan;
+    const mobileZone=['12562062','12563018','12563026','12563054'].includes(zoneId);
+    let shown=false,transition=null;
+    const loaded=new WeakSet();
+    function onMediaLoad(e){
+      if(e.target instanceof HTMLIFrameElement)loaded.add(e.target);
+      inspect();
+    }
     let lastIssue='';
     function issue(code){
       if(ended || !invoked || code===lastIssue || innerHeight>110)return;
@@ -76,9 +83,9 @@ if (plDisplay) document.write('<script id="aclib" type="text/javascript" src="ht
       }
       notify('display-' + code,origin);
     }
-    function inspect() {
+    function inspect(commit=false) {
       if (!invoked || ended) return;
-      const mobile = innerHeight <= 110;
+      const mobile = mobileZone;
       let candidate=false;
       const visible = [...document.body.querySelectorAll('iframe,img,video,canvas,a[href],#banner div,#banner ins')].some(el => {
         if((el.tagName==='DIV'||el.tagName==='INS')&&!getComputedStyle(el).backgroundImage.includes('url('))return false;
@@ -93,6 +100,12 @@ if (plDisplay) document.write('<script id="aclib" type="text/javascript" src="ht
         }
         if (el.tagName === 'IMG') return el.naturalWidth > 10 && el.naturalHeight > 10;
         if (el.tagName === 'IFRAME') {
+          if(mobile){
+            if(!loaded.has(el))return false;
+            if(el.hasAttribute('srcdoc')){
+              if(!el.srcdoc.replace(/<[^>]+>/g,'').trim() && !/<(img|iframe|canvas|video|svg|script)\b|background[-:]/i.test(el.srcdoc))return false;
+            }
+          }
           if (el.srcdoc?.trim() || (el.src && el.src !== 'about:blank')) return true;
           try { return !!el.contentDocument?.body?.querySelector('img,video,canvas,svg,a[href]'); }
           catch { return false; }
@@ -100,6 +113,18 @@ if (plDisplay) document.write('<script id="aclib" type="text/javascript" src="ht
         if (['DIV','INS','A'].includes(el.tagName)) return getComputedStyle(el).backgroundImage.includes('url(') || !!el.querySelector('svg') || (el.tagName==='A' && el.innerText.trim().length>12);
         return el.tagName === 'CANVAS' || el.readyState >= 2;
       });
+      if(mobile){
+        if(visible===shown){
+          clearTimeout(transition);transition=null;
+          if(!shown&&candidate&&!lastIssue)issue('partial');
+        }else if(commit===true){
+          shown=visible;transition=null;
+          report(shown?'ready':'withdrawn');
+        }else if(!transition){
+          transition=setTimeout(()=>inspect(true),visible?350:550);
+        }
+        return;
+      }
       if (visible) report('ready',true);
       else if(candidate && !lastIssue)issue('partial');
     }
@@ -115,7 +140,7 @@ if (plDisplay) document.write('<script id="aclib" type="text/javascript" src="ht
         invoked = true;
         clearInterval(poll);
         observer.observe(document.body,{childList:true,subtree:true,attributes:true});
-        document.body.addEventListener('load',inspect,true);
+        document.body.addEventListener('load',onMediaLoad,true);
         scan = setInterval(inspect,300);
         report('calling');
         // Le tag mobile standard cible le parent du script en cours.
