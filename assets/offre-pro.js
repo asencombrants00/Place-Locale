@@ -39,14 +39,25 @@ window.plOffrePro = function (client) {
     if (busy || document.hidden || previous === 0) return;
     busy = true;
     try {
-      const {data, error} = await client.rpc('pl_ambassador_info', {}).abortSignal(AbortSignal.timeout(10000));
+      const request = client.rpc('pl_ambassador_info', {});
+      const {data, error} = await (typeof window.AbortSignal?.timeout === 'function'
+        ? request.abortSignal(AbortSignal.timeout(10000)) : request);
       const n = data?.remaining;
       if (error || !Number.isInteger(n) || n < 0 || n > 10) throw Error();
       render(n);
     } catch {
-      if (previous > 0) {
-        previous = undefined;
-        document.querySelectorAll('[data-pro-label]').forEach(el => { el.textContent = el.dataset.fallback; });
+      if (previous !== null) {
+        previous = null;
+        const offline = {
+          price: '8,99 €',
+          note: 'tarif standard hors offre',
+          count: 'Compteur indisponible. Vérifiez votre statut dans Mon compte après confirmation.',
+          summary: 'Tarif standard de 8,99 € en une fois. Offre de lancement selon disponibilité.',
+          terms: 'Hors offre, le tarif est de 8,99 € en une fois. Aucun débit automatique.'
+        };
+        document.querySelectorAll('[data-pro-label]').forEach(el => {
+          el.textContent = offline[el.dataset.proLabel] || el.dataset.fallback;
+        });
         document.querySelectorAll('[data-pro-bonus]').forEach(el => { el.hidden = true; });
       }
     } finally { busy = false; }
