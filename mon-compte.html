@@ -580,7 +580,46 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
 #listingsContainer .button.urgent:hover{background:#a60918!important}
 #listingsContainer .listing-actions{flex-wrap:wrap}
 #listingsContainer .urgent-active{color:#b20918;font-weight:750}
-</style><link rel="stylesheet" href="assets/portraits.css?v=8"><script src="assets/portraits.js?v=8"></script></head>
+</style><link rel="stylesheet" href="assets/portraits.css?v=8"><script src="assets/portraits.js?v=9"></script><style>
+.account-identity{display:flex;align-items:center;gap:14px;min-width:0}
+#memberPortrait,#memberPortrait img{display:block;width:68px;height:68px;object-fit:cover;border-radius:20px;flex:none}
+#memberPortrait{box-shadow:0 0 0 3px #ffffff38}
+#profil{scroll-margin-top:100px}
+#profil #plPortraits{display:grid;grid-template-columns:145px minmax(0,1fr);column-gap:24px;padding:20px;background:#fafafa;border-color:#eee;align-items:center}
+#profil .pl-overview{grid-row:1/4;flex-direction:column;text-align:center;align-self:start;gap:10px}
+#profil #plFace,#profil #plFace img{width:112px;height:112px;border-radius:26px}
+#profil #plChoices{width:100%;margin:2px 0 14px;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#profil #plChoices button{position:relative}
+#profil #plChoices [aria-pressed=true]:after{content:"✓";position:absolute;bottom:-4px;right:-4px;background:#171717;color:white;border:2px solid white;border-radius:50%;font:700 12px/18px system-ui;width:18px}
+#profil #plPortraits button:disabled{cursor:default}
+#profil .pl-or{font-size:13px;color:#666}
+#profil #plUpload,#profil #plRemove{background:white;border:1px solid #ddd;font-size:13px}
+#profil #plFeedback,#profil .pl-actions{grid-column:1/-1}
+#profil #plFeedback:empty{display:none}
+#profil .pl-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:12px;padding-top:14px;border-top:1px solid #ddd}
+#profil .pl-actions button{min-height:44px;cursor:pointer;padding:9px 16px;border:0;border-radius:13px;font:700 14px system-ui;color:#161616;background:#eee}
+#profil #plSave{background:#ff790e}
+#profil #plSave:enabled:hover{background:#ff902a}
+#profil #plSave:disabled{background:#ffdbbe;color:#66472d}
+#profil #plUndo:disabled{color:#777}
+@media(max-width:1120px){
+ #profil #plPortraits{display:flex;flex-direction:column;padding:15px;gap:10px}
+ #profil .pl-overview{flex-direction:row;align-self:center;text-align:left;gap:16px}
+ #profil #plFace,#profil #plFace img{width:82px;height:82px;border-radius:20px}
+ #profil #plChoices{margin:5px auto;max-width:440px}
+ #profil #plPortraits p{margin:2px 0}
+ #profil .pl-actions{width:100%;margin-top:0}
+ #profil .pl-pick{justify-content:center;gap:8px}
+ #profil .pl-or{display:none}
+}
+@media(max-width:550px){
+ #memberPortrait,#memberPortrait img{width:54px;height:54px;border-radius:15px}
+ #profil #plChoices{grid-template-columns:repeat(3,1fr);max-width:244px;gap:12px}
+ #profil #plPortraits{padding:14px 10px}
+ #profil .pl-actions button{padding-inline:6px;flex:1}
+ #profil #plSave{flex:1.55}
+}
+</style></head>
 
 <body class="account-page"><script src="assets/fetes.js?v=seasons1"></script>
 
@@ -606,9 +645,11 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
     <div id="accountArea" hidden>
 
       <div class="welcome">
-        <div class="welcome-copy">
+        <div class="account-identity">
+          <a id="memberPortrait" href="#profil" aria-label="Modifier ma photo de profil" data-monster="0"></a>
+          <div class="welcome-copy">
           <p class="welcome-label">Mon compte</p>
-          <h1>Bonjour <span id="memberName">!</span></h1>
+          <h1>Bonjour<span id="memberName" style="margin-left:.22em">!</span></h1></div>
         </div>
         <a class="button welcome-action" href="deposer-une-annonce.html">＋ Créer une annonce</a>
       </div>
@@ -869,7 +910,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
             .filter(Boolean).join(" ") ||
           user.email;
 
-        document.getElementById("memberName").textContent = name;
+        document.getElementById("memberName").textContent = name === user.email ? (safeProfile.username || user.user_metadata?.username || "!") : name;
         window.plPortraits?.(db,user.id);
         document.getElementById("profileName").textContent = name;
         document.getElementById("profileEmail").textContent = user.email;
