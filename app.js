@@ -1230,7 +1230,7 @@ async function renderListingDetail() {
   }
 
   // Search metadata for public listing detail pages (no visual changes).
-  const seoTitle = [item.title, item.city].filter(Boolean).join(' — ') + ' | Place Local';
+  const seoTitle = [item.wanted ? 'Recherche' : 'À vendre', item.title.trim(), item.city].filter(Boolean).join(' — ') + ' | Place Local';
   document.title = seoTitle;
   const seoMeta = (attribute, key, value) => {
     let node = document.head.querySelector('meta[' + attribute + '="' + key + '"]');
@@ -1241,7 +1241,7 @@ async function renderListingDetail() {
     }
     node.content = value;
   };
-  const seoDescription = [item.wanted ? 'Recherche' : 'Annonce d’électroménager', item.title, item.city, item.state].filter(Boolean).join(' · ') + '. Retrouvez cette annonce sur Place Local.';
+  const seoDescription = [item.wanted ? 'Recherche' : 'Annonce d’électroménager', item.title.trim(), item.category, item.city, item.state].filter(Boolean).join(' · ') + '. Retrouvez cette annonce sur Place Local.';
   const seoUrl = 'https://www.place-local.fr/annonce.html?id=' + encodeURIComponent(item.id);
   seoMeta('name', 'description', seoDescription);
   seoMeta('property', 'og:title', seoTitle);
