@@ -176,9 +176,9 @@
               <input name="siret" id="signupSiret" type="text" inputmode="numeric" pattern="[0-9]{14}" maxlength="14" placeholder="14 chiffres">
             </label>
             <div class="signup-price" style="display:block">
-              <b>10 premiers pros confirmés · gratuit à vie</b><br><span title="Statut Ambassadeur confirmé par Place Local" style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;margin:5px 0;padding:5px 9px;border-radius:12px;background:#fff0df;color:#1b1917;font:700 12px/1.3 system-ui;text-transform:none;letter-spacing:normal">Ambassadeur Place Local <span style="display:inline-flex;align-items:center;gap:4px;color:#823800"><i aria-hidden="true" style="font:800 12px/17px system-ui;text-align:center;width:17px;border-radius:50%;background:#ff810a;color:#151515">✓</i> Vérifié</span></span>
-              <small id="plRemaining">Une place par SIRET.</small>
-              <small>Les places sont attribuées à la confirmation de votre e-mail. Hors offre, l’accès coûte 8,99 € une seule fois. Aucun débit automatique.</small>
+              <b data-pro-label="title">Compte professionnel à vie</b><div hidden data-pro-bonus><span title="Statut Ambassadeur confirmé par Place Local" style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;margin:5px 0;padding:5px 9px;border-radius:12px;background:#fff0df;color:#1b1917;font:700 12px/1.3 system-ui;text-transform:none;letter-spacing:normal">Ambassadeur Place Local <span style="display:inline-flex;align-items:center;gap:4px;color:#823800"><i aria-hidden="true" style="font:800 12px/17px system-ui;text-align:center;width:17px;border-radius:50%;background:#ff810a;color:#151515">✓</i> Vérifié</span></span></div>
+              <small data-pro-label="count">Disponibilité à confirmer par e-mail</small>
+              <small data-pro-label="terms">Tarif standard de 8,99 € en une fois. Aucun débit automatique.</small>
             </div>
           </div>
 
@@ -234,7 +234,7 @@
         </div>
         <div class="signup-benefit">
           <span>✓</span>
-          <div><b>Une offre professionnelle simple</b><small>10 premiers pros confirmés gratuits à vie, puis 8,99 € en une fois.</small></div>
+          <div><b>Une offre professionnelle simple</b><small><span data-pro-label="summary">Accès à vie · 8,99 € en une fois hors offre de lancement.</span></small></div>
         </div>
 
         <div class="signup-steps">
@@ -282,6 +282,7 @@
     </div>
   </footer>
 
+  <script src="assets/offre-pro.js?v=1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
@@ -299,10 +300,7 @@
 
       const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
       window.plMeasure?.(db);
-      db.rpc('pl_ambassador_info',{}).then(({data})=>{
-        if(Number.isInteger(data?.remaining))document.getElementById('plRemaining').textContent=
-          (data.remaining?data.remaining+' / 10 places disponibles':'Offre terminée')+' · Une place par SIRET.';
-      }).catch(()=>{});
+      window.plOffrePro?.(db);
 
       const form = document.getElementById('fullSignupForm');
       window.plPortraits?.();

@@ -194,13 +194,7 @@ async function initialiseSupabase() {
       SUPABASE_KEY
     );
     window.placeLocaleClient = db;
-    if(document.querySelector('[data-ambassador-count]')){
-      db.rpc('pl_ambassador_info',{}).then(({data})=>{
-        if(Number.isInteger(data?.remaining))document.querySelectorAll('[data-ambassador-count]').forEach(el=>{
-          el.textContent=data.remaining ? data.remaining+' / 10 places disponibles' : 'Offre de lancement terminée';
-        });
-      }).catch(()=>{});
-    }
+    window.plOffrePro?.(db);
     window.supabaseClient = db;
     window.plMeasure?.(db);
 
