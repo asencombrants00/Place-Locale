@@ -1,0 +1,110 @@
+/* Finitions communes. Les couleurs personnalisables restent celles du site. */
+:root{--pl-rule:#e5e8ec;--pl-surface:#f6f7f9;--pl-secondary:#535e6c;--pl-radius:14px}
+html body{font-family:"DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html:not(.site-appearance-active) body:is(.page-home,.page-search,.page-categories,.page-detail){background:#fff;color:#202936}
+html body :is(.header,.footer,.hero,.section,.search-page,.detail-layout,.publish-page,.signup-page,.pro-page) :focus-visible{outline:3px solid #166296;outline-offset:3px}
+html body .header{border-bottom:1px solid var(--pl-rule)!important;box-shadow:none!important;min-height:68px;height:auto;padding-block:5px}
+html body .header .brand img{max-height:53px!important;width:auto;object-fit:contain}
+html body .header #pl-main-nav .pl-nav-link{border-radius:10px!important;letter-spacing:0;font-weight:600;box-shadow:none!important}
+html body .header #pl-main-nav .pl-nav-outline{border-color:var(--pl-rule)!important;color:var(--ink)!important}
+html body .header #pl-main-nav .pl-nav-outline:hover{background:#fff4ec!important;color:#753500!important}
+html:not(.site-appearance-active) body .header #pl-main-nav .pl-nav-primary{background:#eb5900!important;color:white!important}
+body .header .mobile-menu{box-shadow:none!important;border-color:var(--pl-rule)!important;border-radius:12px!important}
+html body .festive:is(.pl-noel,:not(.pl-season)){height:54px!important;min-height:0!important}
+html body .festive .snowfight,html body .festive .sleigh{height:94%!important;width:auto!important;max-width:26vw}
+html body .festive:is(.pl-noel,:not(.pl-season)) .greeting{font:700 22px/1.12 Georgia,serif!important;padding:0!important;text-shadow:none!important}
+html body .pl-ticker{height:26px!important;min-height:0!important}
+html body .btn,html body .search-submit,html body .filter-toggle{border-radius:11px!important;box-shadow:none!important}
+html body :is(.hero,.section-heading,.search-hero,.pro-hero,.signup-intro,.publish-intro,.results-heading,.page-heading) :is(h1,h2){letter-spacing:-.036em!important;line-height:1.13!important}
+html body :is(.publish-intro,.signup-intro,.pro-hero,.page-heading,.search-hero) h1{font-size:clamp(29px,3.35vw,46px)!important}
+html body :is(.section-heading,.results-heading,.detail-description-block) :is(h1,h2){font-size:clamp(21px,2.1vw,28px)!important}
+html body.page-home #accueil{padding-block:26px!important;gap:3%!important;grid-template-columns:58% 39%!important;align-items:center}
+html body.page-home #accueil h1{font-size:clamp(33px,3.25vw,48px)!important;margin:0!important}
+html body.page-home #accueil .hero-intro{font-size:16px;line-height:1.5;margin:12px 0 18px;color:var(--pl-secondary)}
+html body.page-home #accueil .hero-copy{min-width:0;padding:0}
+html body.page-home #accueil .search-panel,html body .search-page .search-box{background:white!important;box-shadow:0 3px 12px #17293f0c!important;border:1px solid #d5dae0!important;border-radius:16px!important;padding:8px!important;max-width:100%}
+html body.page-home #accueil .search-panel .search-field{padding:4px 10px!important;min-width:0}
+html body.page-home #accueil .search-panel label{font-size:12px!important;letter-spacing:0!important;color:#344154}
+html body.page-home #accueil .search-panel input{padding:0!important;min-height:32px!important}
+html body :is(.search-panel,.search-box) input::placeholder{color:#69717d;opacity:1}
+html body :is(.search-panel,.search-box) .search-submit{font-size:14px;min-height:48px!important;padding:12px 17px!important}
+html body .search-page .search-hero{padding-block:32px 26px!important}
+html body .search-page .search-hero-copy p{font-size:16px;line-height:1.5;margin:14px auto 20px}
+html body .search-page .results-section{padding-block:30px}
+html body .search-page .filters,html body :is(.publish-card,.signup-card,.pro-benefit-card,.privacy-card,.category-card,.offer-card,.detail-gallery,.detail-sidebar>section){border-radius:var(--pl-radius)!important;border:1px solid var(--pl-rule);box-shadow:none!important}
+html body .filter-grid :is(input,select),html body :is(.publish-form,.signup-form) :is(input:not([type=checkbox],[type=radio],[type=file]),select,textarea){border-radius:10px;border-color:#d6dbe2}
+html body :is(.publish-page,.signup-page){padding-block:32px}
+html body.page-home #offres-du-moment{border-radius:14px;border:1px solid #ffe2cc;background:#fff8f2;box-shadow:none;padding:16px 20px}
+html body.page-home #offres-du-moment .moment-top h2{font-size:clamp(19px,2vw,24px);letter-spacing:-.03em}
+html body.page-home #annonces{padding-block:20px 12px}
+html body.page-home #categories{padding-block:28px}
+html body .section-heading{margin-bottom:20px}
+html body .nearby{margin-block:10px 16px}
+html body :is(.listing-controls,.near-actions,.sort-control) :is(select,button){border-radius:10px;box-shadow:none}
+html body .listing-card{border:1px solid var(--pl-rule)!important;box-shadow:none!important;border-radius:var(--pl-radius)!important;background:white;transition:border-color .15s,box-shadow .15s!important}
+html body .listing-card:hover,html body .category-card:hover{transform:none!important;border-color:#cdd4db!important;box-shadow:0 3px 12px #15243b0d!important}
+html body .listing-photo{background:var(--pl-surface)}
+html body .listing-photo .photo-placeholder{background:linear-gradient(130deg,#fff7ed,#ffeddf);color:#ab4c12}
+html body #wantedGrid .photo-placeholder{background:#eff4f7;color:#496377}
+html body .listing-card .listing-info{padding:13px 15px 16px}
+html body .listing-card h3{font-size:16px;line-height:1.38;letter-spacing:-.015em}
+html body .listing-card h3 a{color:inherit;text-decoration:none}
+html body .listing-card h3 a:hover{text-decoration:underline;text-underline-offset:3px}
+html body .listing-card .listing-details{color:var(--pl-secondary);font-size:13px}
+html body .listing-card .listing-price{font-size:18px;letter-spacing:-.02em}
+html body .listing-card .listing-badge{border-radius:7px;letter-spacing:.025em}
+html body .listing-card .favorite-btn{box-shadow:0 1px 5px #1f22261a!important;color:#455062}
+html body .listing-card .favorite-btn.active{color:#be3124}
+html body .category-card .cat-icon{box-shadow:none!important;border:0!important;background:#fff3e8}
+html body.page-home #offres{background:var(--pl-surface);border-radius:18px;padding-block:32px}
+html body.page-home #pros{box-shadow:none;border-radius:18px}
+html body .footer{box-shadow:none;border-top:1px solid var(--pl-rule)}
+html body #localWelcome,html body #pl-ad-choice{border-radius:19px!important;box-shadow:0 12px 50px #12263926!important}
+html body #pl-ad-choice button{border-radius:10px!important}
+@media(min-width:1000px){
+ html body.page-home #offres-du-moment{width:calc(100% - 68px);max-width:1212px;margin:6px auto 14px}
+ html body.page-home #accueil .search-panel .search-submit{height:54px!important}
+}
+@media(max-width:999px) and (min-width:761px){
+ html body.page-home #accueil{grid-template-columns:65% 32%!important}
+}
+@media(max-width:760px){
+ html body .header{min-height:58px!important;padding-block:4px!important}
+ html body .header .brand img{max-height:45px!important}
+ html body .festive:is(.pl-noel,:not(.pl-season)){height:48px!important}
+ html body .festive:is(.pl-noel,:not(.pl-season)) .greeting{font-size:16px!important;max-width:44vw}
+ html body .festive .snowfight,html body .festive .sleigh{height:auto!important;max-width:24vw}
+ html body .pl-ticker{height:24px!important}
+ html body.page-home #accueil{position:relative;padding:19px 16px 10px!important}
+ html body.page-home #accueil h1{max-width:66%;font-size:clamp(23px,6.9vw,35px)!important}
+ html body.page-home #accueil .hero-intro{font-size:14px;margin:12px 0 15px}
+ html body.page-home #accueil .hero-art.campaign-art:not(:has(.custom-hero-image)){position:absolute!important;right:13px;top:17px;width:32%!important;max-width:158px;margin:0!important}
+ html body.page-home #accueil .search-panel{gap:2px!important}
+ html body.page-home #accueil .search-panel .search-field{padding:6px 9px!important}
+ html body.page-home #accueil .search-panel .search-field input{font-size:16px!important;min-height:32px!important}
+ html body.page-home #accueil .search-panel .search-submit{margin-top:5px!important;min-height:46px!important}
+ html body.page-home #offres-du-moment{padding:14px 15px}
+ html body .search-page .search-hero{padding-block:20px!important}
+ html body .section-heading{margin-bottom:14px}
+ html body .search-page .results-section{padding-top:20px}
+ html body .publish-page,html body .signup-page{padding-top:22px}
+ html body .listing-card .listing-info{padding:11px 13px 14px}
+}
+html body .listing-photo .photo-placeholder{display:grid;place-items:center;width:100%;height:100%}
+html body .listing-photo .photo-placeholder > svg{width:64px!important;height:64px!important;max-height:70%;color:inherit!important}
+html body .category-card{color:inherit;text-decoration:none}
+html body .account-page .panel,html body.account-page .panel,html body .detail-main,html body .detail-seller-card{border:1px solid var(--pl-rule);border-radius:16px;box-shadow:none}
+@media(min-width:761px) and (max-width:1080px){
+ html body.page-home #accueil{grid-template-columns:1fr!important;position:relative}
+ html body.page-home #accueil .hero-art.campaign-art:not(:has(.custom-hero-image)){position:absolute!important;right:5%;top:10px;width:26%;max-width:230px}
+ html body.page-home #accueil .hero-intro{max-width:65%}
+ html body.page-home #accueil .search-panel{width:100%!important;max-width:none!important}
+}
+html body.page-categories .page-heading{padding-block:36px 16px}
+html body.page-categories .categories-section{padding-block:22px 40px}
+html body.page-categories .category-card{font-family:inherit}
+html body .listing-card a:focus-visible{outline-offset:1px}
+html body .listing-info h3{overflow-wrap:anywhere}
+@media(min-width:1081px) and (max-width:1399px){
+ html body.page-home #accueil .search-panel input{font-size:14px}
+}

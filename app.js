@@ -681,7 +681,16 @@ async function loadListings() {
 
 /* ICÔNES */
 
-function applianceIcon() {
+function applianceIcon(item) {
+  const title = normalize(item?.title || '');
+  const pictogram = /grille[ -]?pain|toaster/.test(title)
+    ? '<path d="M17 25V15C8 3 39 2 34 15v10M31 25V15C26 4 56 3 48 15v10" fill="#ffce96"/><rect x="7" y="24" width="50" height="28" rx="8" fill="#fff"/><path d="M16 31h30M15 52v4m34-4v4"/><circle cx="47" cy="42" r="4" fill="#ff8b38"/>'
+    : /air[ -]?fryer|friteuse/.test(title)
+    ? '<rect x="13" y="6" width="38" height="50" rx="12" fill="#fff"/><path d="M14 25h36M21 34h22v12H21z" fill="#ffce96"/><circle cx="32" cy="16" r="4" fill="#ff8b38"/><rect x="29" y="31" width="6" height="18" rx="3" fill="#fff"/>'
+    : /fromagere|yaourtiere/.test(title)
+    ? '<path d="M10 36V23Q10 13 32 13T54 23V36M26 13V9h12v4" fill="#fff"/><path d="M7 36h50v10q0 6-7 6H14q-7 0-7-6Z" fill="#ffce96"/><path d="M16 36V23h12v13m8 0V23h12v13"/><circle cx="32" cy="44" r="3" fill="#fff"/>'
+    : '';
+  if (pictogram) return '<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+pictogram+'</svg>';
   return '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="7" width="36" height="50" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="32" cy="35" r="12" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="22" cy="15" r="1.7" fill="currentColor"/><path d="M29 15h13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 }
 
@@ -816,7 +825,7 @@ function createMoments(){
         const photo=item.images[0];
         return `<article class="moment-card">${flagButton(item)}
           <a href="annonce.html?id=${encodeURIComponent(item.id)}">
-            <div class="moment-photo">${photo?'<img alt="" src="'+escapeHTML(photo)+'">':applianceIcon()}</div>
+            <div class="moment-photo">${photo?'<img alt="" src="'+escapeHTML(photo)+'">':applianceIcon(item)}</div>
             <div class="moment-copy">
               <small>${item.wanted?'Recherche · ':''}${escapeHTML(item.category)}${item.pro?' · Pro':''}</small>
               <h3>${title}</h3>
@@ -971,12 +980,12 @@ function render() {
     const photo = item.images?.[0] || '';
     const isFav = favorites.includes(String(item.id));
 
-    return `<article class="listing-card" data-id="${escapeHTML(item.id)}" role="link" tabindex="0" aria-label="Voir l’annonce : ${escapeHTML(item.title)}">
+    return `<article class="listing-card" data-id="${escapeHTML(item.id)}" aria-label="${escapeHTML(item.title)}">
       <div class="listing-photo" style="position:relative">
         ${flagButton(item)}
         ${photo
           ? `<img src="${escapeHTML(photo)}" alt="${escapeHTML(item.title)}" loading="lazy">`
-          : `<div class="photo-placeholder">${applianceIcon()}</div>`}
+          : `<div class="photo-placeholder">${applianceIcon(item)}</div>`}
 
         ${activeBoost(item) ? '<span class="listing-boost-badge">BOOSTÉE</span>' : ''}
         <span class="listing-badge">
@@ -996,7 +1005,7 @@ function render() {
           ${escapeHTML(item.category)} · ${escapeHTML(item.brand)}
         </div>
 
-        <h3>${item.wanted?'Recherche · ':''}${escapeHTML(item.title)}</h3>
+        <h3><a href="annonce.html?id=${encodeURIComponent(item.id)}">${item.wanted?'Recherche · ':''}${escapeHTML(item.title)}</a></h3>
 
         <div class="listing-price">
           ${listingAmount(item)}
@@ -1224,7 +1233,14 @@ async function renderListingDetail() {
   const id = params.get('id');
   const item = listings.find(entry => String(entry.id) === String(id));
 
+  document.getElementById('listing-schema')?.remove();
+  document.getElementById('missing-listing')?.remove();
   if (!item) {
+    const missing = document.createElement('meta');
+    missing.name = 'robots';
+    missing.id = 'missing-listing';
+    missing.content = 'noindex';
+    document.head.appendChild(missing);
     root.innerHTML = `<section class="detail-not-found"><h1>Annonce introuvable</h1><p>Cette annonce n'est plus disponible ou son adresse est incorrecte.</p><a class="detail-primary" href="recherche.html">Retour aux annonces</a></section>`;
     return;
   }
@@ -1241,7 +1257,7 @@ async function renderListingDetail() {
     }
     node.content = value;
   };
-  const seoDescription = [item.wanted ? 'Recherche' : 'Annonce d’électroménager', item.title.trim(), item.category, item.city, item.state].filter(Boolean).join(' · ') + '. Retrouvez cette annonce sur Place Local.';
+  const seoDescription = [item.wanted ? 'Recherche' : 'Annonce d’électroménager', item.title.trim(), item.category, item.city, item.state, listingAmount(item)].filter(Boolean).join(' · ') + '. Retrouvez cette annonce sur Place Local.';
   const seoUrl = 'https://www.place-local.fr/annonce.html?id=' + encodeURIComponent(item.id);
   seoMeta('name', 'description', seoDescription);
   seoMeta('property', 'og:title', seoTitle);
@@ -1255,6 +1271,24 @@ async function renderListingDetail() {
     document.head.appendChild(canonical);
   }
   canonical.href = seoUrl;
+  const schema = document.createElement('script');
+  schema.type = 'application/ld+json';
+  schema.id = 'listing-schema';
+  const page = {
+    '@context':'https://schema.org', '@type':'WebPage',
+    name:seoTitle, url:seoUrl, description:seoDescription, inLanguage:'fr-FR',
+    about:{'@type':'Thing', name:item.title.trim()},
+    isPartOf:{'@type':'WebSite', name:'Place Local', url:'https://www.place-local.fr/'}
+  };
+  if (item.city) page.spatialCoverage = {'@type':'City',name:item.city};
+  if (item.date && !isNaN(Date.parse(item.date))) page.datePublished = new Date(item.date).toISOString();
+  const cover = item.images?.[0];
+  if (cover && /^https:\/\//i.test(cover)) {
+    page.image = cover;
+    seoMeta('property','og:image',cover);
+  } else seoMeta('property','og:image','https://www.place-local.fr/assets/place-locale-192.png');
+  schema.textContent = JSON.stringify(page);
+  document.head.appendChild(schema);
 
   let sellerProfile = null;
   if (item.sellerId && db) {
@@ -1269,8 +1303,8 @@ async function renderListingDetail() {
   const username = sellerProfile?.username ? `@${sellerProfile.username}` : 'Nom d’utilisateur non renseigné';
   const photos = item.images || [];
   const gallery = photos.length
-    ? `<div class="detail-gallery">${photos.map((src, index) => `<img src="${escapeHTML(src)}" alt="${escapeHTML(item.title)} – photo ${index + 1}" loading="lazy">`).join('')}</div>`
-    : `<div class="detail-no-photo">${applianceIcon()}<span>${item.wanted?'Appareil recherché':'Aucune photo disponible'}</span></div>`;
+    ? `<div class="detail-gallery">${photos.map((src, index) => `<img src="${escapeHTML(src)}" alt="${escapeHTML(item.title)} – photo ${index + 1}" loading="${index ? 'lazy' : 'eager'}" >`).join('')}</div>`
+    : `<div class="detail-no-photo">${applianceIcon(item)}<span>${item.wanted?'Appareil recherché':'Aucune photo disponible'}</span></div>`;
   const dateLabel = item.date ? new Date(item.date).toLocaleDateString('fr-FR') : 'Date non précisée';
   const locationLabel = [item.city, item.postalCode, item.department].filter(Boolean).join(' · ') || 'Localisation non renseignée';
 
@@ -1998,13 +2032,13 @@ function showFavorites() {
   );
 
   grid.innerHTML = filtered.map(item => `
-    <article class="listing-card" data-id="${escapeHTML(item.id)}" role="link" tabindex="0" aria-label="Voir l’annonce : ${escapeHTML(item.title)}">
+    <article class="listing-card" data-id="${escapeHTML(item.id)}" aria-label="${escapeHTML(item.title)}">
 
       <div class="listing-photo" style="position:relative">
         ${flagButton(item)}
         ${item.images?.[0]
           ? `<img src="${escapeHTML(item.images[0])}" alt="${escapeHTML(item.title)}">`
-          : applianceIcon()}
+          : applianceIcon(item)}
 
         <button class="favorite-btn active"
           data-fav="${escapeHTML(item.id)}">♥</button>
@@ -2012,7 +2046,7 @@ function showFavorites() {
 
       <div class="listing-info">
         ${ambassadorBadge(item)}
-        <h3>${item.wanted?'Recherche · ':''}${escapeHTML(item.title)}</h3>
+        <h3><a href="annonce.html?id=${encodeURIComponent(item.id)}">${item.wanted?'Recherche · ':''}${escapeHTML(item.title)}</a></h3>
 
         <div class="listing-price">
           ${listingAmount(item)}
@@ -2153,6 +2187,7 @@ regionGrid.addEventListener('click', event => {
     return;
   }
 
+  if (event.target.closest('a,button')) return;
   const card = event.target.closest('[data-id]');
 
   if (card) {
@@ -2163,7 +2198,7 @@ regionGrid.addEventListener('click', event => {
 regionGrid.addEventListener('keydown', event => {
   if (event.key !== 'Enter' && event.key !== ' ') return;
   const card = event.target.closest('.listing-card[data-id]');
-  if (!card || event.target.closest('button')) return;
+  if (!card || event.target.closest('button') || (event.key === 'Enter' && event.target.closest('a'))) return;
   event.preventDefault();
   openDetail(card.dataset.id);
 });
@@ -2243,7 +2278,7 @@ $$('.main-nav a').forEach(link => {
 
 /* CATÉGORIES */
 
-$$('.category-card').forEach(button => {
+$$('button.category-card').forEach(button => {
   button.addEventListener('click', () => {
     location.href =
       'recherche.html?categorie=' +
