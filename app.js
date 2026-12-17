@@ -1596,6 +1596,7 @@ async function openPublish() {
         if (photoError) throw photoError;
       }
 
+      window.plConversion?.('publish',listingId);
       closeModal();
       await loadListings();
 

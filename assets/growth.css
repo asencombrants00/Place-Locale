@@ -1,0 +1,69 @@
+body .admin-shell{max-width:1220px}
+.admin-shell .admin-sections{gap:6px;margin:18px 0}
+.admin-shell .admin-sections a{display:flex;align-items:center;font-size:14px}
+.admin-sections a:first-child{background:#1b2939;color:#fff;border-color:#1b2939}
+.admin-shell .admin-card{border:1px solid #e6e5e3;border-radius:20px;box-shadow:none}
+#traffic{--dark:#182838;--accent:#b74700;--light:#f5f7f9;--rule:#e5e9ec;color:var(--dark);padding:clamp(15px,3vw,32px);font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums;scroll-margin-top:85px}
+#traffic .g-top,#traffic .g-links,#traffic .g-between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#traffic h2,#traffic h3,#traffic p{margin:0}
+#traffic h2{font:800 clamp(21px,3vw,27px)/1.2 Manrope,system-ui;letter-spacing:-.04em}
+#traffic h3{font-size:17px;letter-spacing:-.02em}
+#traffic .g-kicker{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.115em;margin-bottom:6px}
+#traffic button,#traffic select{line-height:1.3;font-family:inherit;font-size:14px;font-weight:650;border-radius:10px;background:white;color:var(--dark);border:1px solid #dce1e6;cursor:pointer;min-height:42px;padding:9px 14px}
+#traffic button:hover{border-color:var(--accent)}
+#traffic button:disabled{opacity:.55;cursor:default}
+#traffic #growCsv{background:var(--dark);color:white}
+#traffic .traffic-grid,#traffic .g-kpis,#traffic .g-pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 10px}
+#traffic .traffic-grid>div{background:var(--light);padding:16px 19px;font-size:14px}
+#traffic .traffic-grid strong{font:800 32px Manrope,system-ui;color:var(--dark);margin-top:5px}
+#traffic .traffic-grid>div:first-child{background:#fff1e6}
+#traffic #visitors{color:var(--accent)}
+#traffic #online:before{content:'';display:inline-block;width:10px;height:10px;background:#158072;border-radius:50%;margin:0 10px 4px 0}
+#traffic .g-note,#growStatus,#traffic figcaption,#traffic small{color:#576777;font-size:13px;font-weight:450;line-height:1.5}
+#traffic .g-period{border-top:1px solid var(--rule);padding-top:22px;margin:24px 0 9px}
+#growPeriod{display:flex;background:var(--light);padding:4px;border-radius:13px;gap:3px}
+#growPeriod button{border:0;background:transparent;min-height:36px}
+#growPeriod [aria-pressed=true]{background:var(--dark);color:white}
+#traffic .g-kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin:15px 0}
+#traffic .g-box,#traffic figure{border:1px solid var(--rule);padding:18px;border-radius:15px;margin:0}
+#traffic .g-kpis strong{display:block;font:800 27px Manrope,system-ui;margin:6px 0 2px}
+#traffic .g-kpis b{font-size:14px}
+#traffic .g-pair{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
+#traffic .g-plot{display:flex;gap:clamp(2px,1vw,12px);height:140px;margin:16px 0 0;align-items:stretch;border-bottom:1px solid var(--rule)}
+#traffic .g-plot button{flex:1;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;background:none;border:0;padding:0;border-radius:5px;min-width:0}
+#traffic .g-plot i{display:block;background:#f57420;border-radius:6px 6px 0 0;width:min(100%,56px)}
+#traffic .g-plot button:hover,#traffic .g-plot button:focus-visible{background:#fff2e8}
+#traffic .g-plot .g-gap{height:100%;background:repeating-linear-gradient(135deg,#fafbfc 0 5px,#e7ebef 5px 7px)}
+#traffic figcaption{margin:10px 0 2px}
+#traffic .g-meter{height:7px;overflow:hidden;border-radius:8px;background:#eef1f3;margin-top:5px}
+#traffic .g-meter i{display:block;background:#1a8378;height:100%;border-radius:8px}
+#traffic .g-source .g-meter i{background:#f67522}
+#traffic .g-break{margin-top:15px;font-size:14px}
+#traffic .g-focus{font:800 30px/1.3 Manrope,system-ui;color:var(--accent);margin:8px 0 4px}
+#traffic .g-list{display:grid;gap:0;max-height:365px;overflow:auto}
+#traffic .g-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--rule)}
+#traffic .g-row:last-child{border:0}
+#traffic .g-row a{font-weight:750;color:#183852;text-decoration:underline;text-underline-offset:3px}
+#traffic .g-row small{display:block;margin-top:3px}
+#traffic .g-row strong{min-width:max-content}
+#traffic details{margin-top:15px;font-size:14px}
+#traffic summary{cursor:pointer;font-weight:750;padding:10px 0}
+#traffic .g-scroll{overflow:auto;max-height:330px}
+#traffic table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}
+#traffic th,#traffic td{text-align:right;padding:8px;border-bottom:1px solid var(--rule)}
+#traffic th:first-child,#traffic td:first-child{text-align:left}
+#traffic th{position:sticky;top:0;background:var(--light)}
+@media(max-width:770px){
+ #traffic .g-kpis{grid-template-columns:1fr 1fr}
+ #traffic .g-pair{grid-template-columns:1fr}
+ #traffic .g-box,#traffic figure{padding:13px}
+ #traffic .traffic-grid,#traffic .g-kpis{gap:7px}
+ #traffic .traffic-grid>div{padding:10px 8px;font-size:12px}
+ #traffic .traffic-grid strong{font-size:24px}
+ #traffic #online:before{margin-right:5px;width:7px;height:7px}
+ #traffic .g-links,#traffic #growPeriod{width:100%;gap:5px}
+ #traffic .g-links button,#traffic #growPeriod button{flex:auto;font-size:13px;padding:7px}
+ #traffic select{max-width:100%}
+ #traffic .g-kpis b,#traffic .g-note,#traffic small{font-size:12px}
+ #traffic .g-kpis strong{font-size:23px}
+}

@@ -58,7 +58,7 @@
   <link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<script defer src="assets/password-policy.js?v=1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"></head>
+<script defer src="assets/password-policy.js?v=1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><link rel="stylesheet" href="assets/growth.css?v=1"></head>
 <body><script src="assets/fetes.js?v=seasons1"></script>
   <div class="topline"><span>Place Local · accès sécurisé</span><span>Administration <b>●</b></span></div>
   <header class="header"><a class="brand" href="index.html" aria-label="Place Local, accueil"><img src="assets/logo-place-locale.png" alt="Place Local"><span class="brand-tag">Administration</span></a><div class="header-actions"><a class="btn btn-outline" href="index.html">Retour au site</a></div></header>
@@ -87,18 +87,34 @@
     </section>
     <section id="adminDashboard" hidden>
       <nav class="admin-sections" aria-label="Sections d’administration">
-        <a href="#members">Inscrits</a><a href="#traffic">Audience</a><a href="#directory">Membres</a><a href="#profileModeration">Photos de profil</a><a href="#adminModeration">Modération</a><a href="#adminAppearance">Apparence du site</a><a href="#adminPasswordForm">Sécurité du compte</a>
+        <a href="#traffic">Audience et croissance</a><a href="#members">Inscrits</a><a href="#directory">Membres</a><a href="#profileModeration">Photos de profil</a><a href="#adminModeration">Modération</a><a href="#adminAppearance">Apparence du site</a><a href="#adminPasswordForm">Sécurité du compte</a>
       </nav>
-      <section class="admin-card member-stats" id="members">
+      <section id="traffic" class="admin-card">
+  <div class="g-top"><div><div class="g-kicker">PLACE LOCAL · AUJOURD’HUI</div><h2>Audience en direct</h2></div>
+    <div class="g-links"><button type="button" id="growRefresh">Actualiser</button><button type="button" id="growCsv" disabled>Exporter en CSV ↓</button></div>
+  </div>
+  <div class="traffic-grid">
+    <div>Visiteurs uniques<strong id="visitors">—</strong></div>
+    <div>Pages vues<strong id="views">—</strong></div>
+    <div>Actifs sur 5 min<strong id="online">—</strong></div>
+  </div>
+  <div class="g-note">Un visiteur par navigateur mesuré · Hors console · Actualisation toutes les 5 secondes · Nouvelle journée à 23 h 59, heure de Paris</div>
+  <div class="g-top g-period">
+    <h2>Croissance</h2>
+    <div id="growPeriod" role="group" aria-label="Période">
+      <button type="button" data-days="1" aria-pressed="false">Aujourd’hui</button>
+      <button type="button" data-days="7" aria-pressed="true">7 jours</button>
+      <button type="button" data-days="30" aria-pressed="false">30 jours</button>
+    </div>
+  </div>
+  <p id="growStatus" role="status">Chargement des statistiques…</p>
+  <div id="growData"></div>
+</section>
+<section class="admin-card member-stats" id="members">
         <div><h2>Total des inscrits</h2><strong id="memberTotal" aria-live="polite">—</strong><span id="memberVerified"></span><p class="admin-note" id="memberInfo">Chargement…</p></div>
         <div><h2>10 dernières inscriptions</h2><ul id="memberRecent" aria-live="polite" aria-relevant="additions"></ul></div>
       </section>
-      <section class="admin-card" id="traffic">
- <h2>Audience du jour</h2>
- <div class="traffic-grid"><div>Visiteurs uniques<strong id="visitors">—</strong></div><div>Pages vues<strong id="views">—</strong></div><div>Actifs sur 5 min<strong id="online">—</strong></div></div>
- <small>Un visiteur par navigateur mesuré · Hors console · Remise à zéro à 23 h 59, heure de Paris</small>
-</section>
-<section class="admin-card" id="directory">
+      <section class="admin-card" id="directory">
  <h2>Gérer les membres</h2>
  <form id="memberSearch" class="member-tools"><input type="search" maxlength="100" aria-label="Nom ou e-mail" placeholder="Nom, pseudo ou e-mail"><button class="btn btn-primary">Chercher</button></form>
  <div id="memberRows"></div>
@@ -173,5 +189,5 @@
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=brand-local1"></script><script src="admin.js?v=orange8"></script>
+  <script src="app.js?v=brand-local1"></script><script src="assets/growth.js?v=1"></script><script src="admin.js?v=stats1"></script>
 </body></html>
