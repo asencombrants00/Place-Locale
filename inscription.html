@@ -208,6 +208,9 @@
             <span>Je certifie que les informations communiquées lors de mon inscription sont exactes, sincères et à jour. <strong>(Obligatoire)</strong></span>
           </label>
 
+          <label class="signup-terms"><input type="checkbox" name="first_mail"><span>Je souhaite recevoir un rappel par e-mail 3 jours après confirmation de mon compte si je n’ai publié aucune annonce.</span></label>
+          <label class="signup-terms"><input type="checkbox" name="return_mail"><span>Je souhaite recevoir un e-mail après 30 jours sans visite connectée. Un seul rappel par période d’absence.</span></label>
+          <p class="signup-privacy-note">Facultatif · Un e-mail maximum tous les 30 jours. Modifiable dans Mon compte.</p>
           <p class="signup-privacy-note">Consultez notre <a href="confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a> pour comprendre comment vos données personnelles sont utilisées.</p>
 
           <div id="signupMessage" class="signup-message" role="status" aria-live="polite"></div>
@@ -576,6 +579,7 @@
                 postal_code: data.postal_code,
                 department: data.department,
                 siret: professional ? data.siret.trim() : '',
+                first_mail: data.first_mail==='on', return_mail: data.return_mail==='on',
                 terms_accepted: true,
                 information_accuracy_confirmed: true
               }

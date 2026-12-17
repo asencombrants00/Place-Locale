@@ -778,9 +778,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
               Recevoir un lien de réinitialisation du mot de passe
             </button>
             <p id="passwordMessage" class="empty"></p>
-            <h3>Rappel par e-mail</h3>
-            <label style="display:flex;align-items:start;gap:12px"><input type="checkbox" id="reminderChoice" style="width:20px;flex-shrink:0" disabled>Je souhaite recevoir un e-mail de Place Local après 21 jours sans visite sur mon compte. Un seul rappel par période d’absence.</label>
-            <p role="status" id="reminderStatus"></p>
+            <h3>Rappels par e-mail</h3><label style="display:flex;align-items:start;gap:12px;margin:12px 0"><input type="checkbox" id="firstChoice" style="width:20px;flex-shrink:0" disabled>Je souhaite recevoir un rappel par e-mail 3 jours après confirmation de mon compte si je n’ai publié aucune annonce.</label><label style="display:flex;align-items:start;gap:12px;margin:12px 0"><input type="checkbox" id="reminderChoice" style="width:20px;flex-shrink:0" disabled>Je souhaite recevoir un e-mail après 30 jours sans visite connectée. Un seul rappel par période d’absence.</label><small>Facultatif · Un e-mail maximum tous les 30 jours. Décochez pour arrêter.</small><p role="status" id="reminderStatus"></p>
           </section>
 
         </div>
@@ -867,17 +865,27 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
 
         const user = session.user;
         initialiseAccountBell(user.id);
-        const choice=document.getElementById('reminderChoice');
-        async function preference(value){
-          choice.disabled=true;
-          const {data,error}=await db.rpc('pl_reminder',{p_enabled:value});
-          document.getElementById('reminderStatus').textContent=error?'Préférence indisponible. Rechargez la page.':value===null?'':'Préférence enregistrée.';
-          if(!error)choice.checked=data===true;
-          else if(value!==null)choice.checked=!value;
-          choice.disabled=!!error;
+        const firstMail=document.getElementById('firstChoice'),backMail=document.getElementById('reminderChoice');
+        async function mailPrefs(key=null){
+          firstMail.disabled=backMail.disabled=true;
+          const status=document.getElementById('reminderStatus');
+          try{
+            const {data,error}=await db.rpc('pl_mail_choices',{p_first:key==='first'?firstMail.checked:null,p_back:key==='back'?backMail.checked:null});
+            if(error||!data)throw error;
+            firstMail.checked=data.first&&!data.done;
+            firstMail.closest('label').hidden=!!data.done;
+            if(data.done)firstMail.closest('label').style.display='none';
+            backMail.checked=data.back;
+            firstMail.disabled=!!data.done;
+            backMail.disabled=false;
+            status.textContent=key?'Préférences enregistrées.':'';
+          }catch{
+            status.textContent='Préférences non vérifiées. Rechargez la page pour réessayer.';
+          }
         }
-        choice.onchange=()=>preference(choice.checked);
-        preference(null);
+        firstMail.onchange=()=>mailPrefs('first');
+        backMail.onchange=()=>mailPrefs('back');
+        mailPrefs();
 
         if (!user.email_confirmed_at) {
           hideLoading();

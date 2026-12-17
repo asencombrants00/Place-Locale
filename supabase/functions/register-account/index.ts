@@ -139,6 +139,14 @@ Deno.serve(async (req) => {
     }
 
     createdUserId = created.user.id;
+    if (needsConfirmation && (body.first_mail === true || body.return_mail === true)) {
+      try {
+        const {error} = await supabase.rpc("pl_mail_choices", {
+          p_first:body.first_mail===true,p_back:body.return_mail===true,p_signup:createdUserId
+        });
+        if(error)console.warn("Préférences de rappel indisponibles",error.code);
+      } catch {console.warn("Préférences de rappel indisponibles");}
+    }
 
     const {error:portraitError}=await supabase.rpc("pl_set_picture",{p_preset:preset,p_jpeg:jpeg,p_signup:createdUserId});
     if(portraitError)console.warn("Avatar non enregistré",portraitError.code);
@@ -180,4 +188,5 @@ Deno.serve(async (req) => {
     }, 500);
   }
 });
+
 
