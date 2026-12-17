@@ -113,7 +113,7 @@
   let active='noel',revision=0,rendered='',busy=false;
   try{const cached=localStorage.getItem(key);if(valid(cached))active=cached}catch{}
   const admin=location.pathname.endsWith('/admin.html');
-  if(!admin){paint(bar,active);document.body.prepend(bar)}
+  if(!admin){paint(bar,active)}
   function show(k){
     if(!valid(k)||rendered===k)return;
     rendered=active=k;
@@ -147,6 +147,13 @@
     if(!admin){
       let line=document.querySelector('.topline');
       if(!line){line=document.createElement('div');line.className='topline';bar.after(line)}
+      // Garder les animations saisonnières ensemble, en dehors du parcours de recherche.
+      const end=document.querySelector('.winter-scene,footer');
+      if(end){
+        const trim=document.querySelector('.winter-corners');
+        end.before(bar,line);
+        if(trim) end.before(trim);
+      }else document.body.prepend(bar,line);
       line.classList.add('pl-ticker');
       const phrase='Les bonnes affaires, près de chez vous. <strong>Place Local <b>♥</b></strong>';
       line.innerHTML='<div class="pl-belt">'+repeat(6,i=>'<span '+(i?'aria-hidden="true"':'')+'>'+phrase+'</span>')+'</div>';
