@@ -22,6 +22,9 @@
     <loc>https://www.place-local.fr/confidentialite.html</loc>
   </url>
   <url>
+    <loc>https://www.place-local.fr/deposer-une-annonce.html</loc>
+  </url>
+  <url>
     <loc>https://www.place-local.fr/annonce.html?id=11ce6d5d-4365-46e5-80ae-aacfadd616cb</loc>
   </url>
   <url>
@@ -29,8 +32,5 @@
   </url>
   <url>
     <loc>https://www.place-local.fr/annonce.html?id=8e38fbd0-1c7e-4915-8305-cb0f7da3d368</loc>
-  </url>
-  <url>
-    <loc>https://www.place-local.fr/deposer-une-annonce.html</loc>
   </url>
 </urlset>
