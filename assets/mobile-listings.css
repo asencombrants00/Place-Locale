@@ -1,0 +1,79 @@
+@media(max-width:760px){
+  .header-actions #welcomeHelp:not([hidden]){
+    display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+    background:white;border:0;color:#333;font-size:14px;font-weight:650;padding:0 10px;cursor:pointer
+  }
+  html body.page-home #accueil{padding:12px 15px 4px!important}
+  html body.page-home #accueil .hero-intro{margin:8px 0 10px;line-height:1.35}
+  html body.page-home #accueil .hero-art.campaign-art:not(:has(.custom-hero-image)){top:9px}
+  html body.page-home #accueil .search-panel{padding:6px 9px 9px!important;gap:0!important}
+  html body.page-home #accueil .search-panel .search-field{
+    display:grid!important;grid-template-columns:39% minmax(0,1fr);align-items:center;
+    padding:3px 1px!important;gap:0;min-height:44px;max-width:none;width:100%
+  }
+  html body.page-home #accueil .search-panel .search-field label{font-size:12px!important;margin:0;line-height:1.2}
+  html body.page-home #accueil .search-panel .search-field>div:not(.search-city-suggestions){min-width:0;margin:0;gap:5px}
+  html body.page-home #accueil .search-panel .search-field input{font-size:16px!important;min-width:0;min-height:36px!important;max-width:100%;text-overflow:ellipsis}
+  html body.page-home #accueil .search-panel input::placeholder{font-size:13px}
+  html body.page-home #accueil .search-panel .search-submit{min-height:44px!important;margin:3px 0 0!important}
+  html body.page-home #annonces{padding:13px 15px 6px!important}
+  html body.page-home #annonces .listings-heading{gap:9px;margin-bottom:8px}
+  html body.page-home #annonces .nearby{margin:5px 0 0}
+  html body.page-home #annonces .near-actions{gap:4px 8px}
+  html body.page-home #annonces .region-heading{margin-top:12px}
+  html body.page-home #annonces .region-line a{min-height:38px}
+  html body.page-home #annonces .listing-controls :is(select,button),
+  html body.page-home #annonces .near-actions :is(select,button){min-height:44px;padding-block:7px}
+  html body.page-home #annonces .region-row .listing-card:only-child{flex-basis:100%}
+  html body.page-home #annonces .region-row .listing-card:only-child .listing-photo{height:clamp(128px,38vw,180px)}
+  html body.page-search .search-page .search-hero{padding-block:14px!important}
+  html body.page-search .search-page .search-hero h1{font-size:24px!important;margin:7px auto}
+  html body.page-search .search-page .search-hero-copy p{font-size:14px;margin:6px auto 10px;line-height:1.35}
+  html body.page-search .search-page .search-proof{margin-top:10px}
+  html body.page-search .search-page .search-box{margin-block:10px 0;gap:4px}
+  html body.page-search .search-page .search-control{padding:6px 8px}
+  html body.page-search .search-page .search-control input{font-size:16px;min-height:30px}
+  html body.page-search .search-page .results-section{padding-top:12px}
+  html body.page-search .results-heading{gap:10px;margin-bottom:10px}
+  html body.page-search .results-heading h2{margin-block:4px}
+  html body.page-search .results-summary{margin-block:6px}
+  html body.page-search .nearby{margin-block:6px}
+  html body #pl-ad-choice.inline-choice[open]{
+    position:static;inset:auto;max-height:none;overflow:visible;z-index:auto;
+    width:min(94%,560px)!important;margin:20px auto 28px!important;padding:16px!important;
+    box-shadow:none!important;border:1px solid #e3e3e3!important
+  }
+  html body #pl-ad-choice.inline-choice h2{font-size:17px}
+  html body #pl-ad-choice.inline-choice p{font-size:14px}
+}
+@media(max-width:760px){
+  html body.page-home #annonces .listing-controls:empty{display:none}
+  html body.page-home #annonces .near-actions{justify-content:space-between}
+  html body.page-home #annonces #nearArea,html body.page-search #nearArea{flex:1 1 98px;font-size:12px;line-height:1.3}
+  html body.page-home #annonces #filterToggle{padding:8px 11px;background:#191919;color:white;font-size:13px;border:0;border-radius:10px}
+  html body.page-home #annonces #nearLocate{font-size:13px;gap:4px;padding-inline:7px}
+  html body.page-home #annonces .region-row .listing-card:only-child .listing-photo{height:clamp(124px,34vw,165px)}
+  html body.page-search .search-page #searchForm{display:grid;grid-template-columns:1fr;padding:6px 9px 9px!important;gap:0}
+  html body.page-search .search-page #searchForm .search-control{display:grid;grid-template-columns:40% minmax(0,1fr);align-items:center;gap:3px;padding:4px 1px;min-height:44px;border:0}
+  html body.page-search .search-page #searchForm .search-location{border-top:1px solid #e6e6e6}
+  html body.page-search .search-page #searchForm .search-control>span{font-size:11px;letter-spacing:0;line-height:1.2;margin:0}
+  html body.page-search .search-page #searchForm input{width:100%;min-width:0;margin:0;text-overflow:ellipsis}
+  html body.page-search .search-page #searchForm input::placeholder{font-size:13px}
+  html body.page-search .search-page #searchForm .search-submit{margin:4px 0 0;min-height:44px!important;height:44px}
+  html body.page-search .search-page #filters h2{font-size:20px;margin:6px 0}
+  html body.page-search .search-page #filters p{font-size:13px;line-height:1.4;margin:5px 0 12px}
+  html body.page-search #plKinds{margin-block:8px}
+  html body.page-search .results-heading,.page-search .results-tools{width:100%}
+  html body.page-search .search-page .search-hero{padding-block:10px 0!important}
+  html body.page-search .search-page .results-summary{padding-block:4px}
+}
+@media(max-width:760px){
+  html body.page-search .search-page #searchForm .search-keyword>span{text-wrap:balance;text-transform:none}
+  html body.page-search .listing-grid .listing-card:only-child{grid-column:1/-1;width:100%;max-width:430px}
+  html body.page-search .listing-grid .listing-card:only-child .listing-photo{aspect-ratio:2.2}
+  html body.page-search .search-page #searchForm .search-control{grid-template-columns:43% minmax(0,1fr)}
+}
+@media(max-width:360px){
+  html body.page-home #annonces #nearArea{flex-basis:100%}
+  html body.page-home #annonces #nearLocate,html body.page-home #annonces #filterToggle{flex:1;justify-content:center}
+}

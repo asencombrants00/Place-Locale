@@ -38,13 +38,21 @@
     box.before(marker);
     anchors.set(box,marker);
   }
+  const phone=matchMedia('(max-width:760px)');
   function positionSlots() {
     for (const [box,marker] of anchors) {
       const first = box.matches('.home-left,.search-left');
-      const section = document.querySelector(first ? 'main .hero,main .search-hero' : 'main #annonces');
+      const section = phone.matches
+        ? document.querySelector(first ? 'main #annonces' : 'main #categories, .winter-scene')
+        : document.querySelector(first ? 'main .hero,main .search-hero' : 'main #annonces');
       const inline = !desktop.matches && !!section;
-      if (box.classList.contains('inline-promo') === inline) continue;
       const slot = slots.get(box);
+      const target = inline ? section : marker;
+      if (slot.anchor === target || (!slot.anchor && !inline)) {
+        slot.anchor = target;
+        continue;
+      }
+      slot.anchor = target;
       if (slot.frame) reset(box,slot);
       slot.failed = false;
       box.classList.toggle('inline-promo',inline);
@@ -251,7 +259,9 @@
     info.querySelector('p').textContent = !allowed ? 'Publicités externes désactivées sur ce navigateur.' :
       [...slots.values()].map(s => {
         const first = s.name.endsWith('left');
-        const where = desktop.matches ? (first ? 'Gauche' : 'Droite') : (first ? 'Après la recherche' : 'Après les annonces');
+        const where = desktop.matches ? (first ? 'Gauche' : 'Droite') :
+          phone.matches ? (first ? 'Après les annonces' : 'Bas de page') :
+          (first ? 'Après la recherche' : 'Après les annonces');
         return where + ' · ' + (s.size ? s.ids[s.size] + ' — ' + s.status : 'Espace insuffisant');
       }).join('\n');
   }
@@ -259,6 +269,8 @@
     info.hidden = false;
     info.open = true;
     if (dialog.open) dialog.close();
+    dialog.classList.remove('inline-choice');
+    document.body.append(dialog);
     dialog.showModal();
     showStatus();
   };
@@ -299,5 +311,25 @@
   window.addEventListener('pageshow', () => apply(choice()));
   apply(choice());
   desktop.addEventListener('change', () => {positionSlots();update();});
-  if (!choice() && !allowed && !dialog.open && slots.size) dialog.show();
+  // Première visite sur téléphone : choix dans le flux, sans prise de focus.
+  function presentChoice(){
+    if(choice() || allowed || !slots.size || !info.hidden)return;
+    const results=document.querySelector('main #annonces');
+    if(phone.matches && results){
+      results.after(dialog);
+      dialog.classList.add('inline-choice');
+      dialog.open=true;
+    }else{
+      if(dialog.open)dialog.close();
+      dialog.classList.remove('inline-choice');
+      document.body.append(dialog);
+      dialog.show();
+    }
+  }
+  phone.addEventListener('change',()=>{
+    positionSlots();
+    if(dialog.open && info.hidden)presentChoice();
+    update();
+  });
+  presentChoice();
 })();
