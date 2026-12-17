@@ -62,6 +62,20 @@
         await Promise.race([send(id,event,ad),new Promise(resolve=>setTimeout(resolve,700))]);
       }catch{ /* Une mesure ne doit jamais bloquer la création du compte ou de l'annonce. */ }
     };
+    const reported=new Set();
+    window.plIssue=async kind=>{
+      try{
+        if(optedOut()||!['signup','confirm','login','upload','publish','script'].includes(kind))return;
+        const [stamp,id]=(localStorage.getItem(key)||'').split('/');
+        if(day()!==stamp||!uuid.test(id)||reported.has(id+kind))return;
+        reported.add(id+kind);
+        const {error}=await client.rpc('pl_issue',{p_visitor:id,p_kind:kind});
+        if(error)reported.delete(id+kind);
+      }catch{}
+    };
+    window.addEventListener?.('error',e=>{
+      if(e.filename&&new URL(e.filename,location.href).origin===location.origin)window.plIssue('script');
+    });
     if(choice){
       try{choice.checked=localStorage.getItem(stop)==='1'}catch{}
       choice.onchange=()=>{

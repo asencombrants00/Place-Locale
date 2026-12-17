@@ -51,6 +51,33 @@
       }
       detail.textContent=measures[metric]+' · '+date(days.at(-1).day)+' · '+num(days.at(-1)[metric])+' · Sélectionnez une barre pour le détail.';
     }
+    const kinds={signup:'Inscription',confirm:'Envoi de confirmation',login:'Connexion',publish:'Dépôt d’annonce',upload:'Photos d’annonce',script:'Erreur JavaScript'};
+    function report(first){
+      const towns=new Map(),errors=new Map();
+      for(const x of data.areas||[]){
+        if(x.day<first)continue;
+        const label=x.city+(x.dept?' ('+x.dept+')':''),key=label.toLowerCase();
+        if(!towns.has(key))towns.set(key,{label,members:0,sale:0,wanted:0,views:0});
+        towns.get(key)[x.kind]+=Number(x.n);
+      }
+      for(const x of data.issues||[]){
+        if(x.day<first)continue;
+        const row=errors.get(x.kind)||{name:kinds[x.kind],n:0,latest:x.latest};
+        row.n+=Number(x.n);if(new Date(x.latest)>new Date(row.latest))row.latest=x.latest;errors.set(x.kind,row);
+      }
+      const score=x=>x.members+x.sale+x.wanted;
+      return {towns:[...towns.values()].sort((a,b)=>score(b)-score(a)||b.views-a.views||a.label.localeCompare(b.label,'fr')),errors:[...errors.values()].sort((a,b)=>b.n-a.n)};
+    }
+    function sections(first){
+      const {towns,errors}=report(first);
+      const time=t=>new Date(t).toLocaleString('fr-FR',{timeZone:'Europe/Paris',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+      return '<div class="g-pair"><section class="g-box" id="territoire"><h3>Activité par ville</h3><div class="g-list">'+
+      (towns.map(t=>'<div class="g-row"><div><b>'+esc(t.label)+'</b><small>Inscrits · '+num(t.members)+' &nbsp; Ventes · '+num(t.sale)+' &nbsp; Recherches · '+num(t.wanted)+'</small></div><strong>'+num(t.views)+' vue'+(t.views===1?'':'s')+'</strong></div>').join('')||'<p>Aucune activité locale sur cette période.</p>')+
+      '</div><p class="g-note">Villes déclarées par les nouveaux inscrits et sur les nouvelles annonces encore publiques, hors administrateurs. Les vues concernent toutes les fiches publiques de la ville, où que soient les visiteurs.</p></section>'+
+      '<section class="g-box" id="surveillance"><div class="g-between"><h3>Surveillance</h3><b class="'+(errors.length?'watch-alert':'')+'">'+num(sum(errors,'n'))+' signalements</b></div>'+
+      (errors.map(e=>'<div class="g-row"><div><b>'+e.name+'</b><small>Dernier signal le '+time(e.latest)+' (Paris)</small></div><strong>'+num(e.n)+'</strong></div>').join('')||'<p class="watch-empty">Aucun problème signalé sur cette période.</p>')+
+      '<p class="g-note">Depuis le 18 décembre 2026. Un signal par type, navigateur et jour. Un refus de connexion ou de dépôt peut venir d’une saisie incorrecte. Les interruptions réseau et les visites sans mesure peuvent échapper au suivi.</p></section></div>';
+    }
     function render(){
       if(!data)return;
       const {days,segments,ads}=selected(),n=k=>sum(days,k),v=n('visitors');
@@ -67,6 +94,7 @@
         card('Inscriptions',num(n('members')),num(n('confirmed'))+' avec e-mail confirmé')+
         card('Annonces créées',num(n('sales')+n('wanted')),num(n('sales'))+' en vente · '+num(n('wanted'))+' en recherche')+
         '</div><p class="g-note">Comptes et annonces hors administrateurs. Seules les annonces encore publiées sont comptées. '+(v?pct(n('engaged'),v)+' des visiteurs journaliers ont vu au moins deux pages.':'')+'</p>'+
+        sections(days[0].day)+
         '<div style="margin-top:16px">'+chart+table+'</div>'+
         '<div class="g-pair">'+distribution('Appareils',segments,'device',v)+distribution('Origine des visites',segments,'source',v)+'</div>'+
         '<div class="g-pair">'+conversion('Visite → inscription',n('joined'),base)+conversion('Visite → publication',n('posted'),base)+'</div>'+
@@ -102,6 +130,8 @@
         counts.forEach((value,k)=>rows.push([dim==='device'?'Appareil':'Provenance',labels[k]||labels.unknown,value]));
       }
       rows.push([],['Annonce','Ville','Type','Consultations','ID'],...ads.map(a=>[a.title,a.city,a.kind==='sale'?'Vente':'Recherche',a.n,a.id]));
+      const {towns,errors}=report(days[0].day);
+      rows.push([],['Ville','Inscrits','Ventes','Recherches','Vues des fiches'],...towns.map(t=>[t.label,t.members,t.sale,t.wanted,t.views]),[],['Incident','Signalements','Dernier signal (ISO)'],...errors.map(e=>[e.name,e.n,e.latest]));
       const field=v=>'"'+String(v??'').replace(/^(?=\s*[=+@-])/,"'").replaceAll('"','""')+'"';
       const url=URL.createObjectURL(new Blob(['\ufeff',rows.map(r=>r.map(field).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
       const link=document.createElement('a');link.download='Place-Local-'+data.day+'-'+range+'j.csv';link.href=url;link.click();setTimeout(()=>URL.revokeObjectURL(url),5000);

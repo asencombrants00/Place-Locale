@@ -67,3 +67,5 @@ body .admin-shell{max-width:1220px}
  #traffic .g-kpis b,#traffic .g-note,#traffic small{font-size:12px}
  #traffic .g-kpis strong{font-size:23px}
 }
+
+#traffic .watch-alert{color:#a22c14;background:#fff0eb;padding:5px 10px;border-radius:8px}#traffic .watch-empty{margin:18px 0;color:#116556}#territoire,#surveillance{scroll-margin-top:90px;overflow-wrap:anywhere;min-width:0}#traffic .g-row small{line-height:1.55}

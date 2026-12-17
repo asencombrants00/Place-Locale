@@ -1602,7 +1602,7 @@ async function openPublish() {
 
       notify('Votre annonce a été publiée.');
     } catch (error) {
-      console.error('Publication :', error);
+      window.plIssue?.('publish');console.error('Publication :', error);
 
       notify(
         'Erreur lors de la publication : ' +
@@ -1672,7 +1672,7 @@ function openLogin() {
     button.disabled = false;
 
     if (error) {
-      notify('Connexion impossible : ' + error.message);
+      window.plIssue?.('login');notify('Connexion impossible : ' + error.message);
       return;
     }
 
