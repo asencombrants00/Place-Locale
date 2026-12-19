@@ -62,7 +62,7 @@
       }
       for(const x of data.issues||[]){
         if(x.day<first)continue;
-        const row=errors.get(x.kind)||{name:kinds[x.kind],n:0,latest:x.latest};
+        const row=errors.get(x.kind)||{kind:x.kind,name:kinds[x.kind]||'Événement inconnu',n:0,latest:x.latest};
         row.n+=Number(x.n);if(new Date(x.latest)>new Date(row.latest))row.latest=x.latest;errors.set(x.kind,row);
       }
       const score=x=>x.members+x.sale+x.wanted;
@@ -74,9 +74,9 @@
       return '<div class="g-pair"><section class="g-box" id="territoire"><h3>Activité par ville</h3><div class="g-list">'+
       (towns.map(t=>'<div class="g-row"><div><b>'+esc(t.label)+'</b><small>Inscrits · '+num(t.members)+' &nbsp; Ventes · '+num(t.sale)+' &nbsp; Recherches · '+num(t.wanted)+'</small></div><strong>'+num(t.views)+' vue'+(t.views===1?'':'s')+'</strong></div>').join('')||'<p>Aucune activité locale sur cette période.</p>')+
       '</div><p class="g-note">Villes déclarées par les nouveaux inscrits et sur les nouvelles annonces encore publiques, hors administrateurs. Les vues concernent toutes les fiches publiques de la ville, où que soient les visiteurs.</p></section>'+
-      '<section class="g-box" id="surveillance"><div class="g-between"><h3>Surveillance</h3><b class="'+(errors.length?'watch-alert':'')+'">'+num(sum(errors,'n'))+' signalements</b></div>'+
-      (errors.map(e=>'<div class="g-row"><div><b>'+e.name+'</b><small>Dernier signal le '+time(e.latest)+' (Paris)</small></div><strong>'+num(e.n)+'</strong></div>').join('')||'<p class="watch-empty">Aucun problème signalé sur cette période.</p>')+
-      '<p class="g-note">Depuis le 18 décembre 2026. Un signal par type, navigateur et jour. Un refus de connexion ou de dépôt peut venir d’une saisie incorrecte. Les interruptions réseau et les visites sans mesure peuvent échapper au suivi.</p></section></div>';
+      '<section class="g-box" id="surveillance"><div class="g-between"><h3>Surveillance technique</h3><b class="'+(errors.length?'watch-alert':'')+'">'+num(sum(errors,'n'))+' événement'+(sum(errors,'n')===1?'':'s')+'</b></div>'+
+      (errors.map(e=>'<details><summary style="cursor:pointer"><b>'+esc(e.name)+'</b> · '+num(e.n)+'<small> — Dernier signal le '+esc(time(e.latest))+' (Paris)</small></summary><p><b>Origine :</b> mesure automatique du site, pas un signalement utilisateur.</p><p><b>Cause exacte :</b> non enregistrée dans ce compteur.</p><p><b>Causes possibles :</b> '+esc(({login:'Identifiants incorrects ou échec de connexion.',publish:'Saisie refusée ou échec de publication.',signup:'Inscription refusée ou indisponible.',confirm:'Échec de confirmation.',upload:'Échec du transfert de photo.',script:'Erreur JavaScript détectée.'})[e.kind]||'Échec non identifié.')+'</p><p><b>Gravité :</b> indéterminée. Vérifier si le problème se reproduit avant de conclure à une panne.</p></details>').join('')||'<p class="watch-empty">Aucun problème signalé sur cette période.</p>')+
+      '<p class="g-note">Depuis le 18 décembre 2026. Un événement automatique par type, navigateur et jour. Les signalements volontaires des membres sont dans Modération. Un refus de connexion ou de dépôt peut venir d’une saisie incorrecte. Les interruptions réseau et les visites sans mesure peuvent échapper au suivi.</p></section></div>';
     }
     function render(){
       if(!data)return;
