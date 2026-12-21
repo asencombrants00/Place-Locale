@@ -51,7 +51,101 @@
       }
       detail.textContent=measures[metric]+' · '+date(days.at(-1).day)+' · '+num(days.at(-1)[metric])+' · Sélectionnez une barre pour le détail.';
     }
-    const kinds={signup:'Inscription',confirm:'Envoi de confirmation',login:'Connexion',publish:'Dépôt d’annonce',upload:'Photos d’annonce',script:'Erreur JavaScript'};
+    const kinds={signup:'Inscription',confirm:'Confirmation e-mail',login:'Connexion',publish:'Dépôt d’annonce',upload:'Ajout de photo',script:'Page et scripts',cities:'Liste des communes',reset:'Mot de passe',ads:'Chargement des annonces',profile:'Lecture du profil',favorites:'Favoris',messages:'Messagerie',photos:'Lecture des photos',session:'Session',payment:'Ouverture de Stripe'};
+    const pages={home:'Accueil',deposit:'Formulaire de dépôt',login:'Page de connexion',signup:'Création de compte',account:'Mon compte',ad:'Fiche annonce',list:'Liste des annonces',messages:'Messagerie',favorites:'Favoris',other:'Autre page',search:'Recherche',profile:'Profil'};
+    const causes={
+      credentials:['Identifiants refusés','Vérifier la saisie. Si le membre demande de l’aide, retrouver sa fiche pour lui proposer un lien de réinitialisation.'],
+      unconfirmed:['Adresse non confirmée','Retrouver le membre puis renvoyer le lien de confirmation à sa demande.'],
+      blocked:['Accès suspendu','Examiner la suspension dans la fiche du membre avant toute décision.'],
+      session:['Session absente, expirée ou refusée','Demander une nouvelle connexion. En cas de répétition, vérifier l’état du compte.'],
+      limited:['Trop de tentatives ou d’envois','Attendre la levée de la limite avant un nouvel essai.'],
+      network:['Requête réseau interrompue','Tester les services. Le problème peut aussi venir de la connexion du visiteur.'],
+      server:['Erreur du service distant (5xx)','Tester les services puis consulter les journaux à l’heure indiquée.'],
+      forbidden:['Accès refusé par le service','Contrôler les droits du compte et la règle d’accès concernée. Ne pas désactiver la protection.'],
+      duplicate:['Doublon refusé','Vérifier si l’élément existe déjà avant de réessayer.'],
+      required:['Champ obligatoire manquant','Vérifier le formulaire et les champs composés uniquement d’espaces.'],
+      phone:['Téléphone manquant','Compléter le téléphone de contact, même si son affichage est masqué.'],
+      city:['Commune non sélectionnée','Choisir une suggestion dans la liste. Si elle reste vide, tester les communes ci-dessous.'],
+      payment:['Accès professionnel non activé','Vérifier le paiement ou le statut ambassadeur du professionnel.'],
+      pending:['Profil non approuvé','Vérifier la confirmation de l’adresse et l’état du profil dans la fiche du membre.'],
+      missing:['Profil introuvable','Comparer le compte et son profil. Faire vérifier la création du profil sans recréer le compte.'],
+      invalid:['Format de donnée refusé','Contrôler les champs numériques et les formats requis.'],
+      constraint:['Règle de validation refusée en base','Comparer les valeurs acceptées par le formulaire et les contraintes en base.'],
+      size:['Fichier trop volumineux','Réduire le poids de la photo puis reprendre depuis l’annonce existante.'],
+      format:['Format de fichier refusé','Utiliser une photo JPG, PNG ou WEBP.'],
+      photo_link:['Photo transférée mais non associée','Vérifier les photos de l’annonce et le stockage avant toute nouvelle tentative.'],
+      city_api:['Liste externe indisponible, secours chargé','La sélection reste disponible. Tester la source externe avant de revenir au mode automatique.'],
+      city_down:['Liste des communes inaccessible','Tester la source et le fichier régional. Utiliser le secours si le fichier répond.'],
+      js_type:['Erreur de type JavaScript','Reproduire l’action sur la page indiquée puis vérifier le script.'],
+      js_reference:['Référence JavaScript inconnue','Vérifier le chargement des scripts et leur ordre.'],
+      js_syntax:['Syntaxe JavaScript invalide','Vérifier la dernière version de la page dans le navigateur concerné.'],
+      script_load:['Script du site non chargé','Vérifier la disponibilité des fichiers du site puis recharger la page.'],
+      promise:['Opération asynchrone interrompue','Reproduire l’action et vérifier les appels réseau.'],
+      expired:['Lien expiré','À la demande du membre, envoyer un nouveau lien depuis sa fiche.'],
+      weak:['Mot de passe refusé','Inviter le membre à choisir un mot de passe conforme, sans jamais le communiquer.'],
+      email_used:['Adresse déjà utilisée','Proposer la récupération du compte existant.'],
+      captcha:['Contrôle anti-robot refusé','Recharger la vérification et réessayer.'],
+      mail:['Envoi du lien non confirmé','Vérifier les journaux d’envoi avant de renvoyer un lien.'],
+      unavailable:['Service non initialisé','Tester les services puis vérifier le chargement de la page.'],
+      unknown:['Cause non identifiée','Consulter les journaux à cette heure et reproduire le problème.'],
+      legacy:['Cause non enregistrée','Cet ancien compteur conserve uniquement le type, le nombre et la dernière heure.']
+    };
+    function diagnostic(x){
+      const [kind,reason='legacy',page]=x.kind.split(':');
+      const [cause,action]=causes[reason]||causes.unknown;
+      return {...x,name:kinds[kind]||'Autre incident',page:pages[page]||'Page inconnue',cause,action,reason,step:kind};
+    }
+    const displayTime=t=>new Date(t).toLocaleString('fr-FR',{timeZone:'Europe/Paris',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    function incidents(rows){
+      const pending=rows.filter(x=>!x.reviewed_at);
+      return '<section id="surveillance" class="g-box"><div class="g-between"><h3>Surveillance technique</h3><b class="'+(pending.length?'watch-alert':'')+'">'+num(sum(pending,'n'))+' à examiner</b></div>'+
+      (rows.map(e=>'<details class="diag" data-ref="'+esc(e.day+'_'+e.kind)+'"><summary><span>'+esc(e.name)+' · '+esc(e.cause)+'</span><small>'+esc(displayTime(e.latest))+' · '+num(e.n)+' signal'+(e.n>1?'s':'')+(e.reviewed_at?' · Traité':'')+'</small></summary>'+
+      '<p><b>'+esc(e.page)+'</b> · '+esc(e.kind)+'</p><p>'+esc(e.action)+'</p>'+
+      (e.step==='upload'?'<p>La fiche peut être déjà publiée. Vérifier avant de déposer une nouvelle annonce.</p>':'')+
+      '<div class="g-between"><button type="button" data-directory>Examiner un compte</button><button type="button" data-review>'+ (e.reviewed_at?'Rouvrir':'Marquer comme traité')+'</button></div><small role="status"></small></details>').join('')||'<p class="watch-empty">Aucun problème signalé sur cette période.</p>')+
+      '<p class="g-note">Signaux automatiques sans identité. Dernière heure de Paris par jour, motif et page. Un même navigateur ne compte qu’une fois par combinaison et par jour. Un nouveau signal rouvre le dossier. Le classement ne répare pas la panne.</p>'+
+      '<div class="g-between"><button type="button" data-test-services>Tester les services</button><button type="button" data-city>Gérer le secours communes</button></div><p role="status" id="diagResult"></p></section>';
+    }
+    root.addEventListener('click',async ev=>{
+      const btn=ev.target.closest('button');
+      if(!btn||!data||document.hidden)return;
+      if(btn.hasAttribute('data-directory')){
+        $('directory').scrollIntoView();$('memberSearch').querySelector('input').focus();return;
+      }
+      const box=btn.closest('.diag');
+      const out=box?box.querySelector('[role=status]'):$('diagResult');
+      if(!btn.matches('[data-review],[data-test-services],[data-city]'))return;
+      const v=version;
+      btn.disabled=true;out.textContent='Vérification en cours…';
+      try{
+        if(box){
+          const x=data.issues.find(i=>i.day+'_'+i.kind===box.dataset.ref);
+          const r=await client.rpc('pl_admin_review_issue',{p_day:x.day,p_kind:x.kind,p_latest:x.latest,p_handled:!x.reviewed_at});
+          if(r.error||!r.data)throw Error();
+          if(v!==version)return;
+          x.reviewed_at=x.reviewed_at?null:new Date().toISOString();
+          render();return;
+        }
+        if(btn.hasAttribute('data-city')){
+          const mode=await client.rpc('pl_city_local');
+          if(mode.error||typeof mode.data!=='boolean'||v!==version)throw Error();
+          out.textContent=mode.data?'Liste locale forcée.':'Mode automatique avec liste locale de secours.';
+          if(!confirm(mode.data?'Revenir au mode automatique pour les inscriptions et dépôts ?':'Utiliser la liste locale pendant 24 h pour les nouveaux chargements des formulaires d’inscription et de dépôt ?'))return;
+          const r=await client.rpc('pl_admin_city',{p_local:!mode.data});
+          if(r.error||r.data!==!mode.data)throw Error();
+          out.textContent=r.data?'Liste locale activée pour 24 h.':'Mode automatique rétabli.';return;
+        }
+        const check=async(label,fn)=>{try{return label+((await fn())?' · OK':' · à vérifier')}catch{return label+' · inaccessible'}};
+        const read=async url=>{const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(8000),referrerPolicy:'no-referrer'});if(!r.ok)throw Error();return r};
+        const results=await Promise.all([
+          check('Session admin',async()=>!(await client.rpc('pl_members',{q:'',page_no:0})).error),
+          check('Lecture des annonces',async()=>!(await client.from('listings').select('id').limit(1)).error),
+          check('Communes externes',async()=> (await (await read('https://geo.api.gouv.fr/communes?codeRegion=84&fields=nom,code,codesPostaux,codeDepartement&format=json')).json()).length>1000),
+          check('Liste locale',async()=> (await (await read('/assets/communes-ara.js')).text()).includes('window.plRegion='))]);
+        out.textContent=results.join('\n')+'\nTests en lecture seule depuis ce navigateur. Aucun dépôt ni envoi effectué.';
+      }catch{out.textContent='Action non confirmée. Actualisez et vérifiez votre session.'}
+      finally{btn.disabled=false}
+    });
     function report(first){
       const towns=new Map(),errors=new Map();
       for(const x of data.areas||[]){
@@ -62,11 +156,10 @@
       }
       for(const x of data.issues||[]){
         if(x.day<first)continue;
-        const row=errors.get(x.kind)||{kind:x.kind,name:kinds[x.kind]||'Événement inconnu',n:0,latest:x.latest};
-        row.n+=Number(x.n);if(new Date(x.latest)>new Date(row.latest))row.latest=x.latest;errors.set(x.kind,row);
+        errors.set(x.day+'_'+x.kind,diagnostic(x));
       }
       const score=x=>x.members+x.sale+x.wanted;
-      return {towns:[...towns.values()].sort((a,b)=>score(b)-score(a)||b.views-a.views||a.label.localeCompare(b.label,'fr')),errors:[...errors.values()].sort((a,b)=>b.n-a.n)};
+      return {towns:[...towns.values()].sort((a,b)=>score(b)-score(a)||b.views-a.views||a.label.localeCompare(b.label,'fr')),errors:[...errors.values()].sort((a,b)=>Number(!!a.reviewed_at)-Number(!!b.reviewed_at)||new Date(b.latest)-new Date(a.latest))};
     }
     function sections(first){
       const {towns,errors}=report(first);
@@ -74,9 +167,7 @@
       return '<div class="g-pair"><section class="g-box" id="territoire"><h3>Activité par ville</h3><div class="g-list">'+
       (towns.map(t=>'<div class="g-row"><div><b>'+esc(t.label)+'</b><small>Inscrits · '+num(t.members)+' &nbsp; Ventes · '+num(t.sale)+' &nbsp; Recherches · '+num(t.wanted)+'</small></div><strong>'+num(t.views)+' vue'+(t.views===1?'':'s')+'</strong></div>').join('')||'<p>Aucune activité locale sur cette période.</p>')+
       '</div><p class="g-note">Villes déclarées par les nouveaux inscrits et sur les nouvelles annonces encore publiques, hors administrateurs. Les vues concernent toutes les fiches publiques de la ville, où que soient les visiteurs.</p></section>'+
-      '<section class="g-box" id="surveillance"><div class="g-between"><h3>Surveillance technique</h3><b class="'+(errors.length?'watch-alert':'')+'">'+num(sum(errors,'n'))+' événement'+(sum(errors,'n')===1?'':'s')+'</b></div>'+
-      (errors.map(e=>'<details><summary style="cursor:pointer"><b>'+esc(e.name)+'</b> · '+num(e.n)+'<small> — Dernier signal le '+esc(time(e.latest))+' (Paris)</small></summary><p><b>Origine :</b> mesure automatique du site, pas un signalement utilisateur.</p><p><b>Cause exacte :</b> non enregistrée dans ce compteur.</p><p><b>Causes possibles :</b> '+esc(({login:'Identifiants incorrects ou échec de connexion.',publish:'Saisie refusée ou échec de publication.',signup:'Inscription refusée ou indisponible.',confirm:'Échec de confirmation.',upload:'Échec du transfert de photo.',script:'Erreur JavaScript détectée.'})[e.kind]||'Échec non identifié.')+'</p><p><b>Gravité :</b> indéterminée. Vérifier si le problème se reproduit avant de conclure à une panne.</p></details>').join('')||'<p class="watch-empty">Aucun problème signalé sur cette période.</p>')+
-      '<p class="g-note">Depuis le 18 décembre 2026. Un événement automatique par type, navigateur et jour. Les signalements volontaires des membres sont dans Modération. Un refus de connexion ou de dépôt peut venir d’une saisie incorrecte. Les interruptions réseau et les visites sans mesure peuvent échapper au suivi.</p></section></div>';
+      incidents(errors)+'</div>';
     }
     function render(){
       if(!data)return;
@@ -89,6 +180,7 @@
         Object.entries(measures).map(([k,t])=>'<option value="'+k+'">'+t+'</option>').join('')+'</select></div><div id="growPlot" class="g-plot"></div><div class="g-between"><small>'+date(days[0].day)+'</small><small>Hachures = historique indisponible</small><small>'+date(days.at(-1).day)+'</small></div><figcaption id="growDetail"></figcaption></figure>';
       const table='<details><summary>Détail jour par jour</summary><div class="g-scroll"><table><thead><tr><th>Date</th>'+Object.values(measures).map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+
         [...days].reverse().map(d=>'<tr><td>'+date(d.day)+'</td>'+Object.keys(measures).map(k=>'<td>'+num(d[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></details>';
+      const opened=new Set([...root.querySelectorAll('.diag[open]')].map(e=>e.dataset.ref));
       root.innerHTML='<div class="g-kpis">'+card(range===1?'Visiteurs':'Visiteurs cumulés',num(v),range===1?'Navigateurs du jour':'Somme des uniques quotidiens')+
         card('Pages vues',num(n('views')),v?num(n('views')/v)+' par visiteur et par jour':'Aucune visite')+
         card('Inscriptions',num(n('members')),num(n('confirmed'))+' avec e-mail confirmé')+
@@ -101,6 +193,7 @@
         '<div class="g-box"><div class="g-between"><h3>Consultations par annonce</h3><b>'+num(sum(ads,'n'))+' vues</b></div><p class="g-note">Mesure depuis le 18 décembre 2026. Fiches actuellement publiques, administrateurs inclus. Les rechargements comptent.</p><div class="g-list">'+
         (ads.map(a=>'<div class="g-row"><div><a target="_blank" rel="noopener" href="annonce.html?id='+encodeURIComponent(a.id)+'">'+esc(a.title||'Annonce')+'</a><small>'+(a.kind==='wanted'?'Recherche':'Vente')+' · '+esc(a.city)+'</small></div><strong>'+num(a.n)+' vue'+(a.n===1?'':'s')+'</strong></div>').join('')||'<p>Aucune annonce publique.</p>')+
         '</div></div><details><summary>Comment lire ces statistiques ?</summary><p class="g-note">Historique activé le '+start+' (Paris). Appareils, sources, consultations des fiches et conversions à partir du 18 décembre 2026, journée partielle. Les inscriptions et annonces antérieures sont calculées à partir des enregistrements encore présents. Un même navigateur peut compter à nouveau chaque jour. La console est exclue, le site public peut inclure vos propres visites. Les appareils sont estimés et la première provenance est connue seulement si le lien ou le navigateur la transmet. Les visites sans nouvelle mesure figurent dans « Non renseigné ».</p><p class="g-note">Chaque taux indique la part des navigateurs mesurés avec le nouveau compteur qui ont signalé au moins une réussite le même jour. Les deux taux sont indépendants. Une inscription peut attendre sa confirmation. Un refus de mesure ou une interruption de connexion peut expliquer un écart avec les comptes et annonces en base.</p></details>';
+      for(const d of root.querySelectorAll('.diag'))d.open=opened.has(d.dataset.ref);
       $('growthMeasure').value=metric;
       $('growthMeasure').onchange=e=>{metric=e.target.value;plot(days)};
       plot(days);csv.disabled=false;
@@ -131,7 +224,7 @@
       }
       rows.push([],['Annonce','Ville','Type','Consultations','ID'],...ads.map(a=>[a.title,a.city,a.kind==='sale'?'Vente':'Recherche',a.n,a.id]));
       const {towns,errors}=report(days[0].day);
-      rows.push([],['Ville','Inscrits','Ventes','Recherches','Vues des fiches'],...towns.map(t=>[t.label,t.members,t.sale,t.wanted,t.views]),[],['Incident','Signalements','Dernier signal (ISO)'],...errors.map(e=>[e.name,e.n,e.latest]));
+      rows.push([],['Ville','Inscrits','Ventes','Recherches','Vues des fiches'],...towns.map(t=>[t.label,t.members,t.sale,t.wanted,t.views]),[],['Incident','Signalements','Dernier signal (ISO)','Page','Motif','Code','Conseil','Statut'],...errors.map(e=>[e.name,e.n,e.latest,e.page,e.cause,e.kind,e.action,e.reviewed_at?'Traité':'À examiner']));
       const field=v=>'"'+String(v??'').replace(/^(?=\s*[=+@-])/,"'").replaceAll('"','""')+'"';
       const url=URL.createObjectURL(new Blob(['\ufeff',rows.map(r=>r.map(field).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
       const link=document.createElement('a');link.download='Place-Local-'+data.day+'-'+range+'j.csv';link.href=url;link.click();setTimeout(()=>URL.revokeObjectURL(url),5000);

@@ -27,6 +27,39 @@
     if(['duckduckgo.com','ecosia.org','qwant.com','search.yahoo.com'].some(matches))return 'search';
     return 'other';
   }
+  let cityLoad;
+  window.plCityData=async(client)=>{
+    if(cityLoad)return cityLoad;
+    async function read(){
+      let manual=false;
+      try{manual=(await Promise.race([Promise.resolve(client.rpc('pl_city_local')),new Promise(r=>setTimeout(()=>r({}),1200))])).data===true}catch{}
+      if(!manual){
+        try{
+          const control=new AbortController(),timeout=setTimeout(()=>control.abort(),5500);
+          try{
+            const r=await fetch('https://geo.api.gouv.fr/communes?codeRegion=84&fields=nom,code,codesPostaux,codeDepartement&format=json',{signal:control.signal});
+            if(!r.ok)throw Error();
+            const rows=await r.json();
+            if(Array.isArray(rows)&&rows.length>1000&&rows.every(c=>c.nom&&Array.isArray(c.codesPostaux)))return rows;
+          }finally{clearTimeout(timeout)}
+        }catch{}
+      }
+      try{
+        if(!window.plRegion?.length)await new Promise((ok,no)=>{
+          const s=document.createElement('script');s.src='/assets/communes-ara.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);
+        });
+        if(!window.plRegion?.length)throw Error();
+        const local=window.plRegion.map(([nom,code,codesPostaux])=>({nom,code,codesPostaux,codeDepartement:String(code).slice(0,2)}));
+        if(!manual)window.plIssue?.('cities',null,'city_api');
+        return local;
+      }catch{
+        window.plIssue?.('cities',null,'city_down');
+        throw new Error('Liste des communes indisponible.');
+      }
+    }
+    cityLoad=read().catch(e=>{cityLoad=null;throw e});
+    return cityLoad;
+  };
   let started=false;
   window.plMeasure=function(client){
     if(started||!client||/\/admin\.html$/.test(location.pathname))return;
@@ -62,20 +95,71 @@
         await Promise.race([send(id,event,ad),new Promise(resolve=>setTimeout(resolve,700))]);
       }catch{ /* Une mesure ne doit jamais bloquer la création du compte ou de l'annonce. */ }
     };
-    const reported=new Set();
-    window.plIssue=async kind=>{
+    const pages={'index.html':'home','':'home','annonce.html':'ad','annonces.html':'list','connexion.html':'login','inscription.html':'signup','mon-compte.html':'account','deposer-une-annonce.html':'deposit','messagerie.html':'messages','favoris.html':'favorites','recherche.html':'search','profil.html':'profile'};
+    const route=pages[location.pathname.split('/').pop()]||'other';
+    function reason(e){
+      const code=String(e?.code||'');
+      const known={invalid_credentials:'credentials',email_not_confirmed:'unconfirmed',user_banned:'blocked',session_not_found:'session',bad_jwt:'session',refresh_token_not_found:'session',over_email_send_rate_limit:'limited',over_request_rate_limit:'limited',weak_password:'weak',email_exists:'email_used',user_already_exists:'email_used',captcha_failed:'captcha',otp_expired:'expired','42501':'forbidden','23505':'duplicate','23514':'constraint','23502':'required','23503':'constraint','22P02':'invalid',PGRST301:'session'};
+      if(Object.hasOwn(known,code))return known[code];
+      const status=Number(e?.status||e?.statusCode||e?.context?.status);
+      if(status===429)return 'limited';
+      if(status===413)return 'size';
+      if(status===415)return 'format';
+      if(status===403)return 'forbidden';
+      if(status===401)return 'session';
+      if(status>=500)return 'server';
+      const msg=String(e?.message||'');
+      if(/failed to fetch|networkerror|load failed|network request failed|timeout|failed to send a request/i.test(msg))return 'network';
+      if(/invalid login credentials/i.test(msg))return 'credentials';
+      if(/email not confirmed/i.test(msg))return 'unconfirmed';
+      if(/row.level security|permission denied/i.test(msg))return 'forbidden';
+      if(/maximum allowed size|too large/i.test(msg))return 'size';
+      if(/mime type|unsupported media/i.test(msg))return 'format';
+      if(/rate limit/i.test(msg))return 'limited';
+      if(/déjà (utilisée?|inscrit)|already registered/i.test(msg))return 'email_used';
+      if(/indisponible/i.test(msg))return 'unavailable';
+      return 'unknown';
+    }
+    const reported=new Set(),waiting=new Set();
+    window.plIssue=async(kind,e,hint)=>{
       try{
-        if(optedOut()||!['signup','confirm','login','upload','publish','script'].includes(kind))return;
+        if(optedOut()||!['signup','confirm','login','upload','publish','script','cities','reset','ads','profile','favorites','messages','photos','session','payment'].includes(kind))return;
         const [stamp,id]=(localStorage.getItem(key)||'').split('/');
-        if(day()!==stamp||!uuid.test(id)||reported.has(id+kind))return;
-        reported.add(id+kind);
-        const {error}=await client.rpc('pl_issue',{p_visitor:id,p_kind:kind});
-        if(error)reported.delete(id+kind);
+        if(day()!==stamp||!uuid.test(id))return;
+        const specific=['invalid','session','payment','pending','missing','required','city','phone','photo_link','city_api','city_down','js_type','js_syntax','js_reference','promise','mail','script_load'];
+        const result=reason(e);
+        const label=result==='unknown'&&specific.includes(hint)?hint:result;
+        const tag=[kind,label,route].join(':');
+        if(reported.has(id+tag)||reported.size>=24)return;
+        if(navigator.onLine===false){if(waiting.size<12)waiting.add(tag);return}
+        reported.add(id+tag);
+        if(busy&&counted!==id)await new Promise(r=>setTimeout(r,700));
+        if(optedOut()||localStorage.getItem(key)!==stamp+'/'+id)return;
+        const {error}=await client.rpc('pl_issue',{p_visitor:id,p_kind:tag});
+        if(error)reported.delete(id+tag);
       }catch{}
     };
-    window.addEventListener?.('error',e=>{
-      if(e.filename&&new URL(e.filename,location.href).origin===location.origin)window.plIssue('script');
+    document.addEventListener('invalid',ev=>{
+      const form=ev.target?.form?.id;
+      if(!['publishPageForm','fullSignupForm','loginForm','loginFallbackForm'].includes(form))return;
+      const task=form==='publishPageForm'?'publish':form==='fullSignupForm'?'signup':'login';
+      window.plIssue(task,null,ev.target.validity?.valueMissing?'required':'invalid');
+    },true);
+    window.addEventListener?.('online',()=>{
+      for(const tag of waiting){const [kind,label]=tag.split(':');window.plIssue(kind,new Error('network request failed'),label)}
+      waiting.clear();
     });
+    window.addEventListener?.('error',e=>{
+      try{
+        if(!e.filename){
+          if(e.target?.tagName==='SCRIPT'&&new URL(e.target.src,location.href).origin===location.origin)window.plIssue('script',null,'script_load');
+          return;
+        }
+        if(new URL(e.filename,location.href).origin!==location.origin)return;
+        window.plIssue('script',e.error,({TypeError:'js_type',ReferenceError:'js_reference',SyntaxError:'js_syntax'})[e.error?.name]);
+      }catch{}
+    },true);
+    window.addEventListener?.('unhandledrejection',e=>window.plIssue('script',e.reason,'promise'));
     if(choice){
       try{choice.checked=localStorage.getItem(stop)==='1'}catch{}
       choice.onchange=()=>{

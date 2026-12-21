@@ -69,3 +69,12 @@ body .admin-shell{max-width:1220px}
 }
 
 #traffic .watch-alert{color:#a22c14;background:#fff0eb;padding:5px 10px;border-radius:8px}#traffic .watch-empty{margin:18px 0;color:#116556}#territoire,#surveillance{scroll-margin-top:90px;overflow-wrap:anywhere;min-width:0}#traffic .g-row small{line-height:1.55}
+
+#surveillance .diag{margin:12px 0;padding:12px;background:#f6f8fa;border-radius:12px}
+#surveillance .diag summary{cursor:pointer;line-height:1.55;font-weight:700}
+#surveillance .diag small{display:block;color:#546573;font-weight:500}
+#surveillance .diag p,#traffic #diagResult{font-size:14px;line-height:1.55;margin:10px 0;white-space:pre-line}
+#surveillance button{white-space:normal;max-width:100%;min-height:44px}
+#surveillance .g-between{gap:7px}
+#memberSupport{overflow-wrap:anywhere}
+#memberSupport button{white-space:normal;max-width:100%}

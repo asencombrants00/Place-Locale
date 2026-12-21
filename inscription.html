@@ -71,7 +71,7 @@
   <link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<script defer src="assets/password-policy.js?v=1"></script><script src="assets/visits.js?v=monitor1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><link rel="stylesheet" href="assets/portraits.css?v=8"><script src="assets/portraits.js?v=8"></script>
+<script defer src="assets/password-policy.js?v=1"></script><script src="assets/visits.js?v=diagnosis1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><link rel="stylesheet" href="assets/portraits.css?v=8"><script src="assets/portraits.js?v=8"></script>
   <meta name="robots" content="noindex,follow">
   <link rel="stylesheet" href="assets/catalogue.css?v=17dec1">
 </head>
@@ -376,16 +376,7 @@
       async function loadCommunes() {
         if (communes.length) return communes;
 
-        const response = await fetch(
-          'https://geo.api.gouv.fr/communes?codeRegion=84&fields=nom,code,codesPostaux,codeDepartement&format=json'
-        );
-
-        if (!response.ok) {
-          throw new Error('Impossible de charger la liste des communes.');
-        }
-
-        const data = await response.json();
-
+        const data = await window.plCityData(db);
         communes = data.flatMap(city =>
           (city.codesPostaux || []).map(postalCode => ({
             name: city.nom,
@@ -587,7 +578,7 @@
           );
 
           if (error) {
-            throw new Error(await readFunctionError(error));
+            throw Object.assign(new Error(await readFunctionError(error)),{status:error.context?.status});
           }
 
           if (!result || result.ok !== true) {
@@ -599,7 +590,7 @@
           window.plConversion?.('signup');
           if(result.avatarSaved===false)alert('Compte créé. Choisissez à nouveau votre image dans Mon compte.');
         if(result.needsConfirmation){
-            if(!result.confirmationSent)window.plIssue?.('confirm');
+            if(!result.confirmationSent)window.plIssue?.('confirm',null,'mail');
             const email=data.email.trim();
             form.classList.add('hidden');
             accountChoice.classList.add('hidden');
@@ -611,7 +602,7 @@
             retry.onclick=async()=>{
               retry.disabled=true;
               const {error}=await db.auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin+'/mon-compte.html'}});
-              if(error)window.plIssue?.('confirm');subtitle.textContent=error?'Envoi indisponible. Réessayez plus tard ou contactez placelocal@proton.me.':'Vérifiez votre messagerie et vos courriers indésirables.';
+              if(error)window.plIssue?.('confirm',error);subtitle.textContent=error?'Envoi indisponible. Réessayez plus tard ou contactez placelocal@proton.me.':'Vérifiez votre messagerie et vos courriers indésirables.';
               setTimeout(()=>retry.disabled=false,60000);
             };
             const card=document.querySelector('.signup-card');
@@ -627,7 +618,7 @@
           showCompletedAccount(false, data.email.trim());
 
         } catch (error) {
-          window.plIssue?.('signup');
+          window.plIssue?.('signup',error);
           showMessage(
             'Inscription impossible : ' +
             (error.message || 'Une erreur inconnue est survenue.')

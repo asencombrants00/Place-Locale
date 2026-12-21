@@ -14,7 +14,7 @@
   <link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<script defer src="assets/password-policy.js?v=1"></script><script src="assets/visits.js?v=monitor1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1">
+<script defer src="assets/password-policy.js?v=1"></script><script src="assets/visits.js?v=diagnosis1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1">
   <meta name="robots" content="noindex,follow">
   <link rel="stylesheet" href="assets/catalogue.css?v=17dec1">
 </head>
@@ -152,7 +152,7 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="app.js?v=monitor1"></script>
+  <script src="app.js?v=diagnosis1"></script>
   <style>
     .login-admin-entry{margin:18px auto 0!important;font-size:14px}
     .login-admin-entry a{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 18px;border:1px solid #dedede;border-radius:12px;background:#f5f5f5;color:#191919;font-weight:750;text-decoration:none;transition:background .18s ease,border-color .18s ease,transform .18s ease}
@@ -164,20 +164,20 @@
   <script>
     async function handleRecoverySession(client){const showReset=()=>{document.getElementById('loginFallback')?.classList.remove('hidden');document.getElementById('loginFallbackForm')?.classList.add('hidden');document.getElementById('loginResetForm')?.classList.remove('hidden');document.getElementById('loginResetForm')?.scrollIntoView({behavior:'smooth',block:'center'});};client.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY')showReset();});const {data}=await client.auth.getSession();if(data?.session&&(location.hash.includes('type=recovery')||new URLSearchParams(location.search).has('reset')))showReset();}
     (async()=>{try{await window.placeLocaleReady;const client=window.placeLocaleClient;if(client)await handleRecoverySession(client);}catch(e){console.warn('Session de réinitialisation indisponible',e);}})();
-    document.getElementById('loginResetForm')?.addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const button=form.querySelector('button');const output=document.getElementById('loginResetMessage');button.disabled=true;try{await window.placeLocaleReady;const client=window.placeLocaleClient;if(!client)throw new Error('Service indisponible.');const {error}=await client.auth.updateUser({password:form.elements.password.value});if(error)throw error;output.textContent='Votre mot de passe a été modifié. Vous pouvez maintenant vous connecter.';form.reset();document.getElementById('loginResetForm').classList.add('hidden');document.getElementById('loginFallbackForm').classList.remove('hidden');}catch(err){output.textContent='Modification impossible : '+err.message;}finally{button.disabled=false;}});
+    document.getElementById('loginResetForm')?.addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const button=form.querySelector('button');const output=document.getElementById('loginResetMessage');button.disabled=true;try{await window.placeLocaleReady;const client=window.placeLocaleClient;if(!client)throw new Error('Service indisponible.');const {error}=await client.auth.updateUser({password:form.elements.password.value});if(error)throw error;output.textContent='Votre mot de passe a été modifié. Vous pouvez maintenant vous connecter.';form.reset();document.getElementById('loginResetForm').classList.add('hidden');document.getElementById('loginFallbackForm').classList.remove('hidden');}catch(err){window.plIssue?.('reset',err);output.textContent='Modification impossible : '+err.message;}finally{button.disabled=false;}});
     document.getElementById('forgotPasswordButton')?.addEventListener('click', async () => {
       const form=document.getElementById('loginFallbackForm'); const email=form.elements.email.value.trim(); const output=document.getElementById('loginFallbackMessage');
       if(!email){output.textContent='Saisissez votre adresse e-mail, puis cliquez sur « Mot de passe oublié ? ».';form.elements.email.focus();return;}
       const button=document.getElementById('forgotPasswordButton'); button.disabled=true;
       try{await window.placeLocaleReady;const client=window.placeLocaleClient;if(!client)throw new Error('Service indisponible. Réessayez plus tard.');
       const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/connexion.html?reset=1'});if(error)throw error;output.textContent='Si cette adresse correspond à un compte, un e-mail de réinitialisation vient d’être envoyé.';}
-      catch(err){output.textContent='Impossible d’envoyer le lien : '+err.message;}finally{button.disabled=false;}
+      catch(err){window.plIssue?.('reset',err);output.textContent='Impossible d’envoyer le lien : '+err.message;}finally{button.disabled=false;}
     });
     document.getElementById('loginFallbackForm')?.addEventListener('submit',async e=>{
-      e.preventDefault(); const f=e.currentTarget; const b=f.querySelector('button'); b.disabled=true;
+      e.preventDefault(); const f=e.currentTarget; const b=f.querySelector('button[type=submit]'); if(b.disabled)return; b.disabled=true;
       try{await window.placeLocaleReady; const client=window.placeLocaleClient; if(!client) throw new Error('Service de connexion indisponible. Réessayez dans un instant.');
       const {error}=await client.auth.signInWithPassword({email:f.elements.email.value,password:f.elements.password.value}); if(error) throw error; location.href=f.elements.email.value.trim().toLowerCase()==='placelocal@proton.me'?'admin.html':'mon-compte.html';
-      }catch(err){window.plIssue?.('login');document.getElementById('loginFallbackMessage').textContent='Connexion impossible : '+err.message;}finally{b.disabled=false;}
+      }catch(err){window.plIssue?.('login',err);document.getElementById('loginFallbackMessage').textContent='Connexion impossible : '+err.message;}finally{b.disabled=false;}
     });
   </script>
 

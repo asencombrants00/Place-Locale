@@ -60,7 +60,7 @@
   async function detail(target,msg=''){
     const seq=++detailRequest;
     activeMember=null;
-    $('#manageMember').hidden=true;
+    $('#memberSupport').replaceChildren();$('#manageMember').hidden=true;
     $('#profileTitle').textContent='Chargement…';
     $('#profileInfo').textContent='';
     $('#memberAds').replaceChildren();
@@ -70,7 +70,7 @@
     if(seq!==detailRequest||!dialog.open)return;
     const m=data?.members?.[0];
     if(error||!m){$('#profileTitle').textContent='Profil indisponible';return}
-    activeMember=m;
+    activeMember=m;support(m);
     $('#profileTitle').textContent=m.name;
     $('#profileInfo').textContent=[m.email,m.locked?'Profil protégé':m.account_type,banText(m)].join(' · ');
     const labels={sold:'Vendue',published:'Publiée',pending:'En attente',rejected:'Refusée',draft:'Brouillon'};
@@ -84,6 +84,42 @@
     $('#editStatus').textContent=msg;
   }
   document.addEventListener('click',e=>{const b=e.target.closest('[data-member]');if(b)detail(b.dataset.member)});
+  async function support(member){
+    const area=$('#memberSupport');
+    area.replaceChildren();
+    if(member.locked)return;
+    const check=async()=>{
+      const {data,error}=await client.rpc('pl_admin_support',{p_member:member.id});
+      if(error||!data||data.address!==member.email)throw Error();
+      return data;
+    };
+    try{
+      const info=await check();
+      if(activeMember!==member||!dialog.open)return;
+      const p=document.createElement('p');
+      p.textContent=[info.confirmed?'E-mail confirmé':'E-mail non confirmé',info.blocked?'Accès suspendu':'Accès actif',!info.profile?'Profil manquant':info.approved?'Profil approuvé':'Profil non approuvé',info.paywall?'Activation pro attendue':''].filter(Boolean).join(' · ');
+      area.append(p);
+      if(info.blocked)return;
+      const b=document.createElement('button');
+      b.className='btn btn-outline';b.type='button';
+      b.textContent=info.confirmed?'Envoyer un lien de réinitialisation':'Renvoyer le lien de confirmation';
+      area.append(b);
+      b.onclick=async()=>{
+        if(!confirm(b.textContent+' à '+member.email+' ? À utiliser uniquement à la demande du membre.'))return;
+        b.disabled=true;
+        const result=document.createElement('p');result.setAttribute('role','status');area.append(result);
+        try{
+          const now=await check();
+          if(activeMember!==member||!dialog.open||now.blocked||now.confirmed!==info.confirmed)throw Error();
+          const response=info.confirmed?
+            await client.auth.resetPasswordForEmail(now.address,{redirectTo:'https://www.place-local.fr/connexion.html?reset=1'}):
+            await client.auth.resend({type:'signup',email:now.address,options:{emailRedirectTo:'https://www.place-local.fr/mon-compte.html'}});
+          if(response.error)throw response.error;
+          result.textContent='Demande transmise. La réception reste à vérifier avec le membre.';
+        }catch(e){result.textContent=e.status===429?'Limite atteinte. Réessayez plus tard.':'Envoi non confirmé. Vérifiez la session et le compte.'}
+      };
+    }catch{if(activeMember===member)area.textContent='Diagnostic du compte indisponible.'}
+  }
   let pendingMember=false;
   async function change(action,seconds){
     const m=activeMember;

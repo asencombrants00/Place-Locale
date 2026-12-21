@@ -244,7 +244,7 @@ async function initialiseSupabase() {
 
     console.info('Place Local : Supabase est connecté.');
   } catch (error) {
-    console.error('Erreur Supabase :', error);
+    window.plIssue?.('session',error);console.error('Erreur Supabase :', error);
     notify('Impossible de joindre le serveur. Vérifiez votre connexion.');
     updateAccountInterface();
   }
@@ -265,7 +265,7 @@ async function loadProfile() {
     .maybeSingle();
 
   if (error) {
-    console.error('Chargement du profil :', error);
+    window.plIssue?.('profile',error);console.error('Chargement du profil :', error);
     currentProfile = null;
     return;
   }
@@ -495,7 +495,7 @@ async function loadFavorites() {
     .eq('user_id', authSession.user.id);
 
   if (error) {
-    console.error('Chargement des favoris :', error);
+    window.plIssue?.('favorites',error);console.error('Chargement des favoris :', error);
     favorites = [];
     return;
   }
@@ -522,7 +522,7 @@ async function toggleFavorite(id) {
       .eq('listing_id', id);
 
     if (error) {
-      console.error('Suppression du favori :', error);
+      window.plIssue?.('favorites',error);console.error('Suppression du favori :', error);
       notify(`Favori non supprimé : ${error.message || 'vérifiez les autorisations Supabase.'}`);
       return;
     }
@@ -543,7 +543,7 @@ async function toggleFavorite(id) {
       });
 
     if (error) {
-      console.error('Ajout du favori :', error);
+      window.plIssue?.('favorites',error);console.error('Ajout du favori :', error);
       notify(`Favori non enregistré : ${error.message || 'vérifiez les autorisations Supabase.'}`);
       return;
     }
@@ -572,7 +572,7 @@ async function loadListings() {
   const { data, error } = await query.order('created_at', { ascending: false });
 
   if (error) {
-    console.error('Chargement des annonces :', error);
+    window.plIssue?.('ads',error);console.error('Chargement des annonces :', error);
     const count = $('#resultsCount');
     const empty = $('#emptyState');
     const heading = empty ? $('h3', empty) : null;
@@ -602,7 +602,7 @@ async function loadListings() {
       .in('listing_id', ids);
 
     if (photoError) {
-      console.error('Chargement des photos :', photoError);
+      window.plIssue?.('photos',photoError);console.error('Chargement des photos :', photoError);
     } else {
       (photos || []).forEach(photo => {
         if (!photosByListing[photo.listing_id]) {
@@ -1531,7 +1531,7 @@ async function openPublish() {
       ).join('');
     } catch (error) {
       console.error(error);
-      notify('Une photo n’a pas pu être lue.');
+      window.plIssue?.('upload',error);notify('Une photo n’a pas pu être lue.');
     }
   });
 
@@ -1547,6 +1547,7 @@ async function openPublish() {
     button.disabled = true;
     button.textContent = 'Publication en cours…';
 
+    let stage='publish';
     try {
       const listingId = crypto.randomUUID();
 
@@ -1570,7 +1571,7 @@ async function openPublish() {
           is_pro: accountType() === 'Professionnel'
         });
 
-      if (insertError) throw insertError;
+      if (insertError) throw insertError;stage='upload';
 
       for (let i = 0; i < selectedPhotos.length; i++) {
         const path =
@@ -1602,7 +1603,7 @@ async function openPublish() {
 
       notify('Votre annonce a été publiée.');
     } catch (error) {
-      window.plIssue?.('publish');console.error('Publication :', error);
+      window.plIssue?.(stage,error);console.error('Publication :', error);
 
       notify(
         'Erreur lors de la publication : ' +
@@ -1650,6 +1651,7 @@ function openLogin() {
     const button = $('#forgotModalPassword'); button.disabled = true;
     const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/connexion.html?reset=1' });
     button.disabled = false;
+    if(error)window.plIssue?.('reset',error);
     notify(error ? 'Envoi impossible : ' + error.message : 'Si cette adresse correspond à un compte, un e-mail de réinitialisation vient d’être envoyé.');
   });
 
@@ -1664,15 +1666,14 @@ function openLogin() {
 
     button.disabled = true;
 
-    const { error } = await db.auth.signInWithPassword({
+    let error;
+    try{({ error } = await db.auth.signInWithPassword({
       email: data.email,
       password: data.password
-    });
-
-    button.disabled = false;
+    }));}catch(e){error=e}finally{button.disabled=false}
 
     if (error) {
-      window.plIssue?.('login');notify('Connexion impossible : ' + error.message);
+      window.plIssue?.('login',error);notify('Connexion impossible : ' + error.message);
       return;
     }
 

@@ -577,7 +577,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
   <link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<script src="assets/visits.js?v=monitor1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><style>
+<script src="assets/visits.js?v=diagnosis1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><style>
 #listingsContainer .button.urgent{background:#c61424!important;color:#fff!important;font-weight:800;border:0;white-space:normal;min-height:44px}
 #listingsContainer .button.urgent:hover{background:#a60918!important}
 #listingsContainer .listing-actions{flex-wrap:wrap}
@@ -903,7 +903,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
 
         // Le tableau de bord reste accessible même si la table profiles
         // n'est pas lisible : les informations Auth restent disponibles.
-        if (profileError) console.error("Lecture du profil Supabase:", profileError);
+        if (profileError)window.plIssue?.('profile',profileError);if (profileError) console.error("Lecture du profil Supabase:", profileError);
         const safeProfile = profile || user.user_metadata || {};
         if (!profile) {
           showNotice(
@@ -991,7 +991,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
               if(error||!data?.url||new URL(data.url).origin!=='https://checkout.stripe.com')throw new Error();
               location.assign(data.url);
             }catch{
-              showNotice('Paiement indisponible ou en cours de validation. Actualisez votre compte avant de réessayer.','warning');
+              window.plIssue?.('payment');showNotice('Paiement indisponible ou en cours de validation. Actualisez votre compte avant de réessayer.','warning');
               pay.disabled=false;pay.textContent=label;
             }
           };
@@ -1174,7 +1174,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
             if (!data?.url) throw new Error('Stripe n’a pas retourné de lien de paiement.');
             window.location.assign(data.url);
           } catch (error) {
-            showNotice(error?.message || 'Impossible de préparer le paiement. Réessayez.', 'error');
+            window.plIssue?.('payment',error);showNotice(error?.message || 'Impossible de préparer le paiement. Réessayez.', 'error');
             button.disabled = false;
             button.textContent=previous;
           }
