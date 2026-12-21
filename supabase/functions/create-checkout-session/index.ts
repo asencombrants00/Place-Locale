@@ -54,6 +54,31 @@ Deno.serve(async (req: Request) => {
       global: { headers: { Authorization: `Bearer ${token}` } },
     });
 
+    if (paymentType === "member_badge") {
+      const {data:flags,error:checkError}=await supabaseUser.rpc("pl_badges",{p_ids:[authUser.id]});
+      if(checkError || flags?.[authUser.id]!=="eligible")return send({error:"Badge réservé aux particuliers éligibles sans badge."},403);
+      const {data:recent,error:recentError}=await supabaseAdmin.from("payments").select("provider_reference,status").eq("user_id",authUser.id).eq("payment_type","member_badge").order("created_at",{ascending:false}).limit(1).maybeSingle();
+      if(recentError || recent?.status==="paid")return send({error:"Vérifiez votre badge dans Mon compte."},409);
+      if(recent?.status==="pending"){
+        const previous=await stripe.checkout.sessions.retrieve(recent.provider_reference);
+        if(previous.status==="open" && previous.url && previous.client_reference_id===authUser.id && previous.amount_total===199 && previous.currency==="eur")return send({url:previous.url});
+        if(previous.status!=="expired")return send({error:"Paiement en cours de vérification."},409);
+      }
+      const metadata={user_id:authUser.id,payment_type:"member_badge"};
+      const session=await stripe.checkout.sessions.create({
+        mode:"payment",line_items:[{price_data:{currency:"eur",unit_amount:199,product_data:{name:"Place Local • Particulier vérifié",description:"Badge après contrôle en personne. Paiement unique, sans abonnement."}},quantity:1}],
+        customer_email:authUser.email,client_reference_id:authUser.id,metadata,payment_intent_data:{metadata},
+        success_url:"https://www.place-local.fr/mon-compte.html?badge=succes#parametres",
+        cancel_url:"https://www.place-local.fr/mon-compte.html?badge=annule#parametres"
+      },{idempotencyKey:"pl-member-199-"+authUser.id+"-"+(recent?.provider_reference||"initial")});
+      const {error}=await supabaseAdmin.from("payments").upsert({user_id:authUser.id,payment_type:"member_badge",amount_cents:199,currency:"eur",status:"pending",provider_reference:session.id},{onConflict:"provider_reference",ignoreDuplicates:true});
+      if(error||!session.url){
+        if(session.status==="open")await stripe.checkout.sessions.expire(session.id);
+        return send({error:"Paiement indisponible."},503);
+      }
+      return send({url:session.url});
+    }
+
     if (paymentType === "boost" || paymentType === "urgent") {
       const urgent=paymentType==="urgent";
       const listingId = String(body.listing_id || "");

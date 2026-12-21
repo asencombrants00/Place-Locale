@@ -71,7 +71,7 @@
   <link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<script defer src="assets/password-policy.js?v=1"></script><script src="assets/visits.js?v=diagnosis1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><link rel="stylesheet" href="assets/portraits.css?v=8"><script src="assets/portraits.js?v=8"></script>
+<script defer src="assets/password-policy.js?v=1"></script><script src="assets/visits.js?v=loc2"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><link rel="stylesheet" href="assets/portraits.css?v=8"><script src="assets/portraits.js?v=8"></script>
   <meta name="robots" content="noindex,follow">
   <link rel="stylesheet" href="assets/catalogue.css?v=17dec1">
 </head>
@@ -208,10 +208,6 @@
             <span>Je certifie que les informations communiquées lors de mon inscription sont exactes, sincères et à jour. <strong>(Obligatoire)</strong></span>
           </label>
 
-          <label class="signup-terms"><input type="checkbox" name="first_mail"><span>Je souhaite recevoir un rappel par e-mail 3 jours après confirmation de mon compte si je n’ai publié aucune annonce.</span></label>
-          <label class="signup-terms"><input type="checkbox" name="return_mail"><span>Je souhaite recevoir un e-mail après 30 jours sans visite connectée. Un seul rappel par période d’absence.</span></label>
-          <p class="signup-privacy-note">Facultatif · Un e-mail maximum tous les 30 jours. Modifiable dans Mon compte.</p>
-          <p class="signup-privacy-note">Consultez notre <a href="confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a> pour comprendre comment vos données personnelles sont utilisées.</p>
 
           <div id="signupMessage" class="signup-message" role="status" aria-live="polite"></div>
 
@@ -570,7 +566,6 @@
                 postal_code: data.postal_code,
                 department: data.department,
                 siret: professional ? data.siret.trim() : '',
-                first_mail: data.first_mail==='on', return_mail: data.return_mail==='on',
                 terms_accepted: true,
                 information_accuracy_confirmed: true
               }

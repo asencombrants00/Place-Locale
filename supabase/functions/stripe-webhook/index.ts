@@ -21,6 +21,14 @@ Deno.serve(async req=>{
     if(payment.status==="paid")return reply({received:true,duplicate:true});
     if(payment.payment_type!==paymentType||payment.amount_cents!==session.amount_total)return new Response("Payment record mismatch",{status:400});
 
+    if(paymentType==="member_badge"){
+      if(session.amount_total!==199||session.client_reference_id!==userId||payment.status!=="pending"||payment.listing_id!=null)return new Response("Badge payment invalid",{status:400});
+      const {data:member,error:lookup}=await supabase.from("profiles").select("account_type").eq("id",userId).maybeSingle();
+      if(lookup||member?.account_type!=="particulier")return new Response("Badge unavailable",{status:409});
+      const {error}=await supabase.from("payments").update({status:"paid"}).eq("id",payment.id).eq("payment_type","member_badge").eq("currency","eur").eq("status","pending");
+      return error?new Response("Badge confirmation failed",{status:500}):reply({received:true});
+    }
+
     if(paymentType==="urgent"){
       const id=session.metadata?.listing_id;
       if(!id||id!==payment.listing_id||session.amount_total!==199||session.metadata?.duration_days!=="7"||session.metadata?.boost_option_id!=="urgent7"||session.client_reference_id!==userId)

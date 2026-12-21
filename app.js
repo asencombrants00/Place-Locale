@@ -629,14 +629,16 @@ async function loadListings() {
   }
 
   const owners=[...new Set(rows.map(r=>r.seller_id).filter(Boolean))];
-  const ambassadors=new Set();
+  let badges={};const ambassadors=new Set();
   if(owners.length){
     try{
       const {data}=await db.rpc('pl_ambassador_info',{p_ids:owners});
       for(const id of data?.verified||[]) ambassadors.add(id);
     }catch{ /* Une erreur de badge ne doit pas masquer les annonces. */ }
   }
+  if(owners.length)try{const r=await db.rpc('pl_badges',{p_ids:owners});if(!r.error)badges=r.data||{}}catch{}
   listings = rows.map(item => ({
+    tech:item,badge:badges[item.seller_id],
     ambassador: ambassadors.has(item.seller_id),
     id: String(item.id),
     wanted: item.listing_kind === 'wanted',
@@ -657,9 +659,7 @@ async function loadListings() {
       item.hidePhone === true,
     sellerId: item.seller_id || item.user_id || '',
     seller: item.seller_name || 'Membre Place Local',
-    pro:
-      item.is_pro === true ||
-      item.pro === true,
+    pro:badges[item.seller_id]==='pro'||ambassadors.has(item.seller_id),
     date: item.created_at || '',
     boostedUntil: item.boosted_until || null,
     images: photosByListing[item.id] || []
@@ -668,7 +668,7 @@ async function loadListings() {
   // Une seule source de données pour l’accueil (« Annonces récentes »)
   // et la page « Les annonces » : uniquement les annonces publiques publiées
   // (avec les annonces personnelles conservées dans l’espace du vendeur).
-  window.placeLocaleListings = listings;
+  window.placeLocaleListings = listings;window.plCompareSync?.();
 
   if (document.body.classList.contains('page-detail')) {
     renderListingDetail();
@@ -701,6 +701,7 @@ function pinIcon() {
 /* AFFICHAGE DES ANNONCES */
 
 function ambassadorBadge(item){
+  if(!item.ambassador&&['verified','pro'].includes(item.badge))return '<span style="display:inline-block;font:700 12px system-ui;border-radius:9px;padding:6px 9px;margin:6px 0;background:#e6f4f0;color:#12534a">'+(item.badge==='pro'?'◆ Professionnel':'✓ Particulier vérifié')+'</span>';
   return item.ambassador ? '<span title="Statut Ambassadeur confirmé par Place Local" style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;margin:5px 0;padding:5px 9px;border-radius:12px;background:#fff0df;color:#1b1917;font:700 12px/1.3 system-ui;text-transform:none;letter-spacing:normal">Ambassadeur Place Local <span style="display:inline-flex;align-items:center;gap:4px;color:#823800"><i aria-hidden="true" style="font:800 12px/17px system-ui;text-align:center;width:17px;border-radius:50%;background:#ff810a;color:#151515">✓</i> Vérifié</span></span>' : '';
 }
 window.plAmbassadorBadge=ambassadorBadge;
@@ -912,6 +913,7 @@ function render() {
     }
   }
   let results = listings.filter(item =>
+    (window.plMatch?.(item)??true) &&
     (!resultKind || item.wanted===(resultKind==="wanted")) &&
     (!q || normalize([
       item.title,
@@ -938,6 +940,10 @@ function render() {
   const nearest=results.filter(isUrgent).reduce((min,x)=>Math.min(min,Date.parse(x.urgentUntil)),Infinity);
   if(Number.isFinite(nearest))urgentTimer=setTimeout(render,Math.max(30,Math.min(2147483647,nearest-Date.now()+10)));
   results.sort((a,b) => {
+    if(sort==='nearest'&&selectedSearchCity){
+      const gap=(distances.get(a.id)??Infinity)-(distances.get(b.id)??Infinity);
+      if(gap)return gap;
+    }
     if(isUrgent(a)!==isUrgent(b))return isUrgent(a)?-1:1;
     const aBoosted = activeBoost(a);
     const bBoosted = activeBoost(b);
@@ -1020,6 +1026,7 @@ function render() {
           </span>
           <span class="listing-state">${escapeHTML(item.state)}</span>
         </div>
+        ${window.plTags?.(item)||''}${window.plCompare?.(item)||''}
       </div>
     </article>`;
   }).join('');
@@ -1317,6 +1324,7 @@ async function renderListingDetail() {
           <div class="detail-eyebrow">${urgentStamp(item)} ${item.wanted?'Recherche · ':''}${escapeHTML(item.category || 'Électroménager')} · Publiée le ${escapeHTML(dateLabel)}</div>
           <h1>${escapeHTML(item.title)}</h1>
           <div class="detail-price">${listingAmount(item)}</div>
+          ${window.plTags?.(item,true)||''}${window.plCompare?.(item)||''}
           <div class="detail-specs">
             <div><small>Marque</small><strong>${escapeHTML(item.brand || 'Non renseignée')}</strong></div>
             <div><small>Modèle</small><strong>${escapeHTML(item.model || 'Non renseigné')}</strong></div>
@@ -1687,6 +1695,7 @@ window.openPlaceLocaleLogin = openLogin;
 /* DÉCONNEXION */
 
 async function signOut() {
+  if(!window.confirm('Êtes-vous sûr de vouloir vous déconnecter ?'))return;
   if (!db) return;
 
   const { error } = await db.auth.signOut();
@@ -2120,6 +2129,7 @@ $('#searchForm')?.addEventListener('submit', event => {
   }
 });
 
+$('#sortSelect')?.addEventListener('change',e=>{if(e.target.value==='nearest'&&!selectedSearchCity){e.target.value='recent';notify('Choisissez une commune ou utilisez « Me localiser ».')}});
 /* FILTRES */
 
 [
@@ -2135,7 +2145,7 @@ $('#searchForm')?.addEventListener('submit', event => {
   '#distanceFilter'
 ].forEach(selector => {
   $(selector)?.addEventListener('input', render);
-  $(selector)?.addEventListener('change', render);
+  if($(selector)?.tagName==='SELECT')$(selector)?.addEventListener('change',render);
 });
 
 $('#distanceFilter')?.addEventListener('change', event => {
@@ -2427,7 +2437,7 @@ new MutationObserver(records => records.forEach(record => record.addedNodes.forE
   }).join('');
   document.body.appendChild(nav);
   const style = document.createElement('style');
-  style.textContent = '.pl-mobile-nav{display:none}@media(max-width:760px){body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}.pl-mobile-nav{position:fixed;z-index:60;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e9e5df;box-shadow:0 -6px 22px rgba(32,25,17,.08);backdrop-filter:blur(12px)}.pl-mobile-nav a{min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#77736e;font:600 10px/1.2 "DM Sans",sans-serif;text-align:center}.pl-mobile-nav a[aria-current="page"]{color:#FE5E04}.pl-mobile-icon{font-size:21px;line-height:1}.pl-mobile-nav a:focus-visible{outline:2px solid #FE5E04;outline-offset:-2px;border-radius:8px}body:has(input:focus) .pl-mobile-nav,body:has(textarea:focus) .pl-mobile-nav,body:has(select:focus) .pl-mobile-nav{transform:translateY(110%);transition:transform .18s ease}}';
+  style.textContent = '.pl-mobile-nav{display:none}@media(max-width:760px){body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}.pl-mobile-nav{position:fixed;z-index:60;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e9e5df;box-shadow:0 -6px 22px rgba(32,25,17,.08);backdrop-filter:blur(12px)}.pl-mobile-nav a{min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#77736e;font:600 10px/1.2 "DM Sans",sans-serif;text-align:center}.pl-mobile-nav a[aria-current="page"]{color:#FE5E04}.pl-mobile-icon{font-size:21px;line-height:1}.pl-mobile-nav a:focus-visible{outline:2px solid #FE5E04;outline-offset:-2px;border-radius:8px}body:has(input:not([type=checkbox]):not([type=radio]):focus) .pl-mobile-nav,body:has(textarea:focus) .pl-mobile-nav,body:has(select:focus) .pl-mobile-nav{transform:translateY(110%);transition:transform .18s ease}}';
   document.head.appendChild(style);
 })();
 

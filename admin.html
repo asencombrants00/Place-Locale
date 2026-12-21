@@ -87,7 +87,7 @@
     </section>
     <section id="adminDashboard" hidden>
       <nav class="admin-sections" aria-label="Sections d’administration">
-        <a href="#traffic">Audience et croissance</a><a href="#territoire">Villes</a><a href="#surveillance">Surveillance technique</a><a href="#members">Inscrits</a><a href="#directory">Membres</a><a href="#profileModeration">Photos de profil</a><a href="#adminModeration">Modération</a><a href="#adminAppearance">Apparence du site</a><a href="#adminPasswordForm">Sécurité du compte</a>
+        <a href="#traffic">Audience et croissance</a><a href="#territoire">Villes</a><a href="#surveillance">Surveillance technique</a><a href="#members">Inscrits</a><a href="#directory">Membres</a><a href="#identites">Badges</a><a href="#profileModeration">Photos de profil</a><a href="#adminModeration">Modération</a><a href="#adminAppearance">Apparence du site</a><a href="#adminPasswordForm">Sécurité du compte</a>
       </nav>
       <section id="traffic" class="admin-card">
   <div class="g-top"><div><div class="g-kicker">PLACE LOCAL · AUJOURD’HUI</div><h2>Audience en direct</h2></div>
@@ -108,7 +108,7 @@
     </div>
   </div>
   <p id="growStatus" role="status">Chargement des statistiques…</p>
-  <div id="growData"></div>
+  <details class="g-box"><summary>Créer un lien de provenance</summary><p class="g-note">Un lien par groupe ou partenaire. Le nom saisi désigne le lien utilisé, même si ce lien est partagé ailleurs. Ne saisissez aucune donnée personnelle.</p><form id="originForm" class="g-between"><input aria-label="Nom de la source" style="padding:12px;max-width:100%;border:1px solid #ccc;border-radius:10px" placeholder="Ex. Groupe Vienne" required minlength="2" maxlength="90"><button>Créer le lien</button></form><input id="originUrl" readonly hidden style="width:100%;padding:12px;margin:12px 0" aria-label="Lien à copier"><button hidden id="copyOrigin" type="button">Copier le lien</button><small id="originMsg" role="status"></small></details><div id="growData"></div>
 </section>
 <section class="admin-card member-stats" id="members">
         <div><h2>Total des inscrits</h2><strong id="memberTotal" aria-live="polite">—</strong><span id="memberVerified"></span><p class="admin-note" id="memberInfo">Chargement…</p></div>
@@ -143,7 +143,7 @@
  </div>
  <p role="status" id="editStatus"></p>
 </dialog>
-<section id="profileModeration" class="admin-card"><h2>Photos de profil à valider</h2><p class="admin-note">Seules les photos acceptées deviennent visibles. Refusez les images sensibles ou inappropriées.</p><button class="btn btn-outline" id="updatePhotos" type="button">Actualiser les photos</button><div aria-live="polite"></div></section>
+<section class="admin-card" id="identites"><h2>Badges des particuliers</h2><p class="admin-note">Contrôle en personne uniquement. Vérifiez le compte, le nom, le prénom et la photo sur le document original. Ne demandez ni envoi ni copie de pièce. La validation autorise le paiement, puis le badge apparaît après confirmation Stripe.</p><button class="btn btn-outline" id="reloadChecks">Actualiser les demandes</button><div id="idChecks"></div><p role="status" id="checksStatus"></p></section><section id="profileModeration" class="admin-card"><h2>Photos de profil à valider</h2><p class="admin-note">Seules les photos acceptées deviennent visibles. Refusez les images sensibles ou inappropriées.</p><button class="btn btn-outline" id="updatePhotos" type="button">Actualiser les photos</button><div aria-live="polite"></div></section>
 <div class="admin-grid" id="adminModeration">
         <section class="admin-card"><h2>Signalements utilisateurs</h2><p class="admin-note">Examiner un signalement, puis mettre à jour l’annonce si nécessaire.</p><div id="adminReports" class="admin-list"><p class="admin-empty">Chargement…</p></div></section>
         <section class="admin-card"><h2>Annonces récentes</h2><p class="admin-note">Gérer la visibilité et le statut des annonces.</p><div id="adminListings" class="admin-list"><p class="admin-empty">Chargement…</p></div></section>
@@ -189,5 +189,5 @@
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=brand-local1"></script><script src="assets/growth.js?v=diag1"></script><script src="admin.js?v=diag1"></script>
+  <script src="app.js?v=brand-local1"></script><script src="assets/growth.js?v=loc2"></script><script src="admin.js?v=loc2"></script>
 </body></html>

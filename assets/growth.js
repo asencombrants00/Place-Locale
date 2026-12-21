@@ -8,12 +8,13 @@
   const sum=(arr,key)=>arr.reduce((s,x)=>s+Number(x[key]||0),0);
   const card=(name,n,detail)=>'<div class="g-box"><b>'+name+'</b><strong>'+n+'</strong><small>'+detail+'</small></div>';
   function distribution(title,segments,dimension,total){
-    const counts={};
+    const counts=Object.create(null);
     for(const s of segments.filter(s=>s.dimension===dimension))counts[s.label]=(counts[s.label]||0)+s.n;
     const missing=total-Object.values(counts).reduce((a,b)=>a+b,0);
     if(missing>0)counts.unknown=(counts.unknown||0)+missing;
+    const maxCount=Math.max(1,total,...Object.values(counts));
     const rows=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,n])=>
-      '<div class="g-break"><div class="g-between"><span>'+esc(labels[k]||labels.unknown)+'</span><b>'+num(n)+' · '+pct(n,total)+'</b></div><div class="g-meter"><i style="width:'+(total?n/total*100:0)+'%"></i></div></div>');
+      '<div class="g-break"><div class="g-between"><span>'+esc(['host','link'].includes(dimension)?k:labels[k]||labels.unknown)+'</span><b>'+num(n)+(total?' · '+pct(n,total):'')+'</b></div><div class="g-meter"><i style="width:'+(n/maxCount*100)+'%"></i></div></div>');
     return '<div class="g-box g-'+dimension+'"><h3>'+title+'</h3>'+(rows.join('')||'<small>Aucune visite mesurée.</small>')+'</div>';
   }
   function conversion(label,n,base){
@@ -24,6 +25,19 @@
     const root=$('growData'),status=$('growStatus'),csv=$('growCsv'),refresh=$('growRefresh');
     if(!root||root.dataset.ready)return;
     root.dataset.ready='true';
+    $('originForm').onsubmit=async e=>{
+      e.preventDefault();
+      const f=e.currentTarget,button=f.querySelector('button'),input=f.querySelector('input'),out=$('originUrl');
+      $('originMsg').textContent='';out.hidden=$('copyOrigin').hidden=true;button.disabled=true;
+      try{
+        const r=await client.rpc('pl_origin_link',{p_name:input.value.trim()});
+        if(r.error||!r.data)throw Error();
+        out.value='https://www.place-local.fr/?pl_ref='+encodeURIComponent(r.data);
+        out.hidden=$('copyOrigin').hidden=false;
+      }catch{$('originMsg').textContent='Création impossible. Vérifiez le nom et la session.'}
+      finally{button.disabled=false}
+    };
+    $('copyOrigin').onclick=async()=>{try{await navigator.clipboard.writeText($('originUrl').value);$('originMsg').textContent='Lien copié.'}catch{$('originUrl').select();$('originMsg').textContent='Copiez le lien sélectionné.'}};
     let data=null,range=7,metric='visitors',pending=false,version=0,stamp='';
     function selected(){
       const days=data.days.slice(-range),segments=data.segments.filter(s=>s.day>=days[0].day);
@@ -189,6 +203,7 @@
         sections(days[0].day)+
         '<div style="margin-top:16px">'+chart+table+'</div>'+
         '<div class="g-pair">'+distribution('Appareils',segments,'device',v)+distribution('Origine des visites',segments,'source',v)+'</div>'+
+        '<div class="g-pair">'+distribution('Domaines référents',segments,'host',0)+distribution('Liens par groupe ou partenaire',segments,'link',0)+'</div><p class="g-note">Depuis le 21 décembre. Un domaine et un lien peuvent décrire la même visite. Le navigateur peut masquer la provenance.</p>'+
         '<div class="g-pair">'+conversion('Visite → inscription',n('joined'),base)+conversion('Visite → publication',n('posted'),base)+'</div>'+
         '<div class="g-box"><div class="g-between"><h3>Consultations par annonce</h3><b>'+num(sum(ads,'n'))+' vues</b></div><p class="g-note">Mesure depuis le 18 décembre 2026. Fiches actuellement publiques, administrateurs inclus. Les rechargements comptent.</p><div class="g-list">'+
         (ads.map(a=>'<div class="g-row"><div><a target="_blank" rel="noopener" href="annonce.html?id='+encodeURIComponent(a.id)+'">'+esc(a.title||'Annonce')+'</a><small>'+(a.kind==='wanted'?'Recherche':'Vente')+' · '+esc(a.city)+'</small></div><strong>'+num(a.n)+' vue'+(a.n===1?'':'s')+'</strong></div>').join('')||'<p>Aucune annonce publique.</p>')+
@@ -215,12 +230,12 @@
         rows.push([d.day,...Object.keys(measures).map(k=>d[k]),d.measured&&d.day>='2026-12-18'?total:'',total?d.joined:'',total?d.posted:'',rate(d.joined),rate(d.posted)]);
       }
       rows.push([],['Appareil ou source','Libellé','Visiteurs cumulés']);
-      for(const dim of ['device','source']){
+      for(const dim of ['device','source','host','link']){
         const counts=new Map();
         for(const s of segments.filter(s=>s.dimension===dim))counts.set(s.label,(counts.get(s.label)||0)+s.n);
         const missing=sum(days,'visitors')-sum(segments.filter(s=>s.dimension===dim),'n');
-        if(missing>0)counts.set('unknown',(counts.get('unknown')||0)+missing);
-        counts.forEach((value,k)=>rows.push([dim==='device'?'Appareil':'Provenance',labels[k]||labels.unknown,value]));
+        if(missing>0&&['device','source'].includes(dim))counts.set('unknown',(counts.get('unknown')||0)+missing);
+        counts.forEach((value,k)=>rows.push([({device:'Appareil',source:'Provenance',host:'Domaine',link:'Lien'})[dim],['host','link'].includes(dim)?k:labels[k]||labels.unknown,value]));
       }
       rows.push([],['Annonce','Ville','Type','Consultations','ID'],...ads.map(a=>[a.title,a.city,a.kind==='sale'?'Vente':'Recherche',a.n,a.id]));
       const {towns,errors}=report(days[0].day);

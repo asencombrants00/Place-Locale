@@ -577,7 +577,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
   <link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<script src="assets/visits.js?v=diagnosis1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><style>
+<script src="assets/visits.js?v=loc2"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><style>
 #listingsContainer .button.urgent{background:#c61424!important;color:#fff!important;font-weight:800;border:0;white-space:normal;min-height:44px}
 #listingsContainer .button.urgent:hover{background:#a60918!important}
 #listingsContainer .listing-actions{flex-wrap:wrap}
@@ -624,7 +624,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
 </style>
   <meta name="robots" content="noindex,follow">
   <link rel="stylesheet" href="assets/catalogue.css?v=17dec1">
-</head>
+<link rel="stylesheet" href="assets/catalog-plus.css?v=loc2"><script defer src="assets/password-policy.js?v=1"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script src="assets/settings.js?v=loc2"></script></head>
 
 <body class="account-page"><script src="assets/fetes.js?v=seasons1"></script>
 
@@ -768,18 +768,46 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
             </div>
           </section>
 
-          <section class="panel" id="parametres">
-            <h2>Paramètres du compte</h2>
-            <p class="empty">
-              Pour modifier votre adresse e-mail ou votre mot de passe,
-              utilisez la procédure de modification sécurisée.
-            </p>
-            <button class="button secondary" id="passwordButton">
-              Recevoir un lien de réinitialisation du mot de passe
-            </button>
-            <p id="passwordMessage" class="empty"></p>
-            <h3>Rappels par e-mail</h3><label style="display:flex;align-items:start;gap:12px;margin:12px 0"><input type="checkbox" id="firstChoice" style="width:20px;flex-shrink:0" disabled>Je souhaite recevoir un rappel par e-mail 3 jours après confirmation de mon compte si je n’ai publié aucune annonce.</label><label style="display:flex;align-items:start;gap:12px;margin:12px 0"><input type="checkbox" id="reminderChoice" style="width:20px;flex-shrink:0" disabled>Je souhaite recevoir un e-mail après 30 jours sans visite connectée. Un seul rappel par période d’absence.</label><small>Facultatif · Un e-mail maximum tous les 30 jours. Décochez pour arrêter.</small><p role="status" id="reminderStatus"></p>
-          </section>
+          <section id="parametres" class="panel">
+  <h2>Paramètres du compte</h2>
+  <div class="prefs">
+   <form id="handleForm">
+    <h3><span>@</span> Nom d’utilisateur</h3>
+    <label>Mon pseudo<input id="handle" required pattern="[A-Za-z0-9._\-]{3,24}" maxlength="24" autocomplete="username" autocapitalize="none" disabled></label>
+    <small>3 à 24 caractères, sans espace. Une modification tous les 7 jours.</small>
+    <button disabled>Enregistrer le pseudo</button><output role="status"></output>
+   </form>
+   <form id="alertsForm">
+    <h3><span>◎</span> Mes alertes locales</h3>
+    <p>Pour mes recherches publiées, me prévenir quand une vente correspond à proximité de la commune indiquée.</p>
+    <label>Rayon autour de chaque recherche<select id="alertRadius" disabled></select></label>
+    <label class="pl-switch">Sur Place Local<input type="checkbox" id="siteAlert" disabled></label>
+    <label class="pl-switch">Par e-mail<input type="checkbox" id="mailAlert" disabled></label>
+    <button disabled>Enregistrer mes alertes</button><output role="status"></output>
+   </form>
+   <div>
+    <h3><span>✉</span> Rappels facultatifs</h3>
+    <label class="pl-switch"><span>Première annonce<small>3 jours après confirmation, si je n’ai rien publié.</small></span><input type="checkbox" id="firstChoice" disabled></label>
+    <label class="pl-switch"><span>Retour sur Place Local<small>Après 30 jours sans visite connectée, une fois par absence.</small></span><input type="checkbox" id="reminderChoice" disabled></label>
+    <small>Un rappel maximum tous les 30 jours. Décochez pour arrêter.</small><output role="status" id="reminderStatus"></output>
+   </div>
+   <div>
+    <h3><span>✳</span> Sécurité</h3>
+    <details><summary>Modifier mon mot de passe</summary>
+     <form id="passForm">
+      <label>Mot de passe actuel<input name="current" type="password" required autocomplete="current-password"></label>
+      <label>Nouveau mot de passe<input name="password" type="password" required minlength="12" autocomplete="new-password"></label>
+      <label>Confirmation<input name="repeat" type="password" required autocomplete="new-password"></label>
+      <button>Changer mon mot de passe</button><output role="status"></output>
+     </form>
+    </details>
+    <button type="button" class="pl-muted" id="passwordButton">Mot de passe oublié ? Recevoir un lien</button>
+    <output id="passwordMessage" role="status"></output>
+   </div>
+   <div id="memberBadgeBox" hidden><h3></h3><p></p><button hidden type="button">Afficher le badge · 1,99 €</button><output role="status"></output></div>
+  </div>
+</section>
+
 
         </div>
       </div>
@@ -938,6 +966,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
         document.getElementById("profileDepartment").textContent =
           safeProfile.department || "Non renseigné";
 
+        window.plSettings(db);window.plMemberBadge(db,user.id);
         const accountKind = String(safeProfile.account_type || safeProfile.type || user.user_metadata?.type || "particulier").toLowerCase();
         const isProfessional = accountKind.includes("professionnel");
 
@@ -1145,7 +1174,8 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
               ${city ? `<span>${escapeHTML(city)}</span>` : ""}
               <span>${escapeHTML(status)}</span>
             </div>
-            ${rawStatus !== 'removed' ? `<div class="listing-actions"><button class="button secondary" type="button" data-remove-listing="${escapeHTML(item.id)}">Retirer l’annonce</button>${rawStatus === 'published' ? `${item.listing_kind==='wanted'?(Date.parse(item.urgent_until)>Date.now()?'<span class="urgent-active">URGENT jusqu’au '+new Date(item.urgent_until).toLocaleString('fr-FR')+'</span>':'<button type="button" class="button urgent" data-urgent="yes" data-boost-days="7" data-boost-listing="'+escapeHTML(item.id)+'">URGENT · Priorité 7 jours · 1,99 €</button>'):''}<button class="button" type="button" data-boost-listing="${escapeHTML(item.id)}" data-boost-days="7">Booster 7 jours · 2,99 €</button><button class="button" type="button" data-boost-listing="${escapeHTML(item.id)}" data-boost-days="30">Booster 30 jours · 8,99 €</button>` : ''}</div>` : `<div class="listing-actions"><span class="empty">Cette annonce est retirée de la publication.</span></div>`}
+            ${rawStatus==='published'?'<details class="pl-spec" data-edit-tech="'+escapeHTML(item.id)+'"></details>':''}
+            ${rawStatus !== 'removed'  ? `<div class="listing-actions"><button class="button secondary" type="button" data-remove-listing="${escapeHTML(item.id)}">Retirer l’annonce</button>${rawStatus === 'published' ? `${item.listing_kind==='wanted'?(Date.parse(item.urgent_until)>Date.now()?'<span class="urgent-active">URGENT jusqu’au '+new Date(item.urgent_until).toLocaleString('fr-FR')+'</span>':'<button type="button" class="button urgent" data-urgent="yes" data-boost-days="7" data-boost-listing="'+escapeHTML(item.id)+'">URGENT · Priorité 7 jours · 1,99 €</button>'):''}<button class="button" type="button" data-boost-listing="${escapeHTML(item.id)}" data-boost-days="7">Booster 7 jours · 2,99 €</button><button class="button" type="button" data-boost-listing="${escapeHTML(item.id)}" data-boost-days="30">Booster 30 jours · 8,99 €</button>` : ''}</div>` : `<div class="listing-actions"><span class="empty">Cette annonce est retirée de la publication.</span></div>`}
           </article>
         `;
       }).join("");
@@ -1181,6 +1211,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
         });
       });
 
+      window.plMySpecs?.(db,visibleListings);
       container.querySelectorAll('[data-remove-listing]').forEach(button => {
         button.addEventListener('click', async () => {
           if (!window.confirm('Retirer cette annonce de la publication ? Elle disparaîtra de Mes annonces. Vos échanges seront conservés.')) return;
@@ -1233,7 +1264,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
 
         return `
           <div class="listing">
-            <strong>${payment.payment_type==='urgent'?'Recherche URGENT · 7 jours':escapeHTML(payment.payment_type)}</strong>
+            <strong>${payment.payment_type==='member_badge'?'Badge particulier':payment.payment_type==='urgent'?'Recherche URGENT · 7 jours':escapeHTML(payment.payment_type)}</strong>
             <p>${escapeHTML(amount)} — ${escapeHTML(payment.status)}</p>
             <p>${escapeHTML(date)}</p>
           </div>
@@ -1273,6 +1304,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
 
     document.getElementById("logoutButton")
       .addEventListener("click", async () => {
+        if(!window.confirm('Êtes-vous sûr de vouloir vous déconnecter ?'))return;
         const { error } = await db.auth.signOut();
 
         if (error) {
@@ -1295,7 +1327,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
         }
 
         const { error } = await db.auth.resetPasswordForEmail(email, {
-          redirectTo: "https://www.place-local.fr/connexion.html"
+          redirectTo: "https://www.place-local.fr/connexion.html?reset=1"
         });
 
         document.getElementById("passwordMessage").textContent =

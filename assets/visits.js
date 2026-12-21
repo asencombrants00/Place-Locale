@@ -81,7 +81,11 @@
         }
         if(counted===id)await client.rpc('pl_visit',{p_visitor:id,p_view:false});
         else{
-          const {error}=await send(id,'view',listing);
+          let host=null;
+          try{host=new URL(document.referrer).hostname.toLowerCase()}catch{}
+          const origin=new URLSearchParams(location.search).get('pl_ref');
+          const detailed=await client.rpc('pl_measure_entry',{p_visitor:id,p_listing:uuid.test(listing)?listing:null,p_device:device(),p_source:source(),p_host:host,p_origin:uuid.test(origin)?origin:null});
+          const {error}=detailed.error?.code==='PGRST202'?await send(id,'view',listing):detailed;
           if(!error)counted=id;
         }
       }finally{busy=false}

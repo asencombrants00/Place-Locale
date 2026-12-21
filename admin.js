@@ -99,6 +99,18 @@
       const p=document.createElement('p');
       p.textContent=[info.confirmed?'E-mail confirmé':'E-mail non confirmé',info.blocked?'Accès suspendu':'Accès actif',!info.profile?'Profil manquant':info.approved?'Profil approuvé':'Profil non approuvé',info.paywall?'Activation pro attendue':''].filter(Boolean).join(' · ');
       area.append(p);
+      const stop=document.createElement('button');
+      stop.type='button';stop.className='btn btn-outline';stop.textContent='STOP · Arrêter les rappels et alertes e-mail';
+      stop.onclick=async()=>{
+        if(!confirm('Une demande STOP a été reçue de '+member.email+' ? Désactiver les rappels et alertes e-mail de ce compte ?'))return;
+        stop.disabled=true;
+        try{
+          const r=await client.rpc('pl_admin_stop_mail',{p_member:member.id,p_expected_email:member.email});
+          if(!r.data||r.error)throw Error();
+          stop.textContent='Rappels et alertes e-mail désactivés';
+        }catch{stop.textContent='Échec · Vérifier le compte et réessayer';stop.disabled=false}
+      };
+      area.append(stop);
       if(info.blocked)return;
       const b=document.createElement('button');
       b.className='btn btn-outline';b.type='button';
@@ -120,6 +132,36 @@
       };
     }catch{if(activeMember===member)area.textContent='Diagnostic du compte indisponible.'}
   }
+  async function identityQueue(){
+    const node=$('#idChecks');
+    node.textContent='Chargement…';
+    try{
+      const {data,error}=await client.rpc('pl_admin_checks');
+      if(error||!Array.isArray(data))throw Error();
+      node.textContent=data.length?'':'Aucune demande.';
+      for(const row of data){
+        const div=document.createElement('div');div.className='member-tools';
+        const show=document.createElement('button');show.className='btn btn-outline';show.dataset.member=row.id;
+        show.textContent=row.name+(row.checked?' · Contrôlé':' · À vérifier');div.append(show);
+        for(const allow of (row.checked?[false]:[true,false])){
+          const btn=document.createElement('button');btn.className='btn '+(allow?'btn-primary':'btn-outline');
+          btn.textContent=allow?'Valider après contrôle':row.checked?'Retirer la validation':'Refuser';
+          btn.onclick=async()=>{
+            if(!confirm(allow?'Je confirme avoir rencontré cette personne, comparé son visage à la photo de sa pièce originale et vérifié la concordance du nom et du prénom du compte '+row.name+'. Aucune copie conservée. Valider ?':btn.textContent+' pour '+row.name+' ?'))return;
+            btn.disabled=true;
+            try{
+              const r=await client.rpc('pl_review_identity',{p_member:row.id,p_request:row.request,p_approved:allow});
+              if(r.error||!r.data)throw Error();
+              await identityQueue();
+            }catch{btn.disabled=false;status('#checksStatus','Modification refusée ou demande expirée. Actualisez la liste.')}
+          };
+          div.append(btn);
+        }
+        node.append(div);
+      }
+    }catch{node.textContent='Demandes indisponibles.'}
+  }
+  $('#reloadChecks').onclick=identityQueue;
   let pendingMember=false;
   async function change(action,seconds){
     const m=activeMember;
@@ -229,7 +271,7 @@
   async function loadDashboard(){
     $('#adminLoginCard').hidden=true;$('#adminMfaCard').hidden=true;$('#adminDashboard').hidden=false;$('#adminLogout').hidden=false;
     watchSignups();directory();reviewPhotos();
-    window.plGrowth?.(client);
+    window.plGrowth?.(client);identityQueue();
     const [reports,listings,media]=await Promise.all([
       client.rpc('pl_admin_list_reports'),client.rpc('pl_admin_list_listings'),client.rpc('pl_admin_report_media')
     ]);
@@ -490,6 +532,7 @@
     }catch(error){status('#adminMfaStatus',error.message||'Impossible d’enregistrer le mot de passe.','error');}
     finally{button.disabled=false;}
   });
+    $('#adminLogout').addEventListener('click',e=>{if(!confirm('Êtes-vous sûr de vouloir vous déconnecter ?')){e.preventDefault();e.stopImmediatePropagation()}},true);
     $('#adminLogout').addEventListener('click',async()=>{if(client)await client.auth.signOut();location.reload();});
   document.addEventListener('click',async e=>{
     const reportButton=e.target.closest('[data-save-report]'),listingButton=e.target.closest('[data-save-listing]'),removeButton=e.target.closest('[data-listing-remove]');

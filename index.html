@@ -22,7 +22,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
   <script defer src="assets/regie.js?v=phone1"></script>
-<script src="assets/visits.js?v=diagnosis1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><style>
+<script src="assets/visits.js?v=loc2"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><style>
 #annonces .region-row{display:flex!important;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding:2px 0 8px;align-items:stretch}
 #annonces .region-row:empty{display:none!important}
 #annonces .region-row .listing-card{flex:0 0 calc((100% - 42px)/4);min-width:min(222px,88%);scroll-snap-align:start;height:auto;margin:0}
@@ -53,7 +53,7 @@
   <meta property="og:site_name" content="Place Local">
   <link rel="stylesheet" href="assets/catalogue.css?v=17dec1">
   <link rel="stylesheet" href="assets/mobile-listings.css?v=phone1" media="(max-width:760px)">
-</head>
+<link rel="stylesheet" href="assets/catalog-plus.css?v=loc2"></head>
 <body data-pl-catalog class="page-home"><script src="assets/fetes.js?v=seasons1"></script>
   <div class="topline"><span>La seconde vie des appareils commence près de chez vous.</span><span>100 % Auvergne-Rhône-Alpes <b>↗</b></span></div>
   <header class="header">
@@ -88,7 +88,7 @@
         <a href="#offres">Booster une annonce <span aria-hidden="true">→</span></a>
       </div>
     </section>
-    <section class="section listings-section" id="annonces"><div class="section-heading listings-heading"><div><h2>Les annonces <em id="nearTitle">de la région</em></h2></div><div class="listing-controls"><select id="sortSelect" aria-label="Trier les annonces"><option value="recent">Tri recommandé</option><option value="priceAsc">Prix croissant</option><option value="priceDesc">Prix décroissant</option></select><button class="filter-toggle" id="filterToggle">☷ Filtres</button></div></div>
+    <section class="section listings-section" id="annonces"><div class="section-heading listings-heading"><div><h2>Les annonces <em id="nearTitle">de la région</em></h2></div><div class="listing-controls"><select id="sortSelect" aria-label="Trier les annonces"><option value="recent">Tri recommandé</option><option value="nearest">Plus proches</option><option value="priceAsc">Prix croissant</option><option value="priceDesc">Prix décroissant</option></select><button class="filter-toggle" id="filterToggle">☷ Filtres</button></div></div>
       <div class="nearby" id="nearby">
       <div class="near-actions"><span id="nearArea">Auvergne-Rhône-Alpes</span>
       <button type="button" id="nearLocate"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg>Me localiser</button>
@@ -165,7 +165,7 @@
     })();
   </script>
   <script src="assets/communes-ara.js"></script><script src="assets/offre-pro.js?v=2"></script>
-  <script src="assets/mobile-listings.js?v=phone1"></script><script src="app.js?v=diagnosis1"></script>
+  <script src="assets/mobile-listings.js?v=phone1"></script><script src="assets/catalog-plus.js?v=loc2"></script><script src="app.js?v=loc2"></script>
   <script src="appearance.js?v=brand-local1"></script>
 </body></html>
 
