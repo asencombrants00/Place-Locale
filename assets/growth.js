@@ -65,7 +65,7 @@
       }
       detail.textContent=measures[metric]+' · '+date(days.at(-1).day)+' · '+num(days.at(-1)[metric])+' · Sélectionnez une barre pour le détail.';
     }
-    const kinds={signup:'Inscription',confirm:'Confirmation e-mail',login:'Connexion',publish:'Dépôt d’annonce',upload:'Ajout de photo',script:'Page et scripts',cities:'Liste des communes',reset:'Mot de passe',ads:'Chargement des annonces',profile:'Lecture du profil',favorites:'Favoris',messages:'Messagerie',photos:'Lecture des photos',session:'Session',payment:'Ouverture de Stripe'};
+    const kinds={signup:'Inscription',confirm:'Confirmation e-mail',login:'Connexion',publish:'Dépôt d’annonce',upload:'Ajout de photo',script:'Page et scripts',cities:'Liste des communes',reset:'Mot de passe',ads:'Chargement des annonces',profile:'Lecture du profil',favorites:'Favoris',messages:'Messagerie',photos:'Lecture des photos',session:'Session',payment:'Paiements'};
     const pages={home:'Accueil',deposit:'Formulaire de dépôt',login:'Page de connexion',signup:'Création de compte',account:'Mon compte',ad:'Fiche annonce',list:'Liste des annonces',messages:'Messagerie',favorites:'Favoris',other:'Autre page',search:'Recherche',profile:'Profil'};
     const causes={
       credentials:['Identifiants refusés','Vérifier la saisie. Si le membre demande de l’aide, retrouver sa fiche pour lui proposer un lien de réinitialisation.'],
@@ -77,7 +77,7 @@
       server:['Erreur du service distant (5xx)','Tester les services puis consulter les journaux à l’heure indiquée.'],
       forbidden:['Accès refusé par le service','Contrôler les droits du compte et la règle d’accès concernée. Ne pas désactiver la protection.'],
       duplicate:['Doublon refusé','Vérifier si l’élément existe déjà avant de réessayer.'],
-      required:['Champ obligatoire manquant','Vérifier le formulaire et les champs composés uniquement d’espaces.'],
+      required:['Champ obligatoire manquant','Le formulaire attend une information obligatoire. Le nom du champ n’a pas été enregistré.'],
       phone:['Téléphone manquant','Compléter le téléphone de contact, même si son affichage est masqué.'],
       city:['Commune non sélectionnée','Choisir une suggestion dans la liste. Si elle reste vide, tester les communes ci-dessous.'],
       payment:['Accès professionnel non activé','Vérifier le paiement ou le statut ambassadeur du professionnel.'],
@@ -101,23 +101,29 @@
       captcha:['Contrôle anti-robot refusé','Recharger la vérification et réessayer.'],
       mail:['Envoi du lien non confirmé','Vérifier les journaux d’envoi avant de renvoyer un lien.'],
       unavailable:['Service non initialisé','Tester les services puis vérifier le chargement de la page.'],
-      unknown:['Cause non identifiée','Consulter les journaux à cette heure et reproduire le problème.'],
-      legacy:['Cause non enregistrée','Cet ancien compteur conserve uniquement le type, le nombre et la dernière heure.']
+      unknown:['Diagnostic à compléter','Consulter les journaux à cette heure et reproduire le problème.'],
+      legacy:['Ancien relevé sans détail','Cet ancien compteur conserve uniquement le type, le nombre et la dernière heure.']
     };
     function diagnostic(x){
       const [kind,reason='legacy',page]=x.kind.split(':');
       const [cause,action]=causes[reason]||causes.unknown;
-      return {...x,name:kinds[kind]||'Autre incident',page:pages[page]||'Page inconnue',cause,action,reason,step:kind};
+      return {...x,name:kind==='payment'&&page==='account'&&reason==='forbidden'?'Paiements · accès':kinds[kind]||'Autre incident',page:pages[page]||'Page inconnue',cause,action,reason,step:kind};
     }
     const displayTime=t=>new Date(t).toLocaleString('fr-FR',{timeZone:'Europe/Paris',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
     function incidents(rows){
-      const pending=rows.filter(x=>!x.reviewed_at);
-      return '<section id="surveillance" class="g-box"><div class="g-between"><h3>Surveillance technique</h3><b class="'+(pending.length?'watch-alert':'')+'">'+num(sum(pending,'n'))+' à examiner</b></div>'+
-      (rows.map(e=>'<details class="diag" data-ref="'+esc(e.day+'_'+e.kind)+'"><summary><span>'+esc(e.name)+' · '+esc(e.cause)+'</span><small>'+esc(displayTime(e.latest))+' · '+num(e.n)+' signal'+(e.n>1?'s':'')+(e.reviewed_at?' · Traité':'')+'</small></summary>'+
-      '<p><b>'+esc(e.page)+'</b> · '+esc(e.kind)+'</p><p>'+esc(e.action)+'</p>'+
-      (e.step==='upload'?'<p>La fiche peut être déjà publiée. Vérifier avant de déposer une nouvelle annonce.</p>':'')+
-      '<div class="g-between"><button type="button" data-directory>Examiner un compte</button><button type="button" data-review>'+ (e.reviewed_at?'Rouvrir':'Marquer comme traité')+'</button></div><small role="status"></small></details>').join('')||'<p class="watch-empty">Aucun problème signalé sur cette période.</p>')+
-      '<p class="g-note">Signaux automatiques sans identité. Dernière heure de Paris par jour, motif et page. Un même navigateur ne compte qu’une fois par combinaison et par jour. Un nouveau signal rouvre le dossier. Le classement ne répare pas la panne.</p>'+
+      const normal=new Set(['credentials','unconfirmed','required','phone','city','weak','email_used','format','size','expired']);
+      const pending=rows.filter(x=>!x.reviewed_at&&!normal.has(x.reason));
+      const inputs=rows.filter(x=>!x.reviewed_at&&normal.has(x.reason));
+      const history=rows.filter(x=>x.reviewed_at);
+      const cards=list=>list.map(e=>'<details class="diag" data-ref="'+esc(e.day+'_'+e.kind)+'"><summary><span>'+esc(e.name)+' · '+esc(e.cause)+'</span><small>'+esc(displayTime(e.latest))+' · '+num(e.n)+' signal'+(e.n>1?'s':'')+'</small></summary>'+
+        '<p>'+esc(e.page)+' · '+esc(e.action)+'</p>'+
+        (e.step==='upload'?'<p>La fiche peut être déjà publiée. Vérifier avant de déposer une nouvelle annonce.</p>':'')+
+        '<div class="g-between"><button type="button" data-review>'+ (e.reviewed_at?'Rouvrir':'Marquer comme traité')+'</button></div><small role="status"></small></details>').join('');
+      const group=(id,title,list)=>list.length?'<details class="incident-group" data-ref="'+id+'"><summary>'+title+' ('+num(sum(list,'n'))+')</summary>'+cards(list)+'</details>':'';
+      return '<section id="surveillance" class="g-box"><div class="g-between"><h3>Surveillance technique</h3>'+(pending.length?'<b class="watch-alert">'+num(sum(pending,'n'))+' à examiner</b>':'')+'</div>'+
+      (cards(pending)||'<p class="watch-empty">Aucun incident technique en attente.</p>')+
+      group('inputs','Saisie et accès au compte',inputs)+group('history','Historique des signalements traités',history)+
+      '<p class="g-note">Signaux anonymes regroupés par jour, motif et page. Heure de Paris. « Traité » indique un classement manuel. Un nouveau signal rouvre le dossier.</p>'+
       '<div class="g-between"><button type="button" data-test-services>Tester les services</button><button type="button" data-city>Gérer le secours communes</button></div><p role="status" id="diagResult"></p></section>';
     }
     root.addEventListener('click',async ev=>{
@@ -194,7 +200,7 @@
         Object.entries(measures).map(([k,t])=>'<option value="'+k+'">'+t+'</option>').join('')+'</select></div><div id="growPlot" class="g-plot"></div><div class="g-between"><small>'+date(days[0].day)+'</small><small>Hachures = historique indisponible</small><small>'+date(days.at(-1).day)+'</small></div><figcaption id="growDetail"></figcaption></figure>';
       const table='<details><summary>Détail jour par jour</summary><div class="g-scroll"><table><thead><tr><th>Date</th>'+Object.values(measures).map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+
         [...days].reverse().map(d=>'<tr><td>'+date(d.day)+'</td>'+Object.keys(measures).map(k=>'<td>'+num(d[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></details>';
-      const opened=new Set([...root.querySelectorAll('.diag[open]')].map(e=>e.dataset.ref));
+      const opened=new Set([...root.querySelectorAll('[data-ref][open]')].map(e=>e.dataset.ref));
       root.innerHTML='<div class="g-kpis">'+card(range===1?'Visiteurs':'Visiteurs cumulés',num(v),range===1?'Navigateurs du jour':'Somme des uniques quotidiens')+
         card('Pages vues',num(n('views')),v?num(n('views')/v)+' par visiteur et par jour':'Aucune visite')+
         card('Inscriptions',num(n('members')),num(n('confirmed'))+' avec e-mail confirmé')+
@@ -208,7 +214,7 @@
         '<div class="g-box"><div class="g-between"><h3>Consultations par annonce</h3><b>'+num(sum(ads,'n'))+' vues</b></div><p class="g-note">Mesure depuis le 18 décembre 2026. Fiches actuellement publiques, administrateurs inclus. Les rechargements comptent.</p><div class="g-list">'+
         (ads.map(a=>'<div class="g-row"><div><a target="_blank" rel="noopener" href="annonce.html?id='+encodeURIComponent(a.id)+'">'+esc(a.title||'Annonce')+'</a><small>'+(a.kind==='wanted'?'Recherche':'Vente')+' · '+esc(a.city)+'</small></div><strong>'+num(a.n)+' vue'+(a.n===1?'':'s')+'</strong></div>').join('')||'<p>Aucune annonce publique.</p>')+
         '</div></div><details><summary>Comment lire ces statistiques ?</summary><p class="g-note">Historique activé le '+start+' (Paris). Appareils, sources, consultations des fiches et conversions à partir du 18 décembre 2026, journée partielle. Les inscriptions et annonces antérieures sont calculées à partir des enregistrements encore présents. Un même navigateur peut compter à nouveau chaque jour. La console est exclue, le site public peut inclure vos propres visites. Les appareils sont estimés et la première provenance est connue seulement si le lien ou le navigateur la transmet. Les visites sans nouvelle mesure figurent dans « Non renseigné ».</p><p class="g-note">Chaque taux indique la part des navigateurs mesurés avec le nouveau compteur qui ont signalé au moins une réussite le même jour. Les deux taux sont indépendants. Une inscription peut attendre sa confirmation. Un refus de mesure ou une interruption de connexion peut expliquer un écart avec les comptes et annonces en base.</p></details>';
-      for(const d of root.querySelectorAll('.diag'))d.open=opened.has(d.dataset.ref);
+      for(const d of root.querySelectorAll('details[data-ref]'))d.open=opened.has(d.dataset.ref);
       $('growthMeasure').value=metric;
       $('growthMeasure').onchange=e=>{metric=e.target.value;plot(days)};
       plot(days);csv.disabled=false;

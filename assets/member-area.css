@@ -1,0 +1,55 @@
+#accountArea .panel[hidden],#accountArea .stats[hidden],#accountArea .listing[hidden],.page-messages .messenger-layout [hidden]{display:none!important}
+#accountArea .layout,.messenger-layout{scroll-margin-top:94px}
+#accountArea .welcome{background:#fff7ee;color:#201d1b;border:1px solid #f5dfca;box-shadow:none;padding:clamp(16px,3vw,30px)}
+#accountArea .welcome h1{color:#211d19}
+#accountArea .welcome-label{color:#9e4105;letter-spacing:.11em}
+#accountArea .sidebar,#accountArea .panel,#accountArea .stat{border:1px solid #eae6e1;background:white;box-shadow:0 4px 16px #38281906;border-radius:18px}
+#accountArea .sidebar{display:grid;align-self:start;padding:10px;gap:4px}
+#accountArea .sidebar a,#accountArea .sidebar button{display:flex;align-items:center;justify-content:space-between;border-radius:11px;min-height:44px;margin:0;font-weight:650;line-height:1.3}
+#accountArea .sidebar a.active{background:#262321;color:white}
+#accountArea .sidebar a.active:after{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:#ff8226}
+#accountArea .sidebar #logoutButton{color:#ab3022}
+#accountArea .panel h2{font-size:23px;letter-spacing:-.04em;margin:0 0 18px}
+#accountArea .profile-grid>div{border:0;border-bottom:1px solid #eee;background:white;padding:13px 3px;border-radius:0}
+#accountArea .field-value{overflow-wrap:anywhere}
+#accountArea .listing{padding:18px;margin-block:16px;border:1px solid #ebe5de;border-radius:16px;background:#fffcf8}
+#accountArea .listing-meta{flex-wrap:wrap}
+.pl-tools{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.pl-tools input,.pl-tools select,.pl-tools button,#backInbox{min-width:0;height:44px;border-radius:12px;border:1px solid #dedad6;background:white;padding:0 10px;font:600 14px system-ui;color:#292524}
+.pl-tools input{flex:1;background:#f8f7f5;font-weight:400;font-size:16px;width:100%}
+.pl-tools button,.pl-tools select,#backInbox{cursor:pointer;flex:none}
+.pl-tools button[aria-pressed=true]{background:#272523;color:white}
+.page-messages .messages-page{padding-top:24px}
+.page-messages .messages-page h1{font-size:clamp(30px,4vw,44px);margin:8px 0}
+.page-messages .messages-intro{margin:0 0 10px}
+.page-messages .messenger-layout{min-height:0;gap:14px;grid-template-columns:minmax(320px,32%) minmax(0,1fr)}
+.page-messages .conversation-panel,.page-messages .chat-panel{min-height:0;height:clamp(570px,74dvh,850px);border:1px solid #e9e4df;box-shadow:0 5px 25px #25180706}
+.conversation-panel .pl-tools{padding:12px;margin:0}
+.page-messages .conversation-panel-head{padding:0 12px;gap:6px;flex-wrap:wrap;height:auto;flex-basis:auto;min-height:62px}
+.page-messages .conversation-list{max-height:none;min-height:0;flex:1}
+.page-messages .conversation-row.active{background:#fff1e5;box-shadow:inset 4px 0 #f76a07}
+.page-messages .conversation-item-actions button{min-height:32px}
+.page-messages .chat-messages{background:#f8f6f3;min-height:140px;max-height:none;padding:16px}
+.page-messages .chat-bubble{background:white;border:1px solid #ede7e0;font-size:15px;flex-shrink:0}
+.page-messages .chat-bubble.mine{background:#ffe5cb;border-color:#ffdab7}
+.page-messages .chat-bubble small{color:#615b55;font-size:11px}
+.page-messages .chat-message-text{white-space:pre-wrap}
+#backInbox,.messenger-layout:not(.reading) .chat-panel>:not(.chat-messages){display:none}
+.page-messages .chat-panel .message-composer textarea{font-size:16px}
+.page-messages .chat-head{flex-wrap:wrap;height:auto;flex-shrink:0;gap:6px}
+@media(max-width:760px){
+ #accountArea .sidebar{grid-template-columns:repeat(2,minmax(0,1fr))!important;position:static;padding:6px}
+ #accountArea .sidebar a,#accountArea .sidebar button{font-size:13px;padding:8px}
+ #accountArea .layout,.page-messages .messenger-layout{grid-template-columns:minmax(0,1fr)!important}
+ .page-messages .conversation-panel{max-height:none;height:auto;min-height:320px}
+ .page-messages .conversation-list{flex:auto;max-height:none}
+ .messenger-layout.reading .conversation-panel,.messenger-layout:not(.reading) .chat-panel{display:none!important}
+ .messenger-layout.reading #backInbox{display:block;align-self:start;border:none;color:#984008}
+ .page-messages .chat-panel{height:auto;min-height:0}
+ .page-messages .chat-messages{height:clamp(230px,38dvh,460px);flex:none}
+ .page-messages .chat-panel .chat-head{padding:8px 12px}
+ .page-messages .chat-panel .offer-composer,.page-messages .chat-panel .message-composer{display:flex;flex-wrap:wrap;gap:6px;padding:9px}
+ .page-messages .chat-panel .offer-composer label{width:100%}
+ #messageInput,#offerAmount{min-width:0;flex:1;width:0;font-size:16px}
+ #sendMessage,#sendOffer{width:auto;padding-inline:10px;font-size:13px}
+}

@@ -624,7 +624,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
 </style>
   <meta name="robots" content="noindex,follow">
   <link rel="stylesheet" href="assets/catalogue.css?v=17dec1">
-<link rel="stylesheet" href="assets/catalog-plus.css?v=loc2"><script defer src="assets/password-policy.js?v=1"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script src="assets/settings.js?v=loc2"></script></head>
+<link rel="stylesheet" href="assets/catalog-plus.css?v=loc2"><script defer src="assets/password-policy.js?v=1"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script src="assets/settings.js?v=loc2"></script><link rel="stylesheet" href="assets/member-area.css?v=1"></head>
 
 <body class="account-page"><script src="assets/fetes.js?v=seasons1"></script>
 
@@ -746,7 +746,8 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
 
           <section class="panel" id="annonces">
             <h2>Mes annonces</h2>
-            <div id="listingsContainer">
+            <div class="pl-tools"><input id="findAd" type="search" aria-label="Rechercher dans mes annonces" placeholder="Titre ou ville…"><select id="adType" aria-label="Type d’annonce"><option value="">Toutes</option><option value="sale">Ventes</option><option value="wanted">Recherches</option></select></div>
+<p id="noneFound" hidden>Aucune annonce ne correspond.</p><div id="listingsContainer">
               <p class="empty">Chargement de vos annonces...</p>
             </div>
             <a class="button" href="deposer-une-annonce.html">
@@ -757,7 +758,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
           <section class="panel" id="messagerie">
             <h2>Ma messagerie</h2>
             <p class="empty">
-              Votre espace de messagerie sera relié à vos conversations privées.
+              <a href="messagerie.html">Ouvrir mes conversations →</a>
             </p>
           </section>
 
@@ -1093,7 +1094,14 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
           showNotice('Retour de Stripe. Le badge URGENT apparaît après confirmation du paiement.');
           setTimeout(()=>loadListings(user.id),3500);
         }
-        loadPayments(user.id).catch(error => console.error("Paiements:", error));
+        let fetching=false;
+        const showHistory=async()=>{
+          if(location.hash!=='#paiements'||fetching)return;
+          fetching=true;
+          try {await loadPayments()} finally {fetching=false}
+        };
+        window.addEventListener('hashchange',showHistory);
+        showHistory();
 
       } catch (error) {
         console.error("Erreur espace membre:", error);
@@ -1164,7 +1172,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
                   : (["suspended", "suspendue"].includes(rawStatus) ? "Suspendue" : "Publiée")));
 
         return `
-          <article class="listing">
+          <article class="listing" data-type="${item.listing_kind==='wanted'?'wanted':'sale'}">
             <h3>${item.listing_kind==='wanted'?'Recherche · ':''}${escapeHTML(title)}</h3>
             <p>${escapeHTML(description).slice(0, 220)}</p>
             <div class="listing-meta">
@@ -1228,17 +1236,11 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
       });
     }
 
-    async function loadPayments(userId) {
-      const container = document.getElementById("paymentInfo");
-
-      const { data, error } = await db
-        .from("payments")
-        .select("payment_type,amount_cents,currency,status,created_at")
-        .eq("user_id", userId)
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        console.error("Chargement paiements:", error);
+    async function loadPayments() {
+      const container=document.getElementById('paymentInfo');
+      const {data,error}=await db.functions.invoke('my-payment-history',{body:{}}).catch(error=>({error}));
+      if (error || !Array.isArray(data)) {
+        window.plIssue?.('payment',error);
         container.innerHTML =
           '<p class="empty">Les informations de paiement ne sont pas disponibles pour le moment.</p>';
         return;
@@ -1364,5 +1366,5 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
   </script>
 
   <script src="appearance.js?v=brand-local1"></script>
-</body>
+<script src="assets/account-nav.js?v=1"></script></body>
 </html>

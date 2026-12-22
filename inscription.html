@@ -613,6 +613,9 @@
           showCompletedAccount(false, data.email.trim());
 
         } catch (error) {
+          if (/already (?:been )?registered|already exists|email_exists|adresse.{0,30}déjà utilisée/i.test(error.message)) {
+            error = Object.assign(new Error('Si vous avez déjà un compte, connectez-vous ou utilisez « Mot de passe oublié ». '), {code:'email_exists'});
+          }
           window.plIssue?.('signup',error);
           showMessage(
             'Inscription impossible : ' +
