@@ -2,15 +2,15 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f47921"><meta name="description" content="Achetez, vendez ou recherchez de l’électroménager d’occasion en Auvergne-Rhône-Alpes. Trouvez des appareils près de chez vous avec remise en main propre.">
-  <title>Électroménager d'occasion en Auvergne-Rhône-Alpes | Place Local</title>
+  <meta name="theme-color" content="#f47921"><meta name="description" content="Achetez ou vendez de l’électroménager d’occasion en Auvergne-Rhône-Alpes sur Place Local. Remise en main propre près de chez vous.">
+  <title>Électroménager d’occasion en Auvergne-Rhône-Alpes</title>
   <link rel="canonical" href="https://www.place-local.fr/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Électroménager d'occasion en Auvergne-Rhône-Alpes | Place Local">
-  <meta property="og:description" content="Achetez, vendez ou recherchez de l’électroménager d’occasion en Auvergne-Rhône-Alpes. Trouvez des appareils près de chez vous avec remise en main propre.">
+  <meta property="og:title" content="Place Local | Électroménager d’occasion en Auvergne-Rhône-Alpes">
+  <meta property="og:description" content="Achetez ou vendez de l’électroménager d’occasion en Auvergne-Rhône-Alpes sur Place Local. Remise en main propre près de chez vous.">
   <meta property="og:url" content="https://www.place-local.fr/">
   <meta property="og:image" content="https://www.place-local.fr/assets/place-locale-192.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Place Local","url":"https://www.place-local.fr/","inLanguage":"fr-FR"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Place Local","url":"https://www.place-local.fr/","inLanguage":"fr-FR","publisher":{"@type":"Organization","name":"Place Local","url":"https://www.place-local.fr/","sameAs":["https://www.facebook.com/profile.php?id=61597303084458"]}}</script>
   <link rel="stylesheet" href="styles.css?v=20261214-marketplace-v5">
 <style>
 .search-panel .location-field { min-width:0; }
@@ -21,8 +21,8 @@
   <link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-  <script defer src="assets/regie.js?v=phone1"></script>
-<script src="assets/visits.js?v=desk3"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><style>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+<script defer src="assets/visits.js?v=desk3"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><style>
 #annonces .region-row{display:flex!important;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding:2px 0 8px;align-items:stretch}
 #annonces .region-row:empty{display:none!important}
 #annonces .region-row .listing-card{flex:0 0 calc((100% - 42px)/4);min-width:min(222px,88%);scroll-snap-align:start;height:auto;margin:0}
@@ -53,11 +53,20 @@
   <meta property="og:site_name" content="Place Local">
   <link rel="stylesheet" href="assets/catalogue.css?v=17dec1">
   <link rel="stylesheet" href="assets/mobile-listings.css?v=phone1" media="(max-width:760px)">
-<link rel="stylesheet" href="assets/catalog-plus.css?v=loc2"></head>
+<link rel="stylesheet" href="assets/catalog-plus.css?v=loc2"><style>
+@media(max-width:760px){
+ html body.page-home #accueil .search-panel .search-field input:is(#searchInput,#locationInput){min-height:44px!important}
+ html body.page-home #annonces .region-line a,body.page-home .moment-bottom a,body.page-home .section-heading .text-link,body.page-home .footer-main a{display:flex;align-items:center;min-height:44px!important;font-size:14px!important;gap:4px}
+ body.page-home .footer-main a{margin-block:0;line-height:1.35}
+ body.page-home .search-city-suggestions button.city-suggestion{min-height:44px}
+ body.page-home .search-city-suggestions button.city-suggestion span{font-size:14px}
+ body.page-home .moment-controls button,body.page-home .moment-card .favorite-btn{min-width:44px;min-height:44px}
+}
+</style></head>
 <body data-pl-catalog class="page-home"><script src="assets/fetes.js?v=seasons1"></script>
   <div class="topline"><span>La seconde vie des appareils commence près de chez vous.</span><span>100 % Auvergne-Rhône-Alpes <b>↗</b></span></div>
   <header class="header">
-    <a class="brand" href="index.html" aria-label="Place Local, accueil"><img src="assets/logo-place-locale.png" alt="Place Local"><span class="brand-tag">L'occasion, tout simplement.</span></a>
+    <a class="brand" href="index.html" aria-label="Place Local, accueil"><img src="assets/logo-place-locale.png" width="264" height="180" alt="Place Local"><span class="brand-tag">L'occasion, tout simplement.</span></a>
     <nav class="main-nav"><a href="annonces.html">Les annonces</a><a href="categories.html">Catégories</a><a href="fonctionnement.html">Comment ça marche ?</a><a href="professionnels.html">Professionnels</a></nav>
     <div class="header-actions"><a class="icon-btn" id="favoritesShortcut" href="favoris.html" aria-label="Mes favoris">♡ <span class="fav-count" id="favCount">0</span></a><a class="btn btn-outline" href="connexion.html">Se connecter</a><a class="btn btn-outline signup-header" href="inscription.html">Créer un compte</a><a class="btn btn-primary" href="deposer-une-annonce.html">＋ Créer une annonce</a><button id="welcomeHelp" type="button" aria-haspopup="dialog" aria-controls="localWelcome" hidden>Aide</button><button class="mobile-menu" id="mobileMenu" aria-label="Ouvrir le menu">☰</button></div>
   </header>
@@ -68,7 +77,7 @@
 
       </div>
       <div class="hero-art campaign-art" aria-label="Illustration d’un lave-linge et d’un réfrigérateur de seconde main">
-        <img class="hero-appliances" src="assets/alpes-accueil.svg" width="640" height="344" alt="Un lave-linge, un réfrigérateur et une bouilloire au pied des Alpes">
+        <img class="hero-appliances" fetchpriority="high" src="assets/alpes-accueil.svg" width="640" height="344" alt="Un lave-linge, un réfrigérateur et une bouilloire au pied des Alpes">
 
       </div>
     </section>
@@ -104,7 +113,7 @@
     </section><section class="section categories-section" id="categories">
   <aside class="partner-slot home-right" aria-label="Publicité Place Local">
     <span>Place Local</span>
-    <img alt="" src="assets/annonceurs.svg" width="140" height="165">
+    <img alt="" loading="lazy" decoding="async" src="assets/annonceurs.svg" width="140" height="165">
     <h2>Espace<br>pro<span>.</span></h2>
     <p>Vous vendez de l’électroménager en Auvergne-Rhône-Alpes ?</p>
     <a href="professionnels.html">Découvrir ↗</a>
@@ -121,12 +130,12 @@
     <section class="how-section section" id="fonctionnement"><div class="section-heading"><div><div class="eyebrow">C'EST TOUT SIMPLE</div><h2>Trois étapes.<br><em>Et c'est parti.</em></h2></div><p class="heading-note">Pas besoin d'être un expert du web. Place Local va droit au but.</p></div><div class="steps"><article><div class="step-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="13" fill="none" stroke="#191919" stroke-width="2.6"/><path d="m31 31 10 10M16 21h10m-5-5v10" stroke="#fe6c04" stroke-width="2.6" stroke-linecap="round"/></svg></div><h3>Je trouve</h3><p>Je recherche l'appareil qu'il me faut près de chez moi.</p></article><article><div class="step-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 11h32v23H23l-9 7v-7H8z" fill="#ffffff" stroke="#191919" stroke-width="2.6" stroke-linejoin="round"/><path d="M16 20h16m-16 7h10" stroke="#fe6c04" stroke-width="2.5" stroke-linecap="round"/></svg></div><h3>Je contacte</h3><p>J'échange directement avec le vendeur pour avoir les infos.</p></article><article><div class="step-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M37 18a15 15 0 0 0-26-5L8 16m0-7v7h7M11 30a15 15 0 0 0 26 5l3-3m0 7v-7h-7" fill="none" stroke="#191919" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 24h10" stroke="#fe6c04" stroke-width="2.8" stroke-linecap="round"/></svg></div><h3>Je lui offre une vie</h3><p>On se met d'accord et l'appareil repart pour un tour.</p></article></div></section>
     <section class="cta-band"><div><span class="cta-icon">＋</span><div><h2>Un appareil à vendre ?</h2><p>Publiez votre annonce et trouvez un acheteur près de chez vous.</p></div></div><a class="btn btn-dark" href="deposer-une-annonce.html">Déposer mon annonce <span>→</span></a></section>
   </main>
-  <div class="winter-scene" aria-hidden="true"><img src="assets/village.svg" alt="" width="260" height="65" loading="lazy"></div><footer class="footer"><div class="footer-main"><div><img src="assets/logo-place-locale.png" alt="Place Local" class="footer-logo"><p>L'électroménager d'occasion,<br>près de chez vous.</p></div><div><b>Explorer</b><a href="annonces.html">Toutes les annonces</a><a href="categories.html">Catégories</a><a href="professionnels.html">Espace professionnel</a></div><div><b>Place Local</b><a href="fonctionnement.html">Comment ça marche ?</a><a href="connexion.html">Mon compte</a><a href="deposer-une-annonce.html">Créer une annonce</a></div><div><b>Une question ?</b><p>Une plateforme régionale dédiée à la seconde vie des appareils.</p><a href="mailto:placelocal@proton.me">Nous contacter ↗</a></div></div><div class="footer-bottom"><span>© 2026 Place Local</span><span>Auvergne-Rhône-Alpes <b>♥</b></span></div></footer>
+  <div class="winter-scene" aria-hidden="true"><img src="assets/village.svg" alt="" width="260" height="65" loading="lazy"></div><footer class="footer"><div class="footer-main"><div><img src="assets/logo-place-locale.png" width="264" height="180" alt="Place Local" class="footer-logo"><p>L'électroménager d'occasion,<br>près de chez vous.</p></div><div><b>Explorer</b><a href="annonces.html">Toutes les annonces</a><a href="categories.html">Catégories</a><a href="professionnels.html">Espace professionnel</a></div><div><b>Place Local</b><a href="fonctionnement.html">Comment ça marche ?</a><a href="connexion.html">Mon compte</a><a href="deposer-une-annonce.html">Créer une annonce</a></div><div><b>Une question ?</b><p>Une plateforme régionale dédiée à la seconde vie des appareils.</p><a href="mailto:placelocal@proton.me">Nous contacter ↗</a><a href="https://www.facebook.com/profile.php?id=61597303084458" rel="noopener noreferrer" target="_blank">Place Local sur Facebook ↗</a></div></div><div class="footer-bottom"><span>© 2026 Place Local</span><span>Auvergne-Rhône-Alpes <b>♥</b></span></div></footer>
   <div class="modal-backdrop hidden" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="Fermer">×</button><div id="modalContent"></div></section></div>
   <div class="toast" id="toast" role="status"></div>
   <aside class="partner-slot home-left" aria-label="Publicité Place Local">
     <span>Place Local</span>
-    <img alt="" src="assets/annonceurs.svg" width="140" height="165">
+    <img alt="" loading="lazy" decoding="async" src="assets/annonceurs.svg" width="140" height="165">
     <h2>Boostez<br>votre<br>annonce<span>.</span></h2>
     <p>Passez en tête des résultats dès 2,99 € pour 7 jours.</p>
     <a href="index.html#offres">Voir les offres ↗</a>
@@ -164,8 +173,8 @@
       dialog.showModal();
     })();
   </script>
-  <script src="assets/communes-ara.js"></script><script src="assets/offre-pro.js?v=2"></script>
-  <script src="assets/mobile-listings.js?v=phone1"></script><script src="assets/catalog-plus.js?v=loc2"></script><script src="app.js?v=desk3"></script>
-  <script src="appearance.js?v=brand-local1"></script>
-</body></html>
+  <script defer src="assets/communes-ara.js"></script><script defer src="assets/offre-pro.js?v=2"></script>
+  <script defer src="assets/mobile-listings.js?v=phone1"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script defer src="app.js?v=home4"></script>
+  <script defer src="appearance.js?v=brand-local1"></script>
+<script defer src="assets/regie.js?v=phone1"></script></body></html>
 

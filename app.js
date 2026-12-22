@@ -826,7 +826,7 @@ function createMoments(){
         const photo=item.images[0];
         return `<article class="moment-card">${flagButton(item)}
           <a href="annonce.html?id=${encodeURIComponent(item.id)}">
-            <div class="moment-photo">${photo?'<img alt="" src="'+escapeHTML(photo)+'">':applianceIcon(item)}</div>
+            <div class="moment-photo">${photo?'<img alt="'+title+'" decoding="async" src="'+escapeHTML(photo)+'">':applianceIcon(item)}</div>
             <div class="moment-copy">
               <small>${item.wanted?'Recherche · ':''}${escapeHTML(item.category)}${item.pro?' · Pro':''}</small>
               <h3>${title}</h3>
@@ -1722,14 +1722,19 @@ async function signOut() {
 // estimées jusqu’au centre de la commune de l’annonce, jamais au domicile.
 let locationChoice=false, locateRequest=0;
 const cityIndex=new Map();
+let citySuggestions=[];
+const compareCityNames=new Intl.Collator('fr').compare;
 function cityKey(value){
   return normalize(value).replace(/[^a-z0-9]/g,'').replace(/^lyon0?[1-9](er|e|eme)?(arrondissement)?$/,'lyon');
 }
 function indexCommunes(){
   cityIndex.clear();
+  citySuggestions=[];
   for(const city of communes){
-    if(!Number.isFinite(city.latitude)||!Number.isFinite(city.longitude))continue;
+
     const name=cityKey(city.name);
+    citySuggestions.push({city,key:name,normalized:normalize(city.name)});
+    if(!Number.isFinite(city.latitude)||!Number.isFinite(city.longitude))continue;
     cityIndex.set(name+':'+city.postalCode,city);
     for(const key of [name,city.postalCode]){
       if(!cityIndex.has(key))cityIndex.set(key,city);
@@ -1887,16 +1892,17 @@ function setupSearchCityAutocomplete() {
     const query = normalize(input.value);
     if (!query) { list.classList.add('hidden'); render(); return; }
     try {
-      const all = await loadCommunes();
+      await loadCommunes();
       if (id !== request) return;
-      const matches = all
-        .filter(city => cityKey(city.name).includes(cityKey(query)) || String(city.postalCode).startsWith(query))
-        .sort((a, b) => {
-          const aStarts = normalize(a.name).startsWith(query) || String(a.postalCode).startsWith(query);
-          const bStarts = normalize(b.name).startsWith(query) || String(b.postalCode).startsWith(query);
-          return Number(bStarts) - Number(aStarts) || a.name.localeCompare(b.name, 'fr');
-        })
-        .slice(0, 25);
+      const key=cityKey(query);
+      const first=[],others=[];
+      for(const row of citySuggestions){
+        if(row.normalized.startsWith(query)||String(row.city.postalCode).startsWith(query))first.push(row.city);
+        else if(row.key.includes(key))others.push(row.city);
+      }
+      const byName=(a,b)=>compareCityNames(a.name,b.name);
+      const matches=first.sort(byName).slice(0,25);
+      if(matches.length<25)matches.push(...others.sort(byName).slice(0,25-matches.length));
       list.innerHTML = '';
       list.setAttribute('role', 'listbox');
       matches.forEach(city => {
