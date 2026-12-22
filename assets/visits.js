@@ -125,7 +125,59 @@
       return 'unknown';
     }
     const reported=new Set(),waiting=new Set();
-    window.plIssue=async(kind,e,hint)=>{
+    // Support is separate from anonymous traffic statistics.
+    const deskSeen=new Set();
+    function offerHelp(kind,error,hint,field){
+      const form=document.querySelector('#publishPageForm,#publishForm');
+      const publication=['publish','upload'].includes(kind)&&form;
+      const code=String(error?.status||error?.context?.status||error?.code||'');
+      const why=reason(error), label=why==='unknown'?(hint||why):why;
+      const topic=[kind,label,route,/^[0-9A-Z_]{2,18}$/.test(code)?code:''].filter(Boolean).join(':');
+      const preview=publication?{field:field||'',...Object.fromEntries(['title','description','category','price','state','city','brand','listing_kind'].map(k=>[k,form.elements.namedItem(k)?.value||'']))}:null;
+      const key=topic+JSON.stringify(preview);
+      const host=publication?form:(document.querySelector('dialog[open]')||document.body);
+      if(!host)return;
+      let box=document.getElementById('plHelpBox');
+      if(box&&(box.querySelector('textarea').value||box.querySelector('input').value)&&!box.querySelector('textarea').disabled&&box.dataset.topic===topic)return;
+      if(box&&box._deskKey===key&&box.parentNode===host)return;
+      box?.remove();
+      box=document.createElement('section');
+      box.id='plHelpBox';box._deskKey=key;box.dataset.topic=topic;
+      box.style.cssText='background:white;color:#193449;padding:16px;border:1px solid #e8ab77;border-radius:16px;box-shadow:0 6px 25px #14273320;grid-column:1/-1;max-width:100%';
+      if(!publication)box.style.cssText+=';position:fixed;bottom:12px;right:12px;width:min(380px,92vw);z-index:10001;max-height:70vh;overflow:auto';
+      box.innerHTML='<button type="button" aria-label="Fermer l’aide" style="float:right">Fermer</button><strong>Besoin d’aide ?</strong><p style="font-size:14px">Votre message et le diagnostic seront transmis à Place Local'+(publication?' avec le texte de cette tentative (hors photos et champ téléphone) si vous êtes connecté':'')+'. Compte associé si connecté. Aucun mot de passe ni donnée bancaire.</p><input type="text" autocomplete="off" maxlength="80" aria-label="Pseudo concerné (facultatif)" placeholder="Pseudo concerné (facultatif)" style="width:100%;padding:8px;margin-bottom:8px"><textarea maxlength="1200" aria-label="Message pour le support" placeholder="Que s’est-il passé ?" style="width:100%;padding:8px;min-height:64px"></textarea><button type="button" class="btn btn-primary">Envoyer au support</button><p role="status"></p>';
+      host.append(box);
+      const [cancel,send]=box.querySelectorAll('button'),area=box.querySelector('textarea'),status=box.querySelector('[role=status]');
+      cancel.onclick=()=>box.remove();
+      let auto;
+      async function submit(note){
+        const previous=note&&auto?await auto:null;
+        const {error,data}=await client.rpc('pl_help_send',{topic,note,preview,previous:previous||null,subject:note?box.querySelector('input').value.trim():null});
+        if(error||!data)throw Error();
+        return data;
+      }
+      send.onclick=async()=>{
+        if(!area.value.trim()){status.textContent='Écrivez votre message.';return}
+        send.disabled=true;
+        try{
+          const id=await submit(area.value.trim());
+          status.textContent='Message envoyé · '+id.slice(0,8);
+          area.disabled=true;box.querySelector('input').disabled=true;
+        }catch{send.disabled=false;status.textContent='Envoi non confirmé. Réessayez plus tard.'}
+      };
+      if(deskSeen.has(key)||deskSeen.size>=20)return;
+      deskSeen.add(key);
+      if((publication&&form.querySelector('#deskCopy')?.checked)||kind==='payment'){
+        auto=client.auth.getSession().then(async r=>{
+          if(!r.data?.session?.user||!box.isConnected)return;
+          const id=await submit(null);
+          if(!send.disabled)status.textContent='Diagnostic transmis au support.';
+          return id;
+        }).catch(()=>{deskSeen.delete(key)});
+      }
+    }
+    window.plIssue=async(kind,e,hint,field)=>{
+      try{if(['signup','confirm','login','upload','publish','reset','payment','profile','messages'].includes(kind))offerHelp(kind,e,hint,field)}catch{}
       try{
         if(optedOut()||!['signup','confirm','login','upload','publish','script','cities','reset','ads','profile','favorites','messages','photos','session','payment'].includes(kind))return;
         const [stamp,id]=(localStorage.getItem(key)||'').split('/');
@@ -143,11 +195,13 @@
         if(error)reported.delete(id+tag);
       }catch{}
     };
+    let invalidBatch=false;
     document.addEventListener('invalid',ev=>{
       const form=ev.target?.form?.id;
-      if(!['publishPageForm','fullSignupForm','loginForm','loginFallbackForm'].includes(form))return;
-      const task=form==='publishPageForm'?'publish':form==='fullSignupForm'?'signup':'login';
-      window.plIssue(task,null,ev.target.validity?.valueMissing?'required':'invalid');
+      if(!['publishPageForm','publishForm','fullSignupForm','loginForm','loginFallbackForm'].includes(form))return;
+      if(invalidBatch)return;invalidBatch=true;queueMicrotask(()=>{invalidBatch=false});
+      const task=form.startsWith('publish')?'publish':form==='fullSignupForm'?'signup':'login';
+      window.plIssue(task,null,ev.target.validity?.valueMissing?'required':'invalid',ev.target.name);
     },true);
     window.addEventListener?.('online',()=>{
       for(const tag of waiting){const [kind,label]=tag.split(':');window.plIssue(kind,new Error('network request failed'),label)}

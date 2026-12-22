@@ -268,9 +268,89 @@
     if(document.hidden)$('#profileModeration div')?.replaceChildren();
     else if(client&&!$('#adminDashboard').hidden)reviewPhotos();
   });
+  // Assistance and moderation use a separate queue from audience counters.
+  let deskPage=0, deskDone=false, deskSeq=0;
+  async function loadDesk(){
+    const root=$('#deskList'),seq=++deskSeq;
+    root.textContent='Chargement…';
+    const {data,error}=await client.rpc('pl_help_list',{done:deskDone,skip_rows:deskPage*30});
+    if(seq!==deskSeq)return;
+    if(error){root.textContent='Dossiers indisponibles. Vérifiez votre session.';return}
+    if(!data.length&&deskPage){deskPage--;return loadDesk()}
+    $('#deskBack').disabled=!deskPage;$('#deskNext').disabled=data.length<=30;
+    $('#deskFilter').textContent=deskDone?'Voir les dossiers ouverts':'Voir les dossiers clos';
+    root.textContent=data.length?'':deskDone?'Aucun dossier clos.':'Aucun dossier en attente.';
+    for(const c of data.slice(0,30)){
+      const card=document.createElement('article');card.className='admin-row';
+      card.style.cssText='display:block;overflow-wrap:anywhere;white-space:pre-wrap';
+      root.append(card);
+      function add(tag,txt,parent=card){const el=document.createElement(tag);el.textContent=txt;parent.append(el);return el}
+      add('h3',({pseudo:'Bot · Pseudo',annonce:'Bot · Annonce',aide:'Assistance'})[c.kind]+' · '+c.reason);
+      add('small',new Date(c.created).toLocaleString('fr-FR',{timeZone:'Europe/Paris'})+' · '+c.id.slice(0,8));
+      if(c.member_id){
+        const b=add('button','Compte · '+(c.name||c.member_id));b.type='button';b.className='btn btn-outline';b.dataset.member=c.member_id;
+      }else add('p','Visiteur non connecté · identité inconnue');
+      if(c.claimed){
+        const search=add('button','Chercher le pseudo déclaré (non vérifié) · '+c.claimed);
+        search.type='button';search.className='btn btn-outline';
+        search.onclick=()=>{$('#memberSearch input').value=c.claimed;$('#memberSearch').requestSubmit();$('#directory').scrollIntoView()};
+      }
+      if(c.message)add('p','Message du membre ou visiteur\n'+c.message);
+      else if(c.kind==='aide')add('p','Diagnostic automatique sans message');
+      if(c.kind==='aide'){
+        const [step,reason]=c.reason.split(':');
+        const context=({publish:'Publication',upload:'Photos',payment:'Paiement',login:'Connexion',signup:'Inscription',reset:'Réinitialisation',profile:'Profil',messages:'Messagerie'})[step]||'Demande';
+        const hints={pending:'Vérifier la validation du compte.',payment:'Vérifier le paiement professionnel avant de proposer un nouvel essai.',required:'Vérifier les champs vides ou ne contenant que des espaces.',invalid:'Vérifier le format du champ.',city:'Inviter à choisir une commune suggérée.',phone:'Vérifier le format du téléphone.',server:'Vérifier le service à cette heure avant de conseiller un nouvel essai.',session:'Demander une reconnexion.',size:'Vérifier la taille des fichiers.'};
+        add('p',context+' · '+(Object.hasOwn(hints,reason)?hints[reason]:'Vérifier le contexte et la fiche si disponible.'));
+      }
+      if(c.draft){
+        const d=c.draft;
+        add('h4','Tentative de dépôt · '+(d.title||'Sans titre'));
+        add('p',[d.listing_kind==='wanted'?'Recherche':'Vente',d.category,d.brand,d.state,d.city,d.price&&d.price+' €'].filter(Boolean).join(' · '));
+        add('p',d.description||'Description vide');
+        if(d.field)add('p','Champ à vérifier · '+d.field);
+      }
+      if(c.listing_id){
+        add('h4',c.title+' · '+c.status);
+        add('p',[c.brand,c.description].filter(Boolean).join('\n'));
+        if(c.status==='published'){
+          const a=add('a','Voir l’annonce ↗');a.href='annonce.html?id='+encodeURIComponent(c.listing_id);a.target='_blank';a.rel='noopener';
+        }
+      }
+      if(c.reply)add('p','Réponse envoyée · '+c.reply);
+      const actions=add('div','');actions.className='admin-row-actions';
+      const msg=add('p','');msg.setAttribute('role','status');
+      function action(label,op,input){
+        const b=add('button',label,actions);b.type='button';b.className='btn btn-outline';
+        b.onclick=async()=>{
+          const answer=input?.value.trim()||null;
+          if(input&&!answer){msg.textContent='Saisissez une réponse.';return}
+          if(op==='hold'&&!confirm('Mettre cette annonce en attente et la masquer au public ?'))return;
+          if(op==='reply'&&!confirm('Envoyer cette notification au membre ?'))return;
+          b.disabled=true;
+          try{
+            const r=await client.rpc('pl_help_act',{ticket:c.id,stamp:c.created,op,answer});
+            if(r.error)throw r.error;
+            if(op==='reply'){msg.textContent='Notification envoyée.';input.disabled=true;return}
+            await loadDesk();
+          }catch{b.disabled=false;msg.textContent='Action non confirmée. Actualisez le dossier.'}
+        };
+      }
+      if(!deskDone&&c.member_id&&c.kind==='aide'&&!c.answered){
+        const area=add('textarea','',actions);area.maxLength=900;area.placeholder='Répondre par notification sur le site';area.setAttribute('aria-label',area.placeholder);area.style.cssText='width:100%;padding:10px';
+        action('Envoyer la réponse','reply',area);
+      }
+      if(!deskDone&&c.kind==='annonce'&&c.status==='published')action('Mettre en attente','hold');
+      action(deskDone?'Rouvrir':'Clore',deskDone?'reopen':'close');
+    }
+  }
+  $('#deskRefresh').onclick=()=>loadDesk();
+  $('#deskBack').onclick=()=>{deskPage--;loadDesk()};
+  $('#deskNext').onclick=()=>{deskPage++;loadDesk()};
+  $('#deskFilter').onclick=()=>{deskDone=!deskDone;deskPage=0;loadDesk()};
   async function loadDashboard(){
     $('#adminLoginCard').hidden=true;$('#adminMfaCard').hidden=true;$('#adminDashboard').hidden=false;$('#adminLogout').hidden=false;
-    watchSignups();directory();reviewPhotos();
+    loadDesk();watchSignups();directory();reviewPhotos();
     window.plGrowth?.(client);identityQueue();
     const [reports,listings,media]=await Promise.all([
       client.rpc('pl_admin_list_reports'),client.rpc('pl_admin_list_listings'),client.rpc('pl_admin_report_media')
@@ -288,7 +368,7 @@
   function renderReports(rows){
     const root=$('#adminReports');
     if(!rows.length){root.innerHTML='<p class="admin-empty">Aucun signalement.</p>';return;}
-    root.innerHTML=rows.map(r=>'<article class="admin-row" data-report="'+safe(r.id)+'"><h3>'+safe(r.reason)+'</h3><p>'+safe(r.details||'Aucun détail fourni')+'</p><p>Annonce : '+safe(r.listing_title||'indisponible')+' · '+safe(r.listing_status||'inconnue')+'</p><p>Reçu le '+safe(new Date(r.created_at).toLocaleString('fr-FR'))+' · état '+safe(r.status)+'</p><div class="admin-row-actions"><select aria-label="État du signalement"><option value="pending">À traiter</option><option value="reviewed">Examiné</option><option value="closed">Clos</option></select><button class="btn btn-outline" data-save-report="'+safe(r.id)+'">Enregistrer</button>'+(r.photo_count ? '<button type="button" class="btn btn-outline" data-photos="'+safe(r.id)+'">Voir les photos ('+safe(r.photo_count)+')</button>' : '')+(r.has_thread && r.status !== 'closed' ? '<button type="button" class="btn btn-outline" data-open-thread="'+safe(r.id)+'">Voir la conversation</button>' : '')+(r.listing_id && r.listing_status && r.listing_status!=='removed'?'<button class="btn btn-outline admin-danger" data-listing-remove="'+safe(r.listing_id)+'">Retirer l’annonce</button>':'')+'</div></article>').join('');
+    root.innerHTML=rows.map(r=>'<article class="admin-row" data-report="'+safe(r.id)+'"><h3>'+safe(r.reason)+'</h3><p>'+safe(r.details||'Aucun détail fourni')+'</p><p>Annonce : '+safe(r.listing_title||'indisponible')+' · '+safe(r.listing_status||'inconnue')+'</p><p>Reçu le '+safe(new Date(r.created_at).toLocaleString('fr-FR'))+' · état '+safe(r.status)+'</p><div class="admin-row-actions">'+(r.reporter_id?'<button type="button" class="btn btn-outline" data-member="'+safe(r.reporter_id)+'">Auteur du signalement</button>':'')+(r.reported_user_id?'<button type="button" class="btn btn-outline" data-member="'+safe(r.reported_user_id)+'">Compte signalé</button>':'')+'<select aria-label="État du signalement"><option value="pending">À traiter</option><option value="reviewed">Examiné</option><option value="closed">Clos</option></select><button class="btn btn-outline" data-save-report="'+safe(r.id)+'">Enregistrer</button>'+(r.photo_count ? '<button type="button" class="btn btn-outline" data-photos="'+safe(r.id)+'">Voir les photos ('+safe(r.photo_count)+')</button>' : '')+(r.has_thread && r.status !== 'closed' ? '<button type="button" class="btn btn-outline" data-open-thread="'+safe(r.id)+'">Voir la conversation</button>' : '')+(r.listing_id && r.listing_status && r.listing_status!=='removed'?'<button class="btn btn-outline admin-danger" data-listing-remove="'+safe(r.listing_id)+'">Retirer l’annonce</button>':'')+'</div></article>').join('');
     rows.forEach(r=>{const card=root.querySelector('[data-report="'+CSS.escape(r.id)+'"]');if(card)card.querySelector('select').value=r.status;});
   }
   $('#adminReports').addEventListener('click',async event=>{

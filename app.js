@@ -1434,7 +1434,7 @@ async function openPublish() {
 
     <h2 id="modalTitle">Déposer une annonce</h2>
 
-    <form class="modal-form" id="publishForm">
+    <form class="modal-form" id="publishForm"><label style="display:block;margin:10px 0;font-size:14px"><input type="checkbox" id="deskCopy" checked style="width:auto"> En cas d’échec, transmettre au support le texte du dépôt et mon compte pour diagnostic (60 jours, hors photos et champ téléphone).</label>
 
       <label>
         Titre de l'annonce
