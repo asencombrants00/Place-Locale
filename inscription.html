@@ -137,8 +137,9 @@
 
           <label>
             Nom d'utilisateur
-            <input name="username" id="signupUsername" type="text" required minlength="3" maxlength="24" pattern="[A-Za-z0-9._-]{3,24}" autocomplete="username" placeholder="Ex. vicenzo38">
-            <small>3 à 24 caractères, lettres, chiffres, point, tiret ou tiret bas.</small>
+            <input name="username" id="signupUsername" type="text" required minlength="3" maxlength="24" aria-describedby="handleRules handleAvailability" pattern="[A-Za-z0-9._\-]{3,24}" autocomplete="username" placeholder="Ex. vicenzo38">
+            <small id="handleRules">Choisissez un nom d’utilisateur unique de 3 à 24 caractères. Lettres, chiffres, point, tiret et tiret bas acceptés. Les majuscules ne font pas de différence.</small>
+            <small id="handleAvailability" role="status" aria-live="polite"></small>
           </label>
 
           <label>
@@ -316,6 +317,38 @@
       const individualButton = document.getElementById('chooseIndividual');
       const professionalButton = document.getElementById('chooseProfessional');
       const professionalFields = document.getElementById('professionalFields');
+      const handleInput = document.getElementById('signupUsername');
+      const availableText = document.getElementById('handleAvailability');
+      const takenText = 'Ce nom d’utilisateur est déjà utilisé. Choisissez-en un autre.';
+      let checkNumber = 0;
+      function handleStatus(text, taken = false) {
+        availableText.textContent = text;
+        availableText.style.color = taken ? '#a92b1d' : '#245a46';
+        handleInput.setCustomValidity(taken ? takenText : '');
+        handleInput.setAttribute('aria-invalid', String(taken));
+      }
+      async function available(candidate) {
+        const current = ++checkNumber;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4500);
+        let result = null;
+        try {
+          const {data,error} = await db.rpc('pl_handle_available',{candidate}).abortSignal(controller.signal);
+          if (!error && typeof data === 'boolean') result = data;
+        } catch {} finally { clearTimeout(timer); }
+        if (current === checkNumber && handleInput.value.trim().toLowerCase() === candidate) {
+          handleStatus(result === false ? takenText : result ? 'Nom d’utilisateur disponible.' : 'Vérification à la création du compte.', result === false);
+        }
+        return result;
+      }
+      handleInput.addEventListener('input', () => { ++checkNumber; handleStatus(''); });
+      handleInput.addEventListener('blur', () => {
+        const value = handleInput.value.trim().toLowerCase();
+        if (/^[a-z0-9._-]{3,24}$/.test(value)) {
+          handleInput.value = value;
+          available(value);
+        }
+      });
       const signupType = document.getElementById('signupType');
       const siretInput = document.getElementById('signupSiret');
 
@@ -549,6 +582,17 @@
           : 'Création du compte…';
 
         try {
+          if (await available(username) === false) {
+            handleInput.focus();
+            submit.disabled = false;
+            submit.textContent = 'Créer mon compte →';
+            return;
+          }
+          if (handleInput.value.trim().toLowerCase() !== username) {
+            submit.disabled = false;
+            submit.textContent = 'Créer mon compte →';
+            return;
+          }
           // Appel direct à la fonction Supabase déployée.
           // Aucun appel à auth.signUp() ni à create-checkout-session.
           const { data: result, error } = await db.functions.invoke(
@@ -615,6 +659,12 @@
         } catch (error) {
           if (/already (?:been )?registered|already exists|email_exists|adresse.{0,30}déjà utilisée/i.test(error.message)) {
             error = Object.assign(new Error('Si vous avez déjà un compte, connectez-vous ou utilisez « Mot de passe oublié ». '), {code:'email_exists'});
+          }
+          if (/database error|handle_taken|pseudo indisponible|unique constraint/i.test(error.message) && await available(username) === false) {
+            handleInput.focus();
+            submit.disabled = false;
+            submit.textContent = 'Créer mon compte →';
+            return;
           }
           window.plIssue?.('signup',error);
           showMessage(
