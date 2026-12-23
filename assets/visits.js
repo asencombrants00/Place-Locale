@@ -184,7 +184,8 @@
         if(day()!==stamp||!uuid.test(id))return;
         const specific=['invalid','session','payment','pending','missing','required','city','phone','photo_link','city_api','city_down','js_type','js_syntax','js_reference','promise','mail','script_load'];
         const result=reason(e);
-        const label=result==='unknown'&&specific.includes(hint)?hint:result;
+        const jsKind=hint==='promise'&&({TypeError:'js_type',ReferenceError:'js_reference',SyntaxError:'js_syntax'})[e?.name];
+        const label=result==='unknown'&&specific.includes(hint)?(typeof jsKind==='string'?jsKind:hint):result;
         const tag=[kind,label,route].join(':');
         if(reported.has(id+tag)||reported.size>=24)return;
         if(navigator.onLine===false){if(waiting.size<12)waiting.add(tag);return}

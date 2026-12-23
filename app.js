@@ -216,6 +216,8 @@ async function initialiseSupabase() {
     updateAccountInterface();
 
     db.auth.onAuthStateChange(async (_event, session) => {
+      // La session initiale est déjà chargée ci-dessus. Conserver les changements de session.
+      if (_event === 'INITIAL_SESSION' && !session && !authSession && document.body.classList.contains('page-home')) return;
       authSession = session;
 
       if (session?.user) {
@@ -237,7 +239,7 @@ async function initialiseSupabase() {
 
     // Les annonces publiées depuis un autre onglet apparaissent sans recharger la page.
     db.channel('place-locale-listings-live')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'listings' }, () => loadListings())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'listings' }, () => loadListings().catch(error=>window.plIssue?.('ads',error,'promise')))
       .subscribe();
 
     updateAccountInterface();
@@ -781,18 +783,29 @@ function createMoments(){
   window.addEventListener('resize',counter);
   reduce.addEventListener?.('change',schedule);
   // La publication Realtime n'est pas nécessaire au rafraîchissement du carrousel.
-  let checking=false;
+  let checking=false, nextCheck=0, deferredCheck;
   async function checkBoosts(){
     if(!db||checking||document.hidden)return;
+    clearTimeout(deferredCheck);
+    const delay=nextCheck-Date.now();
+    if(delay>0 && delay<=5000){
+      deferredCheck=setTimeout(checkBoosts,delay);
+      return;
+    }
     checking=true;
+    nextCheck=Date.now()+5000;
     try{
       const {data,error}=await db.from('listings').select('id,boosted_until')
         .eq('status','published').gt('boosted_until',new Date().toISOString());
-      if(error)return;
+      if(error)throw error;
+      if(!Array.isArray(data))throw new TypeError('Invalid listings response');
       const current=new Map(offers.map(item=>[item.id,item.boostedUntil]));
       if(data.length!==current.size||data.some(item=>current.get(String(item.id))!==item.boosted_until)){
         await loadListings();
       }
+    }catch(error){
+      // Conserver les dernières offres. Le prochain contrôle reste actif.
+      window.plIssue?.('ads',error,'promise');
     }finally{checking=false;}
   }
   setInterval(checkBoosts,45000);
@@ -2450,7 +2463,10 @@ new MutationObserver(records => records.forEach(record => record.addedNodes.forE
 
 /* COMPTEUR DE MESSAGES NON LUS POUR LA NAVIGATION MOBILE */
 let inboxRequest = 0;
-async function refreshInboxBadge(){
+function refreshInboxBadge(){
+  return readInboxBadge().catch(error=>window.plIssue?.('messages',error,'promise'));
+}
+async function readInboxBadge(){
   const request = ++inboxRequest;
   const link = document.querySelector('.pl-mobile-nav a[href="messagerie.html"]');
   if (!link) return;
@@ -2467,7 +2483,7 @@ async function refreshInboxBadge(){
   badge.setAttribute('aria-label',count+' message'+(count>1?'s non lus':' non lu'));
   link.append(badge);
 }
-window.placeLocaleReady.then(refreshInboxBadge);
+window.placeLocaleReady.then(refreshInboxBadge).catch(error=>window.plIssue?.('session',error,'promise'));
 window.addEventListener('place-locale:notifications-changed',refreshInboxBadge);
 window.addEventListener('pageshow',refreshInboxBadge);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshInboxBadge();});

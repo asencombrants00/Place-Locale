@@ -94,7 +94,7 @@
       js_reference:['Référence JavaScript inconnue','Vérifier le chargement des scripts et leur ordre.'],
       js_syntax:['Syntaxe JavaScript invalide','Vérifier la dernière version de la page dans le navigateur concerné.'],
       script_load:['Script du site non chargé','Vérifier la disponibilité des fichiers du site puis recharger la page.'],
-      promise:['Opération asynchrone interrompue','Reproduire l’action et vérifier les appels réseau.'],
+      promise:['Erreur du navigateur sans cause précise','Une opération a échoué sans détail enregistré. Ce signal seul ne permet pas de savoir si le visiteur a été bloqué. Tester les services puis vérifier la page indiquée.'],
       expired:['Lien expiré','À la demande du membre, envoyer un nouveau lien depuis sa fiche.'],
       weak:['Mot de passe refusé','Inviter le membre à choisir un mot de passe conforme, sans jamais le communiquer.'],
       email_used:['Adresse déjà utilisée','Proposer la récupération du compte existant.'],
@@ -106,7 +106,8 @@
     };
     function diagnostic(x){
       const [kind,reason='legacy',page]=x.kind.split(':');
-      const [cause,action]=causes[reason]||causes.unknown;
+      const refresh=kind==='ads' && reason==='promise';
+      const [cause,action]=refresh?['Actualisation des annonces interrompue','Revenir sur l’onglet, puis vérifier les offres et les annonces. Tester les services si le problème revient. Le dernier affichage peut être ancien.']:causes[reason]||causes.unknown;
       return {...x,name:kind==='payment'&&page==='account'&&reason==='forbidden'?'Paiements · accès':kinds[kind]||'Autre incident',page:pages[page]||'Page inconnue',cause,action,reason,step:kind};
     }
     const displayTime=t=>new Date(t).toLocaleString('fr-FR',{timeZone:'Europe/Paris',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
@@ -115,7 +116,7 @@
       const pending=rows.filter(x=>!x.reviewed_at&&!normal.has(x.reason));
       const inputs=rows.filter(x=>!x.reviewed_at&&normal.has(x.reason));
       const history=rows.filter(x=>x.reviewed_at);
-      const cards=list=>list.map(e=>'<details class="diag" data-ref="'+esc(e.day+'_'+e.kind)+'"><summary><span>'+esc(e.name)+' · '+esc(e.cause)+'</span><small>'+esc(displayTime(e.latest))+' · '+num(e.n)+' signal'+(e.n>1?'s':'')+'</small></summary>'+
+      const cards=list=>list.map(e=>'<details class="diag" data-ref="'+esc(e.day+'_'+e.kind)+'"><summary><span>'+esc(e.name)+' · '+esc(e.cause)+'</span><small>'+'Dernier signal le '+esc(displayTime(e.latest))+' · '+num(e.n)+(Number(e.n)>1?' signaux':' signal')+'</small></summary>'+
         '<p>'+esc(e.page)+' · '+esc(e.action)+'</p>'+
         (e.step==='upload'?'<p>La fiche peut être déjà publiée. Vérifier avant de déposer une nouvelle annonce.</p>':'')+
         '<div class="g-between"><button type="button" data-review>'+ (e.reviewed_at?'Rouvrir':'Marquer comme traité')+'</button></div><small role="status"></small></details>').join('');
