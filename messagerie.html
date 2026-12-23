@@ -13,7 +13,7 @@
 <script src="assets/visits.js?v=loc2"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><link rel="stylesheet" href="assets/portraits.css?v=8">
   <meta name="robots" content="noindex,follow">
   <link rel="stylesheet" href="assets/catalogue.css?v=17dec1">
-<link rel="stylesheet" href="assets/member-area.css?v=1"><link rel="stylesheet" href="assets/place-local.css?v=2"></head>
+<link rel="stylesheet" href="assets/member-area.css?v=1"><link rel="stylesheet" href="assets/place-local.css?v=3"></head>
 <body class="page-messages"><script src="assets/fetes.js?v=seasons1"></script>
   <div class="topline"><span>La seconde vie de vos appareils commence ici.</span><span>100 % Auvergne-Rhône-Alpes <b>↗</b></span></div>
   <header class="header">
@@ -22,9 +22,9 @@
     <div class="header-actions"><a class="header-search-shortcut" href="recherche.html" aria-label="Recherche"><span aria-hidden="true">⌕</span><b>Recherche</b></a><a class="btn btn-outline" href="connexion.html" data-account-link>Mon compte</a><a class="btn btn-primary" href="deposer-une-annonce.html">＋ Créer une annonce</a><button class="mobile-menu" id="mobileMenu" aria-label="Ouvrir le menu">☰</button></div>
   </header>
   <div class="winter-corners" aria-hidden="true"></div><main class="messages-page section">
-    <div class="eyebrow">VOTRE ESPACE PERSONNEL</div><h1>Ma <em>messagerie.</em></h1>
+    <div class="inbox-title"><div class="eyebrow">VOTRE ESPACE PERSONNEL</div><h1>Ma <em>messagerie.</em></h1>
     <p class="messages-intro">Échangez en privé, posez vos questions et faites vos offres en toute simplicité.</p>
-    <div class="messages-backend-note" id="messagesBackendNote" role="status">Chargement de votre messagerie…</div>
+    </div><div class="messages-backend-note" id="messagesBackendNote" role="status">Chargement de votre messagerie…</div>
     <div class="messenger-layout">
       <aside class="conversation-panel"><div class="conversation-panel-head"><b id="conversationFolderTitle">Conversations</b><button type="button" id="toggleArchived" class="conversation-folder-toggle">Voir les archives</button><span class="conversation-count-wrap"><span id="conversationCount">0</span><span id="unreadTotalBadge" class="unread-badge" hidden>0</span></span></div><div class="pl-tools"><input type="search" id="findChat" aria-label="Rechercher une annonce ou un dernier message" placeholder="Annonce, dernier message…"><button id="unreadOnly" aria-pressed="false">Non lus</button></div><div id="conversationList" class="conversation-list"><p class="conversation-empty">Vos conversations apparaîtront ici.</p></div></aside>
       <section class="chat-panel" aria-label="Conversation">
@@ -41,7 +41,7 @@
             </div>
           </div>
         </div>
-        <div id="chatMessages" class="chat-messages"><div class="chat-placeholder"><span>✉</span><b>Un échange commence ici.</b><p>Sélectionnez une conversation ou contactez un vendeur depuis une annonce.</p></div></div>
+        <div id="chatMessages" class="chat-messages"><div class="chat-placeholder"><span><svg width="54" height="54" viewBox="0 0 56 56" fill="none" aria-hidden="true"><path d="M24 25h26v19h-5v7l-8-7H24z" fill="#ff8a36"/><path d="M5 7h36v26H21l-10 9v-9H5z" fill="#007782"/><path d="M13 17h20M13 23h12" stroke="white" stroke-width="3" stroke-linecap="round"/></svg></span><b>Un échange commence ici.</b><p>Sélectionnez une conversation ou contactez un vendeur depuis une annonce.</p></div></div>
         <div class="offer-composer" id="offerComposer"><label for="offerAmount">Faire une offre (€)</label><input id="offerAmount" type="number" min="1" step="0.01" placeholder="Votre proposition"><button class="btn btn-outline" id="sendOffer" disabled>Envoyer l’offre</button></div>
         <form id="messageForm" class="message-composer"><textarea id="messageInput" aria-label="Votre message" rows="2" maxlength="2000" placeholder="Écrire un message…" disabled required></textarea><button class="btn btn-primary" type="submit" disabled id="sendMessage">Envoyer →</button></form>
         <p class="chat-privacy-note">Ne communiquez jamais vos mots de passe ou informations bancaires. Vous pouvez bloquer un membre à tout moment.</p>
