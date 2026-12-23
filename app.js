@@ -1000,16 +1000,21 @@ function render() {
     const isFav = favorites.includes(String(item.id));
 
     return `<article class="listing-card" data-id="${escapeHTML(item.id)}" aria-label="${escapeHTML(item.title)}">
+      <div class="pl-card-meta">
+        <span class="listing-badge">
+          ${isUrgent(item)?urgentStamp(item):item.wanted ? 'RECHERCHE' : item.pro ? 'VENDEUR PRO' : 'PARTICULIER'}
+        </span>
+        ${cardDate(item.date)}
+      </div>
       <div class="listing-photo" style="position:relative">
         ${flagButton(item)}
+        ${photoPicker(item)}
         ${photo
           ? `<img src="${escapeHTML(photo)}" alt="${escapeHTML(item.title)}" loading="lazy">`
           : `<div class="photo-placeholder">${applianceIcon(item)}</div>`}
 
         ${activeBoost(item) ? '<span class="listing-boost-badge">BOOSTÉE</span>' : ''}
-        <span class="listing-badge">
-          ${isUrgent(item)?urgentStamp(item):item.wanted ? 'RECHERCHE' : item.pro ? 'VENDEUR PRO' : 'PARTICULIER'}
-        </span>
+
 
         <button class="favorite-btn ${isFav ? 'active' : ''}"
           data-fav="${escapeHTML(item.id)}"
@@ -1084,6 +1089,16 @@ function openDetail(id) {
 
 function flagSVG(){
   return '<svg aria-hidden="true" viewBox="0 0 24 24" style="width:18px;height:18px;vertical-align:middle;flex:none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4c5-4 9 4 15 0v11c-6 4-10-4-15 0"/></svg>';
+}
+const cardCalendar = new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',timeZone:'Europe/Paris'});
+function cardDate(value){
+  if(!value)return '';
+  const d=new Date(value);
+  return Number.isNaN(d.getTime())?'':'<time datetime="'+d.toISOString()+'">'+cardCalendar.format(d)+'</time>';
+}
+function photoPicker(item){
+  if(!item.images || item.images.length<2)return '';
+  return '<button class="pl-photos" type="button" data-position="0" aria-label="Photo suivante, 1 sur '+item.images.length+'"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="15" rx="3"/><circle cx="12" cy="13" r="4"/><path d="M8 6l2-3h4l2 3"/></svg><span aria-live="polite">1/'+item.images.length+'</span></button>';
 }
 function flagButton(item){
   if(authSession?.user.id===item.sellerId)return '';
@@ -2066,6 +2081,7 @@ function showFavorites() {
 
       <div class="listing-photo" style="position:relative">
         ${flagButton(item)}
+        ${photoPicker(item)}
         ${item.images?.[0]
           ? `<img src="${escapeHTML(item.images[0])}" alt="${escapeHTML(item.title)}">`
           : applianceIcon(item)}
@@ -2210,6 +2226,19 @@ $('#resetSearch')?.addEventListener('click', () => {
 
 for (const regionGrid of $$('#listingGrid, #wantedGrid')) {
 regionGrid.addEventListener('click', event => {
+  const picker=event.target.closest('.pl-photos');
+  if(picker){
+    const id=picker.closest('.listing-card')?.dataset.id;
+    const images=listings.find(x=>x.id===id)?.images;
+    const img=picker.parentElement.querySelector('img');
+    if(!img||!images?.length)return;
+    const i=(Number(picker.dataset.position)+1)%images.length;
+    img.src=images[i];
+    picker.dataset.position=String(i);
+    picker.querySelector('span').textContent=(i+1)+'/'+images.length;
+    picker.setAttribute('aria-label','Photo suivante, '+(i+1)+' sur '+images.length);
+    return;
+  }
   const favorite = event.target.closest('[data-fav]');
 
   if (favorite) {

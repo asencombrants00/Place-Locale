@@ -62,7 +62,7 @@
  body.page-home .search-city-suggestions button.city-suggestion span{font-size:14px}
  body.page-home .moment-controls button,body.page-home .moment-card .favorite-btn{min-width:44px;min-height:44px}
 }
-</style><link rel="stylesheet" href="assets/place-local.css?v=4"></head>
+</style><link rel="stylesheet" href="assets/place-local.css?v=5"></head>
 <body data-pl-catalog class="page-home"><script src="assets/fetes.js?v=seasons1"></script>
   <div class="topline"><span>La seconde vie des appareils commence près de chez vous.</span><span>100 % Auvergne-Rhône-Alpes <b>↗</b></span></div>
   <header class="header">
@@ -73,6 +73,7 @@
   <div class="winter-corners" aria-hidden="true"></div><main>
     <section class="hero" id="accueil">
       <form class="search-panel" id="searchForm"><div class="search-field"><label for="searchInput">Quel appareil ?</label><div><span>⌕</span><input id="searchInput" placeholder="Ex. : lave-linge Bosch" autocomplete="off"></div></div><div class="search-divider"></div><div class="search-field location-field search-city-autocomplete"><label for="locationInput">Ville ou code postal</label><div><svg class="location-pin-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></svg><input id="locationInput" placeholder="Ville ou code postal" autocomplete="off" aria-autocomplete="list" aria-controls="searchCitySuggestions"></div></div><button class="btn btn-primary search-submit">Rechercher <span>→</span></button></form>
+      <nav aria-label="Accès rapide" class="pl-jumps"><a href="#annonces"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l1 14H3L4 7Zm5 2V6a3 3 0 0 1 6 0v3"/></svg>Ventes</a><a href="#demandes"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17l4 4 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z"/></svg>Recherches</a><a href="favoris.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5z"/></svg>Favoris</a></nav>
       <div class="local-landscape"><div class="hero-copy"><h1 id="siteHomeHeadline">La bonne affaire.<br><em>Juste à côté.</em></h1><p class="hero-intro" id="siteHomeDescription">Électroménager d’occasion en Auvergne-Rhône-Alpes. Remise en main propre.</p>
         
 
@@ -109,7 +110,7 @@
       <small id="nearInfo" role="status"></small></div>
       <div class="filters" id="filters"><select id="categoryFilter"><option value="">Toutes les catégories</option><option>Lavage</option><option>Froid</option><option>Lave-vaisselle</option><option>Cuisson</option><option>Petit électroménager</option><option>Pièces détachées</option></select><select id="stateFilter"><option value="">Tous les états</option><option>Fonctionnel</option><option>Fonctionnel avec défaut</option><option>À réparer</option><option>Reconditionné</option></select><select id="departmentFilter"><option value="">Toute la région</option><option>Ain</option><option>Allier</option><option>Ardèche</option><option>Cantal</option><option>Drôme</option><option>Isère</option><option>Loire</option><option>Haute-Loire</option><option>Puy-de-Dôme</option><option>Rhône</option><option>Savoie</option><option>Haute-Savoie</option></select><button class="clear-filters" id="clearFilters">Effacer</button></div>
       <div class="region-line"><span id="resultsCount" aria-live="polite">Chargement des annonces…</span><a href="recherche.html?type=vente#annonces">Toutes les ventes <b>→</b></a></div><div class="listing-grid region-row" id="listingGrid"></div><div class="empty-state hidden" id="emptyState"><span>⌕</span><h3>Pas de résultat pour cette recherche</h3><p>Essayez un autre mot-clé ou élargissez la zone.</p><button class="btn btn-outline" id="resetSearch">Réinitialiser la recherche</button></div>
-      <h2 class="region-heading">Les recherches <em id="wantedNearTitle">de la région</em></h2>
+      <h2 class="region-heading" id="demandes">Les recherches <em id="wantedNearTitle">de la région</em></h2>
       <div class="region-line"><span id="wantedCount" aria-live="polite">Chargement…</span><a href="recherche.html?type=recherche#annonces">Toutes les recherches <b>→</b></a></div>
       <div class="listing-grid region-row" id="wantedGrid"></div>
       <div id="wantedEmpty" hidden><span></span> <a href="deposer-une-annonce.html?type=recherche">Publier une recherche →</a></div>
@@ -177,7 +178,7 @@
     })();
   </script>
   <script defer src="assets/communes-ara.js"></script><script defer src="assets/offre-pro.js?v=2"></script>
-  <script defer src="assets/mobile-listings.js?v=phone1"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script defer src="app.js?v=home5"></script>
+  <script defer src="assets/mobile-listings.js?v=phone1"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script defer src="app.js?v=cartes5"></script>
   <script defer src="appearance.js?v=brand-local1"></script>
 <script defer src="assets/regie.js?v=phone1"></script></body></html>
 
