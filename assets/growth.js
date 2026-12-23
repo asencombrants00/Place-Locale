@@ -107,9 +107,10 @@
     function diagnostic(x){
       const [kind,reason='legacy',page]=x.kind.split(':');
       const refresh=kind==='ads' && reason==='promise';
-      const [cause,action]=refresh?['Actualisation des annonces interrompue','Revenir sur l’onglet, puis vérifier les offres et les annonces. Tester les services si le problème revient. Le dernier affichage peut être ancien.']:causes[reason]||causes.unknown;
+      const [cause,action]=refresh?['Actualisation des annonces interrompue','Revenir sur l’onglet, puis vérifier les offres et les annonces. Tester les services si le problème revient. Le dernier affichage peut être ancien.']:(Object.hasOwn(causes,reason)?causes[reason]:causes.unknown);
       return {...x,name:kind==='payment'&&page==='account'&&reason==='forbidden'?'Paiements · accès':kinds[kind]||'Autre incident',page:pages[page]||'Page inconnue',cause,action,reason,step:kind};
     }
+    window.plDeskDiagnostic=tag=>diagnostic({kind:tag});
     const displayTime=t=>new Date(t).toLocaleString('fr-FR',{timeZone:'Europe/Paris',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
     function incidents(rows){
       const normal=new Set(['credentials','unconfirmed','required','phone','city','weak','email_used','format','size','expired']);
@@ -124,6 +125,7 @@
       return '<section id="surveillance" class="g-box"><div class="g-between"><h3>Surveillance technique</h3>'+(pending.length?'<b class="watch-alert">'+num(sum(pending,'n'))+' à examiner</b>':'')+'</div>'+
       (cards(pending)||'<p class="watch-empty">Aucun incident technique en attente.</p>')+
       group('inputs','Saisie et accès au compte',inputs)+group('history','Historique des signalements traités',history)+
+      '<div class="g-between"><a href="#desk" data-desk-filter="publish">Dépôts en échec</a><a href="#desk" data-desk-filter="linked">Diagnostics avec compte</a></div>'+
       '<p class="g-note">Signaux anonymes regroupés par jour, motif et page. Heure de Paris. « Traité » indique un classement manuel. Un nouveau signal rouvre le dossier.</p>'+
       '<div class="g-between"><button type="button" data-test-services>Tester les services</button><button type="button" data-city>Gérer le secours communes</button></div><p role="status" id="diagResult"></p></section>';
     }

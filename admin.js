@@ -269,27 +269,70 @@
     else if(client&&!$('#adminDashboard').hidden)reviewPhotos();
   });
   // Assistance and moderation use a separate queue from audience counters.
-  let deskPage=0, deskDone=false, deskSeq=0;
+  let deskPage=0, deskDone=false, deskSeq=0, deskRows=null, deskMode='all';
+  const stepOf=c=>c.kind==='aide'?c.reason.split(':')[0]:'mod';
+  const foldDesk=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   async function loadDesk(){
-    const root=$('#deskList'),seq=++deskSeq;
-    root.textContent='Chargement…';
-    const {data,error}=await client.rpc('pl_help_list',{done:deskDone,skip_rows:deskPage*30});
-    if(seq!==deskSeq)return;
-    if(error){root.textContent='Dossiers indisponibles. Vérifiez votre session.';return}
-    if(!data.length&&deskPage){deskPage--;return loadDesk()}
-    $('#deskBack').disabled=!deskPage;$('#deskNext').disabled=data.length<=30;
+    const seq=++deskSeq, rows=new Map();
+    deskRows=null;
+    $('#deskList').textContent='Chargement…';
+    $('#deskCount').textContent='';
+    $('#deskBack').disabled=$('#deskNext').disabled=true;
     $('#deskFilter').textContent=deskDone?'Voir les dossiers ouverts':'Voir les dossiers clos';
-    root.textContent=data.length?'':deskDone?'Aucun dossier clos.':'Aucun dossier en attente.';
-    for(const c of data.slice(0,30)){
+    try{
+      for(let offset=0;;offset+=30){
+        const {data,error}=await client.rpc('pl_help_list',{done:deskDone,skip_rows:offset});
+        if(seq!==deskSeq)return;
+        if(error||!Array.isArray(data))throw Error();
+        const size=rows.size;
+        for(const row of data.slice(0,30))rows.set(row.id,row);
+        if(data.length<=30)break;
+        if(rows.size===size)throw Error();
+      }
+      const reports=[...rows.values()];
+      const ids=[...new Set(reports.filter(c=>c.member_id&&!Object.hasOwn(c,'handle')).map(c=>c.member_id))];
+      const handles=new Map();
+      async function resolveHandles(){
+        while(ids.length&&seq===deskSeq){
+          const id=ids.pop();
+          try{
+            const r=await client.rpc('pl_public_seller_profile',{p_user_id:id});
+            if(!r.error&&typeof r.data?.username==='string')handles.set(id,r.data.username);
+          }catch{}
+        }
+      }
+      await Promise.all(Array.from({length:Math.min(4,ids.length)},resolveHandles));
+      if(seq!==deskSeq)return;
+      for(const row of reports)if(!Object.hasOwn(row,'handle'))row.handle=handles.get(row.member_id);
+      deskRows=reports;
+      renderDesk();
+    }catch{if(seq===deskSeq)$('#deskList').textContent='Dossiers indisponibles. Vérifiez votre session.'}
+  }
+  function renderDesk(){
+    if(!deskRows)return;
+    const root=$('#deskList'), q=foldDesk($('#deskQuery').value.trim().replace(/^@/,''));
+    const data=deskRows.filter(c=>(deskMode==='all'||(deskMode==='linked'?c.kind==='aide'&&c.member_id:stepOf(c)===deskMode))
+      &&(!q||[c.handle,c.name,c.title,c.draft?.title].some(v=>foldDesk(v).includes(q))));
+    deskPage=Math.max(0,Math.min(deskPage,Math.ceil(data.length/30)-1));
+    const start=deskPage*30;
+    $('#deskBack').disabled=!start;$('#deskNext').disabled=data.length<=start+30;
+    $('#deskCount').textContent=(deskDone?'Dossiers clos':'Dossiers ouverts')+' · '+data.length+(data.length>30?' · Page '+(deskPage+1)+' sur '+Math.ceil(data.length/30):'');
+    root.textContent=data.length?'':q?'Aucun résultat.':deskMode==='publish'?'Aucune tentative de dépôt transmise dans cette sélection.':'Aucun dossier dans cette sélection.';
+    for(const c of data.slice(start,start+30)){
       const card=document.createElement('article');card.className='admin-row';
       card.style.cssText='display:block;overflow-wrap:anywhere;white-space:pre-wrap';
       root.append(card);
       function add(tag,txt,parent=card){const el=document.createElement(tag);el.textContent=txt;parent.append(el);return el}
-      add('h3',({pseudo:'Bot · Pseudo',annonce:'Bot · Annonce',aide:'Assistance'})[c.kind]+' · '+c.reason);
+      const step=stepOf(c);
+      card.dataset.step=step;
+      const title=({publish:'Dépôt en échec',upload:'Échec photo',script:'Page et scripts',messages:'Messagerie',profile:'Profil',payment:'Paiement',favorites:'Favoris',photos:'Photos',cities:'Communes',ads:'Publicité',session:'Session'})[step];
+      add('h3',c.kind==='aide'?(typeof title==='string'?title:'Assistance'):(c.kind==='pseudo'?'Bot · Pseudo · ':'Bot · Annonce · ')+c.reason);
+      if(c.kind==='aide')add('small','Diagnostic · '+c.reason);
+      if(step==='upload')add('p','L’annonce peut déjà être publiée. Vérifiez avant de proposer un nouveau dépôt.');
       add('small',new Date(c.created).toLocaleString('fr-FR',{timeZone:'Europe/Paris'})+' · '+c.id.slice(0,8));
       if(c.member_id){
-        const b=add('button','Compte · '+(c.name||c.member_id));b.type='button';b.className='btn btn-outline';b.dataset.member=c.member_id;
-      }else add('p','Visiteur non connecté · identité inconnue');
+        const b=add('button','Compte · '+(c.handle?'@'+c.handle:(c.name?'Nom affiché · '+c.name:'Voir la fiche')));b.type='button';b.className='btn btn-outline';b.dataset.member=c.member_id;
+      }else add('p','Aucun compte associé');
       if(c.claimed){
         const search=add('button','Chercher le pseudo déclaré (non vérifié) · '+c.claimed);
         search.type='button';search.className='btn btn-outline';
@@ -298,18 +341,17 @@
       if(c.message)add('p','Message du membre ou visiteur\n'+c.message);
       else if(c.kind==='aide')add('p','Diagnostic automatique sans message');
       if(c.kind==='aide'){
-        const [step,reason]=c.reason.split(':');
-        const context=({publish:'Publication',upload:'Photos',payment:'Paiement',login:'Connexion',signup:'Inscription',reset:'Réinitialisation',profile:'Profil',messages:'Messagerie'})[step]||'Demande';
-        const hints={pending:'Vérifier la validation du compte.',payment:'Vérifier le paiement professionnel avant de proposer un nouvel essai.',required:'Vérifier les champs vides ou ne contenant que des espaces.',invalid:'Vérifier le format du champ.',city:'Inviter à choisir une commune suggérée.',phone:'Vérifier le format du téléphone.',server:'Vérifier le service à cette heure avant de conseiller un nouvel essai.',session:'Demander une reconnexion.',size:'Vérifier la taille des fichiers.'};
-        add('p',context+' · '+(Object.hasOwn(hints,reason)?hints[reason]:'Vérifier le contexte et la fiche si disponible.'));
+        const info=window.plDeskDiagnostic?.(c.reason);
+        if(info)add('p',info.page+' · '+info.cause+' — '+info.action);
       }
       if(c.draft){
         const d=c.draft;
         add('h4','Tentative de dépôt · '+(d.title||'Sans titre'));
-        add('p',[d.listing_kind==='wanted'?'Recherche':'Vente',d.category,d.brand,d.state,d.city,d.price&&d.price+' €'].filter(Boolean).join(' · '));
+        add('p',[d.listing_kind==='wanted'?'Recherche':d.listing_kind==='sale'?'Vente':'',d.category,d.brand,d.state,d.city,d.price&&d.price+' €'].filter(Boolean).join(' · '));
         add('p',d.description||'Description vide');
-        if(d.field)add('p','Champ à vérifier · '+d.field);
+        if(d.field)add('p','Champ à vérifier · '+(({brand:'Marque',phone:'Téléphone',price:'Prix',title:'Titre',description:'Description',city:'Ville',postalCode:'Code postal',category:'Catégorie',state:'État'})[d.field]||d.field));
       }
+      if(!c.draft&&['publish','upload'].includes(step))add('p','Texte du dépôt non transmis.');
       if(c.listing_id){
         add('h4',c.title+' · '+c.status);
         add('p',[c.brand,c.description].filter(Boolean).join('\n'));
@@ -331,7 +373,7 @@
           try{
             const r=await client.rpc('pl_help_act',{ticket:c.id,stamp:c.created,op,answer});
             if(r.error)throw r.error;
-            if(op==='reply'){msg.textContent='Notification envoyée.';input.disabled=true;return}
+            if(op==='reply'){c.answered=true;c.reply=answer;msg.textContent='Notification envoyée.';input.disabled=true;return}
             await loadDesk();
           }catch{b.disabled=false;msg.textContent='Action non confirmée. Actualisez le dossier.'}
         };
@@ -344,9 +386,20 @@
       action(deskDone?'Rouvrir':'Clore',deskDone?'reopen':'close');
     }
   }
+  document.addEventListener('click',e=>{
+    const button=e.target.closest('[data-desk-filter]');
+    if(!button)return;
+    deskMode=button.dataset.deskFilter;deskPage=0;
+    for(const tab of document.querySelectorAll('#deskTabs button'))tab.setAttribute('aria-pressed',String(tab.dataset.deskFilter===deskMode));
+    if(button.tagName==='A'){
+      $('#deskQuery').value='';
+      deskDone=false;loadDesk();
+    }else renderDesk();
+  });
+  $('#deskQuery').oninput=()=>{deskPage=0;renderDesk()};
   $('#deskRefresh').onclick=()=>loadDesk();
-  $('#deskBack').onclick=()=>{deskPage--;loadDesk()};
-  $('#deskNext').onclick=()=>{deskPage++;loadDesk()};
+  $('#deskBack').onclick=()=>{deskPage--;renderDesk()};
+  $('#deskNext').onclick=()=>{deskPage++;renderDesk()};
   $('#deskFilter').onclick=()=>{deskDone=!deskDone;deskPage=0;loadDesk()};
   async function loadDashboard(){
     $('#adminLoginCard').hidden=true;$('#adminMfaCard').hidden=true;$('#adminDashboard').hidden=false;$('#adminLogout').hidden=false;

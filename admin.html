@@ -87,11 +87,27 @@
     </section>
     <section id="adminDashboard" hidden>
       <nav class="admin-sections" aria-label="Sections d’administration">
-        <a href="#traffic">Audience et croissance</a><a href="#territoire">Villes</a><a href="#desk">Assistance et bot</a><a href="#surveillance">Surveillance technique</a><a href="#members">Inscrits</a><a href="#directory">Membres</a><a href="#identites">Badges</a><a href="#profileModeration">Photos de profil</a><a href="#adminModeration">Modération</a><a href="#adminAppearance">Apparence du site</a><a href="#adminPasswordForm">Sécurité du compte</a>
+        <a href="#traffic">Audience et croissance</a><a href="#territoire">Villes</a><a href="#desk" data-desk-filter="all">Assistance et bot</a><a href="#desk" data-desk-filter="publish">Dépôts en échec</a><a href="#surveillance">Surveillance technique</a><a href="#members">Inscrits</a><a href="#directory">Membres</a><a href="#identites">Badges</a><a href="#profileModeration">Photos de profil</a><a href="#adminModeration">Modération</a><a href="#adminAppearance">Apparence du site</a><a href="#adminPasswordForm">Sécurité du compte</a>
       </nav>
       <section class="admin-card" id="desk">
 <h2>Assistance et modération</h2>
-<p>Les diagnostics proviennent des utilisateurs. Le bot signale les textes à vérifier, sans sanction automatique. Vérifiez le contenu avant toute action.</p>
+<p>Seuls les diagnostics transmis au support peuvent afficher un compte. Les statistiques de surveillance restent anonymes. Les alertes du bot sont à vérifier avant toute action.</p>
+<style>
+#desk{scroll-margin-top:90px;min-width:0}
+#deskTabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+#deskTabs button,#deskQuery{background:white;border:1px solid #cbd6db;color:#183346;border-radius:12px;padding:10px 12px;font:inherit;min-height:44px}
+#deskTabs button{cursor:pointer;font-weight:650}
+#deskTabs [aria-pressed=true]{background:#183346;color:white}
+#deskQuery{width:100%;margin-bottom:12px}
+#deskList button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+#deskList article{margin-top:12px;padding:16px;border:1px solid #dfe5e9;border-radius:14px}
+#deskList article[data-step=publish]{border-left:4px solid #da5900}
+#deskList small{display:block;margin-bottom:10px}
+#deskList h4{margin:14px 0 4px}
+</style>
+<div id="deskTabs" role="group" aria-label="Filtrer les dossiers"><button type="button" aria-pressed="true" data-desk-filter="all">Tous</button><button type="button" aria-pressed="false" data-desk-filter="publish">Dépôts en échec</button><button type="button" aria-pressed="false" data-desk-filter="upload">Échecs photo</button><button type="button" aria-pressed="false" data-desk-filter="linked">Diagnostics avec compte</button><button type="button" aria-pressed="false" data-desk-filter="mod">Modération</button></div>
+<input type="search" id="deskQuery" aria-label="Rechercher un compte ou une annonce" placeholder="Pseudo, nom ou titre de l’annonce">
+<p id="deskCount" role="status"></p>
 <div class="admin-row-actions"><button type="button" class="btn btn-primary" id="deskRefresh">Actualiser</button>
 <button type="button" class="btn btn-outline" id="deskFilter">Voir les dossiers clos</button></div>
 <div id="deskList" aria-live="polite"></div>
@@ -196,5 +212,5 @@
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=brand-local1"></script><script src="assets/growth.js?v=tri2"></script><script src="admin.js?v=desk3"></script>
+  <script src="app.js?v=brand-local1"></script><script src="assets/growth.js?v=tri3"></script><script src="admin.js?v=desk4"></script>
 </body></html>
