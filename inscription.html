@@ -626,6 +626,18 @@
             );
           }
 
+          try {
+            const key='pl-signup-contact-v1';
+            const fingerprint=async (email,salt)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+'|'+email.trim().toLowerCase())))).join('-');
+            const valid=c=>c && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(c.id) && ['message','offer'].includes(c.intent) && Number.isFinite(c.until) && c.until>Date.now();
+            const c=JSON.parse(sessionStorage.getItem('pl-contact-v1'));
+            if(!professional && valid(c) && new URLSearchParams(location.search).get('contact')===c.id){
+              const salt=crypto.randomUUID();
+              const owner=await fingerprint(data.email,salt);
+              localStorage.setItem(key,JSON.stringify({id:c.id,intent:c.intent,salt,owner,until:Date.now()+86400000}));
+              sessionStorage.removeItem('pl-contact-v1');
+            }
+          } catch {}
           window.plConversion?.('signup');
           if(result.avatarSaved===false)alert('Compte créé. Choisissez à nouveau votre image dans Mon compte.');
         if(result.needsConfirmation){

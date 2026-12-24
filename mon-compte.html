@@ -1067,6 +1067,22 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
           }
         }
 
+        if(profile && !profileError && isApproved && paid && !isProfessional && user.email_confirmed_at && !location.search && (!location.hash || location.hash.startsWith('#access_token='))){
+          try {
+            const key='pl-signup-contact-v1';
+            const fingerprint=async (email,salt)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+'|'+email.trim().toLowerCase())))).join('-');
+            const valid=c=>c && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(c.id) && ['message','offer'].includes(c.intent) && Number.isFinite(c.until) && c.until>Date.now();
+            const c=JSON.parse(localStorage.getItem(key));
+            if(c && !valid(c))localStorage.removeItem(key);
+            if(valid(c) && c.owner===await fingerprint(user.email,c.salt) && JSON.parse(localStorage.getItem(key))?.salt===c.salt){
+              sessionStorage.setItem('pl-contact-v1',JSON.stringify({id:c.id,intent:c.intent,until:Date.now()+900000}));
+              localStorage.removeItem(key);
+              location.replace('annonce.html?id='+c.id+'&reprise=1');
+              return;
+            }
+          } catch {}
+        }
+
         if (!isApproved || !paid) {
           document.getElementById("annonces").innerHTML =
             "<h2>Mes annonces</h2>" +

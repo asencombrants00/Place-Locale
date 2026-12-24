@@ -194,5 +194,11 @@
   </script>
 
   <script src="appearance.js?v=brand-local1"></script>
+<script>
+  const listingId=new URLSearchParams(location.search).get('contact');
+  if(/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(listingId)){
+    document.querySelectorAll('a[href="inscription.html"]').forEach(a=>a.href='inscription.html?contact='+listingId);
+  }
+  </script>
 </body>
 </html>
