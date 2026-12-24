@@ -1260,6 +1260,21 @@ async function reportPhoto(file) {
   } finally { URL.revokeObjectURL(url); }
 }
 
+// Reprendre uniquement une demande initiée dans cet onglet, après connexion.
+const contactKey='pl-contact-v1';
+function pendingContact(){
+  try{
+    const c=JSON.parse(sessionStorage.getItem(contactKey));
+    if(c && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(c.id)
+      && ['message','offer'].includes(c.intent) && c.until>Date.now())return c;
+  }catch{}
+  return null;
+}
+function afterContactLogin(){
+  const c=pendingContact();
+  if(!c||new URLSearchParams(location.search).get('contact')!==c.id)return 'mon-compte.html';
+  return 'annonce.html?id='+encodeURIComponent(c.id)+'&reprise=1';
+}
 async function renderListingDetail() {
   const root = $('#listingDetail');
   if (!root) return;
@@ -1383,6 +1398,11 @@ async function renderListingDetail() {
     </div>`;
 
   const startContact = intent => {
+    if(!authSession?.user){
+      try{sessionStorage.setItem(contactKey,JSON.stringify({id:item.id,intent,until:Date.now()+900000}))}catch{}
+      location.href='connexion.html?contact='+encodeURIComponent(item.id);
+      return;
+    }
     if (!requireApproved()) return;
     if (String(item.sellerId) === String(authSession?.user?.id)) {
       notify('Vous ne pouvez pas contacter votre propre annonce.');
@@ -1390,6 +1410,14 @@ async function renderListingDetail() {
     }
     location.href = `messagerie.html?listing=${encodeURIComponent(item.id)}&intent=${intent}`;
   };
+  if(params.get('reprise')==='1' && authSession?.user){
+    const c=pendingContact();
+    if(c && c.id===item.id){
+      sessionStorage.removeItem(contactKey);
+      history.replaceState(null,'','annonce.html?id='+encodeURIComponent(item.id));
+      startContact(c.intent);
+    }
+  }
   window.plShowPhotos(root);
   $('#detailContact')?.addEventListener('click', () => startContact('message'));
   $('#detailOffer')?.addEventListener('click', () => startContact('offer'));
@@ -1714,7 +1742,7 @@ function openLogin() {
     }
 
     closeModal();
-    location.href = 'mon-compte.html';
+    location.href = afterContactLogin();
   });
 }
 

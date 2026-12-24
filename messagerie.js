@@ -83,6 +83,7 @@
   async function openConversation(id){
     const c=conversations.find(x=>String(x.id)===String(id));if(!c)return;
     layout.classList.add('reading');
+    const proposal=layout.querySelector('.pl-proposal');if(proposal)proposal.open=false;
     $('#chatMessages').replaceChildren();
     field.value=drafts.get(c.id)||'';$('#offerAmount').value='';
     if(matchMedia('(max-width:760px)').matches)layout.scrollIntoView({block:'start'});
@@ -92,7 +93,25 @@
     renderConversations();await Promise.all([renderListingHeader(c),loadMessages(c.id)]);
     if(activeConversation===c.id&&!document.hidden){await markRead(c.id);await refreshInbox();}
   }
-  async function startFromListing(){const listingId=params.get('listing');if(!listingId)return;const {data,error}=await client.rpc('pl_start_conversation',{p_listing_id:listingId});if(error)throw error;const id=typeof data==='string'?data:(data?.id||data?.conversation_id||data?.[0]?.id);await refreshInbox();if(id)await openConversation(id);if(params.get('intent')==='offer')$('#offerAmount').focus();else $('#messageInput').focus();}
+  async function startFromListing(){
+    const listingId=params.get('listing');
+    if(!listingId)return;
+    const {data,error}=await client.rpc('pl_start_conversation',{p_listing_id:listingId});
+    if(error)throw error;
+    const id=typeof data==='string'?data:(data?.id||data?.conversation_id||data?.[0]?.id);
+    await refreshInbox();
+    if(!id||!conversations.some(c=>String(c.id)===String(id))){
+      note('Conversation indisponible. Vérifiez que l’annonce est toujours publiée.',true);
+      return;
+    }
+    await openConversation(id);
+    if(activeConversation!==id)return;
+    if(params.get('intent')==='offer'){
+      const proposal=$('#offerAmount').closest('details');
+      if(proposal)proposal.open=true;
+      $('#offerAmount').focus({preventScroll:true});
+    }else $('#messageInput').focus({preventScroll:true});
+  }
   async function sendOffer(amount){const {error}=await client.rpc('pl_send_offer',{p_conversation_id:activeConversation,p_amount:amount,p_message:'Je vous fais cette offre.'});if(error)throw error;await loadMessages(activeConversation);await refreshInbox();}
   async function boot(){if(window.placeLocaleReady)await window.placeLocaleReady;client=window.placeLocaleClient||window.supabaseClient||null;if(!client){note('Connexion Supabase indisponible. Vérifiez la configuration.',true);setEnabled(false);return;}const auth=await client.auth.getUser();if(auth.error||!auth.data?.user){note('Connectez-vous pour accéder à votre messagerie.');setEnabled(false);return;}user=auth.data.user;note('Messagerie connectée. Vos échanges sont privés.');await refreshInbox();await startFromListing();const requested=params.get('conversation');if(requested&&!activeConversation){const target=conversations.find(c=>String(c.id)===requested);if(target)await openConversation(target.id);}if(!activeConversation)setEnabled(false);
     realtimeChannel=client.channel('pl-messages-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'pl_messages'},async payload=>{const row=payload.new||payload.old;if(activeConversation&&row?.conversation_id===activeConversation){await loadMessages(activeConversation);if(!document.hidden&&activeConversation===row.conversation_id&&row.sender_id!==user.id)await markRead(row.conversation_id);}await refreshInbox();}).on('postgres_changes',{event:'*',schema:'public',table:'pl_conversations'},()=>refreshInbox()).subscribe();

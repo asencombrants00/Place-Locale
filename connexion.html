@@ -152,7 +152,7 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="app.js?v=desk3"></script>
+  <script src="app.js?v=contact6"></script>
   <style>
     .login-admin-entry{margin:18px auto 0!important;font-size:14px}
     .login-admin-entry a{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 18px;border:1px solid #dedede;border-radius:12px;background:#f5f5f5;color:#191919;font-weight:750;text-decoration:none;transition:background .18s ease,border-color .18s ease,transform .18s ease}
@@ -176,12 +176,17 @@
     document.getElementById('loginFallbackForm')?.addEventListener('submit',async e=>{
       e.preventDefault(); const f=e.currentTarget; const b=f.querySelector('button[type=submit]'); if(b.disabled)return; b.disabled=true;
       try{await window.placeLocaleReady; const client=window.placeLocaleClient; if(!client) throw new Error('Service de connexion indisponible. Réessayez dans un instant.');
-      const {error}=await client.auth.signInWithPassword({email:f.elements.email.value,password:f.elements.password.value}); if(error) throw error; location.href=f.elements.email.value.trim().toLowerCase()==='placelocal@proton.me'?'admin.html':'mon-compte.html';
+      const {error}=await client.auth.signInWithPassword({email:f.elements.email.value,password:f.elements.password.value}); if(error) throw error; location.href=f.elements.email.value.trim().toLowerCase()==='placelocal@proton.me'?'admin.html':(window.afterContactLogin?.()||'mon-compte.html');
       }catch(err){window.plIssue?.('login',err);document.getElementById('loginFallbackMessage').textContent='Connexion impossible : '+err.message;}finally{b.disabled=false;}
     });
   </script>
 
   <script>
+    if(window.afterContactLogin?.().startsWith('annonce.html?')&&!new URLSearchParams(location.search).has('reset')){
+      const login=document.getElementById('loginFallback');
+      login.classList.remove('hidden');
+      login.scrollIntoView({block:'center'});
+    }
     document.getElementById('pageLoginButton')?.addEventListener('click', () => {
       document.getElementById('loginFallback')?.classList.remove('hidden');
       document.getElementById('loginFallback')?.scrollIntoView({behavior:'smooth',block:'center'});
