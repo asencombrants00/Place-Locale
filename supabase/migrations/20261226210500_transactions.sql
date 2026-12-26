@@ -13,7 +13,6 @@ declare m uuid:=auth.uid();
 begin
  if not pl_internal.eligible(m) or p_user_id=m or not exists(select from public.pl_conversations where (buyer_id,seller_id) in ((m,p_user_id),(p_user_id,m))) then raise insufficient_privilege;end if;
  insert into public.pl_blocks(blocker_id,blocked_id) values(m,p_user_id) on conflict do nothing;
- delete from pl_internal.subscriptions where (member,seller) in ((m,p_user_id),(p_user_id,m));
 end$$;
 create function pl_internal.message_rules() returns trigger language plpgsql security definer set search_path='' as $$
 declare c public.pl_conversations;
