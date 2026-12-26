@@ -16,7 +16,9 @@ def enrich(rows,host,key):
   photos=api('listing_photos?select=listing_id,storage_path,sort_order&listing_id=in.('+ids+')&order=sort_order.asc')
   sellers=list({str(uuid.UUID(x['seller_id'])) for x in chunk if x.get('is_pro') and x.get('seller_id')})
   badges=api('rpc/pl_badges',{'p_ids':sellers}) if sellers else {}
+  stores={seller:api('rpc/pl_store',{'p_seller':seller}) for seller in sellers if badges.get(seller)=='pro'}
   for row in chunk:
+   row['store']=stores.get(row.get('seller_id')) or {}
    row['photos']=[p['storage_path'] for p in photos if p['listing_id']==row['id'] and p.get('storage_path')][:4]
    row['shop']=row.get('seller_id') if badges.get(row.get('seller_id'))=='pro' else None
  return rows
@@ -69,6 +71,10 @@ def extend(rows,urls,old,devices,head,fits,slug,base,pages,locs):
   else:
    path='vitrines/'+loc+'/';name='Vitrine professionnelle · '+group[0]['city']
    desc='Appareils proposés par ce professionnel. Consultez chaque fiche pour connaître les modalités de remise en main propre.'
+   store=group[0].get('store') or {}
+   if store.get('name'):
+    name=store['name']+' · '+(store.get('city') or group[0]['city'])
+    desc=(name+' · '+(store.get('intro') or desc))[:165]
    pro.append(base+path)
   url=base+path
   sections[url]=listinglinks(group)

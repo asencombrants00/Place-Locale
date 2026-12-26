@@ -1301,7 +1301,7 @@ async function renderListingDetail() {
   const params = new URLSearchParams(location.search);
   const id = document.body.dataset.adId || params.get('id');
   const item = listings.find(entry => String(entry.id) === String(id));
-  if(item && !document.body.dataset.adId && window.plSEO?.[id] && !params.has('reprise') && !params.has('ajout')){
+  if(item && !document.body.dataset.adId && window.plSEO?.[id] && !params.has('archive') && !params.has('reprise') && !params.has('ajout')){
     const next=new URL(window.plSEO[id]);
     if(next.origin===location.origin && next.pathname.startsWith('/annonce/')){
       params.delete('id');next.search=params.toString();next.hash=location.hash;location.replace(next);return;

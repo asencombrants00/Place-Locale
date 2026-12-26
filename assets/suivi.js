@@ -14,7 +14,7 @@ async function rpc(op='read',id=null,c={},mail=false){
 }
 const labels={q:'Appareil ou mots-clés',brand:'Marque',category:'Catégorie',state:'État',city:'Commune',cp:'Code postal',radius:'Rayon (km)',min:'Prix minimum (€)',max:'Prix maximum (€)',capacity_kg:'Capacité minimum (kg)',width_cm:'Largeur maximum (cm)',height_cm:'Hauteur maximum (cm)',depth_cm:'Profondeur maximum (cm)'};
 function editor(c={},row){
- const d=window.plDialog('Ne manquez plus les bonnes affaires', '<form><p>Recevez les nouvelles ventes dans vos notifications Place Local.</p>'+Object.entries(labels).map(([k,v],i)=> (i===7?'<details><summary>Budget et dimensions</summary>':'')+'<label>'+v+'<input '+(i>=6?'type="number" step="0.01" min="0" max="9999999"':k==='cp'?'pattern="[0-9]{5}" inputmode="numeric"':'maxlength="85"')+' name="'+k+'" value="'+esc(c[k])+'"></label>').join('')+'</details><small>Sans rayon, seule la commune choisie est prise en compte.</small><label hidden><input disabled name="mail" type="checkbox" '+(row?.mail?'checked':'')+'> Je souhaite aussi recevoir ces alertes par e-mail. Modifiable dans Mon compte.</label><output role="status"></output><button class="pl-go">Enregistrer mon alerte</button></form>');
+ const d=window.plDialog('Ne manquez plus les bonnes affaires', '<form><p>Recevez les nouvelles ventes dans vos notifications Place Local.</p>'+Object.entries(labels).map(([k,v],i)=> (i===7?'<details><summary>Budget et dimensions</summary>':'')+'<label>'+v+'<input '+(i>=6?'type="number" step="0.01" min="0" max="9999999"':k==='cp'?'pattern="[0-9]{5}" inputmode="numeric"':'maxlength="85"')+' name="'+k+'" value="'+esc(c[k])+'"></label>').join('')+'</details><small>Sans rayon, seule la commune choisie est prise en compte.</small><label><input name="mail" type="checkbox" '+(row?.mail?'checked':'')+'> Je souhaite aussi recevoir ces alertes par e-mail. Modifiable dans Mon compte.</label><output role="status"></output><button class="pl-go">Enregistrer mon alerte</button></form>');
  const f=d.querySelector('form'),out=f.querySelector('output');
  f.onsubmit=async e=>{
   e.preventDefault();const obj=Object.fromEntries(new FormData(f));delete obj.mail;
@@ -31,7 +31,7 @@ function editor(c={},row){
     if(choices.length!==1)throw Error('Vérifiez la commune et le code postal.');
     obj.city=choices[0].nom;obj.cp=obj.cp||choices[0].codesPostaux[0]
    }
-   const data=await rpc('save',row?.id||null,obj,false);
+   const data=await rpc('save',row?.id||null,obj,f.elements.mail.checked);
    show(data);f.innerHTML='<p role="status">Alerte enregistrée. Retrouvez-la dans Mon compte.</p><button class="pl-go" type="button">Terminer</button>';f.querySelector('button').onclick=()=>d.close()
   }catch(err){out.textContent=err.message;submit.disabled=false}
  }
@@ -139,7 +139,10 @@ document.addEventListener('DOMContentLoaded',async()=>{
   if(city&&typeof resolveCity==='function'&&resolveCity(city))step('town',resolveCity(city).name);
   const x=q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const device=[[/lave.?linge|machine a laver/,'Lave-linge'],[/frigo|refrigerateur/,'Réfrigérateur'],[/lave.?vaisselle/,'Lave-vaisselle'],[/seche.?linge/,'Sèche-linge'],[/aspirateur/,'Aspirateur'],[/micro.?onde/,'Micro-ondes'],[/four/,'Four'],[/plaque/,'Plaque'],[/congelateur/,'Congélateur']].find(([r])=>r.test(x))?.[1]||cat||document.body.dataset.device;
-  if(device)step('device',device)
+  if(device)step('device',device);
+  if(city&&typeof resolveCity==='function'){
+   const t=resolveCity(city);if(t)window.plMarket?.(t.name,t.postalCode||t.codesPostaux?.[0],cat,!document.querySelector('#listingGrid .listing-card'))
+  }
  }
  document.addEventListener('DOMContentLoaded',async()=>{
   await window.placeLocaleReady;

@@ -26,6 +26,10 @@ window.plPilotage=(client,root)=>{
  for(const r of x.payments||[])el(out,'p',r.payment_type+' · '+r.n);
  const daily=el(out,'details');el(daily,'summary','Inscriptions par jour');
  for(const r of x.daily||[])el(daily,'p',r.day+' · '+r.n);
+ const geo=el(out,'details');el(geo,'summary','Communes recherchées et inscriptions');
+ el(geo,'p','La commune est celle recherchée. Une mesure par navigateur, jour, commune, catégorie et résultat vide ou non.');
+ for(const r of x.searches||[])el(geo,'p',[r.dept,r.city,r.category||'Toutes catégories',r.visitors+' visiteurs cumulés',r.searches+' recherches dont '+r.n_empty+' sans résultat'].join(' · '));
+ for(const r of x.towns||[])el(geo,'p',[r.department,r.city,r.n+' inscriptions'].join(' · '));
  const areas=el(out,'details');el(areas,'summary','Annonces créées sur la période par secteur');
  for(const r of x.areas||[])el(areas,'p',[r.department,r.city,r.category,r.wanted+' recherches',r.available+' ventes disponibles sur '+r.sold].join(' · '));
  el(out,'h3','Parrainages inscrits sur la période');

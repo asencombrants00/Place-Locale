@@ -20,9 +20,11 @@ create table pl_internal.preferences(member uuid primary key references auth.use
 create table pl_internal.delivered(member uuid references auth.users on delete cascade,topic text,source uuid,at_time timestamptz default now(),primary key(member,topic,source));
 create table pl_internal.outcomes(ad uuid primary key,answer text check(answer in ('here','elsewhere','skip')),at_time timestamptz default now());
 create table pl_internal.ad_daily(ad uuid references public.listings on delete cascade,day date,visitor uuid,action text check(action in ('view','share')),primary key(ad,day,visitor,action));
+create table pl_internal.market_activity(
+ day date,visitor uuid,city text,cp text,category text,empty boolean,seen timestamptz not null default now(),primary key(day,visitor,city,cp,category,empty));
 create table pl_internal.shop(seller uuid primary key references auth.users on delete cascade,info jsonb not null);
 do $$ declare t text;begin
- foreach t in array array['invites','referrals','ref_audit','subscriptions','preferences','delivered','outcomes','ad_daily','shop'] loop
+ foreach t in array array['invites','referrals','ref_audit','subscriptions','preferences','delivered','outcomes','ad_daily','shop','market_activity'] loop
  execute format('alter table pl_internal.%I enable row level security',t);
  execute format('revoke all on pl_internal.%I from public,anon,authenticated',t);
  end loop;
@@ -44,6 +46,7 @@ end$$;
 create trigger pl_invite_signup after insert on auth.users for each row execute function pl_internal.attach_invite();
 create function pl_internal.notice(m uuid,topic_name text,src uuid,ad uuid,heading text,detail text,target text) returns void language plpgsql security definer set search_path='' as $$
 begin
+ if topic_name in ('seller','new','old') and (select count(*) from pl_internal.delivered where member=m and topic=topic_name and at_time>now()-interval '24 hours')>=5 then return;end if;
  if not pl_internal.eligible(m) or exists(select from pl_internal.preferences where member=m and topic_name=any(muted)) then return;end if;
  insert into pl_internal.delivered(member,topic,source) values(m,topic_name,src) on conflict do nothing;
  if found then
@@ -53,7 +56,7 @@ end$$;
 create function public.pl_review_ref(p_child uuid,p_action text) returns void language plpgsql security definer set search_path='' as $$
 declare r pl_internal.referrals;s uuid;n int;
 begin
- if not public.is_admin() or not public.pl_active() then raise insufficient_privilege;end if;
+ if public.is_admin() is not true or not public.pl_active() then raise insufficient_privilege;end if;
  select sponsor into s from pl_internal.referrals where child=p_child;
  perform 1 from pl_internal.invites where sponsor=s for update;
  select * into strict r from pl_internal.referrals where child=p_child for update;
@@ -64,7 +67,7 @@ begin
  join auth.users u on u.id=p.id join auth.users a on a.id=s
  where p.id=p_child and lower(u.email)<>lower(a.email) and l.id=r.first_sale and l.status='published' and l.listing_kind='sale'
  and length(trim(l.title))>=4 and length(trim(l.description))>=10 and length(trim(l.city))>0
- and length(trim(p.display_name))>0 and length(trim(p.city))>0 and length(trim(p.phone))>=9
+ and p.approval_status='approved' and p.email_verified is true and length(trim(p.display_name))>0 and length(trim(p.city))>0 and length(trim(p.phone))>=9
  and (p.account_type='particulier' or p.professional_paid_at is not null or p.is_ambassador)
  ) then raise exception 'Profil ou première vente à vérifier';end if;
  select count(slot)+1 into n from pl_internal.referrals where sponsor=s;
@@ -79,7 +82,7 @@ end$$;
 create function public.pl_credit(p_ad uuid) returns timestamptz language plpgsql security definer set search_path='' as $$
 declare m uuid:=auth.uid();r uuid;expiry timestamptz;
 begin
- if not pl_internal.eligible(m) then raise insufficient_privilege;end if;
+ if not pl_internal.eligible(m) or not exists(select from public.profiles where id=m and (account_type='particulier' or is_ambassador or professional_paid_at is not null)) then raise insufficient_privilege;end if;
  perform 1 from pl_internal.invites where sponsor=m for update;
  select child into strict r from pl_internal.referrals where sponsor=m and stage='valid' and used_at is null order by slot limit 1 for update;
  update public.listings set boosted_until=now()+interval '7 days' where id=p_ad and seller_id=m and status='published' and coalesce(boosted_until,'-infinity')<=now() returning boosted_until into expiry;
@@ -173,7 +176,7 @@ begin
  if new.status<>'published' or (tg_op='UPDATE' and old.status='published') then return new;end if;
  if new.listing_kind='sale' then
  if tg_op='INSERT' then update pl_internal.referrals set first_sale=new.id where child=new.seller_id and first_sale is null;end if;
- for f in select member from pl_internal.subscriptions where seller=new.seller_id and alerts and since<=now() loop
+ for f in select member from pl_internal.subscriptions where seller=new.seller_id and alerts and since<=new.created_at loop
  if not exists(select from public.pl_blocks where (blocker_id,blocked_id) in ((f.member,new.seller_id),(new.seller_id,f.member))) then
  perform pl_internal.notice(f.member,'new',new.id,new.id,'Nouvelle vente d’un vendeur suivi',left(new.title,70)||' · '||new.city,'annonce.html?id='||new.id);
  end if;
@@ -188,7 +191,7 @@ begin
  join pl_internal.localities b on b.city=lower(a.city) and b.cp=a.postal_code
  cross join lateral (select 6371*acos(least(1::float8,greatest(-1::float8,sin(radians(u.lat))*sin(radians(b.lat))+cos(radians(u.lat))*cos(radians(b.lat))*cos(radians(u.lon-b.lon))))) km)d
  where w.listing_kind='wanted' and a.listing_kind='sale' and w.status='published' and a.status='published'
- and (a.id=new.id or w.id=new.id) and d.km<=coalesce(o.radius,30)
+ and a.id=case when new.listing_kind='sale' then new.id else a.id end and w.id=case when new.listing_kind='wanted' then new.id else w.id end and d.km<=coalesce(o.radius,30)
  and pl_internal.eligible(w.seller_id) and pl_internal.eligible(a.seller_id)
  and not exists(select from public.pl_blocks where (blocker_id,blocked_id) in ((w.seller_id,a.seller_id),(a.seller_id,w.seller_id)))
  and length(pl_internal.device(w.title))>=3 and pl_internal.device(w.title)=pl_internal.device(a.title)
@@ -201,7 +204,7 @@ begin
  and (not w.local_delivery or a.local_delivery) and (not w.installation or a.installation)
  order by w.seller_id,a.id,w.created_at desc
  loop
- insert into pl_internal.matches(member,sale,wanted,mail) values(x.buyer,x.sale,x.wanted,x.mail) on conflict do nothing;
+ insert into pl_internal.matches(member,sale,wanted,mail) values(x.buyer,x.sale,x.wanted,x.mail and not exists(select from pl_internal.saved_sent where member=x.buyer and sale=x.sale)) on conflict do nothing;
  if found then
  if x.onsite then
  insert into public.pl_notifications(recipient_id,listing_id,kind,title,body,link) values(x.buyer,x.sale,'local_match','Nous avons trouvé ce que vous cherchez !',left(x.title,70)||' · '||x.price||' € · '||x.city||' · environ '||round(x.km)||' km','annonce.html?id='||x.sale);
@@ -212,11 +215,24 @@ begin
  return new;
 end$$;
 create index if not exists pl_pair_category on public.listings(category,listing_kind) where status='published';
+create function public.pl_market(p_visitor uuid,p_city text,p_cp text,p_category text,p_empty boolean) returns void language plpgsql security definer set search_path='' as $$
+begin
+ if p_empty is null or p_category is null or length(p_category)>50 or not exists(select from pl_internal.audience where visitor=p_visitor and day=pl_internal.today()) then return;end if;
+ if not exists(select from pl_internal.localities where city=lower(p_city) and cp=p_cp) then return;end if;
+ if p_category<>'' and not exists(select from public.listings where category=p_category and status='published') and p_category not in ('Froid','Lavage','Cuisson','Lave-vaisselle','Petit électroménager','Pièces détachées','Entretien') then return;end if;
+ if (select count(*) from pl_internal.market_activity where day=pl_internal.today() and visitor=p_visitor)>=50 then return;end if;
+ insert into pl_internal.market_activity(day,visitor,city,cp,category,empty) values(pl_internal.today(),p_visitor,lower(p_city),p_cp,p_category,p_empty) on conflict do nothing;
+ delete from pl_internal.market_activity where day<pl_internal.today()-366;
+end$$;
+revoke all on function public.pl_market(uuid,text,text,text,boolean) from public;
+grant execute on function public.pl_market(uuid,text,text,text,boolean) to anon,authenticated;
 create function public.pl_business(p_from timestamptz,p_to timestamptz) returns jsonb language plpgsql stable security definer set search_path='' as $$
 begin
- if not public.is_admin() or not public.pl_active() then raise insufficient_privilege;end if;
+ if public.is_admin() is not true or not public.pl_active() then raise insufficient_privilege;end if;
  if p_from is null or p_to is null or p_to<=p_from or p_to-p_from>interval '370 days' then raise invalid_parameter_value;end if;
  return jsonb_build_object(
+ 'searches',(select jsonb_agg(t) from (select left(cp,2) dept,city,category,count(distinct visitor) visitors,count(*) filter(where empty) n_empty,count(*) searches from pl_internal.market_activity where seen>=p_from and seen<p_to group by 1,2,3 order by 6 desc)t),
+ 'towns',(select jsonb_agg(t) from (select department,city,count(*) n from public.profiles where created_at>=p_from and created_at<p_to and nullif(trim(city),'') is not null group by 1,2 order by 3 desc)t),
  'registrations',(select count(*) from auth.users where created_at>=p_from and created_at<p_to and deleted_at is null),
  'daily',(select jsonb_agg(t) from (select (created_at at time zone 'Europe/Paris')::date as day,count(*) n from auth.users where created_at>=p_from and created_at<p_to and deleted_at is null group by 1 order by 1)t),
  'pro',(select count(*) from public.profiles where professional_paid_at>=p_from and professional_paid_at<p_to),

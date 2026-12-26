@@ -66,6 +66,7 @@
     started=true;
     const choice=document.getElementById('audienceChoice');
     let counted='',busy=false;
+    window.plMarket=async(city,cp,cat,empty)=>{try{if(counted&&!optedOut()&&cp)await client.rpc('pl_market',{p_visitor:counted,p_city:city,p_cp:cp,p_category:cat,p_empty:empty})}catch{}};
     window.plAdEvent=async(ad,action)=>{try{if(counted&&!optedOut()&&uuid.test(ad))await client.rpc('pl_ad_event',{p_ad:ad,p_visitor:counted,p_action:action})}catch{}};
     const listing=document.body?.dataset.adId||(/\/annonce\.html$/.test(location.pathname)?new URLSearchParams(location.search).get('id'):null);
     const send=(id,event,ad)=>client.rpc('pl_measure_v2',{p_visitor:id,p_event:event,p_listing:uuid.test(ad)?ad:null,

@@ -149,6 +149,8 @@ document.addEventListener('DOMContentLoaded',async()=>{
  const p=by('profileNote')||document.querySelector('.search-hero-copy');if(!p)return;
  const box=el('div',null,null,'pl-member-tools');p.after(box);
  const s=await rpc('pl_store',{p_seller:id});
+ const profileLogo=el('img',null,box,'pl-avatar');profileLogo.dataset.avatar=id;profileLogo.alt='Photo de profil';profileLogo.width=64;profileLogo.height=64;profileLogo.hidden=true;
+ window.plShowPhotos?.(box);
  if(s?.name){el('h2',s.name,box);for(const [k,t] of Object.entries({intro:'Présentation',city:'Commune',hours:'Horaires',guarantee:'Garanties'}))if(s[k])el('p',t+' · '+s[k],box);action(box,'Partager la vitrine',()=>window.plShare(null,s.name,null,s.city,location.pathname+location.search))}
  await follow(box,id);
  for(const a of (window.placeLocaleListings||[]).filter(a=>a.sellerId===id&&!a.wanted).slice(0,8))link(el('p',null,box),a.title+' · Contacter via l’annonce',ad(a.id))

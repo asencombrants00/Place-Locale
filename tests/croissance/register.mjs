@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {stripTypeScriptTypes} from 'node:module';
+let handler,user;
+globalThis.Deno={serve:f=>handler=f,env:{get:k=>'disabled'}};
+globalThis.createClient=()=>({auth:{admin:{createUser:async x=>{user=x;return {data:{user:{id:'local'}}}}},resend:async()=>({})},rpc:async()=>({})});
+const code=fs.readFileSync('supabase/functions/register-account/index.ts','utf8').replace(/^import .*$/m,'');
+await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(code)).toString('base64'));
+for(const [kind,ref,confirm] of [['particulier',null,false],['particulier','invalid',false],['particulier','12345678-4321-4321-4321-123456789012',true],['professionnel',null,true]]){
+ const res=await handler(new Request('https://localhost',{method:'POST',body:JSON.stringify({name:'Test',email:'mock@example.invalid',password:'AbcdeFGHi!1234',username:'local',account_type:kind,siret:'00000000000000',ref})}));
+ assert.equal(res.status,200);assert.equal(user.email_confirm,!confirm);assert.equal(user.app_metadata?.place_invite,confirm&&ref?ref:undefined)
+}
+console.log('registration PASS')
