@@ -62,6 +62,7 @@ window.plMemberArea=async(profile,m)=>{
  action(row,'Ne plus suivre',async()=>{await hub('leave',s.id);row.remove()})
  }
  const pref=group(box,'Préférences de notification sur le site');
+ window.plDeviceAlerts?.(pref).catch(()=>{});
  for(const [k,t] of Object.entries({message_received:'Messages',offer_received:'Offres',favorite:'Favoris',seller:'Recherches correspondant à mes ventes',new:'Vendeurs suivis',old:'Ventes de plus de 30 jours',reward:'Parrainage',draft:'Dépôt inachevé sur cet appareil'})){
  const l=el('label','',pref),i=el('input',null,l);i.type='checkbox';i.value=k;i.checked=!state.muted?.includes(k);l.append(' '+t)
  }
