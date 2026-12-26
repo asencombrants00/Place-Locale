@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='UTF-8'?>
+<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.place-local.fr/</loc>
@@ -25,15 +25,54 @@
     <loc>https://www.place-local.fr/deposer-une-annonce.html</loc>
   </url>
   <url>
-    <loc>https://www.place-local.fr/annonce.html?id=11ce6d5d-4365-46e5-80ae-aacfadd616cb</loc>
+    <loc>https://www.place-local.fr/estimation.html</loc>
   </url>
   <url>
-    <loc>https://www.place-local.fr/annonce.html?id=6b2c1131-b4bf-4210-9ba5-be91e3ef4756</loc>
+    <loc>https://www.place-local.fr/conseils.html</loc>
   </url>
   <url>
-    <loc>https://www.place-local.fr/annonce.html?id=8e38fbd0-1c7e-4915-8305-cb0f7da3d368</loc>
+    <loc>https://www.place-local.fr/conseils/acheter-lave-linge.html</loc>
   </url>
   <url>
-    <loc>https://www.place-local.fr/annonce.html?id=c00c5dd8-af8d-4aad-9b11-25cc4c2cf40e</loc>
+    <loc>https://www.place-local.fr/conseils/age-lave-linge.html</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/conseils/demande-locale.html</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/conseils/eviter-arnaques.html</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/conseils/fixer-prix.html</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/conseils/nettoyer-appareil.html</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/conseils/prix-refrigerateur.html</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/conseils/transport-frigo.html</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/conseils/vendre-localement.html</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/conseils/verifier-lave-vaisselle.html</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/annonce/air-fryer-saint-maurice-l-exil-8e38fbd0-1c7e-4915-8305-cb0f7da3d368/</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/annonce/fromagere-seb-saint-maurice-l-exil-6b2c1131-b4bf-4210-9ba5-be91e3ef4756/</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/annonce/gaziniere-marcilloles-c00c5dd8-af8d-4aad-9b11-25cc4c2cf40e/</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/annonce/grille-pain-saint-maurice-l-exil-11ce6d5d-4365-46e5-80ae-aacfadd616cb/</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/petit-electromenager-occasion/</loc>
   </url>
 </urlset>

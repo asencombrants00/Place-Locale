@@ -509,6 +509,7 @@ async function loadFavorites() {
 
 async function toggleFavorite(id) {
   if (!authSession?.user) {
+    if(window.plAsk)return window.plAsk('fav',id);
     notify('Connectez-vous pour enregistrer vos favoris.');
     location.href = 'connexion.html';
     return;
@@ -709,7 +710,7 @@ function ambassadorBadge(item){
 window.plAmbassadorBadge=ambassadorBadge;
 function deviceLabel(item){
   const title=item.title.trim() || item.category || 'Électroménager';
-  const brand=String(item.brand||'').trim();
+  const brand=String(item.brand||'').trim();if(/^(toutes marques|peu importe|autre|sans marque)$/i.test(brand))return title;
   return brand && !normalize(title).includes(normalize(brand)) ? title+' '+brand : title;
 }
 function listingAmount(item) {
@@ -843,7 +844,7 @@ function createMoments(){
         const title=escapeHTML(item.title);
         const photo=item.images[0];
         return `<article class="moment-card">${flagButton(item)}
-          <a href="annonce.html?id=${encodeURIComponent(item.id)}">
+          <a href="${window.plSEO?.[item.id]||'annonce.html?id='+encodeURIComponent(item.id)}">
             <div class="moment-photo">${photo?'<img alt="'+title+'" decoding="async" src="'+escapeHTML(photo)+'">':applianceIcon(item)}</div>
             <div class="moment-copy">
               <small>${item.wanted?'Recherche · ':''}${escapeHTML(item.category)}${item.pro?' · Pro':''}</small>
@@ -938,7 +939,7 @@ function render() {
     pickResults(closest.wanted?'wanted':'sale',false);
   }
   let results = listings.filter(item =>
-    (window.plMatch?.(item)??true) &&
+    (window.plDeviceMatch?.(item)??true) && (window.plMatch?.(item)??true) &&
     (!resultKind || item.wanted===(resultKind==="wanted")) &&
     (!q || normalize([
       item.title,
@@ -1002,6 +1003,7 @@ function render() {
   const wantedGrid=$('#wantedGrid');
   const requests=wantedGrid?results.filter(item=>item.wanted):[];
   if(wantedGrid)results=results.filter(item=>!item.wanted);
+
   const count = $('#resultsCount');
 
   if (count) {
@@ -1024,6 +1026,7 @@ function render() {
     $('#emptyState p').textContent='Aucun résultat dans un rayon de '+radius+' km. Élargissez la distance ou choisissez toute la région.';
   }
 
+  window.plEmpty?.(results.length);
   const renderCards = items => items.map(item => {
     const photo = item.images?.[0] || '';
     const isFav = favorites.includes(String(item.id));
@@ -1058,7 +1061,7 @@ function render() {
           ${escapeHTML(item.category)} · ${escapeHTML(item.brand)}
         </div>
 
-        <h3><a href="annonce.html?id=${encodeURIComponent(item.id)}">${item.wanted?'Recherche · ':''}${escapeHTML(item.title)}</a></h3>
+        <h3><a href="${window.plSEO?.[item.id]||'annonce.html?id='+encodeURIComponent(item.id)}">${item.wanted?'Recherche · ':''}${escapeHTML(item.title)}</a></h3>
 
         <div class="listing-price">
           ${listingAmount(item)}
@@ -1113,7 +1116,7 @@ function closeModal() {
 
 function openDetail(id) {
   // Une annonce possède sa propre URL partageable, comme sur Leboncoin.
-  location.href = `annonce.html?id=${encodeURIComponent(id)}`;
+  location.href = window.plSEO?.[id] || `annonce.html?id=${encodeURIComponent(id)}`;
 }
 
 function flagSVG(){
@@ -1300,6 +1303,7 @@ function pendingContact(){
   return null;
 }
 function afterContactLogin(){
+  if(new URLSearchParams(location.search).has('retour'))return window.plResume?.()||'mon-compte.html';
   const c=pendingContact();
   if(!c||new URLSearchParams(location.search).get('contact')!==c.id)return 'mon-compte.html';
   return 'annonce.html?id='+encodeURIComponent(c.id)+'&reprise=1';
@@ -1309,12 +1313,19 @@ async function renderListingDetail() {
   if (!root) return;
 
   const params = new URLSearchParams(location.search);
-  const id = params.get('id');
+  const id = document.body.dataset.adId || params.get('id');
   const item = listings.find(entry => String(entry.id) === String(id));
+  if(item && !document.body.dataset.adId && window.plSEO?.[id] && !params.has('reprise') && !params.has('ajout')){
+    const next=new URL(window.plSEO[id]);
+    if(next.origin===location.origin && next.pathname.startsWith('/annonce/')){
+      params.delete('id');next.search=params.toString();next.hash=location.hash;location.replace(next);return;
+    }
+  }
 
   document.getElementById('listing-schema')?.remove();
   document.getElementById('missing-listing')?.remove();
   if (!item) {
+    document.querySelector('#prerender-schema')?.remove();
     const missing = document.createElement('meta');
     missing.name = 'robots';
     missing.id = 'missing-listing';
@@ -1340,7 +1351,7 @@ async function renderListingDetail() {
     node.content = value;
   };
   const seoDescription=[device+where, item.category, item.state, listingAmount(item)].filter(Boolean).join(' · ')+(item.wanted?'. Proposez votre appareil sur Place Local.':'. Contactez le vendeur sur Place Local pour une remise en main propre.');
-  const seoUrl = 'https://www.place-local.fr/annonce.html?id=' + encodeURIComponent(item.id);
+  const seoUrl = window.plSEO?.[item.id] || 'https://www.place-local.fr/annonce.html?id=' + encodeURIComponent(item.id);
   seoMeta('name', 'description', seoDescription);
   seoMeta('property', 'og:title', seoTitle);
   seoMeta('property', 'og:description', seoDescription);
@@ -1353,6 +1364,7 @@ async function renderListingDetail() {
     document.head.appendChild(canonical);
   }
   canonical.href = seoUrl;
+  document.querySelector('#prerender-schema')?.remove();
   const schema = document.createElement('script');
   schema.type = 'application/ld+json';
   schema.id = 'listing-schema';
@@ -1437,7 +1449,14 @@ async function renderListingDetail() {
       </aside>
     </div>`;
 
+  window.plRelated?.(item,listings,root);
+  if(params.get('ajout')==='1'&&authSession?.user&&sessionStorage.getItem('pl-fav-go')===item.id){
+    sessionStorage.removeItem('pl-fav-go');
+    history.replaceState(null,'','annonce.html?id='+item.id);
+    if(!favorites.includes(item.id))await toggleFavorite(item.id);
+  }
   const startContact = intent => {
+    if(!authSession?.user&&window.plAsk)return window.plAsk(item.wanted&&intent==='message'?'reply':intent,item.id);
     if(!authSession?.user){
       try{sessionStorage.setItem(contactKey,JSON.stringify({id:item.id,intent,until:Date.now()+900000}))}catch{}
       location.href='connexion.html?contact='+encodeURIComponent(item.id);
@@ -2164,7 +2183,7 @@ function showFavorites() {
 
       <div class="listing-info">
         ${ambassadorBadge(item)}
-        <h3><a href="annonce.html?id=${encodeURIComponent(item.id)}">${item.wanted?'Recherche · ':''}${escapeHTML(item.title)}</a></h3>
+        <h3><a href="${window.plSEO?.[item.id]||'annonce.html?id='+encodeURIComponent(item.id)}">${item.wanted?'Recherche · ':''}${escapeHTML(item.title)}</a></h3>
 
         <div class="listing-price">
           ${listingAmount(item)}
@@ -2177,6 +2196,7 @@ function showFavorites() {
     </article>
   `).join('');
 
+  if(authSession?.user)window.plRefreshWatches?.();
   const count = $('#resultsCount');
 
   if (count) {

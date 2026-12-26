@@ -22,7 +22,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
-<script defer src="assets/visits.js?v=diag4"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><style>
+<script defer src="assets/visits.js?v=parcours1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><style>
 #annonces .region-row{display:flex!important;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding:2px 0 8px;align-items:stretch}
 #annonces .region-row:empty{display:none!important}
 #annonces .region-row .listing-card{flex:0 0 calc((100% - 42px)/4);min-width:min(222px,88%);scroll-snap-align:start;height:auto;margin:0}
@@ -77,7 +77,7 @@
 #proximite a:hover{color:#a63d00}
 @media(max-width:600px){#proximite a{line-height:3}#proximite summary{font-size:14px}}
 </style>
-</head>
+<link rel="stylesheet" href="/assets/parcours.css?v=1"><script defer src="/assets/parcours.js?v=1"></script><script defer src="/assets/suivi.js?v=1"></script></head>
 <body data-pl-catalog class="page-home"><script src="assets/fetes.js?v=seasons1"></script>
   <div class="topline"><span>La seconde vie des appareils commence près de chez vous.</span><span>100 % Auvergne-Rhône-Alpes <b>↗</b></span></div>
   <header class="header">
@@ -169,7 +169,7 @@
 <div><h3>Haute-Savoie (74)</h3><a href="recherche.html?lieu=Annecy&amp;cp=74000&amp;tri=proximite#annonces">Annecy</a> <a href="recherche.html?lieu=Annemasse&amp;cp=74100&amp;tri=proximite#annonces">Annemasse</a> <a href="recherche.html?lieu=Thonon-les-Bains&amp;cp=74200&amp;tri=proximite#annonces">Thonon-les-Bains</a></div>
 </div></details></section>
 </main>
-  <div class="winter-scene" aria-hidden="true"><img src="assets/village.svg" alt="" width="260" height="65" loading="lazy"></div><footer class="footer"><div class="footer-main"><div><img src="assets/logo-place-locale.png" width="264" height="180" alt="Place Local" class="footer-logo"><p>L'électroménager d'occasion,<br>près de chez vous.</p></div><div><b>Explorer</b><a href="annonces.html">Toutes les annonces</a><a href="categories.html">Catégories</a><a href="professionnels.html">Espace professionnel</a></div><div><b>Place Local</b><a href="fonctionnement.html">Comment ça marche ?</a><a href="connexion.html">Mon compte</a><a href="deposer-une-annonce.html">Créer une annonce</a></div><div><b>Une question ?</b><p>Une plateforme régionale dédiée à la seconde vie des appareils.</p><a href="mailto:placelocal@proton.me">Nous contacter ↗</a><a href="https://www.facebook.com/profile.php?id=61597303084458" rel="noopener noreferrer" target="_blank">Place Local sur Facebook ↗</a></div></div><div class="footer-bottom"><span>© 2026 Place Local</span><span>Auvergne-Rhône-Alpes <b>♥</b></span></div></footer>
+  <div class="winter-scene" aria-hidden="true"><img src="assets/village.svg" alt="" width="260" height="65" loading="lazy"></div><footer class="footer"><div class="footer-main"><div><img src="assets/logo-place-locale.png" width="264" height="180" alt="Place Local" class="footer-logo"><p>L'électroménager d'occasion,<br>près de chez vous.</p></div><div><b>Explorer</b><a href="annonces.html">Toutes les annonces</a><a href="categories.html">Catégories</a><a href="professionnels.html">Espace professionnel</a></div><div><b>Place Local</b><a href="fonctionnement.html">Comment ça marche ?</a><a href="connexion.html">Mon compte</a><a href="deposer-une-annonce.html">Créer une annonce</a></div><div><b>Une question ?</b><p>Une plateforme régionale dédiée à la seconde vie des appareils.</p><a href="mailto:placelocal@proton.me">Nous contacter ↗</a><a href="https://www.facebook.com/profile.php?id=61597303084458" rel="noopener noreferrer" target="_blank">Place Local sur Facebook ↗</a></div></div><div class="footer-bottom"><span>© 2026 Place Local</span><span>Auvergne-Rhône-Alpes <b>♥</b></span></div><div class="pl-foot"><a href="/estimation.html">Estimer mon appareil</a><a href="/conseils.html">Conseils pratiques</a></div></footer>
   <div class="modal-backdrop hidden" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="Fermer">×</button><div id="modalContent"></div></section></div>
   <div class="toast" id="toast" role="status"></div>
   <aside class="partner-slot home-left" aria-label="Publicité Place Local">
@@ -206,14 +206,12 @@
         dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
         if(phone.matches)return;
       }
-      if(location.hash||location.search.includes('code=')||!dialog.showModal)return;
-      try{if(sessionStorage.getItem(key))return;}catch{}
-      dialog.addEventListener('close',()=>{try{sessionStorage.setItem(key,'1');}catch{}});
-      dialog.showModal();
+      // La fenêtre reste disponible depuis le bouton d’aide.
+
     })();
   </script>
   <script defer src="assets/communes-ara.js"></script><script defer src="assets/offre-pro.js?v=2"></script>
-  <script defer src="assets/mobile-listings.js?v=phone1"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script defer src="app.js?v=local24"></script>
+  <script defer src="assets/mobile-listings.js?v=phone1"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script defer src="/assets/annonces-seo.js"></script><script defer src="app.js?v=parcours1"></script>
   <script defer src="appearance.js?v=brand-local1"></script>
 <script defer src="assets/regie.js?v=phone1"></script></body></html>
 

@@ -16,7 +16,7 @@
   <link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<script src="assets/visits.js?v=desk3"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><style>
+<script src="assets/visits.js?v=parcours1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><style>
 #publishPageForm,.publish-card,.publish-grid>*{min-width:0}
 #publishPageForm input,#publishPageForm select{min-width:0;max-width:100%}
 .kind-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:5px;border-radius:16px;background:#f1f1f1}
@@ -37,7 +37,7 @@
   <meta property="og:image" content="https://www.place-local.fr/assets/place-locale-192.png">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Déposer une annonce d’électroménager | Place Local", "url": "https://www.place-local.fr/deposer-une-annonce.html", "description": "Vendez un appareil ou indiquez ce que vous cherchez en Auvergne-Rhône-Alpes. Le dépôt est gratuit pour les particuliers.", "inLanguage": "fr-FR", "isPartOf": {"@type": "WebSite", "url": "https://www.place-local.fr/", "name": "Place Local"}}</script>
   <link rel="stylesheet" href="assets/catalogue.css?v=17dec1">
-<link rel="stylesheet" href="assets/catalog-plus.css?v=loc2"><link rel="stylesheet" href="assets/place-local.css?v=5"></head>
+<link rel="stylesheet" href="assets/catalog-plus.css?v=loc2"><link rel="stylesheet" href="assets/place-local.css?v=5"><link rel="stylesheet" href="/assets/parcours.css?v=1"><script defer src="/assets/parcours.js?v=1"></script><script defer src="/assets/suivi.js?v=1"></script></head>
 <body><script src="assets/fetes.js?v=seasons1"></script>
   <div class="topline"><span>Les bonnes affaires, près de chez vous.</span><span>Place Local <b>♥</b></span></div>
   <header class="header"><a class="brand" href="index.html" aria-label="Place Local, accueil"><span class="brand-wordmark">place<strong>local</strong><i>•</i></span></a>
@@ -47,7 +47,7 @@
   <div class="winter-corners" aria-hidden="true"></div><main class="publish-page">
     <div class="publish-intro"><div class="eyebrow">PRÈS DE CHEZ VOUS</div><h1>Créer une <em>annonce.</em></h1><p>Vous cherchez un appareil ou vous en vendez un ?</p></div>
     <section class="publish-card">
-      <form class="publish-form" id="publishPageForm">
+      <p style="margin:12px 0"><a href="/estimation.html" style="text-decoration:underline">Combien vaut mon électroménager ?</a></p><form class="publish-form" id="publishPageForm">
         <div class="kind-picker" role="tablist" aria-label="Type d’annonce">
           <button type="button" role="tab" id="wantedTab" data-kind="wanted" aria-selected="false" tabindex="-1" aria-controls="kindFields"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Je recherche</button>
           <button type="button" role="tab" id="saleTab" data-kind="sale" aria-selected="true" aria-controls="kindFields"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h10l9 9-10 10-9-9Z"/><circle cx="8" cy="8" r="1.5"/></svg>Je vends</button>
@@ -87,8 +87,8 @@
       <p class="publish-footer-note">La publication est réservée aux comptes connectés et validés. Vos informations sont utilisées pour créer votre annonce sur Place Local.</p>
     </section>
   </main>
-  <div class="winter-scene" aria-hidden="true"><img src="assets/village.svg" alt="" width="260" height="65" loading="lazy"></div><footer class="footer"><div class="footer-main"><div><b>Place Local</b><p>Les bonnes affaires, près de chez vous.</p></div><div><b>Explorer</b><a href="annonces.html">Les annonces</a><a href="categories.html">Catégories</a></div><div><b>Informations</b><a href="fonctionnement.html">Comment ça marche ? / CGU</a><a href="confidentialite.html">Confidentialité</a></div><div><b>Contact</b><a href="tel:+33784730525">07 84 73 05 25</a></div></div><div class="footer-bottom">© 2026 Place Local</div></footer>
-  <script src="assets/catalog-plus.js?v=loc2"></script><script src="app.js?v=desk3"></script>
+  <div class="winter-scene" aria-hidden="true"><img src="assets/village.svg" alt="" width="260" height="65" loading="lazy"></div><footer class="footer"><div class="footer-main"><div><b>Place Local</b><p>Les bonnes affaires, près de chez vous.</p></div><div><b>Explorer</b><a href="annonces.html">Les annonces</a><a href="categories.html">Catégories</a></div><div><b>Informations</b><a href="fonctionnement.html">Comment ça marche ? / CGU</a><a href="confidentialite.html">Confidentialité</a></div><div><b>Contact</b><a href="tel:+33784730525">07 84 73 05 25</a></div></div><div class="footer-bottom">© 2026 Place Local</div><div class="pl-foot"><a href="/estimation.html">Estimer mon appareil</a><a href="/conseils.html">Conseils pratiques</a></div></footer>
+  <script src="assets/catalog-plus.js?v=loc2"></script><script src="/assets/annonces-seo.js"></script><script src="app.js?v=parcours1"></script>
   <script>
   (()=>{
     const form=document.getElementById('publishPageForm'), message=document.getElementById('publishPageMessage');
@@ -133,6 +133,10 @@
     const deptNames={'01':'Ain','03':'Allier','07':'Ardèche','15':'Cantal','26':'Drôme','38':'Isère','42':'Loire','43':'Haute-Loire','63':'Puy-de-Dôme','69':'Rhône','73':'Savoie','74':'Haute-Savoie'};
     let communes=[], selectedCity=false, requestId=0;
     async function getCommunes(){if(communes.length)return communes;const data=await window.plCityData(window.placeLocaleClient);communes=data.flatMap(c=>(c.codesPostaux||[]).map(cp=>({name:c.nom,postalCode:cp,department:deptNames[c.codeDepartement]||c.codeDepartement})));return communes;}
+    window.plFillCity=async (city,cp)=>{
+      const rows=await getCommunes();const c=rows.find(x=>x.name===city&&(!cp||cp===x.postalCode));
+      if(c&&!cityInput.value){cityInput.value=c.name;postalInput.value=c.postalCode;departmentInput.value=c.department;selectedCity=true}
+    };
     cityInput.addEventListener('input',async()=>{selectedCity=false;postalInput.value='';departmentInput.value='';const id=++requestId;const q=cityInput.value.trim().toLocaleLowerCase('fr');if(q.length<1){cityList.classList.add('hidden');return;}try{const all=await getCommunes();if(id!==requestId)return;const found=all.filter(c=>c.name.toLocaleLowerCase('fr').startsWith(q)||c.postalCode.startsWith(q));cityList.innerHTML='';found.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='city-suggestion';const n=document.createElement('span');n.textContent=c.name;const cp=document.createElement('b');cp.textContent=c.postalCode;const d=document.createElement('small');d.textContent=c.department;b.append(n,cp,d);b.addEventListener('click',()=>{cityInput.value=c.name;postalInput.value=c.postalCode;departmentInput.value=c.department;selectedCity=true;cityList.classList.add('hidden');});cityList.append(b);});if(!found.length)cityList.textContent='Aucune commune trouvée en Auvergne-Rhône-Alpes.';cityList.classList.remove('hidden');}catch(e){message.textContent=e.message;}});
     document.addEventListener('click',e=>{if(!e.target.closest('.publish-city-field'))cityList.classList.add('hidden');});
     form.addEventListener('submit',async e=>{
@@ -150,7 +154,17 @@
         if(error) throw error;
         stage='upload';const files=[...photos.files].slice(0,4);
         for(let i=0;i<files.length;i++){
-          const file=files[i]; if(!['image/jpeg','image/png','image/webp'].includes(file.type)) continue;
+          let file=files[i]; if(!['image/jpeg','image/png','image/webp'].includes(file.type)) continue;
+          if(file.size>300000&&window.createImageBitmap){
+            try{
+              const im=await createImageBitmap(file);
+              const ratio=Math.min(1,1600/Math.max(im.width,im.height));
+              const canvas=document.createElement('canvas');
+              canvas.width=Math.max(1,Math.round(im.width*ratio));canvas.height=Math.max(1,Math.round(im.height*ratio));
+              const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0,canvas.width,canvas.height);im.close();
+              const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.84));if(blob&&blob.size<file.size)file=blob;
+            }catch{}
+          }
           const path=`${user.id}/${id}/${i+1}.${file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg'}`;
           const {error:uploadError}=await client.storage.from('listing-photos').upload(path,file,{contentType:file.type,upsert:false}); if(uploadError) throw uploadError;
           const {error:photoError}=await client.from('listing_photos').insert({listing_id:id,storage_path:path,sort_order:i+1}); if(photoError){hint='photo_link';throw photoError;}

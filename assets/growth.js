@@ -25,6 +25,18 @@
     const root=$('growData'),status=$('growStatus'),csv=$('growCsv'),refresh=$('growRefresh');
     if(!root||root.dataset.ready)return;
     root.dataset.ready='true';
+    const funnelBox=document.createElement('details');funnelBox.className='g-box';
+    funnelBox.innerHTML='<summary>Parcours et conversions</summary><select aria-label="Période de conversion"><option value="1">24 heures</option><option value="7" selected>7 jours</option><option value="30">30 jours</option><option value="365">12 mois</option></select><div aria-live="polite"></div>';
+    root.before(funnelBox);
+    const reportView=async()=>{
+      const out=funnelBox.querySelector('div'),days=Number(funnelBox.querySelector('select').value);out.textContent='Chargement…';
+      const {data,error}=await client.rpc('pl_funnel',{p_days:days});
+      if(error||!data){out.textContent='Statistiques indisponibles.';return}
+      const count=k=>Number(data.find(r=>r.kind===k)?.n||0);
+      const names={visits:'Visiteurs cumulés',search:'Recherches',empty:'Sans résultat',favorite:'Clics favoris',contact:'Clics contact',start:'Inscriptions commencées',abandoned:'Sans fin après 30 min',done:'Formulaires terminés',registered:'Comptes créés',alerts:'Alertes créées ou modifiées encore enregistrées',first:'Première annonce encore en ligne',return:'Visiteurs connectés avec un compte antérieur'};
+      out.innerHTML='<p>Visiteurs et actions comptés une fois par navigateur et par jour. Pour 24 h, les visites, sources et annonces vues couvrent la journée en cours. Les abandons sont estimés. Les nouveaux indicateurs commencent à leur activation.</p>'+Object.entries(names).map(([k,v])=>'<p>'+v+' <b>'+count(k)+'</b></p>').join('')+'<p>Formulaires terminés / commencés · '+pct(count('done'),count('start'))+'</p><p>Comptes / visiteurs cumulés · '+(days===1?'périodes différentes':pct(count('registered'),count('visits')))+'</p>'+Object.entries({source:'Provenance',town:'Communes',device:'Appareils',listing:'Annonces consultées'}).map(([k,v])=>'<h4>'+v+'</h4>'+data.filter(r=>r.kind===k).map(r=>'<p>'+esc(r.label)+' · '+num(r.n)+'</p>').join('')).join('');
+    };
+    funnelBox.ontoggle=()=>{if(funnelBox.open)reportView()};funnelBox.querySelector('select').onchange=reportView;
     $('originForm').onsubmit=async e=>{
       e.preventDefault();
       const f=e.currentTarget,button=f.querySelector('button'),input=f.querySelector('input'),out=$('originUrl');

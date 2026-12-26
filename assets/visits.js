@@ -66,7 +66,7 @@
     started=true;
     const choice=document.getElementById('audienceChoice');
     let counted='',busy=false;
-    const listing=/\/annonce\.html$/.test(location.pathname)?new URLSearchParams(location.search).get('id'):null;
+    const listing=document.body?.dataset.adId||(/\/annonce\.html$/.test(location.pathname)?new URLSearchParams(location.search).get('id'):null);
     const send=(id,event,ad)=>client.rpc('pl_measure_v2',{p_visitor:id,p_event:event,p_listing:uuid.test(ad)?ad:null,
       p_device:event==='view'?device():null,p_source:event==='view'?source():null});
     async function visit(){

@@ -14,10 +14,10 @@
   <link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<script defer src="assets/password-policy.js?v=1"></script><script src="assets/visits.js?v=desk3"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1">
+<script defer src="assets/password-policy.js?v=1"></script><script src="assets/visits.js?v=parcours1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1">
   <meta name="robots" content="noindex,follow">
   <link rel="stylesheet" href="assets/catalogue.css?v=17dec1">
-<link rel="stylesheet" href="assets/place-local.css?v=5"></head>
+<link rel="stylesheet" href="assets/place-local.css?v=5"><link rel="stylesheet" href="/assets/parcours.css?v=1"><script defer src="/assets/parcours.js?v=1"></script><script defer src="/assets/suivi.js?v=1"></script></head>
 
 <body class="page-login"><script src="assets/fetes.js?v=seasons1"></script>
 
@@ -125,7 +125,7 @@
       <span>© 2026 Place Local · Projet en lancement</span>
       <span>Auvergne-Rhône-Alpes <b>♥</b></span>
     </div>
-  <div class="footer-legal-links"><a href="fonctionnement.html#cgu">CGU</a><a href="fonctionnement.html#mentions">Mentions légales</a><a href="confidentialite.html">Confidentialité</a></div></footer>
+  <div class="footer-legal-links"><a href="fonctionnement.html#cgu">CGU</a><a href="fonctionnement.html#mentions">Mentions légales</a><a href="confidentialite.html">Confidentialité</a></div><div class="pl-foot"><a href="/estimation.html">Estimer mon appareil</a><a href="/conseils.html">Conseils pratiques</a></div></footer>
 
   <section id="loginFallback" class="login-fallback hidden" aria-label="Connexion">
     <form id="loginResetForm" class="hidden">
@@ -134,7 +134,7 @@
       <button class="btn btn-primary" type="submit">Enregistrer le nouveau mot de passe</button>
       <p id="loginResetMessage" role="status"></p>
     </form>
-    <form id="loginFallbackForm">
+    <button class="pl-google" type="button" hidden>Continuer avec Google</button><small role="status"></small><form id="loginFallbackForm">
       <h2>Se connecter</h2>
       <label>Adresse e-mail<input name="email" type="email" autocomplete="email" required></label>
       <label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label>
@@ -152,7 +152,7 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="app.js?v=contact6"></script>
+  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=parcours1"></script>
   <style>
     .login-admin-entry{margin:18px auto 0!important;font-size:14px}
     .login-admin-entry a{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 18px;border:1px solid #dedede;border-radius:12px;background:#f5f5f5;color:#191919;font-weight:750;text-decoration:none;transition:background .18s ease,border-color .18s ease,transform .18s ease}
@@ -182,7 +182,7 @@
   </script>
 
   <script>
-    if(window.afterContactLogin?.().startsWith('annonce.html?')&&!new URLSearchParams(location.search).has('reset')){
+    if((new URLSearchParams(location.search).has('retour')||new URLSearchParams(location.search).has('contact'))&&!new URLSearchParams(location.search).has('reset')){
       const login=document.getElementById('loginFallback');
       login.classList.remove('hidden');
       login.scrollIntoView({block:'center'});

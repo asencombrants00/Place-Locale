@@ -577,7 +577,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
   <link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<script src="assets/visits.js?v=desk3"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><style>
+<script src="assets/visits.js?v=parcours1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><style>
 #listingsContainer .button.urgent{background:#c61424!important;color:#fff!important;font-weight:800;border:0;white-space:normal;min-height:44px}
 #listingsContainer .button.urgent:hover{background:#a60918!important}
 #listingsContainer .listing-actions{flex-wrap:wrap}
@@ -624,7 +624,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
 </style>
   <meta name="robots" content="noindex,follow">
   <link rel="stylesheet" href="assets/catalogue.css?v=17dec1">
-<link rel="stylesheet" href="assets/catalog-plus.css?v=loc2"><script defer src="assets/password-policy.js?v=1"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script src="assets/settings.js?v=loc2"></script><link rel="stylesheet" href="assets/member-area.css?v=1"><link rel="stylesheet" href="assets/place-local.css?v=5"></head>
+<link rel="stylesheet" href="assets/catalog-plus.css?v=loc2"><script defer src="assets/password-policy.js?v=1"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script src="assets/settings.js?v=loc2"></script><link rel="stylesheet" href="assets/member-area.css?v=1"><link rel="stylesheet" href="assets/place-local.css?v=5"><link rel="stylesheet" href="/assets/parcours.css?v=1"><script defer src="/assets/parcours.js?v=1"></script><script defer src="/assets/suivi.js?v=1"></script></head>
 
 <body class="account-page"><script src="assets/fetes.js?v=seasons1"></script>
 
@@ -778,7 +778,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
     <small>3 à 24 caractères, sans espace. Une modification tous les 7 jours.</small>
     <button disabled>Enregistrer le pseudo</button><output role="status"></output>
    </form>
-   <form id="alertsForm">
+   <div id="plSaved" class="pl-v2"></div><form id="alertsForm">
     <h3><span>◎</span> Mes alertes locales</h3>
     <p>Pour mes recherches publiées, me prévenir quand une vente correspond à proximité de la commune indiquée.</p>
     <label>Rayon autour de chaque recherche<select id="alertRadius" disabled></select></label>
@@ -823,7 +823,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
       <div><b>Une question ?</b><a href="mailto:placelocal@proton.me">Nous contacter</a></div>
     </div>
     <div class="account-footer-legal"><span>© <span id="year"></span> Place Local</span><nav><a href="fonctionnement.html#cgu">Conditions générales d'utilisation</a><a href="fonctionnement.html#mentions">Mentions légales</a><a href="confidentialite.html">Confidentialité</a></nav></div>
-  </footer>
+  <div class="pl-foot"><a href="/estimation.html">Estimer mon appareil</a><a href="/conseils.html">Conseils pratiques</a></div></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
@@ -1068,6 +1068,8 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
         }
 
         if(profile && !profileError && isApproved && paid && !isProfessional && user.email_confirmed_at && !location.search && (!location.hash || location.hash.startsWith('#access_token='))){
+          const nextAction=await window.plReturn?.(user);
+          if(nextAction){location.replace(nextAction);return}
           try {
             const key='pl-signup-contact-v1';
             const fingerprint=async (email,salt)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+'|'+email.trim().toLowerCase())))).join('-');

@@ -1,0 +1,23 @@
+.pl-v2{color:#241f1b;font:15px/1.55 Manrope,Arial,sans-serif;overflow-wrap:anywhere}
+dialog#plPrompt{border:0;box-shadow:0 12px 70px #20160f33;padding:32px 24px 24px;border-radius:22px;width:min(430px,93vw);max-height:88dvh;margin:auto;background:white}
+#plPrompt::backdrop{background:#25190970}
+#plPrompt .pl-close{position:absolute;right:9px;top:8px;font-size:24px;background:none;border:0;width:38px;height:38px;cursor:pointer}
+.pl-v2 h2{font-size:clamp(20px,3vw,26px);letter-spacing:-.03em;line-height:1.24;margin:6px 12px 15px 0}
+.pl-v2 p{margin:10px 0;color:#605851}
+.pl-v2 .pl-go,.pl-google:not([hidden]),.pl-v2 .pl-soft{font:700 14px/1.4 Manrope,Arial,sans-serif;padding:12px 16px;min-height:44px;background:#ff780e;color:#211912;border:0;border-radius:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center;margin:5px 4px 5px 0}
+.pl-v2 .pl-soft,.pl-google:not([hidden]){background:white;border:1px solid #e6dbd3}
+#plPrompt .pl-go,.pl-google:not([hidden]),.pl-login{width:100%;text-align:center}
+.pl-google[hidden],.pl-v2 [hidden],#fullSignupForm .pl-skip{display:none!important}
+.pl-login{display:block;padding:12px;color:#823500}
+.pl-v2 input:not([type=checkbox]),.pl-v2 select{display:block;width:100%;min-width:0;font:inherit;font-size:16px;border:1px solid #d5ccc4;border-radius:12px;padding:10px;background:white;color:#211912}
+.pl-v2 label{display:block;margin:8px 0}
+.pl-v2 input[type=checkbox]{width:19px;height:19px;vertical-align:middle;accent-color:#ee6c00}
+.pl-box{max-width:1120px;width:92%;margin:24px auto;padding:clamp(16px,3vw,30px);background:white;border:1px solid #ebe3dd;border-radius:20px}
+.pl-related{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}
+.pl-related a{display:block;padding:15px;border-radius:14px;background:#fff7ef;text-decoration:none;color:#302720}
+.pl-related img{width:100%;aspect-ratio:1.6;object-fit:contain;background:white;border-radius:10px}
+.pl-v2 a:not(.pl-go){text-decoration:underline;text-underline-offset:3px}
+.pl-foot{display:flex;flex-wrap:wrap;gap:14px 24px;justify-content:center;font-size:14px;padding:18px 0}
+.pl-foot a{color:inherit;text-decoration:underline;text-underline-offset:4px}
+.pl-v2 output{display:block;margin:8px 0}
+.pl-v2 summary{cursor:pointer;font-weight:700;padding:10px 0}

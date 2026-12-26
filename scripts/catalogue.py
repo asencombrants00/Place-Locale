@@ -1,0 +1,111 @@
+"""Generate static entry points from public data only. Run at repository root."""
+import re, json, os, unicodedata, html, urllib.parse, urllib.request, uuid
+from pathlib import Path
+from xml.etree import ElementTree as ET
+base='https://www.place-local.fr/'
+def get(f):return Path(f).read_text()
+def put(f,s):
+ p=Path(f);p.parent.mkdir(parents=True,exist_ok=True);p.write_text(s)
+def slug(s):return re.sub('[^a-z0-9]+','-',unicodedata.normalize('NFKD',s.lower()).encode('ascii','ignore').decode()).strip('-')
+def safe(s):return html.escape(str(s or '').strip())
+def js(d):return json.dumps(d,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
+def schema(d):return '<script type="application/ld+json">'+js(d)+'</script>'
+def fetch():
+ s=get('app.js')
+ def config(n):return re.search(r"""const """+n+r"""\s*=\s*['"]([^'"]+)""",s)[1]
+ host=config('SUPABASE_URL');key=config('SUPABASE_KEY')
+ if host!='https://mrxcbtighrkgbcuyyrof.supabase.co':raise ValueError('host')
+ if key.startswith('eyJ'):
+  import base64
+  part=key.split('.')[1]
+  assert json.loads(base64.urlsafe_b64decode(part+'='*(-len(part)%4)))['role']=='anon'
+ else:assert key.startswith('sb_publishable_')
+ rows=[]
+ while True:
+  q=urllib.parse.urlencode(dict(select='id,title,category,brand,city,postal_code,listing_kind,state,price,created_at',status='eq.published',order='id.asc',limit=500,offset=len(rows)))
+  req=urllib.request.Request(host+'/rest/v1/listings?'+q,headers={'apikey':key})
+  with urllib.request.urlopen(req,timeout=25) as r:batch=json.load(r)
+  if not isinstance(batch,list):raise ValueError()
+  if not batch:break
+  if rows and rows[-1]['id']>=batch[0]['id']:raise ValueError('pagination')
+  rows.extend(batch)
+  if len(rows)>45000:raise ValueError()
+ return rows
+def head(s,title,desc,path,typ='WebPage',noindex=False):
+ url=base+path
+ s=re.sub(r'<title>.*?</title>|<meta (?:name="(?:description|robots)"|property="og:[^"]+")[^>]*>|<link rel="canonical"[^>]*>|<script type="application/ld\+json">.*?</script>','',s,flags=re.S)
+ title+=' | Place Local'
+ tags='<base href="/"><title>'+safe(title)+'</title><link rel="canonical" href="'+url+'"><meta name="description" content="'+safe(desc)+'">'
+ if noindex:tags+='<meta name="robots" content="noindex,follow">'
+ for k,v in dict(title=title,description=desc,url=url,type='website',locale='fr_FR',site_name='Place Local',image=base+'assets/seconde-vie-appareils.png').items():tags+='<meta property="og:'+k+'" content="'+safe(v)+'">'
+ tags+=schema({'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Accueil','item':base},{'@type':'ListItem','position':2,'name':title,'item':url}]})
+ if typ:tags+=schema({'@context':'https://schema.org','@type':typ,'name':title,'description':desc,'url':url,'inLanguage':'fr-FR'})
+ return s.replace('<head>','<head>'+tags,1)
+devices="""lave-linge-occasion|Lave-linge|lave-linge|Mesurez la profondeur avec les tuyaux. Demandez la capacité en kilos, la vitesse d’essorage et si les brides de transport sont disponibles.
+refrigerateur-occasion|Réfrigérateur|frigo|Vérifiez la hauteur, le sens d’ouverture de la porte et le volume utile. Un combiné offre un compartiment de congélation séparé.
+lave-vaisselle-occasion|Lave-vaisselle|lave-vaisselle|Un modèle de 45 cm et un modèle de 60 cm ne rentrent pas dans la même niche. Vérifiez le nombre de couverts et la présence de la façade.
+seche-linge-occasion|Sèche-linge|seche-linge|Comparez les modèles à condensation, à évacuation et à pompe à chaleur. Vérifiez le mode d’évacuation de l’eau et l’état des filtres.
+four-occasion|Four|four|Relevez les dimensions de la niche et du cadre. Vérifiez les modes de cuisson, les grilles, les rails et l’état de la porte.
+micro-ondes-occasion|Micro-ondes|micro-ondes|Mesurez le diamètre du plateau et la place disponible pour l’ouverture de la porte. Demandez si le plateau et son entraîneur sont fournis.
+congelateur-occasion|Congélateur|congelateur|Un coffre demande de la hauteur pour le couvercle. Pour une armoire, prévoyez le dégagement nécessaire pour tirer les bacs.
+aspirateur-occasion|Aspirateur|aspirateur|Comparez les accessoires fournis et le coût des filtres. Pour un modèle sans fil, demandez l’autonomie constatée en usage courant.
+plaque-cuisson-occasion|Plaque de cuisson|plaque|Mesurez la découpe du plan de travail. Distinguez induction, vitrocéramique et gaz avant de comparer le nombre de foyers.
+petit-electromenager-occasion|Petit électroménager|petit|Cafetière, robot, grille-pain ou friteuse à air, comparez les capacités et les accessoires. Un bol ou un panier manquant peut changer le coût total.
+pieces-detachees|Pièces détachées|pieces|La référence complète de la plaque signalétique permet de comparer deux pièces. Demandez les dimensions, le numéro de série compatible et une photo des connecteurs."""
+def fits(key,r):
+ t=slug(r['title']);cat=slug(r['category'])
+ if key=='petit':return cat=='petit-electromenager'
+ if key=='pieces':return cat=='pieces-detachees'
+ if cat=='pieces-detachees':return False
+ if key=='four' and 'micro-onde' in t:return False
+ return bool(re.search(r'(^|-)('+{'frigo':'frigo|refrigerateur|frigidaire','lave-linge':'lave-linge|machine-a-laver','micro-ondes':'micro-ondes?'}.get(key,key)+r')(-|$)',t))
+def build(rows):
+ manifest=Path('assets/annonces-seo.js')
+ old=json.loads(manifest.read_text().split('=',1)[1].rstrip(';\n')) if manifest.exists() else {}
+ urls={};locs=[]
+ for row in rows:
+  ident=str(uuid.UUID(row['id']))
+  device=row['title'].strip();brand=(row['brand'] or '').strip()
+  if brand and slug(brand) not in ('peu-importe','toutes-marques','autre','sans-marque') and slug(brand) not in slug(device):device+=' '+brand
+  city=row['city'].strip();postal=row.get('postal_code') or ''
+  if re.search(r'@|(?:\d[ .-]*){9}|https?://',device+city,re.I):device=row['category'];city=postal
+  wanted=row['listing_kind']=='wanted'
+  title=('Recherche · ' if wanted else '')+device+' à '+city+(' ('+postal[:2]+')' if postal else '')
+  path='annonce/'+slug(device+' '+city)[:78]+'-'+ident+'/'
+  if ident in old:path=old[ident].removeprefix(base)
+  if not re.fullmatch('annonce/[a-z0-9-]+-'+ident+'/',path):raise ValueError('path')
+  urls[ident]=base+path
+  desc=title+' · '+('Budget maximum ' if wanted else '')+str(row['price'])+' €. '+('Proposez votre appareil' if wanted else 'Contactez le vendeur')+' sur Place Local pour une remise en main propre.'
+  s=head(get('annonce.html'),title,desc,path,None)
+  s=s.replace('<body class="page-detail">','<body class="page-detail" data-ad-id="'+ident+'">')
+  obj={'@context':'https://schema.org','@type':'WebPage','name':title,'url':base+path,'description':desc,'spatialCoverage':{'@type':'City','name':city}}
+  if not wanted and float(row['price'] or 0)>0:obj['mainEntity']={'@type':'Product','name':device,'offers':{'@type':'Offer','price':float(row['price']),'priceCurrency':'EUR','url':base+path}}
+  s=s.replace('</head>',schema(obj).replace('<script ','<script id="prerender-schema" ')+'</head>')
+  s=re.sub(r'<div id="listingDetail">.*?</main>',lambda m:'<div id="listingDetail"><div class="detail-description-block"><h1>'+safe(title)+'</h1><p>'+safe(desc)+'</p><p>'+safe(row['state'])+'</p></div></div></main>',s,flags=re.S)
+  put(path+'index.html',s)
+ for ident,url in old.items():
+  if ident not in urls and re.fullmatch(re.escape(base)+r'annonce/[a-z0-9-]+/',url):
+   put(url[len(base):]+'index.html','<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Annonce indisponible | Place Local</title><link rel="stylesheet" href="/assets/parcours.css"><main class="pl-v2 pl-box"><h1>Cette annonce n’est plus disponible.</h1><a href="/recherche.html">Voir les annonces actuelles</a></main></html>')
+ put(manifest,'window.plSEO='+js(urls)+';\n')
+ links=[]
+ for line in devices.splitlines():
+  folder,name,key,tip=line.split('|');path=folder+'/'
+  sales=[r for r in rows if r['listing_kind']=='sale' and fits(key,r)]
+  links.append('<a href="/'+path+'">'+name+'</a>')
+  heading=name+(' d’occasion' if key!='pieces' else ' pour électroménager')
+  s=head(get('recherche.html'),heading+' en Auvergne-Rhône-Alpes',tip,path,'CollectionPage',not sales)
+  s=s.replace('<body class="page-search"', '<body data-device="'+name+'" data-scope="'+key+'" class="page-search"')
+  s=re.sub(r'(<div class="search-hero-copy">.*?)<h1>.*?</p>',r'\1<h1>'+heading+'</h1><p>'+tip+'</p>',s,count=1,flags=re.S)
+  s=s.replace('</main>','<div class="pl-foot"><a href="/conseils.html">Conseils avant l’achat</a><a href="/categories.html">Toutes les catégories</a></div></main>')
+  if sales:
+   locs.append(base+path)
+   s=s.replace('</main>','<noscript>'+''.join('<a href="'+urls[r['id']]+'">'+safe(r['title'])+' · '+safe(r['city'])+'</a> ' for r in sales[:15])+'</noscript></main>')
+  put(path+'index.html',s)
+ cats=get('categories.html')
+ if 'DEVICE_LINKS' in cats:put('categories.html',cats.replace('DEVICE_LINKS','<div class="pl-foot">'+' '.join(links)+'</div>'))
+ pages=['','annonces.html','recherche.html','categories.html','fonctionnement.html','professionnels.html','confidentialite.html','deposer-une-annonce.html','estimation.html','conseils.html']+[str(p) for p in sorted(Path('conseils').glob('*.html'))]
+ sm=ET.Element('urlset',xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
+ for u in [base+p for p in pages]+sorted(urls.values())+locs:ET.SubElement(ET.SubElement(sm,'url'),'loc').text=u
+ ET.indent(sm)
+ put('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n'+ET.tostring(sm,encoding='unicode')+'\n')
+if __name__=='__main__':build(fetch())

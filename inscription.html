@@ -71,10 +71,10 @@
   <link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<script defer src="assets/password-policy.js?v=1"></script><script src="assets/visits.js?v=desk3"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><link rel="stylesheet" href="assets/portraits.css?v=8"><script src="assets/portraits.js?v=8"></script>
+<script defer src="assets/password-policy.js?v=1"></script><script src="assets/visits.js?v=parcours1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><link rel="stylesheet" href="assets/portraits.css?v=8"><script src="assets/portraits.js?v=8"></script>
   <meta name="robots" content="noindex,follow">
   <link rel="stylesheet" href="assets/catalogue.css?v=17dec1">
-<link rel="stylesheet" href="assets/place-local.css?v=5"></head>
+<link rel="stylesheet" href="assets/place-local.css?v=5"><link rel="stylesheet" href="/assets/parcours.css?v=1"><script defer src="/assets/parcours.js?v=1"></script><script defer src="/assets/suivi.js?v=1"></script></head>
 
 <body class="page-signup"><script src="assets/fetes.js?v=seasons1"></script>
 
@@ -128,7 +128,7 @@
         <form class="signup-form" id="fullSignupForm">
           <input type="hidden" name="type" id="signupType" value="Particulier">
 
-          <div id="plPortraits"></div><div class="signup-section-title">Mes informations</div>
+          <div class="pl-google-wrap"><button type="button" class="pl-google" hidden>Continuer avec Google</button><small role="status"></small></div><details><summary style="cursor:pointer;padding:8px">Choisir mon avatar (facultatif)</summary><div id="plPortraits"></div></details><div class="signup-section-title">Mes informations</div>
 
           <label id="nameFieldLabel">
             Nom et prénom
@@ -283,7 +283,7 @@
       <a href="fonctionnement.html#mentions">Mentions légales</a>
       <a href="confidentialite.html">Confidentialité</a>
     </div>
-  </footer>
+  <div class="pl-foot"><a href="/estimation.html">Estimer mon appareil</a><a href="/conseils.html">Conseils pratiques</a></div></footer>
 
   <script src="assets/offre-pro.js?v=2"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -301,7 +301,7 @@
         '63':'Puy-de-Dôme','69':'Rhône','73':'Savoie','74':'Haute-Savoie'
       };
 
-      const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);window.placeLocaleClient=db;
       window.plMeasure?.(db);
       window.plOffrePro?.(db);
 
@@ -374,6 +374,15 @@
         const professional = type === 'Professionnel';
 
         signupType.value = type;
+        heading.textContent=professional?'Créer mon compte professionnel':'Créez votre compte gratuitement';
+        subtitle.textContent=professional?'Renseignez les informations de votre entreprise.':'Retrouvez vos favoris, contactez les vendeurs et publiez vos annonces en quelques instants.';
+        for(const n of ['name','username','phone','city','postal_code','department','passwordConfirm']){
+          const input=form.elements[n];input.disabled=!professional;input.required=professional;
+          input.closest('.city-autocomplete,.signup-grid,label')?.classList.toggle('pl-skip',!professional);
+        }
+        form.querySelectorAll(':scope > .signup-section-title,:scope > .signup-divider,:scope > .signup-grid,.pl-google-wrap').forEach(el=>el.classList.toggle('pl-skip',el.classList.contains('pl-google-wrap')?professional:!professional));
+        if(!professional)handleStatus('');
+        
         individualButton.classList.toggle('active', !professional);
         professionalButton.classList.toggle('active', professional);
         professionalFields.classList.toggle('hidden', !professional);
@@ -544,7 +553,7 @@
         const data = Object.fromEntries(new FormData(form));
         const professional = isProfessional();
 
-        if (!selectedCity || !data.postal_code || !data.department) {
+        if (professional && (!selectedCity || !data.postal_code || !data.department)) {
           showMessage('Sélectionnez votre commune dans les suggestions.');
           return;
         }
@@ -554,14 +563,14 @@
           return;
         }
 
-        const username = String(data.username || '').trim().toLowerCase();
+        const username = professional ? String(data.username || '').trim().toLowerCase() : 'membre-'+crypto.randomUUID().slice(0,12);
 
         if (!/^[a-z0-9._-]{3,24}$/.test(username)) {
           showMessage('Choisissez un nom d’utilisateur de 3 à 24 caractères (lettres, chiffres, point, tiret ou tiret bas).');
           return;
         }
 
-        if (data.password !== data.passwordConfirm) {
+        if (professional && data.password !== data.passwordConfirm) {
           showMessage('Les deux mots de passe ne correspondent pas.');
           return;
         }
@@ -582,13 +591,13 @@
           : 'Création du compte…';
 
         try {
-          if (await available(username) === false) {
+          if (professional && await available(username) === false) {
             handleInput.focus();
             submit.disabled = false;
             submit.textContent = 'Créer mon compte →';
             return;
           }
-          if (handleInput.value.trim().toLowerCase() !== username) {
+          if (professional && handleInput.value.trim().toLowerCase() !== username) {
             submit.disabled = false;
             submit.textContent = 'Créer mon compte →';
             return;
@@ -603,12 +612,12 @@
                 email: data.email.trim().toLowerCase(),
                 password: data.password,
                 account_type: professional ? 'professionnel' : 'particulier',
-                name: data.name.trim(),
+                name: professional ? data.name.trim() : username,
                 username: username,
-                phone: data.phone.trim(),
-                city: data.city.trim(),
-                postal_code: data.postal_code,
-                department: data.department,
+                phone: professional ? data.phone.trim() : '',
+                city: professional ? data.city.trim() : '',
+                postal_code:professional?data.postal_code:'',
+                department:professional?data.department:'',
                 siret: professional ? data.siret.trim() : '',
                 terms_accepted: true,
                 information_accuracy_confirmed: true
@@ -638,7 +647,8 @@
               sessionStorage.removeItem('pl-contact-v1');
             }
           } catch {}
-          window.plConversion?.('signup');
+          if(!professional)await window.plBind?.(data.email);
+          await Promise.race([Promise.all([window.plEvent?.('done'),window.plConversion?.('signup')]),new Promise(r=>setTimeout(r,700))]);
           if(result.avatarSaved===false)alert('Compte créé. Choisissez à nouveau votre image dans Mon compte.');
         if(result.needsConfirmation){
             if(!result.confirmationSent)window.plIssue?.('confirm',null,'mail');
