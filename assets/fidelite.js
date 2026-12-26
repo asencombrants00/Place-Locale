@@ -31,6 +31,19 @@ window.plMemberArea=async(profile,m)=>{
  try{
  state=await hub();if(!state?.code)return;
  box.replaceChildren();box.hidden=false;
+ rpc('pl_reviews').then(rows=>{
+  for(const x of rows||[]){
+   const d=group(box,'Votre achat · '+x.title);
+   el('p','Confirmez uniquement si la remise a bien eu lieu. Une seule note par vente. Seuls le nombre et la moyenne sont publics.',d);
+   const select=el('select',null,el('label','Votre note ',d));el('option','Choisir…',select).value='';
+   for(let i=1;i<=5;i++)el('option',i+' / 5',select).value=i;
+   action(d,'Confirmer mon achat et noter',async()=>{
+    if(!select.value){select.focus();return}
+    await rpc('pl_reviews',{p_ad:x.id,p_stars:Number(select.value)});d.textContent='Merci pour votre retour.'
+   });
+   action(d,'Ne pas noter',async()=>{await rpc('pl_reviews',{p_ad:x.id,p_stars:null});d.remove()})
+  }
+ }).catch(()=>{});
  const ref=group(box,'Parrainage · '+state.total+'/5');ref.id='parrainage';
  el('strong',state.total>=5?'Félicitations, vous avez atteint les 5 parrainages !':'Invitez vos proches, gagnez en visibilité !',ref);
  el('p',state.total>=5?'Merci de contribuer au développement de Place Local et de favoriser le réemploi près de chez vous. Vous pouvez continuer à utiliser vos récompenses disponibles.':'Chaque nouveau membre inscrit par votre lien vous rapporte une remontée de 7 jours après confirmation de son e-mail, profil complet et contrôle de sa première annonce de vente. Limite à vie de 5 filleuls.',ref);
@@ -150,11 +163,17 @@ document.addEventListener('DOMContentLoaded',async()=>{
  const p=by('profileNote')||document.querySelector('.search-hero-copy');if(!p)return;
  const box=el('div',null,null,'pl-member-tools');p.after(box);
  const s=await rpc('pl_store',{p_seller:id});
+ const offers=(window.placeLocaleListings||[]).filter(a=>a.sellerId===id&&!a.wanted);
+ const cover=offers.find(a=>a.pro&&a.images?.length)?.images[0];
+ if(cover&&cover.startsWith('https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/listing-photos/')){
+ const banner=el('img',null,box);banner.style.cssText='width:100%;height:160px;object-fit:cover;border-radius:16px';banner.alt='Appareil proposé par ce professionnel';banner.loading='lazy';banner.src=cover
+ }
+ rpc('pl_reviews',{p_seller:id}).then(r=>{if(r?.count>0)el('p',Number(r.average).toLocaleString('fr-FR')+' / 5 · '+r.count+' avis après offre acceptée et vente confirmée par les deux membres.',box)}).catch(()=>{});
  const profileLogo=el('img',null,box,'pl-avatar');profileLogo.dataset.avatar=id;profileLogo.alt='Photo de profil';profileLogo.width=64;profileLogo.height=64;profileLogo.hidden=true;
  window.plShowPhotos?.(box);
  if(s?.name){el('h2',s.name,box);for(const [k,t] of Object.entries({intro:'Présentation',city:'Commune',hours:'Horaires',guarantee:'Garanties'}))if(s[k])el('p',t+' · '+s[k],box);action(box,'Partager la vitrine',()=>window.plShare(null,s.name,null,s.city,location.pathname+location.search))}
  await follow(box,id);
- for(const a of (window.placeLocaleListings||[]).filter(a=>a.sellerId===id&&!a.wanted).slice(0,8))link(el('p',null,box),a.title+' · Contacter via l’annonce',ad(a.id))
+ for(const a of offers.slice(0,8))link(el('p',null,box),a.title+' · Contacter via l’annonce',ad(a.id))
  }
  }catch{}
 });
