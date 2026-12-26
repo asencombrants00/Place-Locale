@@ -112,12 +112,14 @@ Deno.serve(async (req) => {
     }
 
     // Activer après installation et test du SMTP et des modèles d’authentification.
-    const needsConfirmation = accountType === 'professionnel' || Deno.env.get('PL_CONFIRM_EMAIL') === 'enabled';
+    const invite = typeof body.ref === 'string' && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(body.ref) ? body.ref : null;
+    const needsConfirmation = !!invite || accountType === 'professionnel' || Deno.env.get('PL_CONFIRM_EMAIL') === 'enabled';
     const { data: created, error: createError } =
       await supabase.auth.admin.createUser({
         email,
         password,
         email_confirm: !needsConfirmation,
+        ...(invite ? {app_metadata:{place_invite:invite}} : {}),
         user_metadata: {
           name,
           username,

@@ -1318,6 +1318,8 @@ async function renderListingDetail() {
     missing.content = 'noindex';
     document.head.appendChild(missing);
     root.innerHTML = `<section class="detail-not-found"><h1>Annonce introuvable</h1><p>Cette annonce n'est plus disponible ou son adresse est incorrecte.</p><a class="detail-primary" href="recherche.html">Retour aux annonces</a></section>`;
+    const closed=()=>window.plClosed?.(root,id,listings).catch(()=>{});
+    if(window.plClosed)closed();else document.addEventListener('DOMContentLoaded',closed,{once:true});
     return;
   }
 
@@ -1441,6 +1443,7 @@ async function renderListingDetail() {
       </aside>
     </div>`;
 
+  if(window.plAdTools)window.plAdTools(root,item);else document.addEventListener('DOMContentLoaded',()=>window.plAdTools?.(root,item),{once:true});
   window.plRelated?.(item,listings,root);
   const routes=document.getElementById('pl-route-links');if(routes)root.append(routes.content.cloneNode(true));
   if(params.get('ajout')==='1'&&authSession?.user&&sessionStorage.getItem('pl-fav-go')===item.id){

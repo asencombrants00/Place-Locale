@@ -577,7 +577,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
   <link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<script src="assets/visits.js?v=parcours1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><style>
+<script src="assets/visits.js?v=29"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><style>
 #listingsContainer .button.urgent{background:#c61424!important;color:#fff!important;font-weight:800;border:0;white-space:normal;min-height:44px}
 #listingsContainer .button.urgent:hover{background:#a60918!important}
 #listingsContainer .listing-actions{flex-wrap:wrap}
@@ -624,7 +624,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
 </style>
   <meta name="robots" content="noindex,follow">
   <link rel="stylesheet" href="assets/catalogue.css?v=17dec1">
-<link rel="stylesheet" href="assets/catalog-plus.css?v=loc2"><script defer src="assets/password-policy.js?v=1"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script src="assets/settings.js?v=loc2"></script><link rel="stylesheet" href="assets/member-area.css?v=1"><link rel="stylesheet" href="assets/place-local.css?v=5"><link rel="stylesheet" href="/assets/parcours.css?v=1"><script defer src="/assets/parcours.js?v=seo30"></script><script defer src="/assets/suivi.js?v=1"></script></head>
+<link rel="stylesheet" href="assets/catalog-plus.css?v=loc2"><script defer src="assets/password-policy.js?v=1"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script src="assets/settings.js?v=loc2"></script><link rel="stylesheet" href="assets/member-area.css?v=1"><link rel="stylesheet" href="assets/place-local.css?v=5"><link rel="stylesheet" href="/assets/parcours.css?v=29"><script defer src="/assets/parcours.js?v=seo30"></script><script defer src="/assets/suivi.js?v=29"></script><link rel="manifest" href="/place.webmanifest"><script defer src="/assets/atelier.js?v=29"></script><script defer src="/assets/fidelite.js?v=29"></script></head>
 
 <body class="account-page"><script src="assets/fetes.js?v=seasons1"></script>
 
@@ -695,7 +695,8 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
 
           <section class="panel" id="profil">
             <h2>Mon profil</h2>
-            <div id="plPortraits"></div>
+            <button id="plInstall" class="button secondary" type="button" hidden>Installer Place Local</button><div id="plPublished" class="pl-member-tools pl-v2" hidden><strong>Votre annonce est en ligne !</strong><p>Augmentez vos chances de trouver preneur en partageant votre annonce avec vos proches.</p></div><div id="plPortraits"></div>
+            <div class="pl-member-tools pl-v2" id="plMember" hidden></div>
             <div class="profile-grid">
               <div>
                 <div class="field-label">Nom affiché</div>
@@ -967,6 +968,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
         document.getElementById("profileDepartment").textContent =
           safeProfile.department || "Non renseigné";
 
+        if(document.readyState==='loading'||!window.plMemberArea)document.addEventListener('DOMContentLoaded',()=>window.plMemberArea?.(safeProfile,user.id),{once:true});else window.plMemberArea(safeProfile,user.id);
         window.plSettings(db);window.plMemberBadge(db,user.id);
         const accountKind = String(safeProfile.account_type || safeProfile.type || user.user_metadata?.type || "particulier").toLowerCase();
         const isProfessional = accountKind.includes("professionnel");
@@ -1181,7 +1183,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
           item.city || item.ville || "";
 
         const rawStatus = String(item.status || item.statut || "published").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
-        const status = ["published", "publiee"].includes(rawStatus)
+        const status = rawStatus==="sold"?"Vendu":["published", "publiee"].includes(rawStatus)
           ? "Publiée"
           : (["pending", "en attente", "draft", "brouillon"].includes(rawStatus)
               ? "En attente"
@@ -1200,6 +1202,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
               ${city ? `<span>${escapeHTML(city)}</span>` : ""}
               <span>${escapeHTML(status)}</span>
             </div>
+            <div class="pl-member-tools pl-v2" id="ad-${escapeHTML(item.id)}"></div>
             ${rawStatus==='published'?'<details class="pl-spec" data-edit-tech="'+escapeHTML(item.id)+'"></details>':''}
             ${rawStatus !== 'removed'  ? `<div class="listing-actions"><button class="button secondary" type="button" data-remove-listing="${escapeHTML(item.id)}">Retirer l’annonce</button>${rawStatus === 'published' ? `${item.listing_kind==='wanted'?(Date.parse(item.urgent_until)>Date.now()?'<span class="urgent-active">URGENT jusqu’au '+new Date(item.urgent_until).toLocaleString('fr-FR')+'</span>':'<button type="button" class="button urgent" data-urgent="yes" data-boost-days="7" data-boost-listing="'+escapeHTML(item.id)+'">URGENT · Priorité 7 jours · 1,99 €</button>'):''}<button class="button" type="button" data-boost-listing="${escapeHTML(item.id)}" data-boost-days="7">Booster 7 jours · 2,99 €</button><button class="button" type="button" data-boost-listing="${escapeHTML(item.id)}" data-boost-days="30">Booster 30 jours · 8,99 €</button>` : ''}</div>` : `<div class="listing-actions"><span class="empty">Cette annonce est retirée de la publication.</span></div>`}
           </article>
@@ -1238,6 +1241,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
       });
 
       window.plMySpecs?.(db,visibleListings);
+      if(window.plMyAds)window.plMyAds(visibleListings);else document.addEventListener('DOMContentLoaded',()=>window.plMyAds?.(visibleListings),{once:true});
       container.querySelectorAll('[data-remove-listing]').forEach(button => {
         button.addEventListener('click', async () => {
           if (!window.confirm('Retirer cette annonce de la publication ? Elle disparaîtra de Mes annonces. Vos échanges seront conservés.')) return;

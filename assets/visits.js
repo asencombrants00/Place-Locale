@@ -66,6 +66,7 @@
     started=true;
     const choice=document.getElementById('audienceChoice');
     let counted='',busy=false;
+    window.plAdEvent=async(ad,action)=>{try{if(counted&&!optedOut()&&uuid.test(ad))await client.rpc('pl_ad_event',{p_ad:ad,p_visitor:counted,p_action:action})}catch{}};
     const listing=document.body?.dataset.adId||(/\/annonce\.html$/.test(location.pathname)?new URLSearchParams(location.search).get('id'):null);
     const send=(id,event,ad)=>client.rpc('pl_measure_v2',{p_visitor:id,p_event:event,p_listing:uuid.test(ad)?ad:null,
       p_device:event==='view'?device():null,p_source:event==='view'?source():null});
@@ -86,7 +87,7 @@
           const origin=new URLSearchParams(location.search).get('pl_ref');
           const detailed=await client.rpc('pl_measure_entry',{p_visitor:id,p_listing:uuid.test(listing)?listing:null,p_device:device(),p_source:source(),p_host:host,p_origin:uuid.test(origin)?origin:null});
           const {error}=detailed.error?.code==='PGRST202'?await send(id,'view',listing):detailed;
-          if(!error)counted=id;
+          if(!error){counted=id;if(uuid.test(listing))window.plAdEvent(listing,'view')}
         }
       }finally{busy=false}
     }

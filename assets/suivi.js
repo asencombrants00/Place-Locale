@@ -109,6 +109,8 @@ document.addEventListener('DOMContentLoaded',async()=>{
   await window.placeLocaleReady;
   window.plEmpty($('#listingGrid').children.length);
   const a=window.plReadAction();
+  const query=new URLSearchParams(location.search);
+  if(!a&&query.has('alerte')&&query.get('cat')){const c={category:query.get('cat'),city:query.get('ville')};if(await login())editor(c);else window.plAsk('alert',null,c)}
   if(a?.kind==='alert'&&new URLSearchParams(location.search).has('alerte')&&await login()){window.plClearAction();editor(a.criteria)}
  }
 });

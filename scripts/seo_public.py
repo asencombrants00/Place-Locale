@@ -76,6 +76,7 @@ def extend(rows,urls,old,devices,head,fits,slug,base,pages,locs):
   s=head(Path('recherche.html').read_text(),name,desc,path,'CollectionPage')
   s=s.replace('<body class="page-search"', '<body data-scope="secteur" data-ids="'+','.join(sorted(ids))+'" class="page-search"')
   s=re.sub(r'(<div class="search-hero-copy">.*?)<h1>.*?</p>',lambda m:m[1]+'<h1>'+E(name)+'</h1><p>'+E(desc)+'</p>',s,count=1,flags=re.S)
+  if kind=='pro':s=s.replace('<body data-scope=', '<body data-shop="'+loc+'" data-scope=',1)
   local(url).parent.mkdir(parents=True,exist_ok=True);local(url).write_text(s)
  directory=Path('categories.html')
  content=re.sub(r'<!--start-areas-->.*?<!--end-areas-->','',directory.read_text(),flags=re.S)

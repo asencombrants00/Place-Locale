@@ -24,6 +24,7 @@
     const $=id=>document.getElementById(id);
     const root=$('growData'),status=$('growStatus'),csv=$('growCsv'),refresh=$('growRefresh');
     if(!root||root.dataset.ready)return;
+    window.plPilotage?.(client,root);
     root.dataset.ready='true';
     const funnelBox=document.createElement('details');funnelBox.className='g-box';
     funnelBox.innerHTML='<summary>Parcours et conversions</summary><select aria-label="Période de conversion"><option value="1">24 heures</option><option value="7" selected>7 jours</option><option value="30">30 jours</option><option value="365">12 mois</option></select><div aria-live="polite"></div>';
