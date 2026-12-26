@@ -22,7 +22,7 @@ def fetch():
  else:assert key.startswith('sb_publishable_')
  rows=[]
  while True:
-  q=urllib.parse.urlencode(dict(select='id,title,category,brand,city,postal_code,listing_kind,state,price,created_at',status='eq.published',order='id.asc',limit=500,offset=len(rows)))
+  q=urllib.parse.urlencode(dict(select='id,title,category,brand,city,postal_code,listing_kind,state,price,created_at,is_pro,seller_id,capacity_kg,width_cm,depth_cm,height_cm,energy_class',status='eq.published',order='id.asc',limit=500,offset=len(rows)))
   req=urllib.request.Request(host+'/rest/v1/listings?'+q,headers={'apikey':key})
   with urllib.request.urlopen(req,timeout=25) as r:batch=json.load(r)
   if not isinstance(batch,list):raise ValueError()
@@ -30,7 +30,8 @@ def fetch():
   if rows and rows[-1]['id']>=batch[0]['id']:raise ValueError('pagination')
   rows.extend(batch)
   if len(rows)>45000:raise ValueError()
- return rows
+ from seo_public import enrich
+ return enrich(rows,host,key)
 def head(s,title,desc,path,typ='WebPage',noindex=False):
  url=base+path
  s=re.sub(r'<title>.*?</title>|<meta (?:name="(?:description|robots)"|property="og:[^"]+")[^>]*>|<link rel="canonical"[^>]*>|<script type="application/ld\+json">.*?</script>','',s,flags=re.S)
@@ -51,9 +52,11 @@ congelateur-occasion|Congélateur|congelateur|Un coffre demande de la hauteur po
 aspirateur-occasion|Aspirateur|aspirateur|Comparez les accessoires fournis et le coût des filtres. Pour un modèle sans fil, demandez l’autonomie constatée en usage courant.
 plaque-cuisson-occasion|Plaque de cuisson|plaque|Mesurez la découpe du plan de travail. Distinguez induction, vitrocéramique et gaz avant de comparer le nombre de foyers.
 petit-electromenager-occasion|Petit électroménager|petit|Cafetière, robot, grille-pain ou friteuse à air, comparez les capacités et les accessoires. Un bol ou un panier manquant peut changer le coût total.
+electromenager-reconditionne|Électroménager reconditionné|reconditionne|Vérifiez qui a remis l’appareil en état, les pièces remplacées et les tests effectués. Demandez les conditions de garantie par écrit.
 pieces-detachees|Pièces détachées|pieces|La référence complète de la plaque signalétique permet de comparer deux pièces. Demandez les dimensions, le numéro de série compatible et une photo des connecteurs."""
 def fits(key,r):
  t=slug(r['title']);cat=slug(r['category'])
+ if key=='reconditionne':return r.get('state')=='Reconditionné'
  if key=='petit':return cat=='petit-electromenager'
  if key=='pieces':return cat=='pieces-detachees'
  if cat=='pieces-detachees':return False
@@ -70,6 +73,7 @@ def build(rows):
   city=row['city'].strip();postal=row.get('postal_code') or ''
   if re.search(r'@|(?:\d[ .-]*){9}|https?://',device+city,re.I):device=row['category'];city=postal
   wanted=row['listing_kind']=='wanted'
+  if row.get('capacity_kg') and 'kg' not in device.lower() and slug(row['category'])=='lavage':device+=' '+str(row['capacity_kg'])+' kg'
   title=('Recherche · ' if wanted else '')+device+' à '+city+(' ('+postal[:2]+')' if postal else '')
   path='annonce/'+slug(device+' '+city)[:78]+'-'+ident+'/'
   if ident in old:path=old[ident].removeprefix(base)
@@ -92,7 +96,7 @@ def build(rows):
   folder,name,key,tip=line.split('|');path=folder+'/'
   sales=[r for r in rows if r['listing_kind']=='sale' and fits(key,r)]
   links.append('<a href="/'+path+'">'+name+'</a>')
-  heading=name+(' d’occasion' if key!='pieces' else ' pour électroménager')
+  heading=name+(' d’occasion' if key not in ('pieces','reconditionne') else (' pour électroménager' if key=='pieces' else ''))
   s=head(get('recherche.html'),heading+' en Auvergne-Rhône-Alpes',tip,path,'CollectionPage',not sales)
   s=s.replace('<body class="page-search"', '<body data-device="'+name+'" data-scope="'+key+'" class="page-search"')
   s=re.sub(r'(<div class="search-hero-copy">.*?)<h1>.*?</p>',r'\1<h1>'+heading+'</h1><p>'+tip+'</p>',s,count=1,flags=re.S)
@@ -108,4 +112,6 @@ def build(rows):
  for u in [base+p for p in pages]+sorted(urls.values())+locs:ET.SubElement(ET.SubElement(sm,'url'),'loc').text=u
  ET.indent(sm)
  put('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n'+ET.tostring(sm,encoding='unicode')+'\n')
+ from seo_public import extend
+ extend(rows,urls,old,devices,head,fits,slug,base,pages,locs)
 if __name__=='__main__':build(fetch())

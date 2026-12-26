@@ -95,6 +95,8 @@ if(document.body.dataset.scope){
  const key=document.body.dataset.scope;
  window.plDeviceMatch=item=>{
  const t=item.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-');
+ if(key==='reconditionne')return item.state==='Reconditionné';
+ if(key==='secteur')return document.body.dataset.ids.split(',').includes(item.id);
  if(key==='petit')return item.category==='Petit électroménager';
  if(key==='pieces')return item.category==='Pièces détachées';
  if(item.category==='Pièces détachées'||(key==='four'&&t.includes('micro-onde')))return false;

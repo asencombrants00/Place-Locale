@@ -607,7 +607,7 @@ async function loadListings() {
     if (photoError) {
       window.plIssue?.('photos',photoError);console.error('Chargement des photos :', photoError);
     } else {
-      (photos || []).forEach(photo => {
+      (photos || []).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).forEach(photo => {
         if (!photosByListing[photo.listing_id]) {
           photosByListing[photo.listing_id] = [];
         }
@@ -962,22 +962,8 @@ function render() {
     (!selectedSearchCity || !radius || distances.get(item.id)<=Number(radius))
   );
 
-  // Seules les catégories avec des ventes actives ont une URL canonique dédiée.
-  const filtersURL=new URLSearchParams(location.search);
-  if(document.body.classList.contains('page-search') && filtersURL.get('categorie') && [...filtersURL.keys()].every(k=>k==='categorie')){
-    const canonical=document.querySelector('link[rel="canonical"]');
-    const description=document.querySelector('meta[name="description"]');
-    if(canonical && description){
-      if(!canonical.dataset.original){
-        canonical.dataset.original=canonical.href;
-        canonical.dataset.title=document.title;
-        description.dataset.original=description.content;
-      }
-      const relevant=cat && filtersURL.get('categorie')===cat && results.length && resultKind==='sale';
-      canonical.href=canonical.dataset.original+(relevant?'?categorie='+encodeURIComponent(cat):'');
-      document.title=relevant?cat+' en Auvergne-Rhône-Alpes | Place Local':canonical.dataset.title;
-      description.content=relevant?'Consultez les annonces de la catégorie « '+cat+' » en Auvergne-Rhône-Alpes. Comparez les prix et les communes avant de contacter un vendeur.':description.dataset.original;
-    }
+  if(document.body.classList.contains('page-search')&&['q','lieu','categorie','distance','type','alerte'].some(k=>new URLSearchParams(location.search).has(k))&&!document.head.querySelector('meta[name=robots]')){
+    const filterRobots=document.createElement('meta');filterRobots.name='robots';filterRobots.content='noindex,follow';document.head.append(filterRobots);
   }
   clearTimeout(urgentTimer);
   const nearest=results.filter(isUrgent).reduce((min,x)=>Math.min(min,Date.parse(x.urgentUntil)),Infinity);
@@ -1042,7 +1028,7 @@ function render() {
         ${flagButton(item)}
         ${photoPicker(item)}
         ${photo
-          ? `<img src="${escapeHTML(photo)}" alt="${escapeHTML(deviceLabel(item))}" loading="lazy">`
+          ? `<img src="${escapeHTML(photo)}" alt="${escapeHTML(deviceLabel(item))}" decoding="async" loading="lazy">`
           : `<div class="photo-placeholder">${applianceIcon(item)}</div>`}
 
         ${activeBoost(item) ? '<span class="listing-boost-badge">BOOSTÉE</span>' : ''}
@@ -1339,7 +1325,7 @@ async function renderListingDetail() {
   const device=deviceLabel(item);
   const dept=String(item.postalCode).match(/^([0-9]{2})[0-9]{3}$/)?.[1];
   const where=item.city?' à '+item.city+(dept?' ('+dept+')':''):' en Auvergne-Rhône-Alpes';
-  const seoTitle=(item.wanted?'Recherche · ':'')+device+where+' | Place Local';
+  const seoTitle=document.body.dataset.adId&&document.querySelector('#prerender-schema')?document.title:(item.wanted?'Recherche · ':'')+device+where+' | Place Local';
   document.title = seoTitle;
   const seoMeta = (attribute, key, value) => {
     let node = document.head.querySelector('meta[' + attribute + '="' + key + '"]');
@@ -1376,16 +1362,22 @@ async function renderListingDetail() {
   };
   if(!item.wanted){
     const product={'@type':'Product',name:device,category:item.category};
-    if(item.brand)product.brand={'@type':'Brand',name:item.brand};
+    if(item.brand&&!/^(peu importe|toutes marques|autre|sans marque)$/i.test(item.brand.trim()))product.brand={'@type':'Brand',name:item.brand};
     if(item.price>0)product.offers={'@type':'Offer',price:item.price,priceCurrency:'EUR',url:seoUrl};
-    if(item.price>0)page.mainEntity=product;
+    if(item.price>0){
+      if(item.state==='Reconditionné')product.offers.itemCondition='https://schema.org/RefurbishedCondition';
+      else if(['Fonctionnel','Fonctionnel avec défaut'].includes(item.state))product.offers.itemCondition='https://schema.org/UsedCondition';
+      else if(['À réparer','Pour pièces détachées'].includes(item.state))product.offers.itemCondition='https://schema.org/DamagedCondition';
+      if(item.state)product.additionalProperty={'@type':'PropertyValue',name:'État déclaré',value:item.state};
+      page.mainEntity=product;
+    }
   }
   if (item.city) page.spatialCoverage = {'@type':'City',name:item.city};
   if (item.date && !isNaN(Date.parse(item.date))) page.datePublished = new Date(item.date).toISOString();
   const cover = item.images?.[0];
   if (cover && /^https:\/\//i.test(cover)) {
     page.image = cover;
-    if(page.mainEntity)page.mainEntity.image=cover;
+    if(page.mainEntity)page.mainEntity.image=item.images.filter(u=>/^https:\/\//i.test(u));
     seoMeta('property','og:image:alt',device);
     seoMeta('property','og:image',cover);
   } else seoMeta('property','og:image','https://www.place-local.fr/assets/place-locale-192.png');
@@ -1405,7 +1397,7 @@ async function renderListingDetail() {
   const username = sellerProfile?.username ? `@${sellerProfile.username}` : 'Nom d’utilisateur non renseigné';
   const photos = item.images || [];
   const gallery = photos.length
-    ? `<div class="detail-gallery">${photos.map((src, index) => `<img src="${escapeHTML(src)}" alt="${escapeHTML(deviceLabel(item))} – photo ${index + 1}" loading="${index ? 'lazy' : 'eager'}" >`).join('')}</div>`
+    ? `<div class="detail-gallery">${photos.map((src, index) => `<img src="${escapeHTML(src)}" alt="${escapeHTML(deviceLabel(item))} – photo ${index + 1}" decoding="async" fetchpriority="${index ? 'low' : 'high'}" loading="${index ? 'lazy' : 'eager'}" >`).join('')}</div>`
     : `<div class="detail-no-photo">${applianceIcon(item)}<span>${item.wanted?'Appareil recherché':'Aucune photo disponible'}</span></div>`;
   const dateLabel = item.date ? new Date(item.date).toLocaleDateString('fr-FR') : 'Date non précisée';
   const locationLabel = [item.city, item.postalCode, item.department].filter(Boolean).join(' · ') || 'Localisation non renseignée';
@@ -1450,6 +1442,7 @@ async function renderListingDetail() {
     </div>`;
 
   window.plRelated?.(item,listings,root);
+  const routes=document.getElementById('pl-route-links');if(routes)root.append(routes.content.cloneNode(true));
   if(params.get('ajout')==='1'&&authSession?.user&&sessionStorage.getItem('pl-fav-go')===item.id){
     sessionStorage.removeItem('pl-fav-go');
     history.replaceState(null,'','annonce.html?id='+item.id);

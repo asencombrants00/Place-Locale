@@ -28,6 +28,7 @@
     const funnelBox=document.createElement('details');funnelBox.className='g-box';
     funnelBox.innerHTML='<summary>Parcours et conversions</summary><select aria-label="Période de conversion"><option value="1">24 heures</option><option value="7" selected>7 jours</option><option value="30">30 jours</option><option value="365">12 mois</option></select><div aria-live="polite"></div>';
     root.before(funnelBox);
+    window.plSeoAdmin?.(root,client);
     const reportView=async()=>{
       const out=funnelBox.querySelector('div'),days=Number(funnelBox.querySelector('select').value);out.textContent='Chargement…';
       const {data,error}=await client.rpc('pl_funnel',{p_days:days});

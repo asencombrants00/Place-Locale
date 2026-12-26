@@ -19,7 +19,10 @@ jobs:
           python3 scripts/catalogue.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sitemap.xml assets/annonces-seo.js annonce/ *-occasion/index.html pieces-detachees/index.html
+          git add -A -- sitemap.xml sitemap-annonces.xml sitemap-categories.xml assets/annonces-seo.js assets/seo-bilan.json categories.html *-occasion/index.html pieces-detachees/index.html electromenager-reconditionne/index.html
+          for p in annonce secteur vitrines sitemap-vitrines.xml; do
+            if [ -e "$p" ] || git ls-files --error-unmatch "$p" >/dev/null 2>&1; then git add -A -- "$p"; fi
+          done
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Actualiser les annonces publiques et le sitemap"
           git push

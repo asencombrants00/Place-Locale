@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://www.place-local.fr/annonce/air-fryer-saint-maurice-l-exil-8e38fbd0-1c7e-4915-8305-cb0f7da3d368/</loc>
+    <image:image>
+      <image:loc>https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/listing-photos/c263e93e-1c57-4354-85e4-11d83ee17d9a/8e38fbd0-1c7e-4915-8305-cb0f7da3d368/1.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/annonce/fromagere-seb-saint-maurice-l-exil-6b2c1131-b4bf-4210-9ba5-be91e3ef4756/</loc>
+    <image:image>
+      <image:loc>https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/listing-photos/65be68c1-6b50-4564-bcc4-6e6f55b33e73/6b2c1131-b4bf-4210-9ba5-be91e3ef4756/1.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/listing-photos/65be68c1-6b50-4564-bcc4-6e6f55b33e73/6b2c1131-b4bf-4210-9ba5-be91e3ef4756/2.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/annonce/gaziniere-marcilloles-c00c5dd8-af8d-4aad-9b11-25cc4c2cf40e/</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/annonce/grille-pain-saint-maurice-l-exil-11ce6d5d-4365-46e5-80ae-aacfadd616cb/</loc>
+    <image:image>
+      <image:loc>https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/listing-photos/65be68c1-6b50-4564-bcc4-6e6f55b33e73/11ce6d5d-4365-46e5-80ae-aacfadd616cb/1.jpg</image:loc>
+    </image:image>
+  </url>
+</urlset>

@@ -1,6 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /mon-compte.html
-Disallow: /messagerie.html
-Disallow: /favoris.html
+
 Sitemap: https://www.place-local.fr/sitemap.xml
