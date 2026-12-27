@@ -35,6 +35,8 @@ with sync_playwright() as pw:
    p.wait_for_timeout(200)
    p.screenshot(path=f'captures/{edition}-{w}.png')
    print('LAYOUT',edition,w,p.evaluate("""()=>[document.documentElement.scrollWidth,...['.festive','.pl-advice-row','.pl-discover','.header','#accueil','#annonces','.listing-photo','.listing-price'].map(s=>{const r=document.querySelector(s)?.getBoundingClientRect();return [s,Math.round(r?.y),Math.round(r?.height)]})]"""))
+   if edition=='apres' and w in [390,1366]:
+    print('BOXES',w,p.evaluate("""()=>['#searchForm','.local-landscape','.browse-strip','.listings-heading','.nearby','.region-line','.listing-card'].map(s=>{const el=document.querySelector(s),r=el.getBoundingClientRect();return [s,Math.round(r.y),Math.round(r.height),getComputedStyle(el).display]})"""))
    p.close()
   for path in ['/','/recherche.html','/'+str(next(Path('annonce').glob('fromagere-*/')) )+'/']:
    readings=[]
@@ -44,6 +46,10 @@ with sync_playwright() as pw:
     readings.append(p.evaluate("""()=>{const rows=performance.getEntriesByType('resource');return [rows.length,rows.reduce((n,r)=>n+r.transferSize,0),tasks.length,performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd]}"""))
     p.close()
    print('MESURE',edition,path,[round(statistics.median(col)) for col in zip(*readings)])
+ import base64,subprocess
+ for photo in ['apres-1366','bienvenue-390']:
+  raw=subprocess.check_output(['convert','captures/'+photo+'.png','-resize','780x630>','-quality','72','jpg:-'])
+  print('REVIEW'+photo,base64.b64encode(raw).decode())
  p=visit(after,1366,'/recherche.html')
  p.evaluate(fixture)
  p.fill('#searchInput','lave-linge')

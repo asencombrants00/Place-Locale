@@ -2344,23 +2344,11 @@ function showFavorites() {
 $('#searchForm')?.addEventListener('submit', event => {
   event.preventDefault();
 
-  const params = new URLSearchParams();
-
-  const q = $('#searchInput')?.value.trim();
   const lieu = $('#locationInput')?.value.trim();
-  const cat = $('#categoryFilter')?.value;
-
-  if (q) params.set('q', q);
   if($('#nearby')&&lieu&&!selectedSearchCity){
     const city=resolveCity(lieu);
     if(city)setOrigin(city,$('#distanceFilter').value||'30');
   }
-  if(selectedSearchCity?.postalCode)params.set('cp',selectedSearchCity.postalCode);
-  if (lieu) params.set('lieu', lieu);
-  if (cat) params.set('categorie', cat);
-  const radius = $('#distanceFilter')?.value;
-  if (radius) params.set('distance', radius);
-
   if (document.body.classList.contains('page-search')||selectedSearchCity?.gps) {
     syncSearch();render();
 

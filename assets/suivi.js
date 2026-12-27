@@ -77,7 +77,7 @@ document.addEventListener('click',async e=>{
 });
 window.plEmpty=n=>{
  const box=$('#plAlternatives');if(!box)return;
- $('#plAlertLink').hidden=!n;
+ if($('#plAlertLink'))$('#plAlertLink').hidden=!n;
  if(!n){
  const term=val('searchInput')||val('plBrand')||val('categoryFilter');
  const area=val('locationInput');

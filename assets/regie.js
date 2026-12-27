@@ -44,7 +44,7 @@
       const first = box.matches('.home-left,.search-left');
       const section = phone.matches
         ? document.querySelector(first ? 'main #annonces' : 'main #categories, .winter-scene')
-        : document.querySelector(first ? 'main .hero,main .search-hero' : 'main #annonces');
+        : document.querySelector(first ? 'main #annonces' : 'main #categories, .winter-scene');
       const inline = !desktop.matches && !!section;
       const slot = slots.get(box);
       const target = inline ? section : marker;
