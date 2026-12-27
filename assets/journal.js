@@ -48,7 +48,10 @@ else (async()=>{
     await window.placeLocaleReady;
     const rows=[];
     for(;;){
-      const {data,error}=await window.placeLocaleClient.from('pl_journal').select('*').order('published_at',{ascending:false,nullsFirst:false}).order('slug').range(rows.length,rows.length+99);
+      const table=window.placeLocaleClient.from('pl_journal');
+      const query=slug?table.select('*').eq('slug',slug):
+        table.select('slug,title,category,description,photos,published_at').order('published_at',{ascending:false,nullsFirst:false}).order('slug');
+      const {data,error}=await query.range(rows.length,rows.length+99);
       if(error)throw error;
       rows.push(...data);
       if(data.length<100)break;
