@@ -150,7 +150,11 @@
     row.className='pl-advice-row';
     line.before(row);
     row.append(line);
-    row.insertAdjacentHTML('beforeend','<a class="pl-advice" href="/conseils.html"><img src="/assets/frigo-conseils.svg" width="34" height="38" alt=""><span><small style="display:block;font:500 11px/1.3 system-ui">Besoin de conseils ?</small>Lire le Journal →</span></a>');
+    row.insertAdjacentHTML('beforeend','<a class="pl-advice" href="/conseils.html"><img src="/assets/frigo-conseils.svg" width="34" height="38" alt="">Besoin de conseils ?</a>');
+    if(!document.querySelector('.pl-discover'))row.insertAdjacentHTML('afterend','<nav class="pl-discover" aria-label="Le Journal et les professionnels"><a href="/conseils.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h16v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9h2m2-4v12m3-8h8m-8 4h3v3h-3zm6 0h2m-2 3h2"/></svg><span>Le Journal Place Local</span></a><a href="/annuaire.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10v10h16V10M2 9l2-5h16l2 5c0 3-5 3-5 0 0 3-5 3-5 0 0 3-5 3-5 0 0 3-5 3-5 0ZM9 20v-6h6v6"/></svg><span>Annuaire des professionnels</span></a></nav>');
+    const current=location.pathname;
+    const active=current.startsWith('/conseils/')||current.startsWith('/journal/')?'/conseils.html':current.startsWith('/pros/')?'/annuaire.html':current;
+    for(const a of document.querySelectorAll('.pl-discover a'))if(a.pathname===active)a.setAttribute('aria-current',current===active?'page':'location');
     document.querySelector('aside.jr-help')?.remove();
   }
   function setup(){

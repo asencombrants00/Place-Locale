@@ -70,11 +70,16 @@ function journal(rows,slug,known,category){
     {'@type':'CollectionPage',name:title,hasPart:items.map(r=>({'@type':'Article',headline:r.title,url:origin+path(r)}))};
   Object.assign(ld,{'@context':'https://schema.org',url,description:desc,image,inLanguage:'fr-FR',publisher:{'@type':'Organization',name:'Place Local'}});
   const label=title+(a?' | Place Local':topic?' · Le Journal de Place Local':' | Électroménager d’occasion');
+  const trail=[['Le Journal Place Local',origin+root]];
+  if(a||topic){const t=a?sectionFor(a):topic;trail.push([t[2],origin+categoryUrl(t)])}
+  if(a)trail.push([title,url]);
+  const breadcrumb=trail.length>1?{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:trail.map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))}:null;
   const head='<title>'+esc(label)+'</title><link rel="canonical" href="'+esc(url)+'"><meta name="description" content="'+esc(desc)+'">'+
     (missing?'<meta name="robots" content="noindex,follow">':'')+
     Object.entries({title:label,description:desc,url,image,type:a?'article':'website',site_name:'Place Local',locale:'fr_FR'}).map(([k,v])=>'<meta property="og:'+k+'" content="'+esc(v)+'">').join('')+
     (missing?'':'<script type="application/ld+json">'+JSON.stringify(ld).replace(/</g,'\\u003c')+'</script>');
-  return {html,head,label};
+  const extra=breadcrumb?'<script type="application/ld+json">'+JSON.stringify(breadcrumb).replace(/</g,'\\u003c')+'</script>':'';
+  return {html,head:head+extra,label};
 }
 if(typeof module!=='undefined')module.exports=Object.assign(journal,{topics});
 else (async()=>{
