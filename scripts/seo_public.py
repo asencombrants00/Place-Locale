@@ -84,9 +84,12 @@ def extend(rows,urls,old,devices,head,fits,slug,base,pages,locs):
   s=re.sub(r'(<div class="search-hero-copy">.*?)<h1>.*?</p>',lambda m:m[1]+'<h1>'+E(name)+'</h1><p>'+E(desc)+'</p>',s,count=1,flags=re.S)
   if kind=='pro':s=s.replace('<body data-scope=', '<body data-shop="'+loc+'" data-scope=',1)
   local(url).parent.mkdir(parents=True,exist_ok=True);local(url).write_text(s)
+ from territoires import build as cities
+ geo,localities=cities(rows,urls,devices,head,fits,slug,base,back,sections,xml)
  directory=Path('categories.html')
  content=re.sub(r'<!--start-areas-->.*?<!--end-areas-->','',directory.read_text(),flags=re.S)
  active=[(re.search('<h1>(.*?)</h1>',local(u).read_text())[1],u) for u in sections if '/secteur/' in u or '/vitrines/' in u]
+ active+=localities
  if active:
   content=content.replace('</main>','<!--start-areas--><details class="pl-box pl-v2"><summary>Secteurs et professionnels</summary>'+nav(active)+'</details><!--end-areas--></main>')
  directory.write_text(content)
@@ -137,7 +140,7 @@ def extend(rows,urls,old,devices,head,fits,slug,base,pages,locs):
  xml('sitemap-categories.xml',catalog+[base+'categories.html'])
  if pro:xml('sitemap-vitrines.xml',pro)
  else:Path('sitemap-vitrines.xml').unlink(missing_ok=True)
- public=[base+p for p in pages]+list(urls.values())+catalog+pro
+ public=[base+p for p in pages]+list(urls.values())+catalog+pro+geo
  xml('sitemap.xml',public,True)
  missing=[]
  for url in public:

@@ -24,7 +24,7 @@ window.plSeoAdmin=(root,client)=>{
  if(document.getElementById('plSeoAdmin'))return;
  const box=document.createElement('details');box.id='plSeoAdmin';box.className='g-box';
  box.innerHTML='<summary>Référencement</summary><div data-audit aria-live="polite"></div><h4>Google Search Console</h4><p>Les données Google sont distinctes des visites du site. Importez un CSV de performances (requêtes, pages ou dates). Lecture dans ce navigateur uniquement, sans envoi ni conservation.</p><input type="file" accept=".csv,text/csv" aria-label="Importer les performances Google"><div data-report aria-live="polite">Aucune mesure Google importée.</div><p><a href="https://search.google.com/search-console/index?resource_id=https%3A%2F%2Fwww.place-local.fr%2F" target="_blank" rel="noopener">Vérifier l’indexation dans Search Console</a> · <a href="https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.place-local.fr%2F" target="_blank" rel="noopener">PageSpeed</a></p>';
- root.before(box);
+ root.before(box);window.plGeoDashboard?.(box,client);
  box.querySelector('input').onchange=async e=>{
   const out=box.querySelector('[data-report]'),file=e.target.files[0];if(!file)return;
   try{if(file.size>5000000)throw Error();out.innerHTML=parse(await file.text())}catch{out.textContent='CSV non reconnu. Utilisez un export Search Console de moins de 5 Mo.'}
