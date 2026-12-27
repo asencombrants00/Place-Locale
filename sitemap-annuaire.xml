@@ -2,8 +2,26 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://www.place-local.fr/annuaire/</loc>
+    <image:image>
+      <image:loc>https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/annuaire/manual/0e91b6fe-9084-45dd-8c1d-6793c9322c7e.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.place-local.fr/annuaire/as-encombrants-saint-maurice-l-exil-f025f264/</loc>
+    <image:image>
+      <image:loc>https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/annuaire/manual/0e91b6fe-9084-45dd-8c1d-6793c9322c7e.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/annuaire/manual/6af1251a-5351-4be2-8e5b-6940141d7131.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/annuaire/manual/7f7053f1-779c-4ac3-a037-ebc2b56ccdc2.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/annuaire/manual/515acd16-6b04-4326-9fed-e4a20d6080f3.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/annuaire/manual/1ceb3a7e-3330-4f76-8a5b-6aa040b3f2de.webp</image:loc>
+    </image:image>
   </url>
 </urlset>

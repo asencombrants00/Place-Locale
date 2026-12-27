@@ -138,7 +138,7 @@ def extend(rows,urls,old,devices,head,fits,slug,base,pages,locs):
    return (x['city']==r['city'])*4+int(bool(x.get('brand')) and x.get('brand')==r.get('brand'))*3+int((x['postal_code'] or '')[:2]==(r['postal_code'] or '')[:2])
   peers=sorted([x for x in sales if x['id']!=ident and x['category']==r['category']],key=score,reverse=True)
   advice='conseils/'+guide.get(r['category'],'eviter-arnaques')+'.html'
-  routes=back[ident][:4]+[('Conseils pratiques',base+(advice if advice in pages else 'journal/'))]
+  routes=list({u.rstrip('/'): (t,u) for t,u in back[ident]}.values())[:4]+[('Conseils pratiques',base+(advice if advice in pages else 'journal/'))]
   s=s.replace('</main>',nav(listinglinks(peers[:3]))+nav(routes)+'</main>',1)
   s=s.replace('</div>'+nav(listinglinks(peers[:3]))+nav(routes)+'</main>',nav(listinglinks(peers[:3]))+nav(routes)+'</div></main><template id="pl-route-links">'+nav(routes)+'</template>',1)
   f.write_text(s)
@@ -167,4 +167,3 @@ def extend(rows,urls,old,devices,head,fits,slug,base,pages,locs):
    if not re.search(pattern,s):missing.append([url,tag])
   if 'name="robots" content="noindex' in s:raise RuntimeError('Noindex in sitemap')
  Path('assets/seo-bilan.json').write_text(dump(dict(total=len(public),active=len(urls),catalog=len(catalog),pros=len(pro),photos=sum(map(len,pics.values())),missing=missing)))
-

@@ -26,11 +26,44 @@
   window.plAudienceAllowed=()=>state()==='yes';
   const optedOut=()=>!window.plAudienceAllowed();
   function controls(){
+    const main=document.querySelector('main');
+    if(main){
+      const skip=document.createElement('a');skip.className='pl-skip';skip.textContent='Aller au contenu';
+      skip.href=location.pathname+location.search+'#'+(main.id||'contenu');
+      skip.onclick=e=>{e.preventDefault();main.tabIndex=-1;main.focus();main.scrollIntoView()};
+      document.body.prepend(skip);
+    }
     const settings=document.getElementById('mes-choix');
     const card=document.createElement('aside');
     card.id='plConsent';
-    card.style.cssText='max-width:980px;width:94%;margin:16px auto;padding:16px;box-sizing:border-box;color:#193449;background:#fff9ed;border:1px solid #efdbc3;border-radius:18px;font:15px/1.5 system-ui;grid-column:1/-1';
-    card.innerHTML='<strong>Mesure d’audience</strong><div>Avec votre accord, Place Local utilise un identifiant journalier pour compter les visites, recherches et inscriptions. Le site fonctionne aussi en cas de refus. <a style="color:inherit;text-decoration:underline" href="/confidentialite.html#mes-choix">En savoir plus</a></div><div role="status" style="margin:6px 0"></div><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" value="yes">Accepter</button><button type="button" value="no">Refuser</button></div>';
+    card.setAttribute('aria-label','Mesure d’audience');
+    card.innerHTML='<strong>Mesure d’audience</strong><div>Avec votre accord, un identifiant journalier nous aide à compter les visites, recherches et inscriptions. Le site fonctionne aussi en cas de refus. <a href="/confidentialite.html#mes-choix">En savoir plus</a></div><div role="status"></div><div class="pl-decide"><button type="button" value="yes">Accepter</button><button type="button" value="no">Refuser</button></div>';
+    const sheet=document.createElement('style');
+    sheet.textContent=`
+      .pl-skip{position:fixed;left:8px;top:-150px;background:#fff5e9;color:#24211f;padding:12px;z-index:10000}
+      .pl-skip:focus{top:8px}
+      :is(a,button,input,select,summary):focus-visible{outline:3px solid #aa4200;outline-offset:3px}
+      .legal-links{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:12px}
+      #plConsent{box-sizing:border-box;text-align:left;background:#fff5e9;border:1px solid #ffd4af;border-radius:14px;color:#2a2521;font:400 13px/1.45 system-ui;padding:13px 15px;margin:14px auto;max-width:640px}
+      #plConsent[hidden]{display:none}
+      #plConsent strong{display:block;font:750 15px/1.4 system-ui;margin-bottom:3px}
+      #plConsent a{color:#8b3600;text-decoration:underline}
+      #plConsent [role=status]{color:#584132;margin:4px 0 9px}
+      #plConsent .pl-decide{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      #plConsent .pl-decide button{cursor:pointer;min-height:44px;width:100%;margin:0;border:1px solid #ef852b;background:#ff963e;color:#201a15;border-radius:10px;font:700 14px system-ui;padding:8px 4px}
+      #plConsent .pl-decide button:hover{background:#ffb36b}
+      #plConsent :focus-visible{outline:3px solid #27211c;outline-offset:2px}
+      #localWelcome[open]{max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+      @media(max-width:760px),(max-height:650px){
+        html:root body #localWelcome form>div{padding:18px 15px}
+        html:root body #localWelcome form>img{max-height:14dvh;object-fit:contain}
+        html:root body #localWelcome h2{font-size:24px;margin:0 0 6px}
+        #localWelcome h2 br{display:none}
+        #localWelcome h2 em{margin-left:4px}
+        html:root body #localWelcome p{font-size:14px;margin:5px 0}
+        #plConsent{padding:10px;margin:10px auto}
+      }`;
+    document.head.append(sheet);
     const status=card.querySelector('[role=status]');
     function render(){
       const value=state();
@@ -39,29 +72,41 @@
       card.querySelectorAll('button').forEach(b=>b.disabled=value==='blocked');
     }
     for(const button of card.querySelectorAll('button')){
-      button.style.cssText='border:0;border-radius:24px;padding:10px 14px;min-height:44px;background:#193449;color:white;font:600 15px system-ui;cursor:pointer;min-width:110px';
       button.onclick=()=>{
         try{
           localStorage.removeItem(key);
           localStorage.setItem(preference,button.value+'/'+Date.now());
         }catch{status.textContent='Choix non enregistré. Stockage indisponible.';return}
         render();
+        if(card.hidden)card.closest('dialog[open]')?.close();
         window.dispatchEvent(new Event('pl-consent'));
       };
     }
     render();
     if(settings)settings.append(card);
-    else if(document.querySelector('main'))document.querySelector('main').before(card);
-    else document.body.append(card);
+    else {
+      const welcome=document.querySelector('#localWelcome');
+      if(welcome?.showModal){
+        welcome.querySelector('.welcome-enter').before(card);
+        let seen=false;
+        try{seen=sessionStorage.getItem('pl-welcome-seen')==='1'}catch{}
+        welcome.addEventListener('close',()=>{try{sessionStorage.setItem('pl-welcome-seen','1')}catch{}});
+        if(!seen&&!card.hidden&&!welcome.open)welcome.showModal();
+      }else if(!card.hidden){
+        const footer=document.querySelector('footer');
+        if(footer)footer.before(card);
+        else document.body.append(card);
+      }
+    }
     window.addEventListener('storage',e=>{if(!e.key||e.key===preference){render();window.dispatchEvent(new Event('pl-consent'))}});
     const links=document.createElement('div');
     links.style.cssText='display:flex;gap:12px 22px;justify-content:center;flex-wrap:wrap;padding:16px;font:14px/1.5 system-ui;grid-column:1/-1';
     const footer=document.querySelector('footer')||document.body;
-    for(const [url,name] of [['/fonctionnement.html#mentions','Mentions légales'],['/confidentialite.html','Confidentialité'],['/confidentialite.html#mes-choix','Gérer la mesure d’audience']]){
+    for(const [url,name] of [['/fonctionnement.html#cgu','Conditions d’utilisation'],['/fonctionnement.html#mentions','Mentions légales'],['/confidentialite.html','Confidentialité'],['/confidentialite.html#mes-choix','Gérer la mesure d’audience']]){
       if([...footer.querySelectorAll('a')].some(a=>a.href===location.origin+url))continue;
       const link=document.createElement('a');link.href=url;link.textContent=name;link.style.color='inherit';links.append(link);
     }
-    footer.append(links);
+    if(links.childElementCount)footer.append(links);
   }
   document.addEventListener('DOMContentLoaded',controls);
   const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;

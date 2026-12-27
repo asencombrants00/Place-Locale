@@ -605,8 +605,8 @@ html:root body .search-page #searchForm .search-submit,html:root body.page-home 
 .pl-jumps svg{color:#c84b00;flex:none}
 .pl-jumps a:hover{background:#fff3e7;border-color:#ff7300}
 html:root body.page-home main #accueil .local-landscape{background:#24211f}
-html:root body.page-home main #accueil .local-landscape .hero-copy{padding-block:18px!important}
-html:root body.page-home main #accueil .local-landscape .hero-art img{max-height:158px!important}
+html:root body.page-home main #accueil .local-landscape .hero-copy{padding-block:10px!important}
+html:root body.page-home main #accueil .local-landscape .hero-art img{max-height:116px!important}
 @media(min-width:1051px){
  html:root body.page-home main #accueil{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto auto!important;gap:14px!important}
  html:root body.page-home main #accueil #searchForm{grid-area:1/1;gap:5px!important;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr) auto!important}
@@ -716,4 +716,25 @@ html body header.header .brand-tag{display:none!important}
  html body header.header .header-actions{gap:8px;margin-left:auto}
  html body header.header .main-nav a.pl-nav-primary{min-height:38px;display:inline-flex;align-items:center}
  html body header.header .main-nav a.pl-nav-outline{min-height:38px;display:inline-flex;align-items:center}
+}
+
+@media(min-width:1051px){
+ body.page-home .festive{max-height:44px;overflow:hidden}
+ body.page-home .pl-advice-row{background:#24211f}
+ body.page-home .pl-advice-row .pl-advice{min-height:36px;padding-block:0}
+ body.page-home .pl-discover{padding-block:3px}
+ body.page-home main #annonces{padding-block-start:10px}
+ body.page-home main #annonces .listing-photo{aspect-ratio:2/1;max-height:152px}
+ body.page-home #annonces .section-heading{margin-bottom:6px}
+ body.page-home #annonces .nearby{margin-block:5px}
+}
+#plKinds{display:flex;gap:4px;padding:4px;max-width:100%}
+#plKinds button{min-height:44px;white-space:normal;line-height:1.2;flex:1;min-width:0;padding:8px;font:600 14px/1.3 system-ui;border:none;cursor:pointer}
+#emptyState :is(button,h3){overflow-wrap:anywhere;white-space:normal;max-width:100%}
+@media(max-width:560px){
+ .pl-jumps a{padding:7px;min-width:0;white-space:normal}
+ .pl-jumps{gap:4px}
+}
+@media(prefers-reduced-motion:reduce){
+ .festive *,.pl-belt{animation:none}
 }

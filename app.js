@@ -590,6 +590,7 @@ async function loadListings() {
     if (heading) heading.textContent = 'Les annonces ne sont pas disponibles';
     if (paragraph) paragraph.textContent = 'Le serveur n’a pas pu transmettre les annonces. Réessayez dans quelques instants.';
     empty?.classList.remove('hidden');
+    if(empty&&!$('#retryAds')){const b=document.createElement('button');b.id='retryAds';b.textContent='Réessayer';b.onclick=()=>loadListings();empty.append(b)}
     return;
   }
 
@@ -676,6 +677,7 @@ async function loadListings() {
   // Une seule source de données pour l’accueil (« Annonces récentes »)
   // et la page « Les annonces » : uniquement les annonces publiques publiées
   // (avec les annonces personnelles conservées dans l’espace du vendeur).
+  $('#retryAds')?.remove();
   window.placeLocaleListings = listings;window.plCompareSync?.();
 
   if (document.body.classList.contains('page-detail')) {
@@ -684,6 +686,15 @@ async function loadListings() {
     showFavorites();
   } else {
     render();
+    if(location.hash==='#annonces'){
+      try{
+        const saved=JSON.parse(sessionStorage.getItem('pl-results'));
+        if(saved?.path===location.pathname+location.search){
+          sessionStorage.removeItem('pl-results');
+          requestAnimationFrame(()=>scrollTo({top:saved.y,behavior:'instant'}));
+        }
+      }catch{}
+    }
   }
 }
 
@@ -720,7 +731,7 @@ function deviceLabel(item){
 }
 function listingAmount(item) {
   const amount=Number(item.price||0).toLocaleString('fr-FR')+' €';
-  return item.wanted ? 'Budget max. '+amount : amount;
+  return item.wanted ? 'Budget maximal '+amount : amount;
 }
 function emptyListingsMessage() {
   const empty = $('#emptyState');
@@ -852,7 +863,7 @@ function createMoments(){
           <a href="${window.plSEO?.[item.id]||'annonce.html?id='+encodeURIComponent(item.id)}">
             <div class="moment-photo">${photo?'<img alt="'+title+'" decoding="async" src="'+escapeHTML(photo)+'">':applianceIcon(item)}</div>
             <div class="moment-copy">
-              <small>${item.wanted?'Recherche · ':''}${escapeHTML(item.category)}${item.pro?' · Pro':''}</small>
+              <small>${item.wanted?'Demande · ':''}${escapeHTML(item.category)}${item.pro?' · Pro':''}</small>
               <h3>${title}</h3>
               <strong>${listingAmount(item)}</strong>
               <span>${pinIcon()} ${escapeHTML(item.city)} ${escapeHTML(item.postalCode)}</span>
@@ -878,6 +889,72 @@ function createMoments(){
 const renderMoments=createMoments();
 
 const kindTabs=[...document.querySelectorAll('#plKinds button')];
+const facets={q:'searchInput',lieu:'locationInput',categorie:'categoryFilter',etat:'stateFilter',departement:'departmentFilter',min:'priceMin',max:'priceMax',vendeur:'sellerTypeFilter',distance:'distanceFilter',tri:'sortSelect',marque:'plBrand'};
+function searchFields(){
+  const fields=Object.entries(facets).map(([k,id])=>[k,document.getElementById(id)]);
+  for(const field of document.querySelectorAll('#filters .pl-spec [name]'))fields.push([field.name,field]);
+  return fields.filter(([,el])=>el);
+}
+function criteriaParams(){
+  const params=new URLSearchParams();
+  for(const [key,el] of searchFields()){
+    let value=el.type==='checkbox'?(el.checked?'1':''):el.value.trim();
+    if(key==='tri'&&value==='recent')continue;
+    if(key==='tri'&&value==='nearest')value='proximite';
+    if(key==='lieu'&&selectedSearchCity?.gps)continue;
+    if(value)params.set(key,value);
+  }
+  if(selectedSearchCity?.postalCode)params.set('cp',selectedSearchCity.postalCode);
+  if(selectedSearchCity&&!selectedSearchCity.gps&&!params.has('distance'))params.set('distance','');
+  if(resultKind)params.set('type',resultKind==='wanted'?'recherche':'vente');
+  return params;
+}
+function restoreCriteria(){
+  const params=new URLSearchParams(location.search);
+  for(const [key,el] of searchFields()){
+    if(!params.has(key))continue;
+    const value=params.get(key);
+    if(el.type==='checkbox')el.checked=value==='1';
+    else el.value=key==='tri'&&value==='proximite'?'nearest':value;
+  }
+}
+function syncSearch(){
+  if(!['/annonces.html','/recherche.html'].includes(location.pathname))return;
+  const url=new URL(location.href);
+  url.search=criteriaParams().toString();
+  history.replaceState(history.state,'',url);
+  searchRobots();
+}
+function searchRobots(){
+  if(!['/annonces.html','/recherche.html'].includes(location.pathname))return;
+  if(!location.search){document.getElementById('filter-index')?.remove();return}
+  if(!document.head.querySelector('meta[name=robots]')){
+    const tag=document.createElement('meta');
+    tag.id='filter-index';tag.name='robots';tag.content='noindex,follow';document.head.append(tag);
+  }
+}
+function rememberResults(id){
+  if(!$('#listingGrid'))return;
+  try{
+    const url=new URL(location.href);
+    if(['/', '/annonces.html','/recherche.html'].includes(url.pathname))url.search=criteriaParams().toString();
+    sessionStorage.setItem('pl-results',JSON.stringify({id,path:url.pathname+url.search,y:scrollY,at:Date.now()}));
+  }catch{}
+}
+function backToResults(id){
+  try{
+    const saved=JSON.parse(sessionStorage.getItem('pl-results'));
+    const url=new URL(saved.path,location.origin);
+    if(url.origin===location.origin&&saved.id===id&&Date.now()-saved.at<3600000&&
+      /^\/(?:annonces\.html|recherche\.html|(?:[a-z-]+-occasion|pieces-detachees|electromenager-reconditionne|pros)\/(?:[a-z0-9-]+\/)?)?$/.test(url.pathname)&&
+      document.referrer&&new URL(document.referrer).origin===location.origin)return url.pathname+url.search+'#annonces';
+  }catch{}
+  return '/annonces.html';
+}
+document.addEventListener('click',event=>{
+  const card=event.target.closest('#listingGrid [data-id],#wantedGrid [data-id]');
+  if(card&&!event.target.closest('button'))rememberResults(card.dataset.id);
+},true);
 let initialArea=new URLSearchParams(location.search).get("tri")==="proximite" && !new URLSearchParams(location.search).has("type");
 let resultKind=kindTabs.length?(new URLSearchParams(location.search).get('type')==='recherche'?'wanted':'sale'):null;
 function pickResults(kind,refresh=true){
@@ -893,7 +970,7 @@ function pickResults(kind,refresh=true){
     const url=new URL(location.href);
     url.searchParams.set('type',kind==='wanted'?'recherche':'vente');
     history.replaceState(history.state,'',url);
-    render();
+    syncSearch();render();
   }
 }
 kindTabs.forEach((tab,i)=>{
@@ -913,7 +990,8 @@ function render() {
 
   if (!grid) return;
 
-  const q = normalize($('#searchInput')?.value || '');
+  const family=text=>normalize(text).replace(/\b(?:machines? a laver|lave[ -]?linges?)\b/g,'lave linge');
+  const q = family($('#searchInput')?.value || '').trim();
   const loc = normalize($('#locationInput')?.value || '');
   const cat = $('#categoryFilter')?.value || '';
   const state = $('#stateFilter')?.value || '';
@@ -945,8 +1023,8 @@ function render() {
   }
   let results = listings.filter(item =>
     (window.plDeviceMatch?.(item)??true) && (window.plMatch?.(item)??true) &&
-    (!resultKind || item.wanted===(resultKind==="wanted")) &&
-    (!q || normalize([
+
+    (!q || family([
       item.title,
       item.brand,
       item.category,
@@ -967,8 +1045,12 @@ function render() {
     (!selectedSearchCity || !radius || distances.get(item.id)<=Number(radius))
   );
 
-  if(document.body.classList.contains('page-search')&&['q','lieu','categorie','distance','type','alerte'].some(k=>new URLSearchParams(location.search).has(k))&&!document.head.querySelector('meta[name=robots]')){
-    const filterRobots=document.createElement('meta');filterRobots.name='robots';filterRobots.content='noindex,follow';document.head.append(filterRobots);
+  searchRobots();
+  if(kindTabs.length){
+    const sales=results.filter(x=>!x.wanted).length;
+    $('#plSale').textContent='À vendre · '+sales;
+    $('#plWanted').textContent='Demandes d’achat · '+(results.length-sales);
+    results=results.filter(x=>x.wanted===(resultKind==='wanted'));
   }
   clearTimeout(urgentTimer);
   const nearest=results.filter(isUrgent).reduce((min,x)=>Math.min(min,Date.parse(x.urgentUntil)),Infinity);
@@ -998,8 +1080,8 @@ function render() {
   const count = $('#resultsCount');
 
   if (count) {
-    count.textContent =
-      `${results.length} annonce${results.length > 1 ? 's' : ''}`;
+    count.setAttribute('role','status');
+    count.textContent=results.length+' '+(resultKind==='wanted'?'demande':'vente')+(results.length>1?'s':'');
   }
 
   $('#emptyState')?.classList.toggle(
@@ -1025,7 +1107,7 @@ function render() {
     return `<article class="listing-card" data-id="${escapeHTML(item.id)}" aria-label="${escapeHTML(item.title)}">
       <div class="pl-card-meta">
         <span class="listing-badge">
-          ${isUrgent(item)?urgentStamp(item):item.wanted ? 'RECHERCHE' : item.pro ? 'VENDEUR PRO' : 'PARTICULIER'}
+          ${isUrgent(item)?urgentStamp(item):item.wanted ? 'DEMANDE' : item.pro ? 'VENDEUR PRO' : 'PARTICULIER'}
         </span>
         ${cardDate(item.date)}
       </div>
@@ -1052,7 +1134,7 @@ function render() {
           ${escapeHTML(item.category)} · ${escapeHTML(item.brand)}
         </div>
 
-        <h3><a href="${window.plSEO?.[item.id]||'annonce.html?id='+encodeURIComponent(item.id)}">${item.wanted?'Recherche · ':''}${escapeHTML(item.title)}</a></h3>
+        <h3><a href="${window.plSEO?.[item.id]||'annonce.html?id='+encodeURIComponent(item.id)}">${item.wanted?'Demande · ':''}${escapeHTML(item.title)}</a></h3>
 
         <div class="listing-price">
           ${listingAmount(item)}
@@ -1075,7 +1157,7 @@ function render() {
   grid.innerHTML=renderCards(wantedGrid?results.slice(0,4):results);
   if(wantedGrid){
     wantedGrid.innerHTML=renderCards(requests.slice(0,4));
-    $('#wantedCount').textContent=requests.length+' recherche'+(requests.length>1?'s':'');
+    $('#wantedCount').textContent=requests.length+' demande'+(requests.length>1?'s':'');
     $('#wantedNearTitle').textContent=$('#nearTitle').textContent;
     $('#wantedEmpty').hidden=!!requests.length;
     $('#wantedEmpty span').textContent=listings.some(x=>x.wanted)?'Aucune recherche avec ces critères.':'Aucune recherche pour le moment.';
@@ -1106,6 +1188,7 @@ function closeModal() {
 /* DÉTAIL D'UNE ANNONCE */
 
 function openDetail(id) {
+  rememberResults(id);
   // Une annonce possède sa propre URL partageable, comme sur Leboncoin.
   location.href = window.plSEO?.[id] || `annonce.html?id=${encodeURIComponent(id)}`;
 }
@@ -1332,7 +1415,7 @@ async function renderListingDetail() {
   const device=deviceLabel(item);
   const dept=String(item.postalCode).match(/^([0-9]{2})[0-9]{3}$/)?.[1];
   const where=item.city?' à '+item.city+(dept?' ('+dept+')':''):' en Auvergne-Rhône-Alpes';
-  const seoTitle=document.body.dataset.adId&&document.querySelector('#prerender-schema')?document.title:(item.wanted?'Recherche · ':'')+device+where+' | Place Local';
+  const seoTitle=document.body.dataset.adId&&document.querySelector('#prerender-schema')?document.title:(item.wanted?'Demande · ':'')+device+where+' | Place Local';
   document.title = seoTitle;
   const seoMeta = (attribute, key, value) => {
     let node = document.head.querySelector('meta[' + attribute + '="' + key + '"]');
@@ -1398,10 +1481,8 @@ async function renderListingDetail() {
     else console.warn('Profil public du vendeur indisponible :', error);
   }
 
-  const sellerName = sellerProfile?.display_name || sellerProfile?.full_name ||
-    [sellerProfile?.first_name, sellerProfile?.last_name].filter(Boolean).join(' ') ||
-    item.seller || 'Membre Place Local';
-  const username = sellerProfile?.username ? `@${sellerProfile.username}` : 'Nom d’utilisateur non renseigné';
+  const sellerName = sellerProfile?.display_name || (sellerProfile?.username?'@'+sellerProfile.username:'Membre Place Local');
+  const username = sellerProfile?.username && sellerName!=='@'+sellerProfile.username ? '@'+sellerProfile.username : '';
   const photos = item.images || [];
   const gallery = photos.length
     ? `<div class="detail-gallery">${photos.map((src, index) => `<img src="${escapeHTML(src)}" alt="${escapeHTML(deviceLabel(item))} – photo ${index + 1}" decoding="async" fetchpriority="${index ? 'low' : 'high'}" loading="${index ? 'lazy' : 'eager'}" >`).join('')}</div>`
@@ -1410,18 +1491,18 @@ async function renderListingDetail() {
   const locationLabel = [item.city, item.postalCode, item.department].filter(Boolean).join(' · ') || 'Localisation non renseignée';
 
   root.innerHTML = `
-    <a class="detail-back" href="recherche.html">← Retour aux annonces</a>
+    <a class="detail-back" href="${escapeHTML(backToResults(id))}">← Retour aux annonces</a>
     <div class="detail-layout">
       <section class="detail-main">
         ${gallery}
         <div class="detail-description-block">
-          <div class="detail-eyebrow">${urgentStamp(item)} ${item.wanted?'Recherche · ':''}${escapeHTML(item.category || 'Électroménager')} · Publiée le ${escapeHTML(dateLabel)}</div>
-          <h1>${escapeHTML(item.title)}</h1>
+          <div class="detail-eyebrow">${urgentStamp(item)} ${item.wanted?'Demande · ':''}${escapeHTML(item.category || 'Électroménager')} · Publiée le ${escapeHTML(dateLabel)}</div>
+          <h1>${escapeHTML((item.wanted?"Demande · ":"")+device+where)}</h1>
           <div class="detail-price">${listingAmount(item)}</div>
           ${window.plTags?.(item,true)||''}${window.plCompare?.(item)||''}
           <div class="detail-specs">
             <div><small>Marque</small><strong>${escapeHTML(item.brand || 'Non renseignée')}</strong></div>
-            <div><small>Modèle</small><strong>${escapeHTML(item.model || 'Non renseigné')}</strong></div>
+            ${item.model?'<div><small>Modèle</small><strong>'+escapeHTML(item.model)+'</strong></div>':''}
             <div><small>${item.wanted?'État souhaité':'État'}</small><strong>${escapeHTML(item.state || 'Non renseigné')}</strong></div>
             <div><small>Catégorie</small><strong>${escapeHTML(item.category || 'Non renseignée')}</strong></div>
           </div>
@@ -1436,7 +1517,7 @@ async function renderListingDetail() {
           <div class="detail-divider"></div>
           <div class="detail-seller-label">${item.wanted?'Demande publiée par':'Vendeur'}</div>
           <img class="pl-avatar" hidden alt="Photo de profil" data-avatar="${escapeHTML(item.sellerId)}"><strong class="detail-seller-name">${escapeHTML(sellerName)}</strong>
-          <span class="detail-username">${escapeHTML(username)}</span>
+          ${username?'<span class="detail-username">'+escapeHTML(username)+'</span>':''}
           <span class="detail-seller-type">${item.pro ? 'Professionnel' : 'Particulier'}</span>
           ${ambassadorBadge(item)}
           <button class="detail-primary" id="detailContact">${item.wanted?'Proposer mon appareil':'Contacter le vendeur'}</button>
@@ -1969,7 +2050,7 @@ function initNearby(){
     if(city && input.value===params.get('lieu')){
       const local=params.get('tri')==='proximite';
       if(local && $('#sortSelect'))$('#sortSelect').value='nearest';
-      setOrigin(city,params.get('distance')||(local?'':'30'));
+      setOrigin(city,params.get('distance')??(local?'':'30'));
     }
     else chooseProfileCity();
   }).catch(()=>{info.textContent='Les distances sont indisponibles. La recherche par nom de ville reste accessible.';});
@@ -2219,7 +2300,7 @@ function showFavorites() {
 
       <div class="listing-info">
         ${ambassadorBadge(item)}
-        <h3><a href="${window.plSEO?.[item.id]||'annonce.html?id='+encodeURIComponent(item.id)}">${item.wanted?'Recherche · ':''}${escapeHTML(item.title)}</a></h3>
+        <h3><a href="${window.plSEO?.[item.id]||'annonce.html?id='+encodeURIComponent(item.id)}">${item.wanted?'Demande · ':''}${escapeHTML(item.title)}</a></h3>
 
         <div class="listing-price">
           ${listingAmount(item)}
@@ -2281,14 +2362,14 @@ $('#searchForm')?.addEventListener('submit', event => {
   if (radius) params.set('distance', radius);
 
   if (document.body.classList.contains('page-search')||selectedSearchCity?.gps) {
-    render();
+    syncSearch();render();
 
     $('#annonces')?.scrollIntoView({
       behavior: 'smooth'
     });
   } else {
     location.href =
-      `recherche.html${params.toString() ? '?' + params.toString() : ''}`;
+      `recherche.html?${criteriaParams()}#annonces`;
   }
 });
 
@@ -2501,6 +2582,16 @@ if (params.get('categorie') && $('#categoryFilter')) {
   $('#filters')?.classList.add('visible');
 }
 
+if($('#listingGrid')){
+  restoreCriteria();searchRobots();
+  const filters=()=>{
+    const active=searchFields().filter(([key,el])=>!['tri','lieu','q'].includes(key)&&(el.type==='checkbox'?el.checked:el.value)).length;
+    if($('#filterToggle'))$('#filterToggle').textContent='Filtres'+(active?' ('+active+')':'');
+  };
+  filters();
+  document.addEventListener('change',e=>{if(e.target.closest('#filters,#sortSelect,#distanceFilter')){syncSearch();filters()}});
+  document.addEventListener('click',e=>{if(e.target.closest('#clearFilters,#nearReset,[data-wider],[data-budget]'))queueMicrotask(()=>{syncSearch();filters()})});
+}
 initNearby();
 
 /* Repli typographique si le fichier logo n'est pas présent dans le dépôt. */

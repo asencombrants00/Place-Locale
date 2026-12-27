@@ -7,7 +7,8 @@ def record(data,mode,now,generated=None):
  old=json.loads(LOG.read_text()) if LOG.exists() else {}
  history=old.get('history',[])
  ref=next((x for x in history if x['mode']=='production' and not x['critical']),None)
- if ref and data['indexable']<ref['indexable']*.8:data['critical'].append('Baisse supérieure à 20 % des pages indexables')
+ # Compter séparément les rubriques dont la publication varie suivant le nombre d’articles.
+ if ref and data['indexable']-data['maps'].get('/sitemap-journal.xml',0)<(ref['indexable']-ref.get('maps',{}).get('/sitemap-journal.xml',0))*.8:data['critical'].append('Baisse supérieure à 20 % des pages indexables')
  if ref and ref['local'] and not data['local']:data['critical'].append('Aucune commune indexable')
  ids={hashlib.sha256(u.encode()).hexdigest()[:24]:u for u in data['urls']}
  added=[u for k,u in ids.items() if k not in old.get('ids',[]) ] if old and mode=='production' else []

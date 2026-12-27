@@ -25,7 +25,7 @@ window.plOffrePro = function (client) {
       detail: 'Les 10 premiers professionnels qui confirment leur e-mail obtiennent le compte pro et ce badge à vie. Une place par SIRET. Ensuite, l’accès coûte 7,99 € en une fois.',
       price: '0 €',
       note: 'à vie pour les 10 premiers',
-      summary: count + ' · Gratuit à vie, puis 7,99 € en une fois.',
+      summary: count + ' · Accès gratuit à vie pour les 10 premiers professionnels qui confirment leur e-mail, une place par SIRET. Pour les suivants, 7,99 € en une fois, sans abonnement.',
       steps: 'Confirmez votre e-mail pour obtenir une place. Hors offre, réglez 7,99 € via Stripe dans Mon compte.',
       faq: 'Non. L’accès est gratuit à vie pour les 10 premiers ambassadeurs. Les autres professionnels paient 7,99 € une seule fois.',
       terms: 'Les places sont attribuées à la confirmation de votre e-mail. Hors offre, l’accès coûte 7,99 € une seule fois. Aucun débit automatique.'

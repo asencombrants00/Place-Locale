@@ -2,6 +2,3 @@ User-agent: *
 Allow: /
 
 Sitemap: https://www.place-local.fr/sitemap.xml
-Sitemap: https://www.place-local.fr/sitemap-geographique.xml
-Sitemap: https://www.place-local.fr/sitemap-journal.xml
-Sitemap: https://www.place-local.fr/sitemap-annuaire.xml

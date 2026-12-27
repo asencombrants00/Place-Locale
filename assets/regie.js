@@ -218,7 +218,7 @@
   }
   const footer = document.querySelector('footer');
   if (!footer) return;
-  const key = 'pl.adcash.display.v1';
+  const key = 'pl.adcash.display.v2';
   const launcher = document.createElement('button');
   launcher.type = 'button';
   launcher.textContent = 'Gérer les publicités';
@@ -277,7 +277,7 @@
   const style = document.createElement('style');
   style.textContent = `
     #pl-ad-choice:not([open]){display:none}
-    #pl-ad-choice[open]{position:fixed;inset:auto 0 16px;z-index:1100;max-height:80vh;overflow:auto;width:min(680px,92vw)!important;text-align:left}
+    #pl-ad-choice[open]{max-height:85dvh;overflow:auto}
     #pl-ad-choice h2{font-size:20px;margin:0}
     #pl-ad-choice p{font-size:14px;line-height:1.45;margin:8px 0}
     #pl-ad-choice a{color:#222;text-decoration:underline}
@@ -285,7 +285,7 @@
   dialog.id = 'pl-ad-choice';
   document.head.append(style);
   function choice() {
-    try { return localStorage.getItem(key); } catch { return null; }
+    try { const [v,t]=(localStorage.getItem(key)||"").split("/");return Number(t)>Date.now()?v:null; } catch { return null; }
   }
   function apply(value) {
     if (value && dialog.open) dialog.close();
@@ -299,9 +299,9 @@
     button.textContent = label;
     button.style.cssText = 'flex:1;background:#ff811a;color:black;font-weight:bold;padding:14px;border:0;border-radius:10px;cursor:pointer';
     button.onclick = () => {
-      try { localStorage.setItem(key,value); } catch {}
+      try { const expires=new Date();expires.setMonth(expires.getMonth()+6);localStorage.setItem(key,value+"/"+expires.getTime()); } catch {}
       dialog.close();
-      apply(value);
+      apply(choice());
     };
     dialog.querySelector('div').append(button);
   }
@@ -311,25 +311,6 @@
   window.addEventListener('pageshow', () => apply(choice()));
   apply(choice());
   desktop.addEventListener('change', () => {positionSlots();update();});
-  // Première visite sur téléphone : choix dans le flux, sans prise de focus.
-  function presentChoice(){
-    if(choice() || allowed || !slots.size || !info.hidden)return;
-    const results=document.querySelector('main #annonces');
-    if(phone.matches && results){
-      results.after(dialog);
-      dialog.classList.add('inline-choice');
-      dialog.open=true;
-    }else{
-      if(dialog.open)dialog.close();
-      dialog.classList.remove('inline-choice');
-      document.body.append(dialog);
-      dialog.show();
-    }
-  }
-  phone.addEventListener('change',()=>{
-    positionSlots();
-    if(dialog.open && info.hidden)presentChoice();
-    update();
-  });
-  presentChoice();
+  // Le choix publicitaire est indépendant de l’audience et accessible dans le pied de page.
+  phone.addEventListener('change',()=>{positionSlots();update()});
 })();
