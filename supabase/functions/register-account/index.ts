@@ -56,7 +56,12 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json();
 
-    const preset=body.avatar?.preset??0, jpeg=body.avatar?.jpeg??null;
+    const jpeg = body?.avatar?.jpeg ?? null;
+    // Un avatar de remplacement est nécessaire pendant la modération d’une photo.
+    const preset = body?.avatar?.preset ?? (jpeg !== null ? 0 : null);
+    if (preset === null) {
+      return send({ok:false, error:"Choisissez un avatar ou ajoutez une photo de profil."}, 400);
+    }
     if(!Number.isInteger(preset)||preset<0||preset>5|| (jpeg!==null&&(typeof jpeg!=="string"||jpeg.length>110000||jpeg.length<100||!jpeg.startsWith("/9j/")||!/^[a-zA-Z0-9+/]+={0,2}$/.test(jpeg))))
       return send({ok:false,error:"Image de profil invalide."},400);
     if(jpeg){
@@ -69,7 +74,10 @@ Deno.serve(async (req) => {
       body.account_type ?? body.type ?? "",
     );
     const name = String(body.name ?? "").trim();
-    const username = String(body.username ?? "").trim().toLowerCase();
+    const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "";
+    if (!/^[a-z0-9._-]{3,24}$/.test(username)) {
+      return send({ok:false, error:"Choisissez un nom d’utilisateur de 3 à 24 caractères (lettres, chiffres, point, tiret ou tiret bas)."}, 400);
+    }
     const phone = String(body.phone ?? "").trim();
     const city = String(body.city ?? "").trim();
     const postalCode = String(body.postal_code ?? "").trim();
@@ -141,6 +149,20 @@ Deno.serve(async (req) => {
     }
 
     createdUserId = created.user.id;
+    // Ne pas finaliser une inscription dont l’image n’a pas été enregistrée.
+    try {
+      const {error} = await supabase.rpc("pl_set_picture", {
+        p_preset:preset, p_jpeg:jpeg, p_signup:createdUserId
+      });
+      if (error) throw error;
+    } catch {
+      const {error} = await supabase.auth.admin.deleteUser(created.user.id);
+      if (error) {
+        console.error("Inscription incomplète", createdUserId, error.code);
+        return send({ok:false, error:"Inscription incomplète. Contactez l’assistance."}, 500);
+      }
+      return send({ok:false, error:"Image non enregistrée. Veuillez réessayer."}, 503);
+    }
     if (needsConfirmation && (body.first_mail === true || body.return_mail === true)) {
       try {
         const {error} = await supabase.rpc("pl_mail_choices", {
@@ -150,8 +172,6 @@ Deno.serve(async (req) => {
       } catch {console.warn("Préférences de rappel indisponibles");}
     }
 
-    const {error:portraitError}=await supabase.rpc("pl_set_picture",{p_preset:preset,p_jpeg:jpeg,p_signup:createdUserId});
-    if(portraitError)console.warn("Avatar non enregistré",portraitError.code);
     let confirmationSent = false;
     if (needsConfirmation) {
       try {
@@ -169,13 +189,13 @@ Deno.serve(async (req) => {
         ok: true,
         success: true,
         message: "Compte particulier créé.",
-        avatarSaved:!portraitError, needsConfirmation, confirmationSent,
+        avatarSaved:true, needsConfirmation, confirmationSent,
       });
     }
 
     // L’attribution intervient uniquement après confirmation par e-mail.
     return send({
-      ok: true, success: true, avatarSaved: !portraitError,
+      ok: true, success: true, avatarSaved: true,
       needsConfirmation, confirmationSent, checkoutAfterConfirmation: true,
     });
 
