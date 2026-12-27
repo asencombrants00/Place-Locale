@@ -100,3 +100,11 @@ html body.page-messages .conversation-row.active{background:#ffead6!important;co
  #proSearch button{grid-column:1/-1}
  #dirFilters select{width:100%}
 }
+
+#proPage .dir-top{padding:clamp(16px,2.4vw,27px)}
+#proPage .dir-top h1{font-size:clamp(28px,4vw,44px);margin:7px 0}
+#proPage .dir-top p{margin:0;line-height:1.55}
+.dir-local summary{cursor:pointer;color:#933600;font:650 15px/1.5 system-ui;padding:14px 0;width:fit-content}
+#dirControls button[hidden]{display:none}
+#manualDesk{scroll-margin:110px}
+@media(max-width:650px){#proPage .dir-top p{display:none}#proPage .dir-nav{margin:6px 0}#proPage .dir-nav a{font-size:13px}}

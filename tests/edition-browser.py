@@ -20,6 +20,7 @@ with sync_playwright() as pw:
     assert page.locator('.jr-front img').first.evaluate('e=>e.naturalWidth>0')
    if url=='/annuaire.html':
     assert page.locator('#proSearch select[name=trade] option').count()==7
+    page.locator('.dir-local summary').click(timeout=3000)
     page.fill('#proSearch input','Vienne')
     assert page.locator('#plTowns option').count()>=1
    width=page.evaluate('document.documentElement.scrollWidth')

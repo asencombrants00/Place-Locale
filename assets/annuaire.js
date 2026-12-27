@@ -147,7 +147,7 @@
      for(const [key,label] of Object.entries(labels)){
        const btn=el('button',label);btn.type='button';btn.dataset.trade=key;btn.append(el('span'));
        btn.onclick=()=>{
-         fields.trade.value=key;fields.town.value='';fields.town.setCustomValidity('');expanded=false;
+         fields.trade.value=key;fields.town.value='';fields.town.setCustomValidity('');expanded=false;form.closest('details').open=false;
          const url=new URL(location.href);
          if(key)url.searchParams.set('metier',key);else url.searchParams.delete('metier');
          history.replaceState(null,'',url);render();
@@ -207,7 +207,7 @@
      }
      arrange();
    }
-   form.onsubmit=e=>{e.preventDefault();render()};
+   form.onsubmit=e=>{e.preventDefault();render();if(form.checkValidity())id('dirTitle').scrollIntoView({block:'center'})};
    if(!one&&rows.length)render();
    try{
      await window.placeLocaleReady;
