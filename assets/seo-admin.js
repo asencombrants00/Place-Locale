@@ -25,6 +25,39 @@ window.plSeoAdmin=(root,client)=>{
  const box=document.createElement('details');box.id='plSeoAdmin';box.className='g-box';
  box.innerHTML='<summary>Référencement</summary><div data-audit aria-live="polite"></div><h4>Google Search Console</h4><p>Les données Google sont distinctes des visites du site. Importez un CSV de performances (requêtes, pages ou dates). Lecture dans ce navigateur uniquement, sans envoi ni conservation.</p><input type="file" accept=".csv,text/csv" aria-label="Importer les performances Google"><div data-report aria-live="polite">Aucune mesure Google importée.</div><p><a href="https://search.google.com/search-console/index?resource_id=https%3A%2F%2Fwww.place-local.fr%2F" target="_blank" rel="noopener">Vérifier l’indexation dans Search Console</a> · <a href="https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.place-local.fr%2F" target="_blank" rel="noopener">PageSpeed</a></p>';
  root.before(box);window.plGeoDashboard?.(box,client);
+ const watch=document.createElement('details');
+ const add=(root,tag,value)=>{const a=document.createElement(tag);a.textContent=value;root.append(a);return a};
+ add(watch,'summary','Surveillance technique et historique');
+ const result=add(watch,'div','');result.setAttribute('aria-live','polite');
+ const actions='https://github.com/asencombrants00/Place-Locale/actions/workflows/listing-sitemap.yml';
+ const action=add(watch,'a','Relancer l’audit et les sitemaps sur GitHub ↗');
+ action.href=actions;action.target='_blank';action.rel='noopener noreferrer';action.className='pl-soft';
+ add(watch,'p','Sur GitHub, choisissez Run workflow puis main et confirmez. Accès en écriture nécessaire.');
+ box.append(watch);
+ watch.ontoggle=async()=>{
+  if(!watch.open)return;
+  result.textContent='Lecture du dernier contrôle…';
+  try{
+   const r=await fetch('/assets/veille-seo.json',{cache:'no-store'});if(!r.ok)throw Error();
+   const v=await r.json(),x=v.history[0],date=t=>t?new Date(t).toLocaleString('fr-FR',{timeZone:'Europe/Paris'}):'non disponible';
+   result.replaceChildren();
+   const line=t=>add(result,'p',t);
+   line(x.total+' pages · '+x.indexable+' techniquement indexables · '+x.noindex+' en noindex. Seule Search Console confirme l’indexation Google.');
+   line(x.geo+' communes publiées dont '+x.local+' éligibles · '+x.listings+' annonces dans le sitemap.');
+   line('Génération des sitemaps le '+date(v.generated)+' · contrôle de '+x.mode+' le '+date(x.at));
+   line('GitHub Actions · '+(x.mode!=='production'?'premier contrôle en ligne attendu':Date.now()-Date.parse(x.at)>9*3600000?'contrôle en retard':x.critical.length?'incident détecté':'dernier contrôle effectué')+' · programmation toutes les 6 h.');
+   line(x.http+' erreurs HTTP · '+x.broken+' liens cassés · '+x.issues+' anomalies');
+   for(const issue of [...x.critical,...v.broken,...v.errors.map(a=>a.join(' · '))])line(issue);
+   const ex=add(result,'details','');add(ex,'summary','Motifs d’exclusion');
+   const areas=(await (await fetch('/assets/secteurs.json',{cache:'no-store'})).json()).areas;
+   for(const u of v.excluded){
+    const reason=areas.find(c=>c.path===u)?.reason||(/-occasion\/|^\/pieces-detachees|^\/electromenager-reconditionne/.test(u)?'Catalogue sans vente correspondante':u.startsWith('/annonce/')?'Annonce retirée ou inactive':/annonce(-detail)?\.html/.test(u)?'Modèle sans annonce permanente':/404|hors-ligne|\(\d\)|_2/.test(u)?'Page technique ou ancienne copie':'Espace personnel, authentification ou administration');
+    add(ex,'p',u+' · '+reason)
+   }
+   const hist=add(result,'details','');add(hist,'summary','Historique des contrôles');
+   for(const h of v.history)add(hist,'p',date(h.at)+' · '+h.mode+' · '+h.indexable+' indexables · '+h.added+' nouvelles URL · '+h.critical.length+' incidents critiques');
+  }catch{result.textContent='Historique indisponible. Vérifiez le dernier traitement sur GitHub.'}
+ };
  box.querySelector('input').onchange=async e=>{
   const out=box.querySelector('[data-report]'),file=e.target.files[0];if(!file)return;
   try{if(file.size>5000000)throw Error();out.innerHTML=parse(await file.text())}catch{out.textContent='CSV non reconnu. Utilisez un export Search Console de moins de 5 Mo.'}

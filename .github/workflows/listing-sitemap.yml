@@ -1,5 +1,7 @@
 name: Refresh public listing sitemap
 on:
+  push:
+    branches: [feature/audit-seo-32]
   schedule:
     - cron: '17 */6 * * *'
   workflow_dispatch:
@@ -10,16 +12,28 @@ concurrency:
   group: public-listing-sitemap
   cancel-in-progress: false
 jobs:
+  verify:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/veille.py --check && python3 tests/test_veille.py
   sitemap:
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Generate public pages and sitemap
         run: |
           python3 scripts/catalogue.py
+          python3 scripts/veille.py --check
+          echo "GENERATED=$(date -u +%FT%TZ)" >> "$GITHUB_ENV"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- index.html assets/secteurs.json sitemap-geographique.xml sitemap.xml sitemap-annonces.xml sitemap-categories.xml assets/annonces-seo.js assets/seo-bilan.json categories.html *-occasion/index.html pieces-detachees/index.html electromenager-reconditionne/index.html
+          git add -A -- index.html recherche.html annonces.html assets/secteurs.json sitemap-geographique.xml sitemap.xml sitemap-annonces.xml sitemap-categories.xml assets/annonces-seo.js assets/seo-bilan.json categories.html *-occasion/index.html pieces-detachees/index.html electromenager-reconditionne/index.html
           for p in electromenager-occasion *-occasion pieces-detachees electromenager-reconditionne annonce secteur vitrines sitemap-vitrines.xml; do
             if [ -e "$p" ] || git ls-files --error-unmatch "$p" >/dev/null 2>&1; then git add -A -- "$p"; fi
           done
@@ -38,3 +52,18 @@ jobs:
             if curl -fsSL --max-time 10 "https://www.place-local.fr/sitemap.xml?check=$GITHUB_RUN_ID-$i" | cmp -s - sitemap.xml; then exit 0; fi
           done
           exit 1
+
+      - name: Audit production and keep technical history
+        if: always() && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_STATE: ${{ job.status }}
+        run: |
+          python3 scripts/veille.py --live
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- assets/veille-seo.json
+          git commit --only -m "Contrôler le référencement public" -- assets/veille-seo.json
+          git push
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          python3 -c 'import json,sys;sys.exit(bool(json.load(open("assets/veille-seo.json"))["history"][0]["critical"]))'

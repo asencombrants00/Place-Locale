@@ -35,7 +35,7 @@ def build(rows,urls,devices,head,fits,slug,base,back,sections,xml):
  for r in rows:
   c=lookup.get((slug(r['city']),r['postal_code']))
   if c:groups[c[1]].append(r)
- targets=sorted([c for c in cities if c[1] in groups or priority(c)<3],key=lambda c:(priority(c),-len(groups.get(c[1],[])),c[1]))
+ targets=sorted([c for c in cities if c[1] in groups or priority(c)<3],key=lambda c:(-sum(r['listing_kind']=='sale' for r in groups.get(c[1],[])),-len(groups.get(c[1],[])),priority(c),c[1]))
  def near(c):
   for code,ads in groups.items():
    other=bycode[code]
@@ -47,9 +47,9 @@ def build(rows,urls,devices,head,fits,slug,base,back,sections,xml):
   return '/recherche.html?'+urlencode(dict(lieu=c[0],cp=c[2][0],tri='proximite',distance=30,**params))+'#annonces'
  directory_map={};pages=[];report=[]
  signatures=[];used=set()
- def distinct(ids):
-  if any(len(ids&old)/len(ids|old)>=.8 for old in signatures):return False
-  signatures.append(ids);return True
+ def distinct(ids,label):
+  if any(len(ids&old)/len(ids|old)>=.8 for old,name in signatures):return False
+  signatures.append((ids,label));return True
  spec=[x.split('|') for x in devices.splitlines()]
  for c in targets:
   name,code,cps,_,_=c
@@ -57,10 +57,18 @@ def build(rows,urls,devices,head,fits,slug,base,back,sections,xml):
   sales=[r for d,k,r in nearby if r['listing_kind']=='sale']
   home=[r for r in groups.get(code,[]) if r['listing_kind']=='sale']
   wanted=len(nearby)-len(sales)
-  eligible=bool(home and len(nearby)>=3 and distinct({r['id'] for _,_,r in nearby}))
+  ids={r['id'] for _,_,r in nearby}
+  shops={r['shop'] for r in sales if r.get('shop') and (r.get('store') or {}).get('name')}
+  match=next((label for old,label in signatures if ids and len(ids&old)/len(ids|old)>=.8),None)
+  reason=''
+  if not sales:reason='Aucune vente à 30 km'
+  elif len(ids)<3 and not (len(ids)>=2 and shops):reason='Moins de trois annonces à 30 km sans vitrine complémentaire'
+  elif match:reason='Au moins 80 % de contenu commun avec '+match
+  eligible=not reason
+  if eligible:signatures.append((ids,name))
   path=ROOT+'/'+key(c)+'/'
   make=eligible or bool(priority(c)<3 and sales and wanted)
-  report.append(dict(city=name,code=code,tier=priority(c),local=len(home),sales=len(sales),wanted=wanted,path='/'+path if make else None,indexable=eligible))
+  report.append(dict(city=name,code=code,tier=priority(c),local=len(home),sales=len(sales),wanted=wanted,path='/'+path if make else None,indexable=eligible,reason=reason,pros=len(shops)))
   if not make:continue
   directory_map[code]='/'+path
   pages.append((c,path,nearby,eligible,None))
@@ -68,10 +76,10 @@ def build(rows,urls,devices,head,fits,slug,base,back,sections,xml):
   for folder,label,kind,tip in spec:
    matches=[v for v in nearby if fits(kind,v[2])]
    stock=[r for d,k,r in matches if r['listing_kind']=='sale']
-   if len(stock)<3 or not any(fits(kind,r) for r in home):continue
+   if len(stock)<3:continue
    if len(stock)<5 and not any(r['listing_kind']=='wanted' for d,k,r in matches):continue
    if len(stock)==sum(fits(kind,r) and r['listing_kind']=='sale' for r in rows):continue
-   if distinct({r['id'] for _,_,r in matches}):pages.append((c,folder+'/'+key(c)+'/',matches,True,(folder,label,kind,tip)))
+   if distinct({r['id'] for _,_,r in matches},label+' '+name):pages.append((c,folder+'/'+key(c)+'/',matches,True,(folder,label,kind,tip)))
  indexed=[];landing={};template=Path('recherche.html').read_text()
  for c,path,area,indexable,device in pages:
   name,code,cps,_,_=c;place=at(name);url=base+path
@@ -111,12 +119,15 @@ def build(rows,urls,devices,head,fits,slug,base,back,sections,xml):
   if specific:extra+=nav(specific)
   shops={r['shop']:((r.get('store') or {}).get('name') or 'Professionnel '+at(r['city'])) for d,k,r in sales if r.get('shop')}
   if shops:extra+='<h2>Professionnels du secteur</h2>'+nav([(t,'/vitrines/'+k+'/') for k,t in shops.items()])
+  linked=[t for t in sorted((t for t in targets if t[1]!=code and t[1] in directory_map and km(c,t)<=30),key=lambda t:km(c,t)) if t not in around[:4]]
+  around=around[:4]+(linked+[t for t in around[4:] if t not in linked])[:2]
   extra+='<h2>Communes voisines</h2>'+nav([(t[0]+' · '+str(round(km(c,t)))+' km',directory_map.get(t[1],search(t))) for t in around])
   extra+='<h2>Questions pratiques</h2>'
   faq=[('Où vendre mon électroménager '+place+' ?','Déposez une annonce avec la marque, le modèle, le prix et la commune de retrait. Le dépôt est gratuit pour les particuliers.'),
   ('Comment trouver un acheteur près de '+name+' ?','Consultez les demandes dans l’onglet Recherche. '+('Les recherches les plus proches concernent notamment '+', '.join(dict.fromkeys(r['title'] for d,k,r in needs[:2]))+'.' if needs else 'Vous pouvez aussi partager votre annonce après publication.')),
-  ('Comment vendre un lave-linge '+place+' ?','Indiquez sa capacité en kilos, les dimensions avec les tuyaux et les défauts connus. Précisez les conditions d’enlèvement.'),
+  ('Comment vendre un lave-linge '+place+' ?','Pour revendre votre machine à laver, indiquez sa capacité en kilos, les dimensions avec les tuyaux et les défauts connus. Précisez les conditions d’enlèvement.'),
   ('Comment trouver un frigo près de '+name+' ?','Recherchez un réfrigérateur et précisez votre budget. Pour élargir le secteur, modifiez la distance ou créez une alerte dans les résultats.'),
+  ('Comment vendre mon frigo '+place+' ?','Précisez le volume utile, la référence et les dimensions du réfrigérateur. Signalez les défauts et indiquez si le retrait se fait en étage.'),
   ('Quel prix demander pour mon appareil ?','Comparez des modèles équivalents, du même âge et dans un état proche. Le simulateur propose une fourchette dès trois prix comparables.'),
   ('Comment organiser le retrait ?','Convenez du lieu et de l’heure par la messagerie. Vérifiez les dimensions, l’accès et le moyen de transport avant votre déplacement.')]
   extra+=''.join('<details><summary>'+esc(q)+'</summary><p>'+esc(a)+'</p></details>' for q,a in faq)
@@ -127,6 +138,8 @@ def build(rows,urls,devices,head,fits,slug,base,back,sections,xml):
    indexed.append(url)
    for d,k,r in area:
     if k==code:back[r['id']].insert(0,(typ+' '+place,url))
+   if not home and not device:
+    for d,k,r in area[:3]:back[r['id']].append((typ+' '+place,url))
    if device:
     f=Path(device[0]+'/index.html');f.write_text(f.read_text().replace('</main>',nav([(typ+' '+place,url)])+'</main>'))
    else:landing[code]=url

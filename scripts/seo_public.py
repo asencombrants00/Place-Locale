@@ -66,11 +66,11 @@ def extend(rows,urls,old,devices,head,fits,slug,base,pages,locs):
   if kind=='secteur':
    if len(ids)<3 or ids in seen:continue
    seen.add(ids);name=cat+' d’occasion · '+loc;path='secteur/'+slug(loc)+'/'+slug(cat)+'/'
-   desc='Comparez les annonces disponibles dans ce secteur, les prix et les possibilités de retrait sur place.'
+   desc=name+'. Comparez les annonces disponibles dans ce secteur, les prix et les possibilités de retrait sur place.'
    catalog.append(base+path)
   else:
    path='vitrines/'+loc+'/';name='Vitrine professionnelle · '+group[0]['city']
-   desc='Appareils proposés par ce professionnel. Consultez chaque fiche pour connaître les modalités de remise en main propre.'
+   desc=name+'. Appareils proposés par ce professionnel. Consultez chaque fiche pour connaître les modalités de remise en main propre.'
    store=group[0].get('store') or {}
    if store.get('name'):
     name=store['name']+' · '+(store.get('city') or group[0]['city'])

@@ -63,6 +63,9 @@ def fits(key,r):
  if key=='four' and 'micro-onde' in t:return False
  return bool(re.search(r'(^|-)('+{'frigo':'frigo|refrigerateur|frigidaire','lave-linge':'lave-linge|machine-a-laver','micro-ondes':'micro-ondes?'}.get(key,key)+r')(-|$)',t))
 def build(rows):
+ # Remove the previous accessible fallback before reusing the search template.
+ for file in ('index.html','annonces.html','recherche.html'):
+  put(file,re.sub(r'<!--pl-feed-->.*?<!--/pl-feed-->','',get(file),flags=re.S))
  manifest=Path('assets/annonces-seo.js')
  old=json.loads(manifest.read_text().split('=',1)[1].rstrip(';\n')) if manifest.exists() else {}
  urls={};locs=[]
@@ -114,4 +117,15 @@ def build(rows):
  put('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n'+ET.tostring(sm,encoding='unicode')+'\n')
  from seo_public import extend
  extend(rows,urls,old,devices,head,fits,slug,base,pages,locs)
+ # Public fallback only. Never include contact or account fields.
+ for file in ('index.html','annonces.html','recherche.html'):
+  text=get(file)
+  for key,kind in [('listingGrid','sale'),('wantedGrid','wanted')]:
+   if file!='index.html' and key=='wantedGrid':continue
+   source=[r for r in rows if file!='index.html' or r['listing_kind']==kind]
+   if not source:continue
+   newest=sorted(source,key=lambda x:x.get('created_at') or '',reverse=True)[:4 if file=='index.html' else 24]
+   fallback='<!--pl-feed--><noscript>'+''.join('<p><a href="'+urls[r['id']]+'">'+('Recherche · ' if r['listing_kind']=='wanted' else 'Vente · ')+safe(r['title'])+' · '+safe(r['city'])+'</a></p>' for r in newest)+'</noscript><!--/pl-feed-->'
+   text=re.sub('(<div [^>]*id="'+key+'"[^>]*>)',lambda m:m[1]+fallback,text,count=1)
+  put(file,text)
 if __name__=='__main__':build(fetch())

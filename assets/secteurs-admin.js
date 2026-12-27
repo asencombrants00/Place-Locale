@@ -90,7 +90,7 @@ window.plGeoDashboard=(box,client)=>{
     const d=el(stats,'details');el(d,'summary',title+' · '+cities.length);
     for(const x of cities){
      const row=el(d,'p');if(x.path)el(row,'a',x.city).href=x.path;else row.textContent=x.city;
-     row.append(' · '+x.local+' ventes dans la commune · '+x.sales+' ventes et '+x.wanted+' recherches à 30 km · '+(x.indexable?'proposée à Google':x.path?'non indexable':'en attente de contenu'))
+     row.append(' · '+x.local+' ventes dans la commune · '+x.sales+' ventes et '+x.wanted+' recherches à 30 km · '+(x.indexable?'proposée à Google':x.reason||'en attente de contenu'))
     }
    }
   }catch{stats.textContent='Le bilan géographique est indisponible.'}
