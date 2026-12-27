@@ -19,7 +19,7 @@ jobs:
           checks={'annuaire.html':['AS Encombrants','id="proTrades"','dir-local','tous6'],'admin.html':['dirCount','dirScope','dirFind','tous6'],'assets/annuaire.js':['pl_manual_pro','dirRefresh','dirPlay','allPages'],'pros/f025f264-3033-493d-b379-1b71b1ca8645/':['AS Encombrants','Retour à l’annuaire'],'sitemap.xml':['pros/f025f264-3033-493d-b379-1b71b1ca8645/']}
           def check(k):
               for i in range(10):
-                  with urlopen('https://www.place-local.fr/'+k+'?publication=48-'+str(i),timeout=15) as page:
+                  with urlopen('https://www.place-local.fr/'+k+'?publication=48b-'+str(i),timeout=15) as page:
                       html=page.read().decode()
                       if all(v in html for v in checks[k]) and '4,90 €' not in html:
                           print(k,'OK')
