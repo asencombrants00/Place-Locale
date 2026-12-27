@@ -33,7 +33,7 @@ jobs:
           echo "GENERATED=$(date -u +%FT%TZ)" >> "$GITHUB_ENV"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- index.html recherche.html annonces.html assets/secteurs.json sitemap-geographique.xml sitemap.xml sitemap-annonces.xml sitemap-categories.xml assets/annonces-seo.js assets/seo-bilan.json categories.html *-occasion/index.html pieces-detachees/index.html electromenager-reconditionne/index.html
+          git add -A -- conseils.html conseils index.html recherche.html annonces.html assets/secteurs.json sitemap-geographique.xml sitemap.xml sitemap-annonces.xml sitemap-categories.xml assets/annonces-seo.js assets/seo-bilan.json categories.html *-occasion/index.html pieces-detachees/index.html electromenager-reconditionne/index.html
           for p in electromenager-occasion *-occasion pieces-detachees electromenager-reconditionne annonce secteur vitrines sitemap-vitrines.xml; do
             if [ -e "$p" ] || git ls-files --error-unmatch "$p" >/dev/null 2>&1; then git add -A -- "$p"; fi
           done
