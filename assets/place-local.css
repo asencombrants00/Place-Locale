@@ -717,3 +717,10 @@ html body header.header .brand-tag{display:none!important}
  html body header.header .main-nav a.pl-nav-primary{min-height:38px;display:inline-flex;align-items:center}
  html body header.header .main-nav a.pl-nav-outline{min-height:38px;display:inline-flex;align-items:center}
 }
+
+@media(min-width:1181px){
+ html:root body header.header{column-gap:12px!important}
+ html:root body header.header .main-nav > a:first-child{margin-left:auto!important}
+ html:root body header.header .header-actions:has(#signupBell) .btn{padding:9px 10px!important;min-height:38px!important;height:38px!important;font-size:12px!important;white-space:nowrap}
+ html:root body header.header #signupBell{margin-left:4px}
+}

@@ -12,18 +12,23 @@ Deno.serve(async req=>{
  const caller=createClient(url,Deno.env.get('SUPABASE_ANON_KEY')!,{global:{headers:{Authorization:token}},auth:{persistSession:false}});
  const {target,email}=await req.json();
  if(typeof target!=='string'||typeof email!=='string')return reply(400);
- const {data:photos,error}=await caller.rpc('pl_delete_member',{target,expected_email:email});
+ const {data:photos,error}=await caller.rpc('pl_member_removal_files',{target,expected_email:email});
  if(error||!Array.isArray(photos))return reply(403);
  let cleaned=true;
  try{
    const admin=createClient(url,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false}});
+   // Soft removal triggers anonymisation, preserving payments and conversation history.
+   const removed=await admin.auth.admin.deleteUser(target,true);
+   if(removed.error)return reply(409);
+   try{
    for(let i=0;i<photos.length;i+=100){
      const paths=photos.slice(i,i+100);
      if(paths.some((path:string)=>!path.startsWith(target+'/')||path.includes('..'))){cleaned=false;continue}
      const result=await admin.storage.from('listing-photos').remove(paths);
      if(result.error)cleaned=false;
    }
- }catch{cleaned=false}
+   }catch{cleaned=false}
+ }catch{return reply(502)}
  return Response.json({ok:true,cleaned},{headers});
  }catch{return reply(400)}
 });

@@ -412,9 +412,6 @@ function renderPlaceLocaleNavigation() {
     { label:'Professionnels', href:'professionnels.html' }
   ];
 
-  if (!document.querySelector('.pl-jumps a[href="favoris.html"]')) {
-    items.push({ label:'Favoris', href:'favoris.html' });
-  }
   if (connected) {
     items.push(
       { label:'Notifications', href:'notifications.html' },

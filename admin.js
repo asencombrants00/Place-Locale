@@ -186,7 +186,7 @@
   if (deleteMember) deleteMember.onclick = async () => {
     const m = activeMember;
     if (!m || m.locked || pendingMember || !m.email) return;
-    const warning = 'Suppression définitive de ' + m.name + ' (' + m.email + ').\nLe compte, ses annonces, favoris, conversations et les données associées, y compris les paiements liés au profil, seront supprimés. Cette action est irréversible.\n\nRecopiez son adresse e-mail pour confirmer.';
+    const warning = 'Suppression définitive de ' + m.name + ' (' + m.email + ').\nLe compte sera fermé, le profil anonymisé et les annonces retirées. Les paiements et les conversations seront conservés. Cette action est irréversible.\n\nRecopiez son adresse e-mail pour confirmer.';
     const answer = prompt(warning);
     if (answer === null) return;
     if (answer.trim() !== m.email) {
