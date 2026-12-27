@@ -46,11 +46,27 @@ with sync_playwright() as pw:
     readings.append(p.evaluate("""()=>{const rows=performance.getEntriesByType('resource');return [rows.length,rows.reduce((n,r)=>n+r.transferSize,0),tasks.length,performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd]}"""))
     p.close()
    print('MESURE',edition,path,[round(statistics.median(col)) for col in zip(*readings)])
- import base64,subprocess
+ import base64,io
+ from PIL import Image
  for photo in ['apres-1366','bienvenue-390']:
-  raw=subprocess.check_output(['convert','captures/'+photo+'.png','-resize','780x630>','-quality','72','jpg:-'])
+  img=Image.open('captures/'+photo+'.png').convert('RGB')
+  img.thumbnail((820,650))
+  buf=io.BytesIO()
+  img.save(buf,format='JPEG',quality=72)
+  raw=buf.getvalue()
   print('REVIEW'+photo,base64.b64encode(raw).decode())
  p=visit(after,1366,'/recherche.html')
+ p.evaluate(fixture)
+ p.evaluate("""()=>{document.querySelector('#categoryFilter').value='Petit électroménager';document.querySelector('#searchForm').requestSubmit()}""")
+ p.click('#listingGrid h3 a')
+ p.wait_for_url('**/annonce.html?id=a')
+ p.evaluate(fixture.replace('render()','return renderListingDetail()'))
+ assert 'categorie=Petit' in p.locator('.detail-back').get_attribute('href')
+ assert 'non renseigné' not in p.inner_text('#listingDetail').lower()
+ p.click('.detail-back')
+ p.wait_for_url('**/recherche.html?**')
+ assert p.input_value('#categoryFilter')=='Petit électroménager'
+ p.goto(after+'/recherche.html')
  p.evaluate(fixture)
  p.fill('#searchInput','lave-linge')
  p.evaluate("document.getElementById('searchForm').requestSubmit()")

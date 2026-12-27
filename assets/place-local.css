@@ -230,7 +230,7 @@ html:root body.page-home main #accueil #searchForm .search-submit,html:root body
 .local-landscape{display:grid;grid-template-columns:56% minmax(0,1fr);align-items:center;background:var(--deep);border-radius:20px;position:relative;isolation:isolate;overflow:hidden;padding:0 4%}
 .local-landscape:before{content:"";position:absolute;inset:0;background:#ffedda;clip-path:ellipse(47% 133% at 102% 78%);z-index:-1}
 html:root body.page-home #accueil .local-landscape .hero-copy{display:block!important;grid-area:auto!important;min-width:0;padding:24px 12px 24px 0!important;text-align:left}
-html:root body.page-home #accueil .local-landscape #siteHomeHeadline{width:auto!important;max-width:none!important;font-size:clamp(24px,2.1vw,32px)!important;color:white!important;line-height:1.06!important;letter-spacing:-.04em!important;text-align:left}
+html:root body.page-home #accueil .local-landscape #siteHomeHeadline{width:auto!important;max-width:none!important;margin:0;font-size:clamp(23px,1.9vw,30px)!important;color:white!important;line-height:1.06!important;letter-spacing:-.04em!important;text-align:left}
 html:root body.page-home #accueil .local-landscape #siteHomeHeadline em{color:#ffa35f!important}
 html:root body.page-home #accueil .local-landscape #siteHomeDescription{color:#ffffff!important;font-size:15px!important;max-width:46ch!important;text-align:left;line-height:1.4;margin:12px 0 0!important;padding:0!important}
 html:root body.page-home #accueil .local-landscape .hero-art.campaign-art{
@@ -608,7 +608,7 @@ html:root body.page-home main #accueil .local-landscape{background:#24211f}
 html:root body.page-home main #accueil .local-landscape .hero-copy{padding-block:10px!important}
 html:root body.page-home main #accueil .local-landscape .hero-art img{max-height:116px!important}
 @media(min-width:1051px){
- html:root body.page-home main #accueil{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto auto!important;gap:14px!important}
+ html:root body.page-home main #accueil{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto auto!important;gap:8px!important}
  html:root body.page-home main #accueil #searchForm{grid-area:1/1;gap:5px!important;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr) auto!important}
  html:root body.page-home main #accueil #searchForm .search-field{padding-inline:6px!important}
  html:root body.page-home main #accueil #searchForm .search-submit{padding-inline:16px!important}
@@ -719,6 +719,9 @@ html body header.header .brand-tag{display:none!important}
 }
 
 @media(min-width:1051px){
+ body.page-home main #accueil .local-landscape{min-height:0}
+ body.page-home main #accueil .hero-copy{margin:0}
+ body.page-home main #annonces .listings-heading h2{font-size:26px;margin-block:0;line-height:1.12}
  body.page-home .festive{max-height:44px;overflow:hidden}
  body.page-home .pl-advice-row{background:#24211f;display:flex;justify-content:center;gap:14px}
  body.page-home .pl-advice-row nav.pl-discover{background:transparent;border:none;width:auto}

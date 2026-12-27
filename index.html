@@ -89,7 +89,7 @@
     <section class="hero" id="accueil">
       <form class="search-panel" id="searchForm"><div class="search-field"><label for="searchInput">Quel appareil ?</label><div><span>⌕</span><input id="searchInput" placeholder="Ex. lave-linge, frigo, four…" autocomplete="off"></div></div><div class="search-divider"></div><div class="search-field location-field search-city-autocomplete"><label for="locationInput">Ville ou code postal</label><div><svg class="location-pin-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></svg><input id="locationInput" placeholder="Ville ou code postal" autocomplete="off" aria-autocomplete="list" aria-controls="searchCitySuggestions"></div></div><button class="btn btn-primary search-submit">Rechercher <span>→</span></button></form>
       <nav aria-label="Accès rapide" class="pl-jumps"><a href="#annonces"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l1 14H3L4 7Zm5 2V6a3 3 0 0 1 6 0v3"/></svg>À vendre</a><a href="#demandes"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17l4 4 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z"/></svg>Demandes d’achat</a><a href="favoris.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5z"/></svg>Favoris</a></nav>
-      <div class="local-landscape"><div class="hero-copy"><h1 id="siteHomeHeadline">Électroménager d’occasion<br><em>en Auvergne-Rhône-Alpes</em></h1><p class="hero-intro" id="siteHomeDescription">Achetez ou vendez près de chez vous. Échangez avec le vendeur et récupérez l’appareil sur place.</p>
+      <div class="local-landscape"><div class="hero-copy"><h1 id="siteHomeHeadline">Électroménager d’occasion<br><em>en Auvergne-Rhône-Alpes</em></h1><p class="hero-intro" id="siteHomeDescription">La bonne affaire, juste à côté.</p>
         
 
       </div>
@@ -187,7 +187,7 @@
   <script>
     (()=>{
       const dialog=document.getElementById('localWelcome');
-      const key='pl-welcome-nearby-2026';
+
       if(dialog.showModal){
         const help=document.getElementById('welcomeHelp');
         const phone=matchMedia('(max-width:760px)');
@@ -198,7 +198,7 @@
         dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
         if(phone.matches)return;
       }
-      // La fenêtre reste disponible depuis le bouton d’aide.
+
 
     })();
   </script>

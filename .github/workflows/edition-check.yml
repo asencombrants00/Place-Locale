@@ -24,7 +24,7 @@ jobs:
       - name: Préparer les contrôles sans services distants
         if: always()
         run: |
-          pip install --quiet playwright==1.51.0
+          pip install --quiet playwright==1.51.0 pillow
           mkdir -p "$RUNNER_TEMP/avant"
           git archive facd34e40ee19198d38b0d91654abc68812f3d0b | tar -x -C "$RUNNER_TEMP/avant"
       - name: Navigation, accueil et affichage
