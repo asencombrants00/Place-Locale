@@ -48,6 +48,27 @@
 #jr .jr-section-grid .jr-card small{display:inline-block;background:#fff0e3;padding:5px 10px;border-radius:4px}
 #jr .jr-section-grid .jr-card b{display:inline-block;margin-top:8px}
 #jr .jr-more{display:inline-block;margin-top:20px;color:#a93b00;font-weight:700}
+</style><style>
+#jr[data-slug=""]{max-width:1120px;margin:18px auto 55px;padding:0 12px 20px}
+#jr .jr-top{padding:16px 0}
+#jr .jr-top h1{font-size:clamp(30px,4.2vw,48px);margin:7px 0}
+#jr .jr-top p{font-size:14px;margin:6px 0}
+#jr .pl-journal-topics{gap:7px;padding:12px 0;justify-content:flex-start}
+#jr .pl-journal-topics a{font-size:12px;padding:8px 11px;border-radius:4px}
+#jr .jr-grid{margin-top:18px}
+#jr .jr-section{margin-bottom:24px}
+#jr .jr-section>h2,#jr .jr-pro>h2{font-size:24px;padding-bottom:8px;margin:0 0 12px}
+#jr .jr-section-grid{gap:14px}
+#jr .jr-section-grid .jr-card{display:flex;flex-direction:row;align-items:flex-start;gap:12px;padding:12px;border-radius:5px;box-shadow:none}
+#jr .jr-section-grid .jr-card>div{flex:1;min-width:0}
+#jr .jr-section-grid .jr-card img{width:34%;aspect-ratio:4/3;max-height:125px;margin:0;flex-shrink:0}
+#jr .jr-section-grid .jr-card h2{font:700 20px/1.2 Georgia,serif;margin:5px 0}
+#jr .jr-section-grid .jr-card p{font-size:13px;line-height:1.5;margin:6px 0}
+#jr .jr-section-grid .jr-card small{font-size:10px;padding:3px 6px}
+#jr .jr-section-grid .jr-card b{font-size:11px;margin-top:3px}
+#jr .jr-more{font-size:13px;margin-top:10px}
+#jr .jr-pro{margin:20px 0;padding:16px}
+@media(max-width:680px){#jr[data-slug=""]{width:96%;padding:0 6px 16px}#jr .pl-journal-topics{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:thin}#jr .pl-journal-topics a{white-space:nowrap;flex-shrink:0}#jr .jr-section-grid{grid-template-columns:1fr;gap:9px}#jr .jr-section-grid .jr-card{padding:10px;gap:10px}#jr .jr-section-grid .jr-card h2{font-size:19px}#jr .jr-section-grid .jr-card p{font-size:13px}#jr .jr-section>h2{font-size:22px}}
 </style></head><body><script src="assets/fetes.js?v=seasons1"></script>
 <div class="topline"><span>Les bonnes affaires, près de chez vous.</span><span>Place Local <b>♥</b></span></div>
 <header class="header"><a class="brand" href="index.html" aria-label="Place Local, accueil"><img src="assets/logo-place-locale.png" width="264" height="180" alt="Place Local"></a><nav class="main-nav"><a href="recherche.html">Recherche</a><a href="annonces.html">Les annonces</a><a href="messagerie.html">Ma messagerie</a><a href="categories.html">Catégories</a><a href="fonctionnement.html">Comment ça marche ?</a><a href="professionnels.html">Professionnels</a></nav><div class="header-actions"><a class="btn btn-outline" href="connexion.html" data-account-link>Mon compte</a><a class="btn btn-primary" href="deposer-une-annonce.html">＋ Déposer une annonce</a><button class="mobile-menu" id="mobileMenu" aria-label="Ouvrir le menu">☰</button></div></header>
@@ -62,9 +83,9 @@ for(const card of cards){const raw=card.querySelector('small')?.textContent.spli
 const topics=document.createElement('div');topics.className='pl-journal-topics';topics.setAttribute('aria-label','Rubriques du journal');
 const sections=[];function button(name,key){const b=document.createElement('a');b.textContent=name;b.dataset.filter=key;b.href='/conseils.html'+(key==='all'?'':'?rubrique='+encodeURIComponent(keyFor(key)));topics.append(b)}
 function apply(){for(const b of topics.children)b.setAttribute('aria-current',b.dataset.filter===active?'page':'false');for(const section of sections)section.hidden=active!=='all'&&active!==section.dataset.filter;pro.hidden=active!=='all'&&active!=='pro'}
-button('Tous les conseils','all');grid.replaceChildren();for(const [name,items] of groups){const section=document.createElement('section');section.className='jr-section';section.dataset.filter=name;const h=document.createElement('h2');h.textContent=name;const inner=document.createElement('div');inner.className='jr-section-grid';inner.append(...(active==='all'?items.slice(0,2):items));if(active==='all'){const more=document.createElement('a');more.className='jr-more';more.href='/conseils.html?rubrique='+encodeURIComponent(keyFor(name));more.textContent='Tous les articles de cette rubrique →';section.append(h,inner,more)}else section.append(h,inner);grid.append(section);sections.push(section);button(name,name)}
+button('Tous les conseils','all');grid.replaceChildren();for(const [name,items] of groups){if(name==='Besoin d’un professionnel ?')continue;const section=document.createElement('section');section.className='jr-section';section.dataset.filter=name;const h=document.createElement('h2');h.textContent=name;const inner=document.createElement('div');inner.className='jr-section-grid';inner.append(...(active==='all'?items.slice(0,2):items));if(active==='all'){const more=document.createElement('a');more.className='jr-more';more.href='/conseils.html?rubrique='+encodeURIComponent(keyFor(name));more.textContent='Tous les articles de cette rubrique →';section.append(h,inner,more)}else section.append(h,inner);grid.append(section);sections.push(section);button(name,name)}
 const pro=document.createElement('section');pro.className='jr-pro';pro.innerHTML='<small>PARTENAIRES LOCAUX</small><h2>Besoin d’un professionnel ?</h2><p>Retrouvez ici les réparateurs et spécialistes de l’électroménager près de chez vous.</p><div class="jr-pro-list"></div>';
-button('Besoin d’un professionnel ?','pro');grid.before(topics);grid.after(pro);if(active!=='all'&&active!=='pro'&&!groups.has(active))active='all';apply();if(active!=='all'){const heading=root.querySelector('.jr-top h1');if(heading)heading.textContent=active==='pro'?'Besoin d’un professionnel ?':active;document.title=(heading?.textContent||'Conseils')+' | Place Local'}
+const proArticles=groups.get('Besoin d’un professionnel ?')||[];if(proArticles.length){const inner=document.createElement('div');inner.className='jr-section-grid';inner.append(...proArticles);pro.append(inner)}button('Besoin d’un professionnel ?','pro');grid.before(topics);grid.after(pro);if(active!=='all'&&active!=='pro'&&!groups.has(active))active='all';apply();if(active!=='all'){const heading=root.querySelector('.jr-top h1');if(heading)heading.textContent=active==='pro'?'Besoin d’un professionnel ?':active;document.title=(heading?.textContent||'Conseils')+' | Place Local'}
 fetch('/assets/journal-partenaires.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(rows=>{const list=pro.querySelector('.jr-pro-list');if(!Array.isArray(rows)||!rows.length){list.textContent='Les professionnels partenaires seront présentés prochainement.';return}for(const row of rows){const box=document.createElement('div');box.className='jr-pro-card';const h=document.createElement('h3');h.textContent=row.title||'';const p=document.createElement('p');p.textContent=row.description||'';const contact=document.createElement('div');contact.className='jr-contact';function link(label,href){const a=document.createElement('a');a.textContent=label;a.href=href;contact.append(a)}if(/^https?:\/\//i.test(row.website||''))link('Visiter le site',row.website);if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email||''))link(row.email,'mailto:'+row.email);if(/^[+\d ().-]+$/.test(row.phone||''))link(row.phone,'tel:'+row.phone.replace(/[^+\d]/g,''));box.append(h,p,contact);list.append(box)}}).catch(()=>{pro.querySelector('.jr-pro-list').textContent='Les professionnels partenaires seront présentés prochainement.'});
 }
 enhance();new MutationObserver(enhance).observe(root,{childList:true});
