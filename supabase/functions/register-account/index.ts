@@ -56,7 +56,15 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json();
 
-    const jpeg = body?.avatar?.jpeg ?? null;
+    // Les anciens formulaires envoyaient automatiquement le premier avatar.
+    const kind = body?.avatar?.kind;
+    if (kind !== "photo" && kind !== "avatar") {
+      return send({ok:false, error:"Actualisez la page, puis choisissez votre nom d’utilisateur et un avatar ou une photo de profil."}, 400);
+    }
+    const jpeg = body.avatar.jpeg ?? null;
+    if ((kind === "photo") !== (jpeg !== null)) {
+      return send({ok:false, error:"Choisissez un avatar ou ajoutez une photo de profil."}, 400);
+    }
     // Un avatar de remplacement est nécessaire pendant la modération d’une photo.
     const preset = body?.avatar?.preset ?? (jpeg !== null ? 0 : null);
     if (preset === null) {

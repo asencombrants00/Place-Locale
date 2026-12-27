@@ -621,7 +621,8 @@
             'register-account',
             {
               body: {
-                ref:new URLSearchParams(location.search).get('ref'),avatar,
+                ref:new URLSearchParams(location.search).get('ref'),
+                avatar: avatar.jpeg ? { kind: 'photo', jpeg: avatar.jpeg, preset: avatar.preset } : { kind: 'avatar', preset: avatar.preset },
                 email: data.email.trim().toLowerCase(),
                 password: data.password,
                 account_type: professional ? 'professionnel' : 'particulier',
