@@ -47,5 +47,12 @@ with sync_playwright() as pw:
   }""")
   assert page.locator('#proPlan button').count()==3
   assert page.locator('#proForm [data-gallery] img').count()==1
+  page.add_init_script("""window.supabase={createClient:()=>({auth:{onAuthStateChange(){}},rpc:async()=>({data:0})})}""")
+  page.goto(root+'/inscription.html?type=pro')
+  assert page.locator('#professionalFields select[name=trade]').is_visible()
+  page.fill('#signupCity','Vienne',timeout=3000)
+  page.locator('.city-suggestion').first.click(timeout=3000)
+  assert page.locator('input[name=postal_code]').input_value()=='38200'
+  assert page.locator('#directoryIntent').evaluate('el=>el.required')
   page.close()
  b.close()

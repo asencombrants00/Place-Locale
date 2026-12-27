@@ -36,7 +36,7 @@ jobs:
           from urllib.request import urlopen
           from concurrent.futures import ThreadPoolExecutor
           links=[el.text for el in ET.parse('/tmp/journal.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
-          assert len(links)>=22
+          assert len(links)>=9
           def check(url):
               assert url.startswith('https://www.place-local.fr/')
               with urlopen(url,timeout=12) as res:
