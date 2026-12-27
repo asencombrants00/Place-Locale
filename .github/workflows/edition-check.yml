@@ -1,7 +1,7 @@
 name: Journal et annuaire
 on:
   push:
-    branches: [feature/pro-local-vie]
+    branches: [feature/information-vie-privee]
   workflow_dispatch:
 permissions:
   contents: read

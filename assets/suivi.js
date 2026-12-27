@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
 (()=>{
  const step=window.plEvent=async(kind,label='')=>{
   try{
-   if(localStorage.getItem('pl-no-audience')==='1'||navigator.globalPrivacyControl||navigator.doNotTrack==='1')return;
+   if(!window.plAudienceAllowed?.())return;
    const [,id]=(localStorage.getItem('pl-day-visitor')||'').split('/');
    if(id&&window.placeLocaleClient)await window.placeLocaleClient.rpc('pl_step',{p_visitor:id,p_kind:kind,p_label:label})
   }catch{}
