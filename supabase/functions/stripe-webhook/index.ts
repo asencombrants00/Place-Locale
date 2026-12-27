@@ -40,7 +40,7 @@ Deno.serve(async req=>{
       return reply({received:true});
     }
     if(paymentType==="professional_lifetime"){
-      if(session.amount_total!==899||session.client_reference_id!==userId)return new Response("Payment amount invalid",{status:400});
+      if(![799,899].includes(session.amount_total)||payment.status!=="pending"||session.client_reference_id!==userId)return new Response("Payment amount invalid",{status:400});
       const {data:profile,error}=await supabase.from("profiles").update({professional_paid_at:new Date().toISOString(),approval_status:"approved"})
         .eq("id",userId).eq("account_type","professionnel").eq("is_ambassador",false).in("approval_status",["pending","approved"]).select("id").maybeSingle();
       if(error||!profile)return new Response("Professional profile update failed",{status:500});
@@ -64,4 +64,3 @@ Deno.serve(async req=>{
     return reply({received:true});
   }catch(error){console.error("Webhook error:",error);return new Response("Webhook signature or processing error",{status:400});}
 });
-

@@ -127,6 +127,13 @@ Deno.serve(async (req) => {
       }, 400);
     }
 
+    const trade=String(body.trade||''),code=String(body.insee||'');
+    const directory=accountType==='professionnel'?{trade,code,name,town:city,bio:String(body.presentation||'').trim()}:null;
+    if(directory && (!['debarras','depannage','plomberie','electricite','magasin','ressourcerie'].includes(trade) ||
+      !/^(01|03|07|15|26|38|42|43|63|69|73|74)[0-9]{3}$/.test(code) ||
+      !city || city.length>90 || name.length<2 || name.length>100 || directory.bio.length<15 || directory.bio.length>3000 || body.publish_directory!==true))
+      return send({ok:false,error:'Vérifiez votre métier, commune, présentation et accord de publication. Actualisez le formulaire si nécessaire.'},400);
+
     // Activer après installation et test du SMTP et des modèles d’authentification.
     const invite = typeof body.ref === 'string' && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(body.ref) ? body.ref : null;
     const needsConfirmation = !!invite || accountType === 'professionnel' || Deno.env.get('PL_CONFIRM_EMAIL') === 'enabled';
@@ -135,7 +142,7 @@ Deno.serve(async (req) => {
         email,
         password,
         email_confirm: !needsConfirmation,
-        ...(invite ? {app_metadata:{place_invite:invite}} : {}),
+        app_metadata:{...(invite?{place_invite:invite}:{}),...(directory?{directory}:{})},
         user_metadata: {
           name,
           username,
@@ -218,5 +225,3 @@ Deno.serve(async (req) => {
     }, 500);
   }
 });
-
-

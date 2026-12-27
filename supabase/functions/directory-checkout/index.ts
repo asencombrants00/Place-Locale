@@ -66,7 +66,7 @@ Deno.serve(async req=>{
     check(await bills().update({cancelling:sub.cancel_at_period_end}).eq('owner_id',id).eq('sub',row.sub));
     return send({ok:true});
   }
-  if(!Object.hasOwn(prices,action))return send({},400);
+  if(!["week","boost"].includes(action))return send({},400);
   const k:Kind=action;
   const profile=check(await db.from('profiles').select('approval_status,account_type,professional_paid_at,is_ambassador').eq('id',id).single());
   const listing=check(await db.from('pl_directory').select('state').eq('owner_id',id).single());
@@ -76,18 +76,15 @@ Deno.serve(async req=>{
     if(row.kind===k&&s.status==='open')return send({url:s.url});
     return send({error:'Une autre session est en cours. Terminez-la ou attendez son expiration.'},409);
   }
-  const ends=Date.parse(row.paid_until)||0;
-  if(k==='month'?row.sub||ends>Date.now():!row.sub||ends<=Date.now()||Date.parse(row.boost_until)>Date.now()||row.cancelling)
-    return send({error:'Vérifiez votre abonnement et votre boost en cours.'},409);
+  if(Date.parse(row.boost_until)>Date.now())return send({error:'Boost déjà actif.'},409);
   const token=crypto.randomUUID();
   let lock=bills().update({reserved:token,reserved_until:new Date(Date.now()+90000).toISOString()}).eq('owner_id',id).is('pending',null).or('reserved_until.is.null,reserved_until.lt.'+new Date().toISOString());
-  lock=k==='month'?lock.is('sub',null):lock.eq('sub',row.sub).eq('cancelling',false);
+  lock=lock.or('boost_until.is.null,boost_until.lte.'+new Date().toISOString());
   if(!check(await lock.select('owner_id')).length)return send({error:'Réessayez dans quelques instants.'},409);
   const metadata={directory:id,plan:k};
   const session=await stripe.checkout.sessions.create({
-    mode:k==='month'?'subscription':'payment',payment_method_types:['card'],customer_email:user.email,metadata,
-    ...(k==='month'?{subscription_data:{metadata}}:{}),
-    line_items:[{quantity:1,price_data:{currency:'eur',unit_amount:prices[k],product_data:{name:labels[k]},...(k==='month'?{recurring:{interval:'month' as const}}:{})}}],
+    mode:'payment',payment_method_types:['card'],customer_email:user.email,metadata,
+    line_items:[{quantity:1,price_data:{currency:'eur',unit_amount:prices[k],product_data:{name:labels[k]}}}],
     expires_at:Math.floor(Date.now()/1000)+2100,
     success_url:root+'/mon-compte.html?annuaire=ok#annuaire-pro',
     cancel_url:root+'/mon-compte.html#annuaire-pro'
@@ -98,4 +95,3 @@ Deno.serve(async req=>{
   return send({url:session.url});
  }catch(e){console.error('Annuaire',e?.code||e?.type||'échec');return send({error:'Opération indisponible. Vérifiez votre espace avant de réessayer.'},502)}
 });
-

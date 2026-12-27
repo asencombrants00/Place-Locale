@@ -68,7 +68,7 @@ def publish_journal():
  if not key.startswith('sb_publishable_'):raise ValueError('Public API key required')
  rows=[]
  while True:
-  url='https://mrxcbtighrkgbcuyyrof.supabase.co/rest/v1/pl_journal?select=slug,title,description,category,body,photos,published_at,updated_at&order=published_at.desc.nullslast,slug.asc&limit=100&offset='+str(len(rows))
+  url='https://mrxcbtighrkgbcuyyrof.supabase.co/rest/v1/pl_journal?select=slug,title,description,category,body,photos,front_slot,published_at,updated_at&order=published_at.desc.nullslast,slug.asc&limit=100&offset='+str(len(rows))
   with urllib.request.urlopen(urllib.request.Request(url,headers={'apikey':key}),timeout=30) as resp:
    batch=json.load(resp)
   if not isinstance(batch,list):raise ValueError('Journal indisponible')
@@ -161,4 +161,3 @@ def build(rows):
    text=re.sub('(<div [^>]*id="'+key+'"[^>]*>)',lambda m:m[1]+fallback,text,count=1)
   put(file,text)
 if __name__=='__main__':build(fetch())
-

@@ -313,6 +313,7 @@ function installPlaceLocaleNavigationStyles() {
       white-space:nowrap;
       transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;
     }
+    .header .main-nav .pl-nav-link[href="conseils.html"]{background:#fff0dd!important;color:#933600!important;font-weight:750}
     .header .main-nav .pl-nav-link:hover {
       color:#e95508;
       background:#fff3eb;
@@ -408,6 +409,7 @@ function renderPlaceLocaleNavigation() {
     { label:'Recherche', href:'recherche.html' },
     { label:'Les annonces', href:'annonces.html' },
     { label:'Catégories', href:'categories.html' },
+    { label:'Le Journal', href:'conseils.html' },
     { label:'Comment ça marche ?', href:'fonctionnement.html' },
     { label:'Professionnels', href:'professionnels.html' }
   ];

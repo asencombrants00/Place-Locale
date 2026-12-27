@@ -22,6 +22,92 @@
      town.setCustomValidity('Choisissez votre commune dans la liste.');town.reportValidity();
    };
  }
+ function showGallery(box,paths,name){
+   if(!paths?.length)return;
+   const grid=el('div',null,'dir-gallery');
+   paths.forEach((v,i)=>{const img=el('img');img.src=pic(v);img.alt=name+' · photo '+(i+1);img.loading='lazy';grid.append(img)});
+   box.append(grid);
+ }
+ function galleryEditor(form,db,folder,note){
+   const grid=form.querySelector('[data-gallery]'),input=form.elements.pictures;
+   let files=[];
+   function draw(){
+     grid.replaceChildren();
+     files.forEach((f,i)=>{
+       const btn=el('button'),img=el('img');btn.type='button';
+       img.src=f.url||pic(folder+'/'+f.key);img.alt='Photo '+(i+1);
+       btn.append(img,el('span','Retirer la photo '+(i+1)));
+       btn.onclick=()=>{if(f.url)URL.revokeObjectURL(f.url);files.splice(i,1);draw()};
+       grid.append(btn);
+     });
+   }
+   input.onchange=()=>{
+     const batch=[...input.files];input.value='';
+     if(batch.length+files.length>5||batch.some(f=>!['image/jpeg','image/webp','image/png'].includes(f.type)||f.size>12000000)){
+       note.textContent='5 photos maximum, JPEG, PNG ou WebP, 12 Mo par photo.';note.scrollIntoView({block:'nearest'});return;
+     }
+     files.push(...batch.map(file=>({file,url:URL.createObjectURL(file)})));draw();
+   };
+   return {
+     reset(keys){files.forEach(f=>{if(f.url)URL.revokeObjectURL(f.url)});files=(keys||[]).map(key=>({key}));draw()},
+     async upload(){
+       for(const entry of files){
+         if(entry.key)continue;
+         const bmp=await createImageBitmap(entry.file),scale=Math.min(1,1400/Math.max(bmp.width,bmp.height));
+         const c=el('canvas');c.width=Math.max(1,Math.round(bmp.width*scale));c.height=Math.max(1,Math.round(bmp.height*scale));
+         c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close();
+         const blob=await new Promise(r=>c.toBlob(r,'image/webp',.8));
+         if(!blob||blob.size>1500000||blob.type!=='image/webp')throw Error('Photo trop lourde');
+         const key=crypto.randomUUID()+'.webp';
+         const {error}=await db.storage.from('annuaire').upload(folder+'/'+key,blob);
+         if(error)throw error;entry.key=key;
+       }
+       return files.map(f=>f.key);
+     }
+   };
+ }
+ async function manualAdmin(db){
+   const form=id('manualForm'),select=id('manualSelect'),note=id('manualMsg'),del=id('manualDelete'),fields=form.elements;
+   form.dataset.ready='1';
+   const table=()=>db.from('pl_manual_pro'),city=selectors(form),photos=galleryEditor(form,db,'manual',note);
+   let rows=[];
+   function edit(){
+     form.reset();fields.town.setCustomValidity('');
+     const row=rows.find(p=>p.id===select.value);
+     photos.reset(row?.gallery);del.hidden=!row;
+     if(!row)return;
+     fields.company.value=row.name;
+     for(const k of ['bio','trade','tel','siret'])fields[k].value=row[k];
+     fields.visible.checked=row.visible;
+     const place=window.plRegion.find(c=>c[1]===row.code);
+     fields.town.value=place?place[0]+' ('+place[2][0]+')':row.town;
+   }
+   async function load(value=''){
+     const {data,error}=await table().select('*').order('name');if(error)throw error;
+     rows=data;
+     select.replaceChildren(new Option('Nouvelle entreprise',''),...rows.map(p=>new Option(p.name+' · '+p.town+(p.visible?'':' (masquée)'),p.id)));
+     select.value=value;edit();
+   }
+   select.onchange=()=>{note.textContent='';edit()};
+   del.onclick=async()=>{
+     if(!select.value||!confirm('Supprimer cette fiche sans compte de l’annuaire ?'))return;
+     const {error}=await table().delete().eq('id',select.value).select('id').single();
+     if(!error)await load();note.textContent=error?'Suppression impossible.':'Fiche supprimée.';
+   };
+   form.onsubmit=async e=>{
+     e.preventDefault();const town=city();if(!town)return;
+     const button=form.querySelector('button:not([type=button])');
+     button.disabled=select.disabled=del.disabled=true;note.textContent='Enregistrement…';
+     try{
+       const row={name:fields.company.value.trim(),trade:fields.trade.value,town:town[0],code:town[1],bio:fields.bio.value.trim(),tel:fields.tel.value.trim(),siret:fields.siret.value,visible:fields.visible.checked,edited:new Date().toISOString(),gallery:await photos.upload()};
+       const {data,error}=await (select.value?table().update(row).eq('id',select.value):table().insert(row)).select('id').single();
+       if(error)throw error;
+       await load(data.id);note.textContent='Fiche enregistrée. Une fiche membre publiée avec le même SIRET reste prioritaire.';
+     }catch(err){note.textContent=err.code==='23505'?'Ce SIRET existe déjà dans vos fiches manuelles.':'Enregistrement impossible. Vérifiez les champs et les photos.'}
+     finally{button.disabled=select.disabled=del.disabled=false}
+   };
+   await load();
+ }
  function km(a,b){
    const rad=Math.PI/180;
    return 12742*Math.asin(Math.sqrt(Math.sin((a[4]-b[4])*rad/2)**2+Math.cos(a[4]*rad)*Math.cos(b[4]*rad)*Math.sin((a[3]-b[3])*rad/2)**2));
@@ -58,6 +144,7 @@
        const link=el('a',one?'Retour à l’annuaire':'Voir la fiche →');
        link.href=one?'/annuaire.html':known.has(p.id)?'/pros/'+p.id+'/':'/annuaire.html?pro='+p.id;
        if(one){
+         showGallery(box,p.gallery,p.name);
          box.append(el('p','SIRET · '+p.siret));
          if(p.tel){const phone=el('a',p.tel);phone.href='tel:'+p.tel.replace(/[^+0-9]/g,'');box.append(phone)}
        }
@@ -93,7 +180,7 @@
      if(error){let message;try{message=(await error.context.json()).error}catch{}throw Error(message||'Paiement indisponible. Réessayez plus tard.')}
      return data;
    };
-   let row;
+   const gallery=galleryEditor(form,db,owner,note);let row;
    function action(label,fn){
      const b=el('button',label);b.type='button';tools.append(b);
      b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){note.textContent=e.message}finally{b.disabled=false}};
@@ -101,7 +188,7 @@
    async function load(){
      const {data,error}=await db.from('pl_directory').select('*').eq('owner_id',owner).maybeSingle();
      if(error)throw error;
-     row=data;
+     row=data;gallery.reset(row?.gallery);
      if(!eligible&&!row){note.textContent='Votre fiche sera disponible après validation et activation de votre compte professionnel.';return}
      f.company.value=row?.name||profile.display_name||'';f.trade.value=row?.trade||'';
      const place=window.plRegion.find(c=>c[1]===row?.code);
@@ -111,29 +198,25 @@
      id('proPic').hidden=!row?.avatar;if(row?.avatar)id('proPic').src=pic(owner+'/'+row.avatar);
      id('proSiret').textContent='SIRET publié · '+profile.siret;
      form.hidden=!eligible;tools.replaceChildren();
-     note.textContent=row?({pending:'En attente de validation',approved:'Fiche validée',rejected:'Fiche refusée. Corrigez-la puis renvoyez votre demande.',hidden:'Fiche masquée'})[row.state]:'Présentez votre activité. La demande est gratuite.';
+     note.textContent=row?({pending:'En attente de validation',approved:'Fiche publiée · annuaire inclus à vie',rejected:'Fiche refusée. Corrigez-la puis renvoyez votre demande.',hidden:'Fiche masquée'})[row.state]:'Présentez votre activité. La fiche est incluse à vie.';
      if(!row)return;
-     const plan=await db.from('pl_directory_billing').select('paid_until,boost_until,cancelling').eq('owner_id',owner).single();
+     const plan=await db.from('pl_directory_billing').select('boost_until').eq('owner_id',owner).single();
      if(plan.error)throw plan.error;
-     const b=plan.data,active=Date.parse(b.paid_until)>Date.now(),date=v=>new Date(v).toLocaleDateString('fr-FR');
+     const b=plan.data,date=v=>new Date(v).toLocaleDateString('fr-FR');
      const pay=(label,k)=>action(label,async()=>{const r=await bill(k);if(r.url)location.assign(r.url)});
-     if(active){
-       tools.append(el('p',(b.cancelling?'Fin de l’abonnement le ':'Abonnement actif jusqu’au ')+date(b.paid_until)));
-       if(!b.cancelling)action('Résilier en fin de période',async()=>{if(confirm('Arrêter le renouvellement à la fin de la période payée ?')){await bill('cancel');await load()}});
-       if(Date.parse(b.boost_until)>Date.now())tools.append(el('p','Boost actif jusqu’au '+date(b.boost_until)));
-       else if(eligible&&!b.cancelling&&row.state==='approved'){
-         pay('Booster 7 jours · 5,99 €','week');pay('Booster 1 mois · 16,90 €','boost');
-       }
-     }else if(eligible&&row.state==='approved')pay('S’abonner · 4,90 € par mois','month');
-     if(row.state!=='hidden')action('Masquer ma fiche',async()=>{
-       if(!confirm('Masquer la fiche sans résilier l’abonnement ?'))return;
+     if(Date.parse(b.boost_until)>Date.now())tools.append(el('p','Boost actif jusqu’au '+date(b.boost_until)));
+     else if(eligible&&row.state==='approved'){
+       pay('Booster 7 jours · 5,99 €','week');pay('Booster 1 mois · 16,90 €','boost');
+     }
+     if(row.state==='approved')action('Masquer ma fiche',async()=>{
+       if(!confirm('Masquer la fiche dans l’annuaire ?'))return;
        const {error}=await db.rpc('pl_directory_review',{target:owner,decision:'hidden',revision:row.edited});
        if(error)throw error;await load();
      });
    }
    form.onsubmit=async e=>{
      e.preventDefault();const town=city();if(!town)return;
-     const button=form.querySelector('button');button.disabled=true;
+     const button=form.querySelector('button:not([type=button])');button.disabled=true;
      try{
        let picture=f.drop.checked?null:row?.avatar||null;
        const file=f.photo.files[0];
@@ -147,7 +230,7 @@
          picture=crypto.randomUUID()+'.webp';
          const {error}=await db.storage.from('annuaire').upload(owner+'/'+picture,blob);if(error)throw error;
        }
-       const {error}=await db.rpc('pl_directory_save',{n:f.company.value.trim(),t:f.trade.value,c:town[1],city:town[0],description:f.bio.value.trim(),phone:f.tel.value.trim(),picture});
+       const {error}=await db.rpc('pl_directory_edit',{files:await gallery.upload(),n:f.company.value.trim(),t:f.trade.value,c:town[1],city:town[0],description:f.bio.value.trim(),phone:f.tel.value.trim(),picture});
        if(error)throw error;
        await load();
      }catch{note.textContent='Envoi impossible. Vérifiez le téléphone, les champs et la photo.'}finally{button.disabled=false}
@@ -157,12 +240,14 @@
  };
  window.directoryAdmin=async db=>{
    const list=id('dirReview');
+   if(!id('manualForm').dataset.ready)manualAdmin(db).catch(()=>id('manualMsg').textContent='Chargement impossible. Actualisez la console.');
    const {data,error}=await db.from('pl_directory').select('*').order('edited',{ascending:false});
    list.textContent=error?'Lecture impossible.':data.length?'':'Aucune demande pour le moment.';
    for(const p of data||[]){
      const box=el('article',null,'dir-card');
      if(p.avatar){const img=el('img');img.alt='Logo proposé';img.src=pic(p.owner_id+'/'+p.avatar);box.append(img)}
      box.append(el('h3',p.name+' · '+trades[p.trade]),el('p',p.town+' · '+p.tel),el('p',p.bio),el('b',({pending:'En attente',approved:'Validée',hidden:'Masquée',rejected:'Refusée'})[p.state]));
+     showGallery(box,p.gallery?.map(f=>p.owner_id+'/'+f),p.name);
      if(p.state!=='hidden')for(const [k,v] of [['approved','Valider'],['rejected','Refuser']]){
        const btn=el('button',v);btn.onclick=async()=>{
          if(!confirm(v+' la fiche « '+p.name+' » ?'))return;

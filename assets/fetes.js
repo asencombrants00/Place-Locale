@@ -150,7 +150,7 @@
     row.className='pl-advice-row';
     line.before(row);
     row.append(line);
-    row.insertAdjacentHTML('beforeend','<a class="pl-advice" href="/conseils.html"><img src="/assets/frigo-conseils.svg" width="34" height="38" alt="">Besoin de conseils ?</a>');
+    row.insertAdjacentHTML('beforeend','<a class="pl-advice" href="/conseils.html"><img src="/assets/frigo-conseils.svg" width="34" height="38" alt=""><span><small style="display:block;font:500 11px/1.3 system-ui">Besoin de conseils ?</small>Lire le Journal →</span></a>');
     document.querySelector('aside.jr-help')?.remove();
   }
   function setup(){

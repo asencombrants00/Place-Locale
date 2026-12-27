@@ -42,6 +42,23 @@ window.startJournal=async db=>{
      rows.push(...data);if(data.length<100)break;
    }
    list.replaceChildren(new Option('Nouvel article',''),...rows.map(r=>new Option(r.title,r.slug)));
+   const picks=[...document.querySelectorAll('#jrFront select')];
+   picks.forEach((select,i)=>{
+     select.replaceChildren(new Option('Automatique · selon la date',''),...rows.map(r=>new Option(r.title,r.slug)));
+     select.value=rows.find(r=>r.front_slot===i+1)?.slug||'';
+   });
+   $('Front').onsubmit=async e=>{
+     e.preventDefault();
+     const slots=picks.map(s=>s.value||null),used=slots.filter(Boolean);
+     if(new Set(used).size!==used.length){$('FrontStatus').textContent='Choisissez un article différent pour chaque place.';return}
+     const b=$('Front').querySelector('button');b.disabled=true;
+     try{
+       const {error}=await db.rpc('pl_front_page',{slots});
+       if(error)throw error;
+       $('FrontStatus').textContent='Une enregistrée. Les places libres suivent la date de publication.';
+       for(const row of rows)row.front_slot=slots.indexOf(row.slug)+1||null;
+     }catch{$('FrontStatus').textContent='Enregistrement impossible. Rechargez la console.'}finally{b.disabled=false}
+   };
    list.value=selected;edit();
  }
  list.onchange=()=>{note.textContent='';edit()};

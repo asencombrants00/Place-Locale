@@ -154,7 +154,7 @@ Deno.serve(async (req: Request) => {
       .select("id").eq("user_id", authUser.id).eq("payment_type", "professional_lifetime").eq("status", "paid").limit(1).maybeSingle();
     if (previousPaymentError) return send({ error: "Impossible de vérifier les paiements." }, 500);
     if (previousPayment) return send({ error: "Un paiement existe déjà pour ce compte." }, 409);
-    const amount=899;
+    const amount=799;
     const { data: pending, error: lookupError } = await supabaseAdmin.from("payments")
       .select("provider_reference").eq("user_id",authUser.id).eq("payment_type","professional_lifetime")
       .eq("status","pending").eq("amount_cents",amount).order("created_at",{ascending:false}).limit(1).maybeSingle();
@@ -165,12 +165,12 @@ Deno.serve(async (req: Request) => {
       if(prior.status==="open" && prior.url && prior.client_reference_id===authUser.id && prior.amount_total===amount && prior.currency==="eur")return send({url:prior.url});
     }
     const session = await stripe.checkout.sessions.create({
-      mode: "payment", line_items: [{ price_data:{currency:"eur",unit_amount:amount,product_data:{name:"Place Local • Compte professionnel à vie"}}, quantity: 1 }], customer_email: authUser.email,
+      mode: "payment", line_items: [{ price_data:{currency:"eur",unit_amount:amount,product_data:{name:"Place Local • Compte pro à vie et annuaire inclus"}}, quantity: 1 }], customer_email: authUser.email,
       client_reference_id: authUser.id, metadata: { user_id: authUser.id, payment_type: "professional_lifetime" },
       payment_intent_data: { metadata: { user_id: authUser.id, payment_type: "professional_lifetime" } },
       success_url: `${siteOrigin}/mon-compte.html?paiement=succes&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${siteOrigin}/mon-compte.html?paiement=annule`,
-    },{idempotencyKey:"pl-pro-899-"+authUser.id+"-"+(pending?.provider_reference||"first")});
+    },{idempotencyKey:"pl-pro-799-"+authUser.id+"-"+(pending?.provider_reference||"first")});
     if (!session.url) throw new Error("URL Stripe manquante.");
     const { error: insertError } = await supabaseAdmin.from("payments").upsert({
       user_id: authUser.id, listing_id: null, payment_type: "professional_lifetime",
