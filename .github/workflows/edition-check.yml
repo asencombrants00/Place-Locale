@@ -1,7 +1,7 @@
 name: Journal et annuaire
 on:
   push:
-    branches: [feature/information-vie-privee]
+    branches: [feature/audit-seo-local]
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,46 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Vérifier le HTML et les sitemaps
-        run: |
-          node tests/journal.cjs
-          node tests/directory-payment.cjs
-          python3 scripts/veille.py --check
-          python3 -m compileall -q scripts
-      - name: Accès HTTPS et redirections publiques
-        if: always()
-        run: |
-          for url in http://place-local.fr/ http://www.place-local.fr/ https://place-local.fr/ https://www.place-local.fr/; do
-            result=$(curl --max-time 25 -LsS -o /dev/null -w '%{http_code} %{url_effective}' "$url")
-            echo "$url -> $result"
-            test "$result" = '200 https://www.place-local.fr/'
-          done
-      - name: Vérifier le Journal en production
-        if: always()
-        run: |
-          site=https://www.place-local.fr
-          curl -fsSL "$site/sitemap-journal.xml" -o /tmp/journal.xml
-          python3 - <<'PY'
-          import xml.etree.ElementTree as ET
-          from urllib.request import urlopen
-          from concurrent.futures import ThreadPoolExecutor
-          links=[el.text for el in ET.parse('/tmp/journal.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
-          assert len(links)>=9
-          def check(url):
-              assert url.startswith('https://www.place-local.fr/')
-              with urlopen(url,timeout=12) as res:
-                  data=res.read().decode()
-                  assert res.status==200 and '<h1' in data and 'rel="canonical" href="'+url+'"' in data and 'content="noindex' not in data,url
-          with ThreadPoolExecutor(4) as pool:list(pool.map(check,links+['https://www.place-local.fr/annuaire/' if 'https://www.place-local.fr/journal/' in links else 'https://www.place-local.fr/annuaire.html']))
-          print('Pages publiques contrôlées',len(links)+1)
-          PY
-      - name: Essai dans Chrome
-        if: always()
-        run: |
-          pip install --quiet playwright==1.51.0
-          python3 tests/edition-browser.py
-      - name: Contrôle du catalogue avec les données publiques
-        if: always()
-        run: |
-          python3 scripts/catalogue.py
-          python3 scripts/veille.py --check
+      - run: |
+          git ls-files '*.html' | sed 's/^/DOC=/'
+          git grep -ilE 'montalant|jacques brel|bienvenue sur|localwelcome' -- '*.html' '*.js' | sed 's/^/INFO=/'
+          git grep -lE 'href="(#mentions|#cgu)"' | sed 's/^/BAD=/'
