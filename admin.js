@@ -431,7 +431,7 @@
   $('#deskFilter').onclick=()=>{deskDone=!deskDone;deskPage=0;loadDesk()};
   async function loadDashboard(){
     $('#adminLoginCard').hidden=true;$('#adminMfaCard').hidden=true;$('#adminDashboard').hidden=false;$('#adminLogout').hidden=false;
-    window.startJournal?.(client);
+    window.startJournal?.(client); window.directoryAdmin?.(client);
     loadDesk();watchSignups();directory();reviewPhotos();
     window.plGrowth?.(client);identityQueue();
     const [reports,listings,media]=await Promise.all([
@@ -711,3 +711,4 @@
   });
   (async()=>{try{await window.placeLocaleReady;client=window.placeLocaleClient;if(!client)throw new Error('Service indisponible.');const {data:{session}}=await client.auth.getSession();if(session)await requireAdminAndMfa();}catch(error){status('#adminLoginStatus',error.message||'Initialisation impossible.','error');}})();
 })();
+

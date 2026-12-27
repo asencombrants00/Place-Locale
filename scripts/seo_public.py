@@ -38,11 +38,24 @@ def extend(rows,urls,old,devices,head,fits,slug,base,pages,locs):
   if photos:root.set('xmlns:image','http://www.google.com/schemas/sitemap-image/1.1')
   for url in sorted(set(paths)):
    el=ET.SubElement(root,'url');ET.SubElement(el,'loc').text=url
+   if url in modified:ET.SubElement(el,'lastmod').text=modified[url]
    if photos:
     for src in pics.get(url,[]):ET.SubElement(ET.SubElement(el,'image:image'),'image:loc').text=src
   if len(root)>50000:raise ValueError('Sitemap limit reached')
   ET.indent(root);Path(name).write_text('<?xml version="1.0" encoding="UTF-8"?>\n'+ET.tostring(root,encoding='unicode')+'\n')
  pics={urls[x['id']]:images(x) for x in rows}
+ modified={}
+ journal=[]
+ for path in pages:
+  if path.startswith(('conseils/','journal/','pros/')) or path in ('conseils.html','annuaire.html'):
+   url=base+path
+   if not path.startswith('pros/') and path!='annuaire.html':journal.append(url)
+   raw=Path(path+('index.html' if path.endswith('/') else '')).read_text()
+   if path.startswith(('conseils/','pros/')):
+    pics[url]=list(dict.fromkeys(re.findall(r'<img [^>]*src="(https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/(?:journal|annuaire)/[a-f0-9/.-]+)"',raw)))
+    if '/assets/une-lavage.webp' in raw:pics[url].append(base+'assets/une-lavage.webp')
+    if m:=re.search(r'"dateModified":"([0-9T:Z.-]+)"',raw):modified[url]=m[1]
+ xml('sitemap-journal.xml',journal,True)
  sections=defaultdict(list);back=defaultdict(list);catalog=[];groups=defaultdict(list);pro=[];seen=set()
  sales=[r for r in rows if r['listing_kind']=='sale']
  depts=dict(x.split(':') for x in '01:Ain|03:Allier|07:Ardèche|15:Cantal|26:Drôme|38:Isère|42:Loire|43:Haute-Loire|63:Puy-de-Dôme|69:Rhône|73:Savoie|74:Haute-Savoie'.split('|'))
@@ -153,3 +166,4 @@ def extend(rows,urls,old,devices,head,fits,slug,base,pages,locs):
    if not re.search(pattern,s):missing.append([url,tag])
   if 'name="robots" content="noindex' in s:raise RuntimeError('Noindex in sitemap')
  Path('assets/seo-bilan.json').write_text(dump(dict(total=len(public),active=len(urls),catalog=len(catalog),pros=len(pro),photos=sum(map(len,pics.values())),missing=missing)))
+

@@ -181,6 +181,7 @@
               Numéro SIRET
               <input name="siret" id="signupSiret" type="text" inputmode="numeric" pattern="[0-9]{14}" maxlength="14" placeholder="14 chiffres">
             </label>
+            <label style="display:flex;align-items:flex-start;gap:8px;margin:12px 0"><input type="checkbox" id="directoryIntent" style="width:20px;flex:none"> Je souhaite préparer une fiche dans l’Annuaire des pros (4,90 €/mois après validation et souscription séparée). Aucun paiement à cette étape.</label>
             <div class="signup-price" style="display:block">
               <b data-pro-label="title">Compte professionnel à vie</b><div hidden data-pro-bonus><span title="Statut Ambassadeur confirmé par Place Local" style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;margin:5px 0;padding:5px 9px;border-radius:12px;background:#fff0df;color:#1b1917;font:700 12px/1.3 system-ui;text-transform:none;letter-spacing:normal">Ambassadeur Place Local <span style="display:inline-flex;align-items:center;gap:4px;color:#823800"><i aria-hidden="true" style="font:800 12px/17px system-ui;text-align:center;width:17px;border-radius:50%;background:#ff810a;color:#151515">✓</i> Vérifié</span></span></div>
               <small data-pro-label="count">Une place par SIRET, après confirmation de l’e-mail.</small>
@@ -239,7 +240,7 @@
         </div>
         <div class="signup-benefit">
           <span>✓</span>
-          <div><b>Une offre professionnelle simple</b><small><span data-pro-label="summary">Accès à vie, sans abonnement.</span></small></div>
+          <div><b>Une offre professionnelle simple</b><small><span data-pro-label="summary">Accès à vie, sans abonnement.</span> L’annuaire est facultatif (4,90 €/mois). Demandez votre fiche après activation dans Mon compte → Annuaire des pros.</small></div>
         </div>
 
         <div class="signup-steps">
@@ -671,7 +672,10 @@
           if(!professional)await window.plBind?.(data.email);
           await Promise.race([Promise.all([window.plEvent?.('done'),window.plConversion?.('signup')]),new Promise(r=>setTimeout(r,700))]);
           if(result.avatarSaved===false)alert('Compte créé. Choisissez à nouveau votre image dans Mon compte.');
-        if(result.needsConfirmation){
+        if(professional && document.getElementById('directoryIntent')?.checked){
+            try{localStorage.setItem('pl-directory-intent','1')}catch{}
+          }
+          if(result.needsConfirmation){
             if(!result.confirmationSent)window.plIssue?.('confirm',null,'mail');
             const email=data.email.trim();
             form.classList.add('hidden');
@@ -693,6 +697,9 @@
               const info=document.createElement('p');
               info.textContent='Après confirmation, ouvrez Mon compte. Si vous êtes ambassadeur, votre accès est gratuit à vie. Sinon, vous pourrez régler 8,99 € en une fois via Stripe.';
               card.append(info);
+              if(document.getElementById('directoryIntent')?.checked){
+                const a=document.createElement('a');a.href='/mon-compte.html#annuaire-pro';a.textContent='Compléter ma demande d’annuaire après activation →';card.append(a);
+              }
             }
             return;
           }
@@ -727,3 +734,4 @@
 <nav class="pl-mobile-nav pl-standalone" aria-label="Navigation mobile"><a href="index.html"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10H15v-7H9v7H3Z"/></svg></span><span>Accueil</span></a><a href="recherche.html"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17l4 4 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z"/></svg></span><span>Recherche</span></a><a href="deposer-une-annonce.html"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></span><span>Créer</span></a><a href="messagerie.html"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4ZM8 8h8M8 12h5"/></svg></span><span>Messages</span></a><a href="mon-compte.html" aria-current="page"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0Z"/></svg></span><span>Mon compte</span></a></nav>
 </body>
 </html>
+

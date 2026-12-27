@@ -89,6 +89,7 @@ def audit(live=False,reader=None):
  for path in sorted(main^eligible):err(path,'Absent du sitemap' if path in eligible else 'URL non indexable dans le sitemap')
  for name,prefix in [('/sitemap-annonces.xml','/annonce/'),('/sitemap-vitrines.xml','/vitrines/')]:
   if maps.get(name,set())!={u for u in main if u.startswith(prefix)}:critical.add('Contenu incohérent '+name)
+ if '/sitemap-journal.xml' in maps and maps['/sitemap-journal.xml']!={u for u in main if u.startswith(('/journal/','/conseils/')) or u=='/conseils.html'}:critical.add('Sitemap du Journal incohérent')
  if geo!={u for u in eligible if 'data-geo="' in data[u][1]}:critical.add('Sitemap géographique incohérent')
  for name,urls in maps.items():
   if urls-main:critical.add('Hors sitemap principal '+name)
@@ -103,3 +104,4 @@ def audit(live=False,reader=None):
  return dict(total=len(paths),indexable=len(eligible),noindex=len(blocked),geo=sum(x.startswith('/electromenager-occasion/') for x in paths),local=sum(x.startswith('/electromenager-occasion/') for x in geo),listings=len(maps.get('/sitemap-annonces.xml',[])),urls=sorted(main),errors=errors,broken=sorted(broken),http=http,critical=sorted(critical),excluded=sorted(blocked),maps={k:len(v) for k,v in maps.items()})
 if __name__=='__main__':
  print(json.dumps(audit('--live' in sys.argv),ensure_ascii=False))
+

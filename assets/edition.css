@@ -1,0 +1,56 @@
+.dir{max-width:1120px;width:94%;margin:36px auto 110px;line-height:1.55}
+.dir-top,.dir-quick,.dir-nav{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.dir-top{background:#fff1df;padding:clamp(18px,4vw,48px);border-radius:24px}
+.dir-top small,.dir-card strong{font:750 13px system-ui;color:#a43600}
+.dir-top h1{font-size:clamp(30px,5vw,58px);letter-spacing:-.05em;line-height:1.05;margin:12px 0}
+.dir-top i,.dir-quick i{display:block;flex:none;width:110px;aspect-ratio:1;border-radius:50%;background:url('/assets/rubriques.webp') right bottom/400% 200%}
+.dir-quick{max-width:1100px;margin:12px auto;padding:0 12px;justify-content:center;flex-wrap:wrap;gap:9px}
+.dir-quick i{width:34px}
+.dir-quick a,.dir-nav a,.dir-card a{font:700 14px/1.35 system-ui;color:#913300;display:inline-flex;align-items:center;min-height:44px;gap:8px;text-decoration:none}
+.dir-quick a{padding:4px 13px;border:1px solid #f1dcca;background:white;border-radius:26px}
+.dir-quick a:hover,.dir-nav a:hover,.dir-card a:hover{background:#fff0df}
+.dir-nav{justify-content:flex-start;flex-wrap:wrap;margin:15px 0}
+#proSearch,#proForm:not([hidden]),.own-form:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:end;margin:18px 0}
+#proSearch{grid-template-columns:1.25fr 1fr .6fr auto;scroll-margin-top:110px}
+#proForm label:nth-child(n+5),#proSiret,.own-form label:nth-child(-n+2),.own-form span{grid-column:1/-1}
+#proTab[hidden],#proForm[hidden],#proSearch[hidden],#listingsContainer [hidden]{display:none!important}
+:where(#proForm,#proSearch,.own-form) label{display:block;font:650 14px/1.5 system-ui}
+:is(#proForm,#proSearch,.own-form) :is(input:not([type=checkbox]),textarea,select){width:100%;min-width:0;font:400 16px system-ui;border:1px solid #d5cfca;padding:11px;border-radius:12px;margin-top:6px;background:white;color:#211f1d}
+#proSearch button,#annuaire-pro button,.dir-card button,.own-form button{background:#a53a00;color:white;padding:11px 15px;cursor:pointer;border:none;border-radius:14px;font:700 14px system-ui;min-height:44px}
+#proPlan button,.dir-card button{margin:6px 6px 6px 0}
+#proPlan p,#proNote{margin:14px 0;font-weight:650}
+#proList,#dirReview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:22px 0}
+.dir-card{border:1px solid #e7e2db;border-radius:18px;background:white;box-shadow:0 5px 16px #2b1d0a08;padding:22px;overflow-wrap:anywhere}
+.dir-card img{float:right;width:68px;height:68px;object-fit:cover;border-radius:18px}
+.dir-card b,.dir-card small,.dir-card strong{display:block}.dir-card small{color:#7a4500;background:#fff0c8;padding:4px 9px;width:fit-content;border-radius:9px;margin-bottom:8px}
+.dir-card h2,.dir-card p{margin:10px 0}.dir-card p{white-space:pre-line}.dir-card a{margin-right:16px}
+#listingsContainer .listing{background:#fff;padding:17px;border-radius:16px;border:1px solid #e8e4df;display:flow-root;overflow-wrap:anywhere}
+#listingsContainer .own-photo{width:108px;aspect-ratio:1;object-fit:cover;float:left;margin:0 16px 12px 0;border-radius:13px}
+#listingsContainer .pl-member-tools,#listingsContainer .listing-actions{clear:both}
+#listingsContainer .listing-actions{display:flex;gap:6px;flex-wrap:wrap}
+html body #listingsContainer .listing .listing-actions .button,html body #listingsContainer .listing .pl-member-tools button{width:auto!important;flex:0 1 auto!important;min-height:36px!important;height:auto!important;padding:8px 11px!important;border-radius:11px!important;font:650 13px/1.25 system-ui!important;box-shadow:none!important}
+#listingsContainer .listing .button.own-edit{background:#fff0e1!important;color:#993900!important}
+html body.page-messages .messenger-layout{border:1px solid #e5dfd9;border-radius:20px;box-shadow:0 8px 28px #4021000b;background:white}
+html body.page-messages .conversation-panel,html body.page-messages .chat-panel{min-width:0;background:#fff}
+html body.page-messages .conversation-panel-head,html body.page-messages .chat-head{border-bottom:1px solid #f0e9e2;padding:14px 16px;background:white}
+html body.page-messages .conversation-item{border-radius:13px;padding:12px;margin-block:4px}
+html body.page-messages .conversation-item:is(:hover,.active,[aria-current=true]){background:#fff0e1;border-color:#ffc58c}
+html body.page-messages #chatMessages{background:#faf8f5;padding:16px}
+html body.page-messages #chatMessages .chat-bubble{padding:11px 15px;line-height:1.5;overflow-wrap:anywhere;box-shadow:0 1px 5px #341e0910}
+html body.page-messages #chatMessages .chat-bubble.mine{background:#ffe5cb;color:#35200d;border-radius:17px 17px 4px 17px}
+html body.page-messages #chatMessages .chat-bubble.theirs{background:white;color:#242220;border-radius:17px 17px 17px 4px}
+html body.page-messages .message-composer{border-top:1px solid #eee6de;background:white;padding:12px}
+@media(max-width:740px){
+ .dir-top i{width:55px}.dir-nav{gap:9px}
+ #proSearch,#proForm:not([hidden]),.own-form:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ #listingsContainer .own-photo{width:75px;margin-right:10px}
+ .dir-quick a{font-size:12px;padding:4px 9px}
+ html body.page-messages #chatMessages{padding:10px}
+ html body.page-messages .messenger-layout{border-radius:12px}
+}
+html body.page-messages .conversation-row.active{background:#ffead6!important;color:#361e10!important;border-radius:12px}
+#annuaire-pro #proPic{object-fit:cover;border-radius:14px}
+#proPage .dir-nav a:first-child{border-bottom:3px solid #ee6b15}
+#proPage .dir-card small{clear:left}
+@media(min-width:741px){#proSearch{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(90px,.6fr) auto}}
+

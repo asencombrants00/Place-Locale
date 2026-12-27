@@ -1,4 +1,12 @@
-function journal(rows,slug,known){
+const topics=[
+ ['achat','Achat','Conseils d’achat'],['marche-local','Marché local','Marché local'],
+ ['securite','Sécurité','Conseils de sécurité'],['vente','Vente','Conseils de vente'],
+ ['entretien','Entretien','Conseils d’entretien'],['budget','Budget','Conseils budget'],
+ ['transport','Transport','Conseils de transport'],['professionnels','Besoin d’un professionnel ?','Besoin d’un professionnel ?']
+];
+const sectionFor=r=>topics.find(t=>t.includes(r.category))||topics[1];
+const categoryUrl=t=>'/journal/'+t[0]+'/';
+function journal(rows,slug,known,category){
   const esc=v=>String(v??'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
   const origin='https://www.place-local.fr';
   const picture=p=>p&&/^[a-f0-9-]{36}\.webp$/.test(p.file)?
@@ -7,42 +15,71 @@ function journal(rows,slug,known){
   const link=r=>known&&!known.has(r.slug)?'/conseils.html?article='+encodeURIComponent(r.slug):path(r);
   const a=rows.find(r=>r.slug===slug);
   const root='/conseils.html', missing=slug&&!a;
-  const title=a?a.title:missing?'Article retiré':'Le Journal de Place Local';
-  const desc=a?a.description:missing?'Retrouvez nos conseils dans le Journal.':'Acheter, vendre et faire durer son électroménager en Auvergne-Rhône-Alpes.';
-  const url=origin+(a?path(a):root);
-  const image=a&&picture(a.photos[0])||origin+'/assets/seconde-vie-appareils.png';
+  const topic=topics.find(t=>t[0]===category);
+  const title=a?a.title:missing?'Article retiré':topic?topic[2]:'Le Journal de Place Local';
+  const desc=a?a.description:missing?'Retrouvez nos conseils dans le Journal.':topic?[
+    'Dimensions, état et essais sur place. Les points à vérifier avant de choisir un appareil d’occasion.',
+    'Offre locale, réemploi et points de collecte en Auvergne-Rhône-Alpes.',
+    'Les bons réflexes pour échanger avec un vendeur ou un acheteur et organiser une remise en main propre.',
+    'Préparer une annonce, photographier les défauts et trouver un acheteur près de chez vous.',
+    'Nettoyage, entretien courant et gestes utiles pour prolonger la vie de vos appareils.',
+    'Comparer les prix et estimer la valeur d’un appareil en tenant compte de son âge et de son état.',
+    'Anticiper les dimensions, le trajet et le retrait de votre électroménager.',
+    'Trouvez un artisan, un magasin ou une ressourcerie près de chez vous et préparez votre première demande.'
+  ][topics.indexOf(topic)]:'Le journal de l’électroménager d’occasion en Auvergne-Rhône-Alpes. Conseils, budget et initiatives locales.';
+  const url=origin+(a?path(a):topic?categoryUrl(topic):root);
+  const cover=r=>picture(r.photos[0])||(r.slug==='tester-lave-linge-occasion'?'/assets/une-lavage.webp':'');
+  const image=a&&cover(a)?new URL(cover(a),origin).href:origin+'/assets/seconde-vie-appareils.png';
   const date=r=>r.published_at?new Date(r.published_at).toLocaleDateString('fr-FR',{dateStyle:'long',timeZone:'Europe/Paris'}):'';
-  const tag=r=>'<small>'+esc(r.category)+(date(r)?' · '+date(r):'')+'</small>';
+  const tag=r=>'<small>'+esc(sectionFor(r)[2])+(date(r)?' · '+date(r):'')+'</small>';
   const photo=(p,lazy)=>'<img '+(lazy?'loading="lazy" ':'')+'src="'+picture(p)+'" alt="'+esc(p.alt)+'">';
-  const card=(r,i)=>'<a class="jr-card" href="'+link(r)+'">'+
-    (picture(r.photos[0])?photo(r.photos[0],i>0):i===0?'<img alt="" src="/assets/atelier-local.svg">':'')+
-    '<div>'+tag(r)+'<h2>'+esc(r.title)+'</h2><p>'+esc(r.description)+'</p><b>Lire l’article →</b></div></a>';
-  const back='<a class="jr-back" href="'+root+'">← Le Journal de Place Local</a>';
+  const icon=i=>'<i aria-hidden="true" style="background-position:'+((i%4)*100/3)+'% '+(i<4?0:100)+'%"></i>';
+  const bar='<nav class="jr-topics" aria-label="Rubriques">'+topics.map((t,i)=>'<a href="'+categoryUrl(t)+'" '+(topic===t?'aria-current="page"':'')+'>'+icon(i)+t[2]+'</a>').join('')+'</nav>';
+  const back='<a class="jr-back" href="'+root+'">← La une du Journal</a>';
+  const pro='<a class="jr-probox" href="/annuaire.html">'+icon(7)+'<b>L’Annuaire des pros</b><span>Un dépannage, un débarras ou une seconde vie pour vos appareils ?</span><strong>Rechercher à proximité →</strong></a>';
+  const card=(r,lead=false)=>'<a class="jr-card" href="'+link(r)+'">'+tag(r)+'<h2>'+esc(r.title)+'</h2>'+
+    (cover(r)||lead?'<img '+(lead?'fetchpriority="high"':'loading="lazy"')+' src="'+(cover(r)||'/assets/atelier-local.svg')+'" alt="'+esc(r.photos[0]?.alt||'')+'">':'')+
+    '<p>'+esc(r.description)+'</p><b>Lire l’article →</b></a>';
+  const items=topic?rows.filter(r=>sectionFor(r)===topic):rows;
   let html;
   if(missing)html=back+'<h1>Article retiré</h1>';
-  else if(!a)html='<header class="jr-top"><small>AUVERGNE-RHÔNE-ALPES &nbsp; / &nbsp; SECONDE MAIN</small><h1>Le Journal <em>de Place Local</em></h1><p>'+desc+'</p></header><div class="jr-grid">'+(rows.map(card).join('')||'<p>La prochaine édition arrive bientôt.</p>')+'</div>';
+  else if(!a){
+    const feed=items.slice(1,5);
+    html=bar+(topic?back+'<h1>'+esc(title)+'</h1><p class="jr-intro">'+desc+'</p>':'<h1 class="jr-section">À la une</h1>');
+    if(topic===topics[7])html+='<div class="jr-trades">'+['Débarras','Dépannage électroménager','Plombier','Électricien','Magasins d’électroménager','Ressourceries'].map((name,i)=>'<a href="/annuaire.html?metier='+['debarras','depannage','plomberie','electricite','magasin','ressourcerie'][i]+'">'+name+' →</a>').join('')+'</div>';
+    if(!topic&&items.length){
+      html+='<div class="jr-front"><aside><h2 class="jr-section">Le fil des conseils</h2>'+feed.map(r=>'<a href="'+link(r)+'">'+tag(r)+esc(r.title)+'</a>').join('')+'</aside>'+
+       card(items[0],true)+'<div>'+pro+'<a class="jr-tool" href="/estimation.html">Combien vaut mon appareil ?<b>Faire une estimation →</b></a></div></div>';
+    }
+    html+='<div class="jr-grid">'+(topic?items:items.slice(5)).map(r=>card(r)).join('')+'</div>';
+    if(!items.length)html+='<p>La prochaine édition arrive bientôt.</p>';
+  }
   else {
     const paragraphs=a.body.split(/\n+/).map(s=>s.trim()).filter(Boolean).map(s=>s.startsWith('## ')?'<h2>'+esc(s.slice(3))+'</h2>':'<p>'+esc(s)+'</p>');
     const photos=a.photos.filter(picture);
-    html=back+'<article>'+tag(a)+'<h1>'+esc(title)+'</h1><p class="jr-intro">'+esc(desc)+'</p>'+
-      (photos.length?photo(photos[0],false):'')+paragraphs.join('')+photos.slice(1).map(p=>photo(p,true)).join('')+
+    html=back+' · <a href="'+categoryUrl(sectionFor(a))+'">'+esc(sectionFor(a)[2])+'</a><article>'+tag(a)+'<h1>'+esc(title)+'</h1><p class="jr-intro">'+esc(desc)+'</p>'+
+      (photos.length?photo(photos[0],false):cover(a)?'<img src="'+cover(a)+'" alt="Examen du joint d’un lave-linge à hublot">':'')+paragraphs.join('')+photos.slice(1).map(p=>photo(p,true)).join('')+
+      (a.slug==='frigo-hors-service-isere'?'<p><a href="https://quefairedemesdechets.ademe.fr/categories/electromenager-refrigerant/">Trouver un point de collecte avec l’ADEME ↗</a></p>':'')+
+      (sectionFor(a)===topics[7]?pro:'')+
       '<nav><a href="/estimation.html">Estimer mon appareil</a> · <a href="/recherche.html">Voir les annonces</a> · <a href="/deposer-une-annonce.html">Vendre</a></nav></article>'+back;
   }
-  const ld=a?{'@type':'Article',headline:title,mainEntityOfPage:url,articleSection:a.category,
-    author:{'@type':'Organization',name:'Place Local'},datePublished:a.published_at||undefined,dateModified:a.updated_at||undefined}:
-    {'@type':'CollectionPage',name:title};
+  const ld=a?{'@type':'Article',headline:title,mainEntityOfPage:url,articleSection:sectionFor(a)[2],
+    author:{'@type':'Organization',name:'Place Local'},datePublished:a.published_at||undefined,dateModified:a.updated_at?new Date(a.updated_at).toISOString():undefined}:
+    {'@type':'CollectionPage',name:title,hasPart:items.map(r=>({'@type':'Article',headline:r.title,url:origin+path(r)}))};
   Object.assign(ld,{'@context':'https://schema.org',url,description:desc,image,inLanguage:'fr-FR',publisher:{'@type':'Organization',name:'Place Local'}});
-  const label=title+(a?' | Place Local':'');
+  const label=title+(a?' | Place Local':topic?' · Le Journal de Place Local':' | Électroménager d’occasion');
   const head='<title>'+esc(label)+'</title><link rel="canonical" href="'+esc(url)+'"><meta name="description" content="'+esc(desc)+'">'+
     (missing?'<meta name="robots" content="noindex,follow">':'')+
     Object.entries({title:label,description:desc,url,image,type:a?'article':'website',site_name:'Place Local',locale:'fr_FR'}).map(([k,v])=>'<meta property="og:'+k+'" content="'+esc(v)+'">').join('')+
     (missing?'':'<script type="application/ld+json">'+JSON.stringify(ld).replace(/</g,'\\u003c')+'</script>');
   return {html,head,label};
 }
-if(typeof module!=='undefined')module.exports=journal;
+if(typeof module!=='undefined')module.exports=Object.assign(journal,{topics});
 else (async()=>{
   const main=document.querySelector('#jr');
-  const slug=main.dataset.slug||new URLSearchParams(location.search).get('article');
+  const legacy=topics.find(t=>t[0]===new URLSearchParams(location.search).get('rubrique'));
+  if(legacy){location.replace(categoryUrl(legacy));return}
+  const slug=main.dataset.slug||!main.dataset.topic&&new URLSearchParams(location.search).get('article');
   const known=new Set(main.dataset.known.split(','));
   try{
     await window.placeLocaleReady;
@@ -56,7 +93,7 @@ else (async()=>{
       rows.push(...data);
       if(data.length<100)break;
     }
-    const result=journal(rows,slug,known);
+    const result=journal(rows,slug,known,main.dataset.topic);
     if(main.innerHTML!==result.html)main.innerHTML=result.html;
     document.title=result.label;
   }catch(e){console.warn('Journal : édition statique conservée',e)}

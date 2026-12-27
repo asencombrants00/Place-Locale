@@ -26,3 +26,4 @@ try{
  assert.doesNotMatch(page(),/Titre révisé/);
  assert.doesNotMatch(fs.readFileSync(path.join(dir,'conseils.html'),'utf8'),/essai.html/);
 }finally{fs.rmSync(dir,{recursive:true,force:true})}
+

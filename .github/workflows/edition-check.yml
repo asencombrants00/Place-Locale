@@ -1,0 +1,39 @@
+name: Journal et annuaire
+on:
+  push:
+    branches: [feature/edition-annuaire]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Vérifier le HTML et les sitemaps
+        run: |
+          node tests/journal.cjs
+          python3 scripts/veille.py --check
+          python3 -m compileall -q scripts
+      - name: Accès HTTPS et redirections publiques
+        if: always()
+        run: |
+          for url in http://place-local.fr/ http://www.place-local.fr/ https://place-local.fr/ https://www.place-local.fr/; do
+            result=$(curl --max-time 25 -LsS -o /dev/null -w '%{http_code} %{url_effective}' "$url")
+            echo "$url -> $result"
+            test "$result" = '200 https://www.place-local.fr/'
+          done
+      - name: Essai dans Chrome
+        if: always()
+        run: |
+          pip install --quiet playwright==1.51.0
+          python3 tests/edition-browser.py
+      - name: Contrôle du catalogue avec les données publiques
+        if: always()
+        run: |
+          python3 scripts/catalogue.py
+          python3 scripts/veille.py --check
+
