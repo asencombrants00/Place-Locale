@@ -81,6 +81,13 @@ def build(rows,urls,devices,head,fits,slug,base,back,sections,xml):
    if len(stock)==sum(fits(kind,r) and r['listing_kind']=='sale' for r in rows):continue
    if distinct({r['id'] for _,_,r in matches},label+' '+name):pages.append((c,folder+'/'+key(c)+'/',matches,True,(folder,label,kind,tip)))
  indexed=[];landing={};template=Path('recherche.html').read_text()
+ # Preserve a path to peripheral towns from their nearest generated neighbour.
+ neighbours=defaultdict(list)
+ generated=[bycode[k] for k in directory_map]
+ for town in generated:
+  candidates=[t for t in generated if t[1]!=town[1] and abs(t[4]-town[4])<=.28 and abs(t[3]-town[3])<=.41]
+  nearest=min(candidates,key=lambda t:km(t,town),default=None)
+  if nearest and km(nearest,town)<=30:neighbours[nearest[1]].append(town)
  for c,path,area,indexable,device in pages:
   name,code,cps,_,_=c;place=at(name);url=base+path
   if path in used:raise ValueError(path)
@@ -121,6 +128,8 @@ def build(rows,urls,devices,head,fits,slug,base,back,sections,xml):
   if shops:extra+='<h2>Professionnels du secteur</h2>'+nav([(t,'/vitrines/'+k+'/') for k,t in shops.items()])
   linked=[t for t in sorted((t for t in targets if t[1]!=code and t[1] in directory_map and km(c,t)<=30),key=lambda t:km(c,t)) if t not in around[:4]]
   around=around[:4]+(linked+[t for t in around[4:] if t not in linked])[:2]
+  for t in neighbours[code]:
+   if t not in around:around.append(t)
   extra+='<h2>Communes voisines</h2>'+nav([(t[0]+' · '+str(round(km(c,t)))+' km',directory_map.get(t[1],search(t))) for t in around])
   extra+='<h2>Questions pratiques</h2>'
   faq=[('Où vendre mon électroménager '+place+' ?','Déposez une annonce avec la marque, le modèle, le prix et la commune de retrait. Le dépôt est gratuit pour les particuliers.'),
