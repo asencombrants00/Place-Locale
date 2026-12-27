@@ -88,7 +88,7 @@
       <img src="assets/logo-place-locale.png" alt="Place Local">
       <span class="brand-tag">L'occasion, tout simplement.</span>
     </a>
-    <nav class="main-nav">
+    <nav class="main-nav"><a href="/conseils.html">Le Journal</a>
       <a href="recherche.html">Recherche</a>
       <a href="annonces.html">Les annonces</a>
       <a href="categories.html">Catégories</a>
@@ -181,7 +181,9 @@
               Numéro SIRET
               <input name="siret" id="signupSiret" type="text" inputmode="numeric" pattern="[0-9]{14}" maxlength="14" placeholder="14 chiffres">
             </label>
-            <label style="display:flex;align-items:flex-start;gap:8px;margin:12px 0"><input type="checkbox" id="directoryIntent" style="width:20px;flex:none"> Je souhaite préparer une fiche dans l’Annuaire des pros (4,90 €/mois après validation et souscription séparée). Aucun paiement à cette étape.</label>
+            <label>Métier<select name="trade" style="width:100%;padding:13px;border:1px solid #ded9d3;border-radius:12px;background:white;font:inherit"><option value="">Choisir une activité</option><option value="debarras">Débarras</option><option value="depannage">Dépannage électroménager</option><option value="plomberie">Plombier</option><option value="electricite">Électricien</option><option value="magasin">Magasin d’électroménager</option><option value="ressourcerie">Ressourcerie</option></select></label>
+<label>Présentation publique · 15 à 3 000 caractères<textarea style="width:100%;padding:12px;border:1px solid #ded9d3;border-radius:12px;font:inherit" rows="4" name="presentation" minlength="15" maxlength="3000" placeholder="Vos services, spécialités et zone d’intervention"></textarea></label>
+<label style="display:flex;align-items:flex-start;gap:8px;margin:12px 0"><input type="checkbox" name="publish_directory" id="directoryIntent" style="width:20px;flex:none"> Je publie mon entreprise dans l’annuaire dès l’activation du compte. Nom commercial, métier, commune, SIRET et présentation seront publics et indexables. Je pourrai masquer ma fiche.</label>
             <div class="signup-price" style="display:block">
               <b data-pro-label="title">Compte professionnel à vie</b><div hidden data-pro-bonus><span title="Statut Ambassadeur confirmé par Place Local" style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;margin:5px 0;padding:5px 9px;border-radius:12px;background:#fff0df;color:#1b1917;font:700 12px/1.3 system-ui;text-transform:none;letter-spacing:normal">Ambassadeur Place Local <span style="display:inline-flex;align-items:center;gap:4px;color:#823800"><i aria-hidden="true" style="font:800 12px/17px system-ui;text-align:center;width:17px;border-radius:50%;background:#ff810a;color:#151515">✓</i> Vérifié</span></span></div>
               <small data-pro-label="count">Une place par SIRET, après confirmation de l’e-mail.</small>
@@ -240,7 +242,7 @@
         </div>
         <div class="signup-benefit">
           <span>✓</span>
-          <div><b>Une offre professionnelle simple</b><small><span data-pro-label="summary">Accès à vie, sans abonnement.</span> L’annuaire est facultatif (4,90 €/mois). Demandez votre fiche après activation dans Mon compte → Annuaire des pros.</small></div>
+          <div><b>Une offre professionnelle simple</b><small><span data-pro-label="summary">Accès à vie, sans abonnement.</span> Fiche annuaire incluse, avec 5 photos et un logo.</small></div>
         </div>
 
         <div class="signup-steps">
@@ -288,7 +290,7 @@
     </div>
   <div class="pl-foot"><a href="/estimation.html">Estimer mon appareil</a><a href="/conseils.html">Conseils pratiques</a></div></footer>
 
-  <script src="assets/offre-pro.js?v=2"></script>
+  <script src="/assets/communes-ara.js"></script><script src="assets/offre-pro.js?v=3"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
@@ -396,6 +398,7 @@
         professionalButton.classList.toggle('active', professional);
         professionalFields.classList.toggle('hidden', !professional);
         siretInput.required = professional;
+        for(const k of ['trade','presentation','publish_directory']){form.elements[k].required=professional;form.elements[k].disabled=!professional}
 
         const nameLabel = document.getElementById('nameFieldLabel');
         const nameInput = document.getElementById('signupName');
@@ -423,10 +426,10 @@
       async function loadCommunes() {
         if (communes.length) return communes;
 
-        const data = await window.plCityData(db);
+        const data = window.plRegion.map(([nom,code,codesPostaux])=>({nom,code,codesPostaux,codeDepartement:code.slice(0,2)}));
         communes = data.flatMap(city =>
           (city.codesPostaux || []).map(postalCode => ({
-            name: city.nom,
+            name: city.nom,insee:city.code,
             postalCode,
             department: departments[city.codeDepartement] || city.codeDepartement
           }))
@@ -483,11 +486,14 @@
 
             button.append(cityName, postal, department);
 
+            // Garder le focus dans la recherche jusqu'au clic pour éviter que la liste se décale.
+            button.addEventListener('mousedown', event => event.preventDefault());
             button.addEventListener('click', () => {
               cityInput.value = city.name;
               postalInput.value = city.postalCode;
               departmentInput.value = city.department;
-              selectedCity = true;
+              selectedCity = city.insee;
+              cityInput.blur();
               suggestions.classList.add('hidden');
             });
 
@@ -640,6 +646,7 @@
                 city: professional ? data.city.trim() : '',
                 postal_code:professional?data.postal_code:'',
                 department:professional?data.department:'',
+                trade:data.trade,presentation:data.presentation,insee:selectedCity,publish_directory:document.getElementById('directoryIntent').checked,
                 siret: professional ? data.siret.trim() : '',
                 terms_accepted: true,
                 information_accuracy_confirmed: true
@@ -695,10 +702,10 @@
             card.append(retry);
             if(professional){
               const info=document.createElement('p');
-              info.textContent='Après confirmation, ouvrez Mon compte. Si vous êtes ambassadeur, votre accès est gratuit à vie. Sinon, vous pourrez régler 8,99 € en une fois via Stripe.';
+              info.textContent='Après confirmation, ouvrez Mon compte. Si vous êtes ambassadeur, votre accès est gratuit à vie. Sinon, vous pourrez régler 7,99 € en une fois via Stripe.';
               card.append(info);
               if(document.getElementById('directoryIntent')?.checked){
-                const a=document.createElement('a');a.href='/mon-compte.html#annuaire-pro';a.textContent='Compléter ma demande d’annuaire après activation →';card.append(a);
+                const a=document.createElement('a');a.href='/mon-compte.html#annuaire-pro';a.textContent='Personnaliser ma fiche après activation →';card.append(a);
               }
             }
             return;
@@ -734,4 +741,3 @@
 <nav class="pl-mobile-nav pl-standalone" aria-label="Navigation mobile"><a href="index.html"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10H15v-7H9v7H3Z"/></svg></span><span>Accueil</span></a><a href="recherche.html"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17l4 4 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z"/></svg></span><span>Recherche</span></a><a href="deposer-une-annonce.html"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></span><span>Créer</span></a><a href="messagerie.html"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4ZM8 8h8M8 12h5"/></svg></span><span>Messages</span></a><a href="mon-compte.html" aria-current="page"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0Z"/></svg></span><span>Mon compte</span></a></nav>
 </body>
 </html>
-

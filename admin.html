@@ -58,7 +58,7 @@
   <link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<script defer src="assets/password-policy.js?v=1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><link rel="stylesheet" href="assets/growth.css?v=tri1"><link rel="stylesheet" href="assets/place-local.css?v=nav27"><link rel="stylesheet" href="/assets/edition.css?v=4"></head>
+<script defer src="assets/password-policy.js?v=1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><link rel="stylesheet" href="assets/growth.css?v=tri1"><link rel="stylesheet" href="assets/place-local.css?v=nav27"><link rel="stylesheet" href="/assets/edition.css?v=5"></head>
 <body><script src="assets/fetes.js?v=seasons1"></script>
   <div class="topline"><span>Place Local · accès sécurisé</span><span>Administration <b>●</b></span></div>
   <header class="header"><a class="brand" href="index.html" aria-label="Place Local, accueil"><img src="assets/logo-place-locale.png" alt="Place Local"><span class="brand-tag">Administration</span></a><div class="header-actions"><a class="btn btn-outline" href="index.html">Retour au site</a></div></header>
@@ -87,9 +87,20 @@
     </section>
     <section id="adminDashboard" hidden>
       <nav class="admin-sections" aria-label="Sections d’administration">
-        <a href="#dirReview">Annuaire</a><a href="#journal">Journal</a><a href="#traffic">Audience et croissance</a><a href="#territoire">Villes</a><a href="#desk" data-desk-filter="all">Assistance et bot</a><a href="#desk" data-desk-filter="publish">Dépôts en échec</a><a href="#surveillance">Surveillance technique</a><a href="#members">Inscrits</a><a href="#directory">Membres</a><a href="#identites">Badges</a><a href="#profileModeration">Photos de profil</a><a href="#adminModeration">Modération</a><a href="#adminAppearance">Apparence du site</a><a href="#adminPasswordForm">Sécurité du compte</a>
+        <a href="#directoryDesk">Annuaire</a><a href="#journal">Journal</a><a href="#traffic">Audience et croissance</a><a href="#territoire">Villes</a><a href="#desk" data-desk-filter="all">Assistance et bot</a><a href="#desk" data-desk-filter="publish">Dépôts en échec</a><a href="#surveillance">Surveillance technique</a><a href="#members">Inscrits</a><a href="#directory">Membres</a><a href="#identites">Badges</a><a href="#profileModeration">Photos de profil</a><a href="#adminModeration">Modération</a><a href="#adminAppearance">Apparence du site</a><a href="#adminPasswordForm">Sécurité du compte</a>
       </nav>
-      <section class="admin-card"><h2>Demandes d’inscription à l’annuaire</h2><div id="dirReview"></div></section><section class="admin-card" id="journal">
+      <section class="admin-card" id="directoryDesk"><h2>Annuaire des pros</h2><details id="manualDesk"><summary>Ajouter ou modifier une entreprise sans compte</summary>
+<p>La fiche ne crée ni compte ni paiement. Publiez uniquement des informations professionnelles autorisées. La première photo sert de couverture.</p>
+<label>Entreprise<select id="manualSelect"><option value="">Nouvelle entreprise</option></select></label>
+<form id="manualForm">
+<label>Nom commercial<input name="company" required minlength="2" maxlength="100"></label>
+<label>Métier<select name="trade" required><option value="">Choisir un métier</option></select></label><label>Commune ou code postal<input name="town" required list="plTowns" autocomplete="off" placeholder="Ex. Vienne ou 38200"><datalist id="plTowns"></datalist></label>
+<label>Téléphone public (facultatif)<input type="tel" name="tel" maxlength="25"></label>
+<label>Présentation et services · 15 à 3 000 caractères<textarea required name="bio" minlength="15" maxlength="3000" rows="6"></textarea></label>
+<label>SIRET<input name="siret" required inputmode="numeric" pattern="[0-9]{14}" maxlength="14"></label><label>Galerie publique · 5 photos maximum<input type="file" name="pictures" multiple accept="image/jpeg,image/png,image/webp"></label><div class="dir-gallery" data-gallery></div>
+<label><input name="visible" type="checkbox" checked> Visible dans l’annuaire</label>
+<button class="btn btn-primary">Enregistrer la fiche</button><button type="button" class="btn btn-outline" id="manualDelete" hidden>Supprimer la fiche</button></form>
+<p id="manualMsg" role="status"></p></details><h3>Fiches des membres</h3><div id="dirReview"></div></section><section class="admin-card" id="journal">
 <h2>Le Journal de Place Local</h2>
 <p><a href="/conseils.html">Voir le Journal ↗</a></p>
 <style>
@@ -98,7 +109,7 @@
 #journal fieldset{border:0;min-width:0;padding:0}#journal img{max-width:125px;border-radius:10px}
 #journal button{margin:5px}#jrPics>div{border-bottom:1px solid #ddd;padding:12px 0}
 </style>
-<form id="jrForm"><fieldset disabled>
+<form id="jrFront"><h3>Composer la Une</h3><p>Choisissez les articles à épingler. Les autres places accueillent les dernières publications.</p><label>Grand titre<select></select></label><label>Fil des conseils · 1<select></select></label><label>Fil des conseils · 2<select></select></label><label>Fil des conseils · 3<select></select></label><label>Fil des conseils · 4<select></select></label><button class="btn btn-primary">Enregistrer la Une</button><span id="jrFrontStatus" role="status"></span></form><h3>Écrire ou modifier un article</h3><form id="jrForm"><fieldset disabled>
 <label>Articles<select id="jrList"><option value="">Nouvel article</option></select></label>
 <label>Titre<input name="headline" maxlength="150" required></label>
 <label>Rubrique<select name="category" required><option value="">Choisir une rubrique</option><option value="Achat">Conseils d’achat</option><option value="Marché local">Marché local</option><option value="Sécurité">Conseils de sécurité</option><option value="Vente">Conseils de vente</option><option value="Entretien">Conseils d’entretien</option><option value="Budget">Conseils budget</option><option value="Transport">Conseils de transport</option><option value="Besoin d’un professionnel ?">Besoin d’un professionnel ?</option></select></label>
@@ -235,6 +246,5 @@
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=nav27"></script><script src="assets/secteurs-admin.js?v=32"></script><script src="assets/seo-admin.js?v=32"></script><link rel="stylesheet" href="/assets/parcours.css?v=29"><script src="/assets/pilotage.js?v=29"></script><script src="assets/growth.js?v=29"></script><script src="assets/journal-admin.js?v=rubriques2"></script><script src="/assets/annuaire.js?v=4"></script><script src="admin.js?v=directory4"></script>
+  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=nav27"></script><script src="assets/secteurs-admin.js?v=32"></script><script src="assets/seo-admin.js?v=32"></script><link rel="stylesheet" href="/assets/parcours.css?v=29"><script src="/assets/pilotage.js?v=29"></script><script src="assets/growth.js?v=29"></script><script src="assets/journal-admin.js?v=une3"></script><script src="/assets/communes-ara.js"></script><script src="/assets/annuaire.js?v=5"></script><script src="admin.js?v=directory4"></script>
 </body></html>
-

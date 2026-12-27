@@ -23,7 +23,8 @@ def publish(rows,head,base):
   if p['tel']:org['telephone']=p['tel']
   view='<article class="dir-card" data-id="'+ident+'">'+('<img src="'+E(image)+'" alt="Logo de '+E(name)+'">' if image else '')+('<small>Sponsorisé</small>' if p.get('boosted') else '')+'<strong>'+E(trade)+'</strong><h2>'+E(name)+'</h2><b>'+E(p['town'])+'</b>'
   cards.append(view+'<p>'+E(p['bio'][:170])+'</p><a href="/'+path+'">Voir la fiche →</a></article>')
-  full=view+'<p>'+E(p['bio'])+'</p><p>SIRET · '+E(p['siret'])+'</p><p>'+E(p['tel'])+'</p><a href="/annuaire.html">Retour à l’annuaire</a></article>'
+  gallery='<div class="dir-gallery">'+''.join('<img loading="lazy" src="https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/annuaire/'+quote(g)+'" alt="'+E(name)+' · photo '+str(i+1)+'">' for i,g in enumerate(p.get('gallery') or []))+'</div>'
+  full=view+gallery+'<p>'+E(p['bio'])+'</p><p>SIRET · '+E(p['siret'])+'</p><p>'+E(p['tel'])+'</p><a href="/annuaire.html">Retour à l’annuaire</a></article>'
   s=head(template.replace('<base href="/">',''),title,desc,path,None)
   s=s.replace('<main id="proPage"','<main data-profile="'+ident+'" id="proPage"').replace('<form id="proSearch"','<form hidden id="proSearch"').replace('<h1>L’Annuaire des pros</h1>','<h1>'+E(name)+'</h1>')
   s=s.replace('</head>','<script type="application/ld+json">'+json.dumps(org,ensure_ascii=False).replace('<',r'\u003c')+'</script></head>')
@@ -33,4 +34,3 @@ def publish(rows,head,base):
  for old in Path('pros').glob('*/index.html'):
   if str(old.parent)+'/' not in pages and 'data-profile="' in old.read_text():old.unlink()
  return pages
-

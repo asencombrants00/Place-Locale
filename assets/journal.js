@@ -40,7 +40,9 @@ function journal(rows,slug,known,category){
   const card=(r,lead=false)=>'<a class="jr-card" href="'+link(r)+'">'+tag(r)+'<h2>'+esc(r.title)+'</h2>'+
     (cover(r)||lead?'<img '+(lead?'fetchpriority="high"':'loading="lazy"')+' src="'+(cover(r)||'/assets/atelier-local.svg')+'" alt="'+esc(r.photos[0]?.alt||'')+'">':'')+
     '<p>'+esc(r.description)+'</p><b>Lire l’article →</b></a>';
-  const items=topic?rows.filter(r=>sectionFor(r)===topic):rows;
+  const loose=rows.filter(r=>!r.front_slot);
+  const items=topic?rows.filter(r=>sectionFor(r)===topic):
+    Array.from({length:5},(_,i)=>rows.find(r=>r.front_slot===i+1)||loose.shift()).filter(Boolean).concat(loose);
   let html;
   if(missing)html=back+'<h1>Article retiré</h1>';
   else if(!a){
@@ -87,7 +89,7 @@ else (async()=>{
     for(;;){
       const table=window.placeLocaleClient.from('pl_journal');
       const query=slug?table.select('*').eq('slug',slug):
-        table.select('slug,title,category,description,photos,published_at').order('published_at',{ascending:false,nullsFirst:false}).order('slug');
+        table.select('slug,title,category,description,photos,front_slot,published_at').order('published_at',{ascending:false,nullsFirst:false}).order('slug');
       const {data,error}=await query.range(rows.length,rows.length+99);
       if(error)throw error;
       rows.push(...data);

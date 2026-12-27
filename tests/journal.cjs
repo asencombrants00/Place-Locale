@@ -8,6 +8,9 @@ const article={slug:'essai',title:'Un test </script><script>1</script>',category
  published_at:'2026-12-27T00:00:00Z'};
 const card=journal([article],null,new Set());
 assert.match(card.html,/conseils.html\?article=essai/);
+const edition=journal(Array.from({length:7},(_,i)=>({...article,slug:'a-'+i,title:'Article '+i,front_slot:i===6?1:i===0?4:null}))).html;
+assert.match(edition,/<\/aside><a class="jr-card" href="\/conseils\/a-6.html"/);
+assert.deepEqual([...edition.matchAll(/href="\/conseils\/a-(\d).html"/g)].map(x=>x[1]),['1','2','0','3','6','4','5']);
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'journal-'));
 try{
  fs.mkdirSync(path.join(dir,'conseils'));
@@ -26,4 +29,3 @@ try{
  assert.doesNotMatch(page(),/Titre révisé/);
  assert.doesNotMatch(fs.readFileSync(path.join(dir,'conseils.html'),'utf8'),/essai.html/);
 }finally{fs.rmSync(dir,{recursive:true,force:true})}
-

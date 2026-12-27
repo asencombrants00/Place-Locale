@@ -54,3 +54,18 @@ html body.page-messages .conversation-row.active{background:#ffead6!important;co
 #proPage .dir-card small{clear:left}
 @media(min-width:741px){#proSearch{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(90px,.6fr) auto}}
 
+
+#jrFront,#manualDesk{margin:22px 0;padding:clamp(14px,3vw,26px);background:#fff8ef;border:1px solid #f4dbc3;border-radius:20px;min-width:0}
+#jrFront select,#manualDesk select{max-width:100%;min-width:0}
+#manualDesk summary{cursor:pointer;font:700 17px/1.5 system-ui}
+#manualDesk label{display:grid;gap:7px;margin:12px 0;font:600 15px/1.5 system-ui}
+#manualDesk :is(input:not([type=checkbox]),select,textarea){background:white;border:1px solid #ddd;border-radius:12px;padding:12px;width:100%;box-sizing:border-box;font:400 16px system-ui}
+.dir-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px;grid-column:1/-1;clear:both;margin:16px 0}
+.dir-gallery:empty{display:none}
+.dir-gallery img,.dir-card .dir-gallery img{float:none;width:100%;height:auto;max-height:420px;object-fit:contain;border-radius:14px}
+.dir-gallery button{min-width:0;cursor:pointer;border:none;background:#fff3e8;border-radius:14px;padding:8px}
+#proPage[data-profile] .dir-card,#proPage:has(#proSearch[hidden]) .dir-card{max-width:820px;width:100%;margin:auto;box-sizing:border-box;line-height:1.75}
+#directoryDesk,#jrFront{scroll-margin:120px}
+.dir-quick a.pl-read{background:#9e3807;color:#fff;gap:10px;font-weight:750;padding-inline:18px}
+.dir-quick a.pl-read:hover{background:#7d2c05}
+.dir-quick a.pl-read svg{width:21px;height:21px}

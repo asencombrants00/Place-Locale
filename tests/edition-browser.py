@@ -12,6 +12,7 @@ with sync_playwright() as pw:
    page.goto(root+url)
    page.wait_for_selector('.festive',timeout=4000)
    page.wait_for_selector('.pl-advice',timeout=4000)
+   assert 'Journal' in page.locator('.pl-advice').first.inner_text()
    if url=='/conseils.html':
     assert page.locator('.jr-topics a').count()==8
     assert page.locator('.jr-front img').first.evaluate('e=>e.naturalWidth>0')
@@ -30,6 +31,32 @@ with sync_playwright() as pw:
     await window.ownListingTools(db,document.querySelector('#listingsContainer'),[{id:'a',title:'Machine',status:'published',price:99}], 'demo')}""")
   page.get_by_text('Modifier',exact=True).click(timeout=3000)
   assert page.locator('.own-form input[name=headline]').input_value()=='Machine'
+  page.goto(root+'/index.html')
+  assert page.locator('a.pl-read').is_visible()
+  page.goto(root+'/admin.html')
+  page.evaluate("""async()=>{
+    const mock={from:()=>({select(){return this},order(){return this},range(){return {data:[]}},data:[]}),storage:{from:()=>({})}};
+    await window.directoryAdmin(mock);await window.startJournal(mock)
+  }""")
+  assert page.locator('#manualForm select[name=trade] option').count()==7
+  assert page.locator('#jrFront select option').count()==5
+  page.goto(root+'/mon-compte.html')
+  page.evaluate("""async()=>{
+   const db={from:()=>({select(){return this},eq(){return this},maybeSingle(){return {data:{name:'Essai',state:'approved',gallery:['demo.webp']}}},single(){return {data:{}}}})};
+   await window.directoryAccount(db,{id:'x'},{siret:'00000000000000'},true)
+  }""")
+  assert page.locator('#proPlan button').count()==3
+  assert page.locator('#proForm [data-gallery] img').count()==1
+  page.add_init_script("""window.supabase={createClient:()=>({auth:{onAuthStateChange(){}},rpc:async()=>({data:0})})}""")
+  page.goto(root+'/inscription.html?type=pro')
+  assert page.locator('#professionalFields select[name=trade]').is_visible()
+
+
+  page.fill('#signupCity','Vien',timeout=3000)
+  page.locator('.city-suggestion').first.click(timeout=3000)
+
+  assert page.locator('#signupCity').input_value()=='Vienne'
+  assert page.locator('input[name=postal_code]').input_value()=='38200'
+  assert page.locator('#directoryIntent').evaluate('el=>el.required')
   page.close()
  b.close()
-
