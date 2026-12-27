@@ -1,0 +1,65 @@
+import http.server,threading,os,statistics,json
+from functools import partial
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+class Handler(http.server.SimpleHTTPRequestHandler):
+ def log_message(self,*a):pass
+def serve(folder):
+ s=http.server.ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=folder))
+ threading.Thread(target=s.serve_forever,daemon=True).start()
+ return 'http://127.0.0.1:'+str(s.server_port)
+before=serve(os.environ['RUNNER_TEMP']+'/avant')
+after=serve('.')
+Path('captures').mkdir(exist_ok=True)
+fixture="""()=>{const item={id:'a',title:'Fromagère',brand:'Seb',tech:{},price:20,city:'Vienne',postalCode:'38200',category:'Petit électroménager',images:['/assets/atelier-local.svg'],date:'2026-12-01',description:'',state:'Bon état',wanted:false,department:'Isère'};
+listings=[item,{...item,id:'b',title:'Four',wanted:true}];window.placeLocaleListings=listings;render()}"""
+with sync_playwright() as pw:
+ b=pw.chromium.launch(channel='chrome',headless=True)
+ def visit(root,w,path='/'):
+  p=b.new_page(viewport={'width':w,'height':768 if w>1000 else 844})
+  p.set_default_timeout(4000)
+  p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(root+'/') else r.abort())
+  p.add_init_script("""window.tasks=[];new PerformanceObserver(l=>tasks.push(...l.getEntries().map(e=>e.duration))).observe({type:'longtask',buffered:true})""")
+  p.goto(root+path)
+  return p
+ for root,edition in [(before,'avant'),(after,'apres')]:
+  for w in [1366,390,320,375,768]:
+   p=visit(root,w)
+   p.evaluate(fixture)
+   if edition=='apres':
+    assert p.locator('#localWelcome[open] #plConsent').is_visible()
+    assert p.evaluate("!localStorage.getItem('pl-day-visitor')")
+    p.screenshot(path=f'captures/bienvenue-{w}.png')
+    p.click('#plConsent [value=no]')
+    assert not p.locator('#localWelcome').is_visible()
+   p.wait_for_timeout(200)
+   p.screenshot(path=f'captures/{edition}-{w}.png')
+   print('LAYOUT',edition,w,p.evaluate("""()=>[document.documentElement.scrollWidth,...['.festive','.pl-advice-row','.pl-discover','.header','#accueil','#annonces','.listing-photo','.listing-price'].map(s=>{const r=document.querySelector(s)?.getBoundingClientRect();return [s,Math.round(r?.y),Math.round(r?.height)]})]"""))
+   p.close()
+  for path in ['/','/recherche.html','/'+str(next(Path('annonce').glob('fromagere-*/')) )+'/']:
+   readings=[]
+   for i in range(3):
+    p=visit(root,390,path)
+    p.wait_for_timeout(150)
+    readings.append(p.evaluate("""()=>{const rows=performance.getEntriesByType('resource');return [rows.length,rows.reduce((n,r)=>n+r.transferSize,0),tasks.length,performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd]}"""))
+    p.close()
+   print('MESURE',edition,path,[round(statistics.median(col)) for col in zip(*readings)])
+ p=visit(after,1366,'/recherche.html')
+ p.evaluate(fixture)
+ p.fill('#searchInput','lave-linge')
+ p.evaluate("document.getElementById('searchForm').requestSubmit()")
+ assert 'q=lave-linge' in p.url and not p.locator('#listingGrid article').count(),p.url
+ assert 'lave-linge' in p.inner_text('#emptyState [data-watch]')
+ assert not p.locator('[data-similar]').count()
+ p.evaluate("listings[0].title='Machine à laver';render()")
+ assert p.locator('#listingGrid article').count()==1
+ p.evaluate("document.getElementById('priceMax').value='30';document.getElementById('searchForm').requestSubmit()")
+ p.reload()
+ assert p.input_value('#priceMax')=='30' and p.input_value('#searchInput')=='lave-linge'
+ p.evaluate(fixture)
+ p.click('#plWanted')
+ assert 'type=recherche' in p.url
+ p.reload()
+ assert p.locator('#plWanted').get_attribute('aria-selected')=='true'
+ p.close()
+ b.close()
