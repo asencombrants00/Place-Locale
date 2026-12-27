@@ -431,6 +431,12 @@
   $('#deskFilter').onclick=()=>{deskDone=!deskDone;deskPage=0;loadDesk()};
   async function loadDashboard(){
     $('#adminLoginCard').hidden=true;$('#adminMfaCard').hidden=true;$('#adminDashboard').hidden=false;$('#adminLogout').hidden=false;
+    const review=document.getElementById('privacyReview');
+    if(review) client.rpc('pl_privacy_review').then(({data,error})=>{
+      if(error||!data){review.textContent='Contrôle indisponible.';return}
+      const last=data.last_run?new Date(data.last_run).toLocaleString('fr-FR'):'en attente';
+      review.textContent='Nettoyage quotidien '+(data.enabled?'programmé':'désactivé')+'. Dernier succès '+last+'. Comptes sans connexion depuis deux ans à examiner · '+data.accounts+'. Conversations sans nouveau message depuis deux ans · '+data.threads+'.';
+    }).catch(()=>{review.textContent='Contrôle indisponible.'});
     window.startJournal?.(client); window.directoryAdmin?.(client);
     loadDesk();watchSignups();directory();reviewPhotos();
     window.plGrowth?.(client);identityQueue();
@@ -711,4 +717,3 @@
   });
   (async()=>{try{await window.placeLocaleReady;client=window.placeLocaleClient;if(!client)throw new Error('Service indisponible.');const {data:{session}}=await client.auth.getSession();if(session)await requireAdminAndMfa();}catch(error){status('#adminLoginStatus',error.message||'Initialisation impossible.','error');}})();
 })();
-

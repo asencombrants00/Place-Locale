@@ -2,7 +2,68 @@
   const key='pl-day-visitor', stop='pl-no-audience';
   const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris'});
   const day=()=>date.format(Date.now()+60000);
-  const optedOut=()=>localStorage.getItem(stop)==='1'||navigator.globalPrivacyControl||navigator.doNotTrack==='1';
+  const preference='pl-audience-v1';
+  const blocked=()=>navigator.globalPrivacyControl||navigator.doNotTrack==='1';
+  function state(){
+    try{
+      if(blocked()){localStorage.removeItem(key);return 'blocked'}
+      if(localStorage.getItem(stop)==='1'){
+        localStorage.setItem(preference,'no/'+Date.now());
+        localStorage.removeItem(stop);
+      }
+      const [value,t]=(localStorage.getItem(preference)||'').split('/');
+      const until=new Date(Number(t));
+      until.setMonth(until.getMonth()+6);
+      if(Number(t)<=Date.now()&&until>Date.now()&&['yes','no'].includes(value)){
+        if(value==='no'||!localStorage.getItem(key)?.startsWith(day()+'/'))localStorage.removeItem(key);
+        return value;
+      }
+      localStorage.removeItem(key);
+      localStorage.removeItem(preference);
+    }catch{return 'blocked'}
+    return '';
+  }
+  window.plAudienceAllowed=()=>state()==='yes';
+  const optedOut=()=>!window.plAudienceAllowed();
+  function controls(){
+    const settings=document.getElementById('mes-choix');
+    const card=document.createElement('aside');
+    card.id='plConsent';
+    card.style.cssText='max-width:980px;width:94%;margin:16px auto;padding:16px;box-sizing:border-box;color:#193449;background:#fff9ed;border:1px solid #efdbc3;border-radius:18px;font:15px/1.5 system-ui;grid-column:1/-1';
+    card.innerHTML='<strong>Mesure d’audience</strong><div>Avec votre accord, Place Local utilise un identifiant journalier pour compter les visites, recherches et inscriptions. Le site fonctionne aussi en cas de refus. <a style="color:inherit;text-decoration:underline" href="/confidentialite.html#mes-choix">En savoir plus</a></div><div role="status" style="margin:6px 0"></div><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" value="yes">Accepter</button><button type="button" value="no">Refuser</button></div>';
+    const status=card.querySelector('[role=status]');
+    function render(){
+      const value=state();
+      card.hidden=!!value&&!settings;
+      status.textContent=({yes:'Mesure activée. Cliquez sur Refuser pour retirer votre accord.',no:'Mesure désactivée.',blocked:'Mesure désactivée par votre navigateur.'})[value]||'Choix modifiable en bas de page.';
+      card.querySelectorAll('button').forEach(b=>b.disabled=value==='blocked');
+    }
+    for(const button of card.querySelectorAll('button')){
+      button.style.cssText='border:0;border-radius:24px;padding:10px 14px;min-height:44px;background:#193449;color:white;font:600 15px system-ui;cursor:pointer;min-width:110px';
+      button.onclick=()=>{
+        try{
+          localStorage.removeItem(key);
+          localStorage.setItem(preference,button.value+'/'+Date.now());
+        }catch{status.textContent='Choix non enregistré. Stockage indisponible.';return}
+        render();
+        window.dispatchEvent(new Event('pl-consent'));
+      };
+    }
+    render();
+    if(settings)settings.append(card);
+    else if(document.querySelector('main'))document.querySelector('main').before(card);
+    else document.body.append(card);
+    window.addEventListener('storage',e=>{if(!e.key||e.key===preference){render();window.dispatchEvent(new Event('pl-consent'))}});
+    const links=document.createElement('div');
+    links.style.cssText='display:flex;gap:12px 22px;justify-content:center;flex-wrap:wrap;padding:16px;font:14px/1.5 system-ui;grid-column:1/-1';
+    const footer=document.querySelector('footer')||document.body;
+    for(const [url,name] of [['/fonctionnement.html#mentions','Mentions légales'],['/confidentialite.html','Confidentialité'],['/confidentialite.html#mes-choix','Gérer la mesure d’audience']]){
+      if([...footer.querySelectorAll('a')].some(a=>a.href===location.origin+url))continue;
+      const link=document.createElement('a');link.href=url;link.textContent=name;link.style.color='inherit';links.append(link);
+    }
+    footer.append(links);
+  }
+  document.addEventListener('DOMContentLoaded',controls);
   const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
   function device(){
     const ua=navigator.userAgent;
@@ -64,10 +125,9 @@
   window.plMeasure=function(client){
     if(started||!client||/\/admin\.html$/.test(location.pathname))return;
     started=true;
-    const choice=document.getElementById('audienceChoice');
     let counted='',busy=false;
-    window.plMarket=async(city,cp,cat,empty)=>{try{if(counted&&!optedOut()&&cp)await client.rpc('pl_market',{p_visitor:counted,p_city:city,p_cp:cp,p_category:cat,p_empty:empty})}catch{}};
-    window.plAdEvent=async(ad,action)=>{try{if(counted&&!optedOut()&&uuid.test(ad))await client.rpc('pl_ad_event',{p_ad:ad,p_visitor:counted,p_action:action})}catch{}};
+    window.plMarket=async(city,cp,cat,empty)=>{try{if(counted&&!optedOut()&&localStorage.getItem(key)===day()+'/'+counted&&cp)await client.rpc('pl_market',{p_visitor:counted,p_city:city,p_cp:cp,p_category:cat,p_empty:empty})}catch{}};
+    window.plAdEvent=async(ad,action)=>{try{if(counted&&!optedOut()&&localStorage.getItem(key)===day()+'/'+counted&&uuid.test(ad))await client.rpc('pl_ad_event',{p_ad:ad,p_visitor:counted,p_action:action})}catch{}};
     const listing=document.body?.dataset.adId||(/\/annonce\.html$/.test(location.pathname)?new URLSearchParams(location.search).get('id'):null);
     const send=(id,event,ad)=>client.rpc('pl_measure_v2',{p_visitor:id,p_event:event,p_listing:uuid.test(ad)?ad:null,
       p_device:event==='view'?device():null,p_source:event==='view'?source():null});
@@ -87,8 +147,9 @@
           try{host=new URL(document.referrer).hostname.toLowerCase()}catch{}
           const origin=new URLSearchParams(location.search).get('pl_ref');
           const detailed=await client.rpc('pl_measure_entry',{p_visitor:id,p_listing:uuid.test(listing)?listing:null,p_device:device(),p_source:source(),p_host:host,p_origin:uuid.test(origin)?origin:null});
+          if(optedOut()||localStorage.getItem(key)!==today+'/'+id)return;
           const {error}=detailed.error?.code==='PGRST202'?await send(id,'view',listing):detailed;
-          if(!error){counted=id;const {place,cp,geo}=document.body.dataset;
+          if(!error&&!optedOut()&&localStorage.getItem(key)===today+'/'+id){counted=id;const {place,cp,geo}=document.body.dataset;
             if(geo&&place&&cp&&!optedOut())client.rpc('pl_local_entry',{p_visitor:id,p_path:location.pathname,p_city:place,p_cp:cp}).then(()=>{},()=>{});
             if(uuid.test(listing))window.plAdEvent(listing,'view')}
         }
@@ -223,13 +284,7 @@
       }catch{}
     },true);
     window.addEventListener?.('unhandledrejection',e=>window.plIssue('script',e.reason,'promise'));
-    if(choice){
-      try{choice.checked=localStorage.getItem(stop)==='1'}catch{}
-      choice.onchange=()=>{
-        if(choice.checked){localStorage.setItem(stop,'1');localStorage.removeItem(key);counted=''}
-        else{localStorage.removeItem(stop);update()}
-      };
-    }
+    window.addEventListener('pl-consent',()=>{counted='';update()});
     update();
     setInterval(update,120000);
     document.addEventListener('visibilitychange',update);
