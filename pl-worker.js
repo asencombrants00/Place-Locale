@@ -1,5 +1,5 @@
-const version='pl-public-29a';
-const safe=['/hors-ligne.html','/assets/place-locale-192.png','/assets/place-local-512.png','/assets/place-local.css','/assets/parcours.css'];
+const version='pl-public-33';
+const safe=['/hors-ligne.html','/assets/logo-place-locale.png','/assets/place-locale-192.png','/assets/place-local-512.png','/assets/place-local.css','/assets/parcours.css'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(safe))));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith('pl-public-')&&key!==version)await caches.delete(key);

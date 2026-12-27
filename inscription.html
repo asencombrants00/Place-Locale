@@ -74,7 +74,7 @@
 <script defer src="assets/password-policy.js?v=1"></script><script src="assets/visits.js?v=29"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><link rel="stylesheet" href="assets/portraits.css?v=8"><script src="assets/portraits.js?v=10"></script>
   <meta name="robots" content="noindex,follow">
   <link rel="stylesheet" href="assets/catalogue.css?v=17dec1">
-<link rel="stylesheet" href="assets/place-local.css?v=5"><link rel="stylesheet" href="/assets/parcours.css?v=29"><script defer src="/assets/parcours.js?v=seo30"></script><script defer src="/assets/suivi.js?v=29"></script><link rel="manifest" href="/place.webmanifest"><script defer src="/assets/atelier.js?v=29"></script><script defer src="/assets/fidelite.js?v=29"></script></head>
+<link rel="stylesheet" href="assets/place-local.css?v=5"><link rel="stylesheet" href="/assets/parcours.css?v=29"><script defer src="/assets/parcours.js?v=seo30"></script><script defer src="/assets/suivi.js?v=29"></script><link rel="manifest" href="/place.webmanifest"><script defer src="/assets/atelier.js?v=29"></script><script defer src="/assets/fidelite.js?v=29"></script><link rel="stylesheet" href="/assets/entete.css?v=33"></head>
 
 <body class="page-signup"><script src="assets/fetes.js?v=seasons1"></script>
 
@@ -84,10 +84,7 @@
   </div>
 
   <header class="header">
-    <a class="brand" href="index.html">
-      <img src="assets/logo-place-locale.png" alt="Place Local">
-      <span class="brand-tag">L'occasion, tout simplement.</span>
-    </a>
+    <a class="brand" href="index.html" aria-label="Place Local, accueil"><img src="assets/logo-place-locale.png" width="264" height="180" alt="Place Local"><span class="brand-tag">L'occasion, tout simplement.</span></a>
     <nav class="main-nav">
       <a href="recherche.html">Recherche</a>
       <a href="annonces.html">Les annonces</a>
@@ -97,7 +94,7 @@
     </nav>
     <div class="header-actions">
       <a class="btn btn-outline" href="connexion.html">Se connecter</a>
-      <a class="btn btn-primary" href="index.html">Accueil</a>
+      <a class="btn btn-primary" href="deposer-une-annonce.html">＋ Créer une annonce</a>
       <button class="mobile-menu" id="mobileMenu" aria-label="Ouvrir le menu">☰</button>
     </div>
   </header>
@@ -303,6 +300,15 @@
       };
 
       const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);window.placeLocaleClient=db;
+      db.auth.getSession().then(({data})=>{
+        if(!data.session)return;
+        const login=document.querySelector('.header-actions a[href="connexion.html"]');
+        if(!login)return;
+        login.textContent='Mon compte';login.href='mon-compte.html';
+        const bell=document.createElement('a');bell.href='notifications.html';bell.className='signup-bell';bell.setAttribute('aria-label','Notifications');
+        bell.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>';
+        login.nextElementSibling.after(bell);
+      }).catch(()=>{});
       window.plMeasure?.(db);
       window.plOffrePro?.(db);
 

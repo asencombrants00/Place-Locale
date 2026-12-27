@@ -406,8 +406,7 @@ function renderPlaceLocaleNavigation() {
     { label:'Les annonces', href:'annonces.html' },
     { label:'Catégories', href:'categories.html' },
     { label:'Comment ça marche ?', href:'fonctionnement.html' },
-    { label:'Professionnels', href:'professionnels.html' },
-    { label:'♡ Favoris', href:'favoris.html' }
+    { label:'Professionnels', href:'professionnels.html' }
   ];
 
   if (connected) {

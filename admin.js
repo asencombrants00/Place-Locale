@@ -184,6 +184,26 @@
   $('#permanent').onclick=()=>change('permanent');
   $('#release').onclick=()=>change('release');
 
+  $('#removeMember').onclick=async()=>{
+    const m=activeMember;
+    if(!m||m.locked||pendingMember)return;
+    const confirmation=prompt('Supprimer le profil de '+m.name+' ('+m.email+') ?\n\nLe compte sera fermé, le profil anonymisé et les annonces retirées. Les paiements et les conversations seront conservés. Cette action est irréversible.\n\nTapez SUPPRIMER pour confirmer.');
+    if(confirmation!=='SUPPRIMER'||activeMember!==m)return;
+    pendingMember=true;
+    $('#removeMember').disabled=true;
+    $('#editStatus').textContent='Suppression en cours…';
+    try{
+      const {data,error}=await client.functions.invoke('member-remove',{body:{target:m.id,expectedEmail:m.email,confirmation}});
+      if(error||data?.ok!==true)throw Error();
+      if(activeMember===m)dialog.close();
+      page=0;
+      await directory();
+      $('#directoryStatus').textContent='Profil supprimé et annonces retirées.';
+    }catch{
+      const out=activeMember===m?'#editStatus':'#directoryStatus';
+      $(out).textContent='Suppression non confirmée. Actualisez la liste et vérifiez votre session administrateur.';
+    }finally{pendingMember=false;$('#removeMember').disabled=false}
+  };
   let watching=false;
   function watchSignups(){
     if(watching)return;

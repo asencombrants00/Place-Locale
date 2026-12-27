@@ -1,0 +1,28 @@
+/* Même marque et mêmes points d’alignement sur les parcours indépendants. */
+html:root body header.header > a.brand {min-width:0!important;flex:0 0 auto!important;justify-self:start}
+html:root body header.header > a.brand img {display:block!important;object-fit:contain!important;width:78px!important;height:53px!important}
+html:root body header.header > a.brand .brand-tag{display:none!important}
+html:root body header.header .signup-bell{display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid #ddd;border-radius:12px}
+@media(min-width:1181px){
+ html:root body header.header {column-gap:12px!important;padding-inline:max(24px,calc((100% - 1200px)/2))!important;width:100%!important;max-width:none!important;margin-inline:0!important}
+ html:root body header.header nav.main-nav {flex:1 1 auto!important;justify-content:center!important;margin-inline:0!important}
+ html:root body header.header nav.main-nav > a:first-child,
+ html:root body header.header nav.main-nav > a.pl-nav-outline:not(.pl-nav-outline + .pl-nav-outline) {margin-left:auto!important}
+ html:root body header.header.account-header .main-nav a.account-cta{display:inline-flex!important;align-items:center;padding:8px 10px!important;min-height:38px!important;border-radius:11px!important;border:1px solid #e6e6e6!important;color:#191919!important;font-size:12px!important;white-space:nowrap}
+ html:root body header.header.account-header .main-nav a.pl-nav-primary{background:var(--site-accent,#ff7400)!important;border-color:transparent!important;margin-left:-10px}
+ html:root body header.header.account-header .account-tools{margin-left:0!important}
+}
+@media(max-width:1180px){
+ html:root body header.header .account-cta,html:root body header.header .signup-bell{display:none!important}
+}
+@media(max-width:760px){
+ html:root body header.header > a.brand img{width:66px!important;height:45px!important}
+}
+@media(min-width:1181px){
+ html:root body header.header .header-actions:has(.signup-bell) {gap:2px!important}
+ html:root body header.header .header-actions .signup-bell{margin-left:10px}
+ html:root body header.header .header-actions:has(.signup-bell) a.btn{min-height:38px!important;height:38px!important;padding:8px 10px!important;font-size:12px!important;border-radius:11px!important}
+}
+@media(min-width:901px) and (max-width:1180px){
+ html:root body header.header.account-header .main-nav.is-open a.account-cta{display:inline-flex!important}
+}
