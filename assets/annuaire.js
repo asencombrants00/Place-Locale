@@ -37,10 +37,11 @@
      const from=fields.town.value.trim()?city():null;
      if(!from&&fields.town.value.trim())return;
      const visible=[];
+     const placesByCode=new Map(window.plRegion.map(c=>[c[1],c]));
      for(const p of rows){
        if(one&&p.id!==one)continue;
        if(!one&&fields.trade.value&&fields.trade.value!==p.trade)continue;
-       const place=window.plRegion.find(c=>c[1]===p.code);
+       const place=placesByCode.get(p.code);
        const distance=from&&place?km(from,place):null;
        if(!one&&from&&(distance===null||distance>Number(fields.radius.value)))continue;
        visible.push({...p,distance});
@@ -79,7 +80,11 @@
  window.directoryAccount=async(db,user,profile,eligible)=>{
    id('proTab').hidden=false;
    const form=id('proForm'),note=id('proNote'),tools=id('proPlan'),f=form.elements;
-   if(!eligible){note.textContent='Votre fiche sera disponible après validation et activation de votre compte professionnel.';return}
+   if(eligible)try{
+     if(localStorage.getItem('pl-directory-intent')==='1'&&!location.hash){
+       localStorage.removeItem('pl-directory-intent');location.hash='annuaire-pro';
+     }
+   }catch{}
    if(form.dataset.loaded)return;
    form.dataset.loaded='1';
    const city=selectors(form),owner=user.id;
@@ -97,6 +102,7 @@
      const {data,error}=await db.from('pl_directory').select('*').eq('owner_id',owner).maybeSingle();
      if(error)throw error;
      row=data;
+     if(!eligible&&!row){note.textContent='Votre fiche sera disponible après validation et activation de votre compte professionnel.';return}
      f.company.value=row?.name||profile.display_name||'';f.trade.value=row?.trade||'';
      const place=window.plRegion.find(c=>c[1]===row?.code);
      f.town.value=place?place[0]+' ('+place[2][0]+')':profile.city||'';
@@ -104,7 +110,7 @@
      f.photo.value='';f.consent.checked=false;f.drop.checked=false;
      id('proPic').hidden=!row?.avatar;if(row?.avatar)id('proPic').src=pic(owner+'/'+row.avatar);
      id('proSiret').textContent='SIRET publié · '+profile.siret;
-     form.hidden=false;tools.replaceChildren();
+     form.hidden=!eligible;tools.replaceChildren();
      note.textContent=row?({pending:'En attente de validation',approved:'Fiche validée',rejected:'Fiche refusée. Corrigez-la puis renvoyez votre demande.',hidden:'Fiche masquée'})[row.state]:'Présentez votre activité. La demande est gratuite.';
      if(!row)return;
      const plan=await db.from('pl_directory_billing').select('paid_until,boost_until,cancelling').eq('owner_id',owner).single();
@@ -115,10 +121,10 @@
        tools.append(el('p',(b.cancelling?'Fin de l’abonnement le ':'Abonnement actif jusqu’au ')+date(b.paid_until)));
        if(!b.cancelling)action('Résilier en fin de période',async()=>{if(confirm('Arrêter le renouvellement à la fin de la période payée ?')){await bill('cancel');await load()}});
        if(Date.parse(b.boost_until)>Date.now())tools.append(el('p','Boost actif jusqu’au '+date(b.boost_until)));
-       else if(!b.cancelling&&row.state==='approved'){
+       else if(eligible&&!b.cancelling&&row.state==='approved'){
          pay('Booster 7 jours · 5,99 €','week');pay('Booster 1 mois · 16,90 €','boost');
        }
-     }else if(row.state==='approved')pay('S’abonner · 4,90 € par mois','month');
+     }else if(eligible&&row.state==='approved')pay('S’abonner · 4,90 € par mois','month');
      if(row.state!=='hidden')action('Masquer ma fiche',async()=>{
        if(!confirm('Masquer la fiche sans résilier l’abonnement ?'))return;
        const {error}=await db.rpc('pl_directory_review',{target:owner,decision:'hidden',revision:row.edited});

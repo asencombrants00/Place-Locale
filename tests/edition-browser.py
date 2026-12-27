@@ -24,6 +24,12 @@ with sync_playwright() as pw:
    if width>w+1:
     print(page.evaluate("Array.from(document.querySelectorAll('main *')).filter(e=>e.getBoundingClientRect().right>innerWidth).slice(0,8).map(e=>[e.tagName,e.className])"))
     raise AssertionError('Débordement')
+  page.set_content('<section id="listingsContainer"><article class="listing" data-own-id="a"><h3>Essai</h3><div class="listing-actions"></div></article></section>')
+  page.add_script_tag(path='assets/mes-annonces.js')
+  page.evaluate("""async()=>{const db={from:()=>({select:()=>({in:()=>({order:()=>({data:[]})})})})};
+    await window.ownListingTools(db,document.querySelector('#listingsContainer'),[{id:'a',title:'Machine',status:'published',price:99}], 'demo')}""")
+  page.get_by_text('Modifier',exact=True).click(timeout=3000)
+  assert page.locator('.own-form input[name=headline]').input_value()=='Machine'
   page.close()
  b.close()
 

@@ -48,3 +48,9 @@ html body.page-messages .message-composer{border-top:1px solid #eee6de;backgroun
  html body.page-messages #chatMessages{padding:10px}
  html body.page-messages .messenger-layout{border-radius:12px}
 }
+html body.page-messages .conversation-row.active{background:#ffead6!important;color:#361e10!important;border-radius:12px}
+#annuaire-pro #proPic{object-fit:cover;border-radius:14px}
+#proPage .dir-nav a:first-child{border-bottom:3px solid #ee6b15}
+#proPage .dir-card small{clear:left}
+@media(min-width:741px){#proSearch{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(90px,.6fr) auto}}
+
