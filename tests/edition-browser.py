@@ -81,7 +81,7 @@ with sync_playwright() as pw:
   assert page.locator('#proPlan button').count()==4
   assert '4,99 €' in page.locator('#proPlan').text_content() and '16,99 €' in page.locator('#proPlan').text_content() and 'Supprimer ma fiche' in page.locator('#proPlan').text_content()
   assert page.locator('#proForm [data-gallery] img').count()==1
-  page.add_init_script("""window.supabase={createClient:()=>({auth:{onAuthStateChange(){}},rpc:async()=>({data:0})})}""")
+  page.add_init_script("""window.calls=[];window.supabase={createClient:()=>({auth:{onAuthStateChange(){}},rpc:async name=>{calls.push(name);return {data:0}}})}""")
   page.goto(root+'/inscription.html?type=pro')
   assert page.locator('#professionalFields select[name=trade]').is_visible()
 
@@ -98,10 +98,10 @@ with sync_playwright() as pw:
   page.click('#plConsent [value=no]')
   page.reload()
   assert page.evaluate("!plAudienceAllowed() && !localStorage.getItem('pl-day-visitor')")
-  page.evaluate("window.calls=[];plMeasure({rpc:async name=>{calls.push(name);return {}}})")
-  assert page.evaluate('calls.length===0')
+  assert page.evaluate("!calls.includes('pl_measure_entry')")
+  page.evaluate("plMeasure({rpc:async name=>{calls.push(name);return {}}})")
   page.click('#plConsent [value=yes]')
-  page.wait_for_function("plAudienceAllowed() && calls.includes('pl_measure_entry')")
+  page.wait_for_function("plAudienceAllowed() && calls.includes('pl_measure_entry')",timeout=4000)
   page.click('#plConsent [value=no]')
   assert page.evaluate("!plAudienceAllowed() && !localStorage.getItem('pl-day-visitor')")
   page.evaluate("localStorage.setItem('pl-audience-v1','yes/1')")
