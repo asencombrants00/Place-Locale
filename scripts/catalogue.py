@@ -107,7 +107,7 @@ def build(rows):
   put(path+'index.html',s)
  for ident,url in old.items():
   if ident not in urls and re.fullmatch(re.escape(base)+r'annonce/[a-z0-9-]+/',url):
-   put(url[len(base):]+'index.html','<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Annonce indisponible | Place Local</title><link rel="stylesheet" href="/assets/parcours.css"><main class="pl-v2 pl-box"><h1>Cette annonce n’est plus disponible.</h1><a href="/recherche.html">Voir les annonces actuelles</a></main></html>')
+   put(url[len(base):]+'index.html','<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Annonce indisponible | Place Local</title><link rel="stylesheet" href="/assets/parcours.css"><link rel="stylesheet" href="/assets/saisons.css?v=journal2"><div class="pl-advice-row"><a class="pl-advice" href="/conseils.html"><img src="/assets/frigo-conseils.svg" width="34" height="38" alt="">Besoin de conseils ?</a></div><main class="pl-v2 pl-box"><h1>Cette annonce n’est plus disponible.</h1><a href="/recherche.html">Voir les annonces actuelles</a></main></html>')
  put(manifest,'window.plSEO='+js(urls)+';\n')
  links=[]
  for line in devices.splitlines():

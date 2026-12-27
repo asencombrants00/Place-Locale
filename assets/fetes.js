@@ -143,6 +143,16 @@
       if(seq===revision)show(rows[0]?.season);
     }catch{}finally{clearTimeout(timer);busy=false}
   }
+  // Réserver une colonne, même quand le bandeau défile ou change de saison.
+  function addJournalLink(line){
+    if (!line || line.closest('.pl-advice-row')) return;
+    const row=document.createElement('div');
+    row.className='pl-advice-row';
+    line.before(row);
+    row.append(line);
+    row.insertAdjacentHTML('beforeend','<a class="pl-advice" href="/conseils.html"><img src="/assets/frigo-conseils.svg" width="34" height="38" alt="">Besoin de conseils ?</a>');
+    document.querySelector('aside.jr-help')?.remove();
+  }
   function setup(){
     if(!admin){
       let line=document.querySelector('.topline');
@@ -150,7 +160,9 @@
       line.classList.add('pl-ticker');
       const phrase='Les bonnes affaires, près de chez vous. <strong>Place Local <b>♥</b></strong>';
       line.innerHTML='<div class="pl-belt">'+repeat(6,i=>'<span '+(i?'aria-hidden="true"':'')+'>'+phrase+'</span>')+'</div>';
+      addJournalLink(line);
     }else{
+      addJournalLink(document.querySelector('.topline'));
       const panel=document.querySelector('#seasonPanel');
       if(!panel)return;
       const preview=panel.querySelector('.pl-preview'),info=panel.querySelector('output'),publish=panel.querySelector('#publishSeason');
