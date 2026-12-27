@@ -50,8 +50,11 @@ with sync_playwright() as pw:
   page.add_init_script("""window.supabase={createClient:()=>({auth:{onAuthStateChange(){}},rpc:async()=>({data:0})})}""")
   page.goto(root+'/inscription.html?type=pro')
   assert page.locator('#professionalFields select[name=trade]').is_visible()
+  page.on("pageerror", lambda e: print("JS error",str(e)[:160]))
+  page.evaluate("""() => {window.actions=[]; for (const k of ['pointerdown','click','input','change']) document.addEventListener(k,e=>actions.push([k,e.target.id,e.target.className,signupPostalCode.value]),true)}""")
   page.fill('#signupCity','Vienne',timeout=3000)
   page.locator('.city-suggestion').first.click(timeout=3000)
+  print("Selected",page.evaluate("""()=>[signupCity.value,signupPostalCode.value,citySuggestions.textContent.slice(0,120),actions]"""))
   assert page.locator('input[name=postal_code]').input_value()=='38200'
   assert page.locator('#directoryIntent').evaluate('el=>el.required')
   page.close()
