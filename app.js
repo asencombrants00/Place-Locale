@@ -1737,6 +1737,42 @@ async function openPublish() {
 
 /* CONNEXION */
 
+const recoveryMessage = 'Si cet identifiant correspond à un compte unique, vous recevrez un lien par e-mail. En cas de doute, utilisez votre adresse e-mail.';
+
+async function accountAccess(client, value, password) {
+  const identifier = value.trim().toLowerCase();
+  const reset = password === undefined;
+  const invalid = 'Identifiant ou mot de passe incorrect. Vous pouvez aussi utiliser votre adresse e-mail.';
+  if (!identifier) throw new Error('Saisissez votre nom d’utilisateur ou votre adresse e-mail.');
+  if (identifier.indexOf('@') > 0) {
+    if (reset) {
+      const { error } = await client.auth.resetPasswordForEmail(identifier, {
+        redirectTo: location.origin + '/connexion.html?reset=1'
+      });
+      if (error && error.status !== 429) throw new Error('Envoi indisponible. Réessayez plus tard.');
+      return;
+    }
+    const { data, error } = await client.auth.signInWithPassword({ email: identifier, password });
+    if (error) throw new Error(error.code === 'invalid_credentials' ? invalid : error.message);
+    return data.user;
+  }
+  const handle = identifier.replace(/^@/, '');
+  if (!/^[a-z0-9._-]{3,24}$/.test(handle)) {
+    throw new Error('Saisissez un nom d’utilisateur valide ou votre adresse e-mail.');
+  }
+  const { data, error } = await client.functions.invoke('login-by-handle', {
+    body: reset ? { action: 'reset', handle } : { action: 'login', handle, password }
+  });
+  if (error) throw new Error(error.context?.status === 429
+    ? 'Trop de tentatives. Réessayez dans quelques minutes.'
+    : 'Service indisponible. Réessayez avec votre adresse e-mail.');
+  if (!data?.ok) throw new Error(invalid);
+  if (reset) return;
+  const result = await client.auth.setSession({access_token: data.access_token, refresh_token: data.refresh_token});
+  if (result.error || !result.data.user) throw new Error('Connexion interrompue. Réessayez.');
+  return result.data.user;
+}
+
 function openLogin() {
   showModal(`<div class="eyebrow">HEUREUX DE VOUS REVOIR</div>
 
@@ -1744,8 +1780,8 @@ function openLogin() {
 
     <form class="modal-form" id="loginForm">
       <label>
-        Adresse e-mail
-        <input name="email" type="email" required autocomplete="email">
+        Nom d’utilisateur ou adresse e-mail
+        <input name="identifier" type="text" required autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254">
       </label>
 
       <label>
@@ -1765,13 +1801,15 @@ function openLogin() {
     </p>`);
 
   $('#forgotModalPassword')?.addEventListener('click', async () => {
-    const email = $('#loginForm input[name="email"]')?.value.trim();
-    if (!email) { notify('Saisissez votre adresse e-mail avant de demander un nouveau mot de passe.'); return; }
-    const button = $('#forgotModalPassword'); button.disabled = true;
-    const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/connexion.html?reset=1' });
-    button.disabled = false;
-    if(error)window.plIssue?.('reset',error);
-    notify(error ? 'Envoi impossible : ' + error.message : 'Si cette adresse correspond à un compte, un e-mail de réinitialisation vient d’être envoyé.');
+    const button = $('#forgotModalPassword');
+    button.disabled = true;
+    try {
+      await accountAccess(db, $('#loginForm input[name="identifier"]').value);
+      notify(recoveryMessage);
+    } catch (error) {
+      window.plIssue?.('reset', error);
+      notify(error.message);
+    } finally { button.disabled = false; }
   });
 
   $('#loginForm')?.addEventListener('submit', async event => {
@@ -1785,16 +1823,13 @@ function openLogin() {
 
     button.disabled = true;
 
-    let error;
-    try{({ error } = await db.auth.signInWithPassword({
-      email: data.email,
-      password: data.password
-    }));}catch(e){error=e}finally{button.disabled=false}
-
-    if (error) {
-      window.plIssue?.('login',error);notify('Connexion impossible : ' + error.message);
+    try {
+      await accountAccess(db, data.identifier, data.password);
+    } catch (error) {
+      window.plIssue?.('login', error);
+      notify('Connexion impossible : ' + error.message);
       return;
-    }
+    } finally { button.disabled = false; }
 
     closeModal();
     location.href = afterContactLogin();
