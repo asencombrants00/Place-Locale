@@ -12,11 +12,11 @@ function journal(rows,slug,known,category){
   const picture=p=>p&&/^[a-f0-9-]{36}\.webp$/.test(p.file)?
     'https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/journal/'+p.file:'';
   const path=r=>'/conseils/'+encodeURIComponent(r.slug)+'.html';
-  const link=r=>known&&!known.has(r.slug)?'/conseils.html?article='+encodeURIComponent(r.slug):path(r);
+  const link=r=>known&&!known.has(r.slug)?'/journal/?article='+encodeURIComponent(r.slug):path(r);
   const a=rows.find(r=>r.slug===slug);
-  const root='/conseils.html', missing=slug&&!a;
+  const root='/journal/', missing=slug&&!a;
   const topic=topics.find(t=>t[0]===category);
-  const title=a?a.title:missing?'Article retiré':topic?topic[2]:'Le Journal de Place Local';
+  const title=a?a.title:missing?'Article retiré':topic?topic[2]:'Le Journal Place Local';
   const desc=a?a.description:missing?'Retrouvez nos conseils dans le Journal.':topic?[
     'Dimensions, état et essais sur place. Les points à vérifier avant de choisir un appareil d’occasion.',
     'Offre locale, réemploi et points de collecte en Auvergne-Rhône-Alpes.',
@@ -36,7 +36,7 @@ function journal(rows,slug,known,category){
   const icon=i=>'<i aria-hidden="true" style="background-position:'+((i%4)*100/3)+'% '+(i<4?0:100)+'%"></i>';
   const bar='<nav class="jr-topics" aria-label="Rubriques">'+topics.map((t,i)=>'<a href="'+categoryUrl(t)+'" '+(topic===t?'aria-current="page"':'')+'>'+icon(i)+t[2]+'</a>').join('')+'</nav>';
   const back='<a class="jr-back" href="'+root+'">← La une du Journal</a>';
-  const pro='<a class="jr-probox" href="/annuaire.html">'+icon(7)+'<b>L’Annuaire des pros</b><span>Un dépannage, un débarras ou une seconde vie pour vos appareils ?</span><strong>Rechercher à proximité →</strong></a>';
+  const pro='<a class="jr-probox" href="/annuaire/">'+icon(7)+'<b>L’Annuaire des pros</b><span>Un dépannage, un débarras ou une seconde vie pour vos appareils ?</span><strong>Rechercher à proximité →</strong></a>';
   const card=(r,lead=false)=>'<a class="jr-card" href="'+link(r)+'">'+tag(r)+'<h2>'+esc(r.title)+'</h2>'+
     (cover(r)||lead?'<img '+(lead?'fetchpriority="high"':'loading="lazy"')+' src="'+(cover(r)||'/assets/atelier-local.svg')+'" alt="'+esc(r.photos[0]?.alt||'')+'">':'')+
     '<p>'+esc(r.description)+'</p><b>Lire l’article →</b></a>';
@@ -48,7 +48,7 @@ function journal(rows,slug,known,category){
   else if(!a){
     const feed=items.slice(1,5);
     html=bar+(topic?back+'<h1>'+esc(title)+'</h1><p class="jr-intro">'+desc+'</p>':'<h1 class="jr-section">À la une</h1>');
-    if(topic===topics[7])html+='<div class="jr-trades">'+['Débarras','Dépannage électroménager','Plombier','Électricien','Magasins d’électroménager','Ressourceries'].map((name,i)=>'<a href="/annuaire.html?metier='+['debarras','depannage','plomberie','electricite','magasin','ressourcerie'][i]+'">'+name+' →</a>').join('')+'</div>';
+    if(topic===topics[7])html+='<div class="jr-trades">'+['Débarras','Dépannage électroménager','Plombier','Électricien','Magasins d’électroménager','Ressourceries'].map((name,i)=>'<a href="/annuaire/?metier='+['debarras','depannage','plomberie','electricite','magasin','ressourcerie'][i]+'">'+name+' →</a>').join('')+'</div>';
     if(!topic&&items.length){
       html+='<div class="jr-front"><aside><h2 class="jr-section">Le fil des conseils</h2>'+feed.map(r=>'<a href="'+link(r)+'">'+tag(r)+esc(r.title)+'</a>').join('')+'</aside>'+
        card(items[0],true)+'<div>'+pro+'<a class="jr-tool" href="/estimation.html">Combien vaut mon appareil ?<b>Faire une estimation →</b></a></div></div>';
@@ -69,7 +69,7 @@ function journal(rows,slug,known,category){
     author:{'@type':'Organization',name:'Place Local'},datePublished:a.published_at||undefined,dateModified:a.updated_at?new Date(a.updated_at).toISOString():undefined}:
     {'@type':'CollectionPage',name:title,hasPart:items.map(r=>({'@type':'Article',headline:r.title,url:origin+path(r)}))};
   Object.assign(ld,{'@context':'https://schema.org',url,description:desc,image,inLanguage:'fr-FR',publisher:{'@type':'Organization',name:'Place Local'}});
-  const label=title+(a?' | Place Local':topic?' · Le Journal de Place Local':' | Électroménager d’occasion');
+  const label=title+(a?' | Place Local':topic?' · Le Journal Place Local':' | Électroménager d’occasion');
   const trail=[['Le Journal Place Local',origin+root]];
   if(a||topic){const t=a?sectionFor(a):topic;trail.push([t[2],origin+categoryUrl(t)])}
   if(a)trail.push([title,url]);

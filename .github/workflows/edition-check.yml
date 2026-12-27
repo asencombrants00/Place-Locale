@@ -1,7 +1,7 @@
 name: Journal et annuaire
 on:
   push:
-    branches: [feature/annuaire-tous]
+    branches: [feature/pro-local-vie]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,6 +16,7 @@ jobs:
       - name: Vérifier le HTML et les sitemaps
         run: |
           node tests/journal.cjs
+          node tests/directory-payment.cjs
           python3 scripts/veille.py --check
           python3 -m compileall -q scripts
       - name: Accès HTTPS et redirections publiques
@@ -42,7 +43,7 @@ jobs:
               with urlopen(url,timeout=12) as res:
                   data=res.read().decode()
                   assert res.status==200 and '<h1' in data and 'rel="canonical" href="'+url+'"' in data and 'content="noindex' not in data,url
-          with ThreadPoolExecutor(4) as pool:list(pool.map(check,links+['https://www.place-local.fr/annuaire.html']))
+          with ThreadPoolExecutor(4) as pool:list(pool.map(check,links+['https://www.place-local.fr/annuaire/' if 'https://www.place-local.fr/journal/' in links else 'https://www.place-local.fr/annuaire.html']))
           print('Pages publiques contrôlées',len(links)+1)
           PY
       - name: Essai dans Chrome
