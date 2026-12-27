@@ -24,7 +24,12 @@ window.startJournal=async db=>{
  function edit(){
    current=rows.find(r=>r.slug===list.value);
    fields.headline.value=current?.title||'';
-   for(const k of ['body','description','category'])fields[k].value=current?.[k]||'';
+   for(const k of ['body','description'])fields[k].value=current?.[k]||'';
+   const aliases={'Conseils d’achat':'Achat','Conseils de sécurité':'Sécurité','Conseils de vente':'Vente','Conseils d’entretien':'Entretien','Conseils budget':'Budget','Conseils de transport':'Transport'};
+   const category=aliases[current?.category]||current?.category||'';
+   for(const opt of [...fields.category.options])if(opt.dataset.legacy)opt.remove();
+   if(category&&![...fields.category.options].some(o=>o.value===category)){const opt=new Option(category,category);opt.dataset.legacy='1';fields.category.add(opt)}
+   fields.category.value=category;
    pics.forEach(p=>{if(p.url)URL.revokeObjectURL(p.url)});
    pics=(current?.photos||[]).map(p=>({...p}));
    showPhotos();$('Delete').hidden=!current;$('Save').textContent=current?'Enregistrer les modifications':'Publier';
