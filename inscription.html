@@ -486,11 +486,14 @@
 
             button.append(cityName, postal, department);
 
+            // Garder le focus dans la recherche jusqu'au clic pour éviter que la liste se décale.
+            button.addEventListener('mousedown', event => event.preventDefault());
             button.addEventListener('click', () => {
               cityInput.value = city.name;
               postalInput.value = city.postalCode;
               departmentInput.value = city.department;
               selectedCity = city.insee;
+              cityInput.blur();
               suggestions.classList.add('hidden');
             });
 
