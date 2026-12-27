@@ -20,6 +20,7 @@ with sync_playwright() as pw:
     assert page.locator('.jr-front img').first.evaluate('e=>e.naturalWidth>0')
    if url=='/annuaire.html':
     assert page.locator('#proSearch select[name=trade] option').count()==7
+    page.locator('.dir-local summary').click(timeout=3000)
     page.fill('#proSearch input','Vienne')
     assert page.locator('#plTowns option').count()>=1
    width=page.evaluate('document.documentElement.scrollWidth')
@@ -27,6 +28,23 @@ with sync_playwright() as pw:
    if width>w+1:
     print(page.evaluate("Array.from(document.querySelectorAll('main *')).filter(e=>e.getBoundingClientRect().right>innerWidth).slice(0,8).map(e=>[e.tagName,e.className])"))
     raise AssertionError('Débordement')
+  page.evaluate("""() => {
+    window.placeLocaleReady=Promise.resolve()
+    const rows=Array.from({length:6},(_,i)=>({id:String(i),name:'Atelier '+i,trade:i%2?'plomberie':'debarras',bio:'Présentation de test',town:'Vienne',code:'38544'}))
+    window.placeLocaleClient={rpc:()=>({range:()=>({data:rows})})}
+    document.querySelector('#proTrades').replaceChildren()
+    document.querySelector('#proSearch select[name=trade]').innerHTML='<option value="">Tous</option>'
+    document.querySelector('#proSearch input').value=''
+  }""")
+  page.add_script_tag(path='assets/annuaire.js')
+  assert page.locator('#proList article').count()==6
+  assert page.locator('#dirControls').is_visible()
+  page.locator('#dirGrid').click(timeout=3000)
+  assert page.locator('#proList.rail').count()==0
+  page.locator('button[data-trade=plomberie]').click(timeout=3000)
+  assert page.locator('#proList h2').all_text_contents()==['Atelier 1','Atelier 3','Atelier 5']
+  page.locator('button[data-trade=""]').click(timeout=3000)
+  assert page.locator('#proList article').count()==6
   page.set_content('<section id="listingsContainer"><article class="listing" data-own-id="a"><h3>Essai</h3><div class="listing-actions"></div></article></section>')
   page.add_script_tag(path='assets/mes-annonces.js')
   page.evaluate("""async()=>{const db={from:()=>({select:()=>({in:()=>({order:()=>({data:[]})})})})};
@@ -39,11 +57,18 @@ with sync_playwright() as pw:
   assert page.locator('.pl-discover a[href="/annuaire.html"]').is_visible()
   page.goto(root+'/admin.html')
   page.evaluate("""async()=>{
-    const mock={from:()=>({select(){return this},order(){return this},range(){return {data:[]}},data:[]}),storage:{from:()=>({})}};
+    const rows=Array.from({length:101},(_,i)=>({id:String(i),name:'Atelier '+i,trade:'plomberie',bio:'Test',town:'Vienne',state:'approved',code:'38544'}))
+    const manual={...rows[0],name:'Sans compte',id:'manual',visible:true}
+    const mock={from:t=>({select(){return this},order(){return this},range(a,b){return {data:(t==='pl_directory'?rows:t==='pl_manual_pro'?[manual]:[]).slice(a,b+1)}}}),rpc:()=>({range:()=>({data:[manual]})}),storage:{from:()=>({})}};
     await window.directoryAdmin(mock);await window.startJournal(mock)
   }""")
   assert page.locator('#manualForm select[name=trade] option').count()==7
   assert page.locator('#jrFront select option').count()==5
+  assert page.locator('#dirReview article').count()==102
+  page.evaluate("""()=>{document.getElementById('dirScope').value='manual';document.getElementById('dirScope').onchange()}""")
+  assert page.locator('#dirReview h3').all_text_contents()==['Sans compte']
+  page.evaluate("""()=>document.querySelector('#dirReview button').click()""")
+  assert page.locator('#manualForm input[name=company]').input_value()=='Sans compte'
   page.goto(root+'/mon-compte.html')
   page.evaluate("""async()=>{
    const db={from:()=>({select(){return this},eq(){return this},maybeSingle(){return {data:{name:'Essai',state:'approved',gallery:['demo.webp']}}},single(){return {data:{}}}})};

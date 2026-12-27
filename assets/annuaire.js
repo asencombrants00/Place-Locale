@@ -83,8 +83,7 @@
      fields.town.value=place?place[0]+' ('+place[2][0]+')':row.town;
    }
    async function load(value=''){
-     const {data,error}=await table().select('*').order('name');if(error)throw error;
-     rows=data;
+     rows=await allPages(()=>table().select('*').order('name').order('id'));
      select.replaceChildren(new Option('Nouvelle entreprise',''),...rows.map(p=>new Option(p.name+' · '+p.town+(p.visible?'':' (masquée)'),p.id)));
      select.value=value;edit();
    }
@@ -92,7 +91,7 @@
    del.onclick=async()=>{
      if(!select.value||!confirm('Supprimer cette fiche sans compte de l’annuaire ?'))return;
      const {error}=await table().delete().eq('id',select.value).select('id').single();
-     if(!error)await load();note.textContent=error?'Suppression impossible.':'Fiche supprimée.';
+     if(!error){await load();await id('dirRefresh').onclick()}note.textContent=error?'Suppression impossible.':'Fiche supprimée.';
    };
    form.onsubmit=async e=>{
      e.preventDefault();const town=city();if(!town)return;
@@ -102,10 +101,11 @@
        const row={name:fields.company.value.trim(),trade:fields.trade.value,town:town[0],code:town[1],bio:fields.bio.value.trim(),tel:fields.tel.value.trim(),siret:fields.siret.value,visible:fields.visible.checked,edited:new Date().toISOString(),gallery:await photos.upload()};
        const {data,error}=await (select.value?table().update(row).eq('id',select.value):table().insert(row)).select('id').single();
        if(error)throw error;
-       await load(data.id);note.textContent='Fiche enregistrée. Une fiche membre publiée avec le même SIRET reste prioritaire.';
+       await load(data.id);await id('dirRefresh').onclick();note.textContent='Fiche enregistrée. Une fiche membre publiée avec le même SIRET reste prioritaire.';
      }catch(err){note.textContent=err.code==='23505'?'Ce SIRET existe déjà dans vos fiches manuelles.':'Enregistrement impossible. Vérifiez les champs et les photos.'}
      finally{button.disabled=select.disabled=del.disabled=false}
    };
+   form.load=load;
    await load();
  }
  function km(a,b){
@@ -118,8 +118,63 @@
    const city=selectors(form),fields=form.elements;
    fields.trade.value=Object.hasOwn(trades,params.get('metier'))?params.get('metier'):'';
    const known=new Set([...list.querySelectorAll('[data-id]')].map(e=>e.dataset.id));
-   let rows=[];
+   const controls=id('dirControls'),buttons=id('proTrades'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+   let paused=reduced.matches,expanded=false,rolling=false;
+   const labels={'':'Tous',debarras:'Débarras',depannage:'Dépannage électroménager',plomberie:'Plombiers',electricite:'Électriciens',magasin:'Magasins',ressourcerie:'Ressourceries'};
+   id('proBrowse').hidden=!!one;
+   const cached=[...list.querySelectorAll('[data-id]')];
+   let rows=cached.map(card=>({...card.dataset,name:card.querySelector('h2').textContent,town:card.querySelector('b').textContent,bio:card.querySelector('p').textContent,avatar:card.querySelector('img')?.src.split('/annuaire/')[1],boosted:!!card.querySelector('small')}));
+   function pause(value){
+     paused=value;
+     id('dirPlay').textContent=paused?'Défilement auto':'Pause';
+   }
+   function arrange(){
+     const available=!one&&!fields.trade.value&&!fields.town.value.trim()&&list.children.length>1;
+     list.classList.toggle('rail',available&&!expanded);
+     rolling=available&&!expanded&&list.scrollWidth>list.clientWidth+2;
+     controls.hidden=!rolling&&!(available&&expanded);
+     for(const k of ['dirPrev','dirNext','dirPlay'])id(k).hidden=expanded;
+     id('dirGrid').textContent=expanded?'Défilement':'Tout afficher';
+   }
+   function advance(dir){
+     const max=list.scrollWidth-list.clientWidth;
+     const step=list.children[1].offsetLeft-list.children[0].offsetLeft;
+     const left=dir===1&&list.scrollLeft>=max-2?0:dir===-1&&list.scrollLeft<2?max:list.scrollLeft+step*dir;
+     list.scrollTo({left,behavior:reduced.matches?'auto':'smooth'});
+   }
+   if(!one){
+     pause(paused);
+     for(const [key,label] of Object.entries(labels)){
+       const btn=el('button',label);btn.type='button';btn.dataset.trade=key;btn.append(el('span'));
+       btn.onclick=()=>{
+         fields.trade.value=key;fields.town.value='';fields.town.setCustomValidity('');expanded=false;form.closest('details').open=false;
+         const url=new URL(location.href);
+         if(key)url.searchParams.set('metier',key);else url.searchParams.delete('metier');
+         history.replaceState(null,'',url);render();
+       };
+       buttons.append(btn);
+     }
+     id('dirPrev').onclick=()=>{pause(true);advance(-1)};
+     id('dirNext').onclick=()=>{pause(true);advance(1)};
+     id('dirPlay').onclick=()=>pause(!paused);
+     id('dirGrid').onclick=()=>{expanded=!expanded;arrange();list.scrollLeft=0};
+     for(const evt of ['focusin','pointerdown','wheel'])list.addEventListener(evt,()=>pause(true),{passive:true});
+     window.addEventListener('resize',arrange);
+     setInterval(()=>{
+       if(!rolling||paused||document.hidden||list.matches(':hover')||controls.matches(':focus-within')&&document.activeElement!==id('dirPlay'))return;
+       const rect=list.getBoundingClientRect();
+       if(rect.top<innerHeight&&rect.bottom>0)advance(1);
+     },6000);
+   }
    function render(){
+     if(!one){
+       id('dirTitle').textContent=fields.trade.value?labels[fields.trade.value]:'Tous les professionnels';
+       for(const b of buttons.children){
+         const key=b.dataset.trade;
+         b.setAttribute('aria-pressed',String(key===fields.trade.value));
+         b.querySelector('span').textContent=rows.filter(p=>!key||p.trade===key).length;
+       }
+     }
      const from=fields.town.value.trim()?city():null;
      if(!from&&fields.town.value.trim())return;
      const visible=[];
@@ -133,12 +188,12 @@
        visible.push({...p,distance});
      }
      visible.sort((a,b)=>Number(b.boosted)-Number(a.boosted)||a.distance-b.distance||a.name.localeCompare(b.name,'fr'));
-     list.replaceChildren();
+     list.replaceChildren();list.scrollLeft=0;
      if(one){form.hidden=true;id('proPage').querySelector('h1').textContent=visible[0]?.name||'Fiche indisponible'}
-     info.textContent=visible.length?(one?'':visible.length+' fiche'+(visible.length>1?'s':'')+' · Profils sponsorisés en premier, puis par '+(from?'distance à vol d’oiseau.':'nom.')):one?'Ce professionnel n’est plus référencé.':rows.length?'Aucun professionnel pour ces critères. Essayez un rayon plus large.':'Les premières inscriptions sont ouvertes. Votre entreprise intervient dans la région ? Présentez-la ici.';
+     info.textContent=visible.length?(one?'':visible.length+' fiche'+(visible.length>1?'s':'')+' · Profils sponsorisés en premier, puis par '+(from?'distance à vol d’oiseau.':'nom.')):one?'Ce professionnel n’est plus référencé.':rows.length?'Aucune entreprise pour ces critères. Choisissez « Tous » pour retrouver l’annuaire complet.':'Les premières inscriptions sont ouvertes. Votre entreprise intervient dans la région ? Présentez-la ici.';
      for(const p of visible){
        const box=el('article',null,'dir-card');
-       if(p.avatar){const img=el('img');img.src=pic(p.avatar);img.alt='Logo de '+p.name;box.append(img)}
+       if(p.avatar){const img=el('img');img.loading='lazy';img.src=pic(p.avatar);img.alt='Logo de '+p.name;box.append(img)}
        if(p.boosted)box.append(el('small','Sponsorisé'));
        box.append(el('strong',trades[p.trade]),el('h2',p.name),el('b',p.town+(p.distance!==null?' · '+Math.round(p.distance)+' km':'')),el('p',one?p.bio:p.bio.slice(0,170)+(p.bio.length>170?'…':'')));
        const link=el('a',one?'Retour à l’annuaire':'Voir la fiche →');
@@ -150,17 +205,15 @@
        }
        box.append(link);list.append(box);
      }
+     arrange();
    }
-   form.onsubmit=e=>{e.preventDefault();render()};
+   form.onsubmit=e=>{e.preventDefault();render();if(form.checkValidity())id('dirTitle').scrollIntoView({block:'center'})};
+   if(!one&&rows.length)render();
    try{
      await window.placeLocaleReady;
-     do{
-       const {data,error}=await window.placeLocaleClient.rpc('pl_directory_public').range(rows.length,rows.length+99);
-       if(error)throw error;
-       rows.push(...data);if(data.length<100)break;
-     }while(true);
+     rows=await allPages(()=>window.placeLocaleClient.rpc('pl_directory_public'));
      render();
-   }catch{info.textContent='Annuaire indisponible. Réessayez dans quelques instants.'}
+   }catch{if(!cached.length)info.textContent='Annuaire indisponible. Réessayez dans quelques instants.'}
  }
  if(id('proPage'))browse();
 
@@ -238,24 +291,63 @@
    try{if(new URLSearchParams(location.search).get('annuaire')==='ok')await bill('sync');await load()}
    catch{note.textContent='Actualisez la page pour vérifier votre demande ou le paiement.'}
  };
- window.directoryAdmin=async db=>{
-   const list=id('dirReview');
-   if(!id('manualForm').dataset.ready)manualAdmin(db).catch(()=>id('manualMsg').textContent='Chargement impossible. Actualisez la console.');
-   const {data,error}=await db.from('pl_directory').select('*').order('edited',{ascending:false});
-   list.textContent=error?'Lecture impossible.':data.length?'':'Aucune demande pour le moment.';
-   for(const p of data||[]){
-     const box=el('article',null,'dir-card');
-     if(p.avatar){const img=el('img');img.alt='Logo proposé';img.src=pic(p.owner_id+'/'+p.avatar);box.append(img)}
-     box.append(el('h3',p.name+' · '+trades[p.trade]),el('p',p.town+' · '+p.tel),el('p',p.bio),el('b',({pending:'En attente',approved:'Validée',hidden:'Masquée',rejected:'Refusée'})[p.state]));
-     showGallery(box,p.gallery?.map(f=>p.owner_id+'/'+f),p.name);
-     if(p.state!=='hidden')for(const [k,v] of [['approved','Valider'],['rejected','Refuser']]){
-       const btn=el('button',v);btn.onclick=async()=>{
-         if(!confirm(v+' la fiche « '+p.name+' » ?'))return;
-         const {error}=await db.rpc('pl_directory_review',{target:p.owner_id,decision:k,revision:p.edited});
-         if(error)box.append(el('p','Actualisez la console.'));else window.directoryAdmin(db);
-       };box.append(btn);
-     }
-     list.append(box);
+ async function allPages(query){
+   const rows=[];
+   for(;;){
+     const {data,error}=await query().range(rows.length,rows.length+99);
+     if(error)throw error;
+     rows.push(...data);if(data.length<100)return rows;
    }
+ }
+ window.directoryAdmin=async db=>{
+   const list=id('dirReview'),count=id('dirCount'),search=id('dirFind'),scope=id('dirScope');
+   const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+   const table=name=>allPages(()=>db.from(name).select('*').order('name').order('id'));
+   const manual=id('manualForm');
+   async function refresh(){
+     count.textContent='Chargement des fiches…';
+     try{
+       const [members,external,visible]=await Promise.all([table('pl_directory'),table('pl_manual_pro'),allPages(()=>db.rpc('pl_directory_public'))]);
+       const published=new Map(visible.map(p=>[p.id,p]));
+       const all=[...members,...external.map(p=>({...p,manual:true}))].sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+       function display(){
+         const q=normalize(search.value),filter=scope.value;
+         list.replaceChildren();
+         for(const p of all){
+           const live=published.get(p.id);
+           if(filter&&!({live:!!live,offline:!live,manual:p.manual,member:!p.manual,pending:p.state==='pending'})[filter])continue;
+           if(!normalize([p.name,p.town,trades[p.trade],p.siret||live?.siret].join(' ')).includes(q))continue;
+           const box=el('article',null,'dir-card');
+           const folder=p.manual?'manual':p.owner_id,avatar=p.manual?p.gallery?.[0]:p.avatar;
+           if(avatar){const img=el('img');img.alt='';img.loading='lazy';img.src=pic(folder+'/'+avatar);box.append(img)}
+           const status=live?'En ligne':p.manual?(p.visible?'Fiche membre prioritaire':'Masquée'):({pending:'En attente',approved:'Non publiée',hidden:'Masquée',rejected:'Refusée'})[p.state];
+           box.append(el('small',status+(live?.boosted?' · Sponsorisé':''),live?'dir-live':''),el('strong',p.manual?'Sans compte':'Membre'),el('h3',p.name),el('p',trades[p.trade]+' · '+p.town));
+           const detail=el('details');detail.append(el('summary','Détails de la fiche'),el('p',[p.tel,p.siret||live?.siret,p.bio].filter(Boolean).join('\n')));
+           showGallery(detail,p.gallery?.map(f=>folder+'/'+f),p.name);
+           box.append(detail);
+           if(live){const link=el('a','Voir la fiche ↗');link.href='/annuaire.html?pro='+p.id;link.target='_blank';link.rel='noopener';box.append(link)}
+           if(p.manual){
+             const edit=el('button','Modifier');edit.type='button';
+             edit.onclick=async()=>{id('manualDesk').open=true;await manual.load(p.id);id('manualDesk').scrollIntoView({block:'start'})};
+             box.append(edit);
+           }else if(p.state!=='hidden')for(const [k,v] of [['approved','Valider'],['rejected','Refuser']]){
+             if(k===p.state)continue;
+             const btn=el('button',v);btn.type='button';btn.onclick=async()=>{
+               if(!confirm(v+' la fiche « '+p.name+' » ?'))return;
+               const {error}=await db.rpc('pl_directory_review',{target:p.owner_id,decision:k,revision:p.edited});
+               if(error)box.append(el('p','Actualisez la console.'));else await refresh();
+             };box.append(btn);
+           }
+           list.append(box);
+         }
+         count.textContent=list.children.length+' sur '+all.length+' · En ligne : '+visible.length+' · Membres : '+members.length+' · Sans compte : '+external.length;
+         if(!list.children.length)list.append(el('p',all.length?'Aucune fiche pour ces critères.':'Aucune fiche enregistrée.'));
+       }
+       search.oninput=scope.onchange=display;display();
+     }catch{count.textContent='Impossible de charger toutes les fiches. Actualisez la liste.'}
+   }
+   id('dirRefresh').onclick=refresh;
+   if(!manual.dataset.ready)await manualAdmin(db).catch(()=>id('manualMsg').textContent='Chargement impossible. Actualisez la console.');
+   await refresh();
  };
 })();

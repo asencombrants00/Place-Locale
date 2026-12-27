@@ -1,7 +1,7 @@
 name: Journal et annuaire
 on:
   push:
-    branches: [feature/acces-journal-annuaire]
+    branches: [feature/annuaire-tous]
   workflow_dispatch:
 permissions:
   contents: read
