@@ -101,7 +101,7 @@
 <form id="jrForm"><fieldset disabled>
 <label>Articles<select id="jrList"><option value="">Nouvel article</option></select></label>
 <label>Titre<input name="headline" maxlength="150" required></label>
-<label>Rubrique<input name="category" maxlength="40" placeholder="Conseils d’achat" required></label>
+<label>Rubrique<select name="category" required><option value="">Choisir une rubrique</option><option value="Achat">Conseils d’achat</option><option value="Marché local">Marché local</option><option value="Sécurité">Conseils de sécurité</option><option value="Vente">Conseils de vente</option><option value="Entretien">Conseils d’entretien</option><option value="Budget">Conseils budget</option><option value="Transport">Conseils de transport</option><option value="Besoin d’un professionnel ?">Besoin d’un professionnel ?</option></select></label>
 <label>Description courte<textarea rows="3" name="description" maxlength="550" required></textarea></label>
 <label>Texte de l’article<textarea rows="10" name="body" maxlength="40000" required placeholder="Commencez une ligne par ## suivi d’une espace pour créer un sous-titre."></textarea></label>
 <p>Photos publiques · 6 maximum. La première sert de couverture.</p>
@@ -235,5 +235,5 @@
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=nav27"></script><script src="assets/secteurs-admin.js?v=32"></script><script src="assets/seo-admin.js?v=32"></script><link rel="stylesheet" href="/assets/parcours.css?v=29"><script src="/assets/pilotage.js?v=29"></script><script src="assets/growth.js?v=29"></script><script src="assets/journal-admin.js"></script><script src="admin.js?v=journal1"></script>
+  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=nav27"></script><script src="assets/secteurs-admin.js?v=32"></script><script src="assets/seo-admin.js?v=32"></script><link rel="stylesheet" href="/assets/parcours.css?v=29"><script src="/assets/pilotage.js?v=29"></script><script src="assets/growth.js?v=29"></script><script src="assets/journal-admin.js?v=rubriques2"></script><script src="admin.js?v=journal1"></script>
 </body></html>
