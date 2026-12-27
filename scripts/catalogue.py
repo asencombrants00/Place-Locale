@@ -62,6 +62,21 @@ def fits(key,r):
  if cat=='pieces-detachees':return False
  if key=='four' and 'micro-onde' in t:return False
  return bool(re.search(r'(^|-)('+{'frigo':'frigo|refrigerateur|frigidaire','lave-linge':'lave-linge|machine-a-laver','micro-ondes':'micro-ondes?'}.get(key,key)+r')(-|$)',t))
+def publish_journal():
+ import subprocess
+ key=re.search(r"const SUPABASE_KEY\s*=\s*['\"]([^'\"]+)",get('app.js'))[1]
+ if not key.startswith('sb_publishable_'):raise ValueError('Public API key required')
+ rows=[]
+ while True:
+  url='https://mrxcbtighrkgbcuyyrof.supabase.co/rest/v1/pl_journal?select=slug,title,description,category,body,photos,published_at,updated_at&order=published_at.desc.nullslast,slug.asc&limit=100&offset='+str(len(rows))
+  with urllib.request.urlopen(urllib.request.Request(url,headers={'apikey':key}),timeout=30) as resp:
+   batch=json.load(resp)
+  if not isinstance(batch,list):raise ValueError('Journal indisponible')
+  rows.extend(batch)
+  if len(batch)<100:break
+ subprocess.run(['node','scripts/journal.cjs'],input=json.dumps(rows),text=True,check=True)
+ return ['conseils/'+r['slug']+'.html' for r in rows]
+
 def build(rows):
  # Remove the previous accessible fallback before reusing the search template.
  for file in ('index.html','annonces.html','recherche.html'):
@@ -110,7 +125,7 @@ def build(rows):
   put(path+'index.html',s)
  cats=get('categories.html')
  if 'DEVICE_LINKS' in cats:put('categories.html',cats.replace('DEVICE_LINKS','<div class="pl-foot">'+' '.join(links)+'</div>'))
- pages=['','annonces.html','recherche.html','categories.html','fonctionnement.html','professionnels.html','confidentialite.html','deposer-une-annonce.html','estimation.html','conseils.html']+[str(p) for p in sorted(Path('conseils').glob('*.html'))]
+ pages=['','annonces.html','recherche.html','categories.html','fonctionnement.html','professionnels.html','confidentialite.html','deposer-une-annonce.html','estimation.html','conseils.html']+publish_journal()
  sm=ET.Element('urlset',xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
  for u in [base+p for p in pages]+sorted(urls.values())+locs:ET.SubElement(ET.SubElement(sm,'url'),'loc').text=u
  ET.indent(sm)

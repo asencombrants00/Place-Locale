@@ -1,0 +1,15 @@
+const fs=require('node:fs');
+const journal=require('../assets/journal.js');
+const template=fs.readFileSync('conseils.html','utf8');
+const rows=JSON.parse(fs.readFileSync(0,'utf8'));
+const valid=s=>/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s);
+if(!Array.isArray(rows)||rows.some(r=>!valid(r.slug)))throw Error('Journal invalide');
+const known=rows.map(r=>r.slug);
+const prior=fs.readdirSync('conseils').filter(f=>f.endsWith('.html')).map(f=>f.slice(0,-5)).filter(valid);
+for(const slug of new Set(['',...known,...prior])){
+  const result=journal(rows,slug);
+  const html=template.replace(/<head>.*?<meta charset="utf-8">/s,()=>'<head><base href="/">'+result.head+'<meta charset="utf-8">')
+    .replace(/<main .*?<\/main>/s,()=>'<main id="jr" data-slug="'+slug+'" data-known="'+known.join(',')+'">'+result.html+'</main>');
+  if(!html.includes('id="jr"')||!html.includes(result.head))throw Error('Gabarit du journal incompatible');
+  fs.writeFileSync(slug?'conseils/'+slug+'.html':'conseils.html',html);
+}

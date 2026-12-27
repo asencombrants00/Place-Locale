@@ -431,6 +431,7 @@
   $('#deskFilter').onclick=()=>{deskDone=!deskDone;deskPage=0;loadDesk()};
   async function loadDashboard(){
     $('#adminLoginCard').hidden=true;$('#adminMfaCard').hidden=true;$('#adminDashboard').hidden=false;$('#adminLogout').hidden=false;
+    window.startJournal?.(client);
     loadDesk();watchSignups();directory();reviewPhotos();
     window.plGrowth?.(client);identityQueue();
     const [reports,listings,media]=await Promise.all([

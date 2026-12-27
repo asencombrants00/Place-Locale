@@ -123,7 +123,8 @@ def extend(rows,urls,old,devices,head,fits,slug,base,pages,locs):
   def score(x):
    return (x['city']==r['city'])*4+int(bool(x.get('brand')) and x.get('brand')==r.get('brand'))*3+int((x['postal_code'] or '')[:2]==(r['postal_code'] or '')[:2])
   peers=sorted([x for x in sales if x['id']!=ident and x['category']==r['category']],key=score,reverse=True)
-  routes=back[ident][:4]+[('Conseils pratiques',base+'conseils/'+guide.get(r['category'],'eviter-arnaques')+'.html')]
+  advice='conseils/'+guide.get(r['category'],'eviter-arnaques')+'.html'
+  routes=back[ident][:4]+[('Conseils pratiques',base+(advice if advice in pages else 'conseils.html'))]
   s=s.replace('</main>',nav(listinglinks(peers[:3]))+nav(routes)+'</main>',1)
   s=s.replace('</div>'+nav(listinglinks(peers[:3]))+nav(routes)+'</main>',nav(listinglinks(peers[:3]))+nav(routes)+'</div></main><template id="pl-route-links">'+nav(routes)+'</template>',1)
   f.write_text(s)
@@ -133,7 +134,9 @@ def extend(rows,urls,old,devices,head,fits,slug,base,pages,locs):
   for f in Path(root).glob('**/index.html'):
    if base+str(f.parent)+'/' not in sections and 'data-scope="secteur"' in f.read_text():f.unlink()
  for f in Path('conseils').glob('*.html'):
-  s=f.read_text();title=re.search('<h1>(.*?)</h1>',s)[1]
+  s=f.read_text()
+  if 'id="jr"' in s:continue
+  title=re.search('<h1>(.*?)</h1>',s)[1]
   if '"@type":"Article"' not in s:s=s.replace('</head>',ld({'@context':'https://schema.org','@type':'Article','headline':title,'inLanguage':'fr-FR','mainEntityOfPage':base+str(f),'publisher':{'@type':'Organization','name':'Place Local','url':base}})+'</head>')
   f.write_text(s)
  xml('sitemap-annonces.xml',urls.values(),True)

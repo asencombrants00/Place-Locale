@@ -87,9 +87,32 @@
     </section>
     <section id="adminDashboard" hidden>
       <nav class="admin-sections" aria-label="Sections d’administration">
-        <a href="#traffic">Audience et croissance</a><a href="#territoire">Villes</a><a href="#desk" data-desk-filter="all">Assistance et bot</a><a href="#desk" data-desk-filter="publish">Dépôts en échec</a><a href="#surveillance">Surveillance technique</a><a href="#members">Inscrits</a><a href="#directory">Membres</a><a href="#identites">Badges</a><a href="#profileModeration">Photos de profil</a><a href="#adminModeration">Modération</a><a href="#adminAppearance">Apparence du site</a><a href="#adminPasswordForm">Sécurité du compte</a>
+        <a href="#journal">Journal</a><a href="#traffic">Audience et croissance</a><a href="#territoire">Villes</a><a href="#desk" data-desk-filter="all">Assistance et bot</a><a href="#desk" data-desk-filter="publish">Dépôts en échec</a><a href="#surveillance">Surveillance technique</a><a href="#members">Inscrits</a><a href="#directory">Membres</a><a href="#identites">Badges</a><a href="#profileModeration">Photos de profil</a><a href="#adminModeration">Modération</a><a href="#adminAppearance">Apparence du site</a><a href="#adminPasswordForm">Sécurité du compte</a>
       </nav>
-      <section class="admin-card" id="desk">
+      <section class="admin-card" id="journal">
+<h2>Le Journal de Place Local</h2>
+<p><a href="/conseils.html">Voir le Journal ↗</a></p>
+<style>
+#journal{scroll-margin:90px}#journal label{display:grid;gap:6px;margin:12px 0}
+#journal :is(input,textarea,select){width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font:inherit;background:white}
+#journal fieldset{border:0;min-width:0;padding:0}#journal img{max-width:125px;border-radius:10px}
+#journal button{margin:5px}#jrPics>div{border-bottom:1px solid #ddd;padding:12px 0}
+</style>
+<form id="jrForm"><fieldset disabled>
+<label>Articles<select id="jrList"><option value="">Nouvel article</option></select></label>
+<label>Titre<input name="headline" maxlength="150" required></label>
+<label>Rubrique<input name="category" maxlength="40" placeholder="Conseils d’achat" required></label>
+<label>Description courte<textarea rows="3" name="description" maxlength="550" required></textarea></label>
+<label>Texte de l’article<textarea rows="10" name="body" maxlength="40000" required placeholder="Commencez une ligne par ## suivi d’une espace pour créer un sous-titre."></textarea></label>
+<p>Photos publiques · 6 maximum. La première sert de couverture.</p>
+<div id="jrPics"></div>
+<label>Ajouter des photos<input type="file" accept="image/jpeg,image/png,image/webp" multiple id="jrFiles"></label>
+<button class="btn btn-primary" id="jrSave">Publier</button>
+<button type="button" class="btn btn-outline" id="jrDelete" hidden>Supprimer cet article</button>
+</fieldset></form>
+<p id="jrStatus" role="status">Chargement du journal…</p>
+</section>
+<section class="admin-card" id="desk">
 <h2>Assistance et modération</h2>
 <p>Seuls les diagnostics transmis au support peuvent afficher un compte. Les statistiques de surveillance restent anonymes. Les alertes du bot sont à vérifier avant toute action.</p>
 <style>
@@ -212,5 +235,5 @@
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=nav27"></script><script src="assets/secteurs-admin.js?v=32"></script><script src="assets/seo-admin.js?v=32"></script><link rel="stylesheet" href="/assets/parcours.css?v=29"><script src="/assets/pilotage.js?v=29"></script><script src="assets/growth.js?v=29"></script><script src="admin.js?v=desk5"></script>
+  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=nav27"></script><script src="assets/secteurs-admin.js?v=32"></script><script src="assets/seo-admin.js?v=32"></script><link rel="stylesheet" href="/assets/parcours.css?v=29"><script src="/assets/pilotage.js?v=29"></script><script src="assets/growth.js?v=29"></script><script src="assets/journal-admin.js"></script><script src="admin.js?v=journal1"></script>
 </body></html>
