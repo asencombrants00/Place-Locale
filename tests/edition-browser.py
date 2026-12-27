@@ -12,7 +12,9 @@ with sync_playwright() as pw:
    page.goto(root+url)
    page.wait_for_selector('.festive',timeout=4000)
    page.wait_for_selector('.pl-advice',timeout=4000)
-   assert 'Journal' in page.locator('.pl-advice').first.inner_text()
+   assert page.locator('.pl-advice').inner_text().strip()=='Besoin de conseils ?'
+   assert page.locator('.pl-discover a').all_text_contents()==['Le Journal Place Local','Annuaire des professionnels']
+   assert page.evaluate("""()=>{const nav=document.querySelector('.pl-discover').getBoundingClientRect(),row=document.querySelector('.pl-advice-row').getBoundingClientRect();return nav.top>=row.bottom-1&&nav.bottom<=document.querySelector('main').getBoundingClientRect().top+1&&[...document.querySelectorAll('.pl-discover a')].every(a=>a.scrollWidth<=a.clientWidth+1)}""")
    if url=='/conseils.html':
     assert page.locator('.jr-topics a').count()==8
     assert page.locator('.jr-front img').first.evaluate('e=>e.naturalWidth>0')
@@ -32,7 +34,9 @@ with sync_playwright() as pw:
   page.get_by_text('Modifier',exact=True).click(timeout=3000)
   assert page.locator('.own-form input[name=headline]').input_value()=='Machine'
   page.goto(root+'/index.html')
-  assert page.locator('a.pl-read').is_visible()
+  assert page.locator('.pl-discover a').count()==2
+  assert page.locator('.pl-discover a[href="/conseils.html"]').is_visible()
+  assert page.locator('.pl-discover a[href="/annuaire.html"]').is_visible()
   page.goto(root+'/admin.html')
   page.evaluate("""async()=>{
     const mock={from:()=>({select(){return this},order(){return this},range(){return {data:[]}},data:[]}),storage:{from:()=>({})}};

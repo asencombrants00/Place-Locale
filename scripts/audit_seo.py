@@ -84,7 +84,7 @@ def audit(live=False,reader=None):
    except ValueError:err(path,'JSON-LD invalide')
   if 'data-geo="' in s and (not v['script'] or not any(u.startswith('/annonce/') for u in graph[path])):critical.add('Génération locale '+path)
  main=maps.get('/sitemap.xml',set());geo=maps.get('/sitemap-geographique.xml',set())
- for key in ('/sitemap.xml','/sitemap-geographique.xml','/sitemap-annonces.xml','/sitemap-categories.xml'):
+ for key in ('/sitemap.xml','/sitemap-geographique.xml','/sitemap-annonces.xml','/sitemap-categories.xml','/sitemap-journal.xml'):
   if key not in maps:critical.add('Sitemap indisponible '+key)
  for path in sorted(main^eligible):err(path,'Absent du sitemap' if path in eligible else 'URL non indexable dans le sitemap')
  for name,prefix in [('/sitemap-annonces.xml','/annonce/'),('/sitemap-vitrines.xml','/vitrines/')]:
@@ -104,4 +104,3 @@ def audit(live=False,reader=None):
  return dict(total=len(paths),indexable=len(eligible),noindex=len(blocked),geo=sum(x.startswith('/electromenager-occasion/') for x in paths),local=sum(x.startswith('/electromenager-occasion/') for x in geo),listings=len(maps.get('/sitemap-annonces.xml',[])),urls=sorted(main),errors=errors,broken=sorted(broken),http=http,critical=sorted(critical),excluded=sorted(blocked),maps={k:len(v) for k,v in maps.items()})
 if __name__=='__main__':
  print(json.dumps(audit('--live' in sys.argv),ensure_ascii=False))
-
