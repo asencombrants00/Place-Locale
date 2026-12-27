@@ -182,6 +182,34 @@
   $('#editMember').onsubmit=e=>{e.preventDefault();change('edit')};
   $('#banForm').onsubmit=e=>{e.preventDefault();change('temporary',Number($('#banForm input').value)*Number($('#banForm select').value))};
   $('#permanent').onclick=()=>change('permanent');
+  const deleteMember = $('#deleteMember');
+  if (deleteMember) deleteMember.onclick = async () => {
+    const m = activeMember;
+    if (!m || m.locked || pendingMember || !m.email) return;
+    const warning = 'Suppression définitive de ' + m.name + ' (' + m.email + ').\nLe compte, ses annonces, favoris, conversations et les données associées, y compris les paiements liés au profil, seront supprimés. Cette action est irréversible.\n\nRecopiez son adresse e-mail pour confirmer.';
+    const answer = prompt(warning);
+    if (answer === null) return;
+    if (answer.trim() !== m.email) {
+      $('#editStatus').textContent = 'Adresse différente. Suppression annulée.';
+      return;
+    }
+    pendingMember = true;
+    deleteMember.disabled = true;
+    $('#editStatus').textContent = 'Suppression en cours…';
+    try {
+      const {data,error} = await client.functions.invoke('member-delete',{body:{target:m.id,email:m.email}});
+      if (error || !data?.ok) throw Error();
+      if (activeMember === m) dialog.close();
+      if (page && $('#memberRows').childElementCount === 1) page--;
+      await directory();
+      $('#directoryStatus').textContent = data.cleaned ? 'Profil supprimé.' : 'Profil supprimé. Nettoyage des photos à vérifier.';
+    } catch {
+      if (activeMember === m) $('#editStatus').textContent = 'Suppression non confirmée. Actualisez l’annuaire et vérifiez votre session admin.';
+    } finally {
+      pendingMember = false;
+      deleteMember.disabled = false;
+    }
+  };
   $('#release').onclick=()=>change('release');
 
   let watching=false;

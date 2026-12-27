@@ -389,6 +389,9 @@ function renderPlaceLocaleNavigation() {
   const header = $('header.header') || $('header');
   if (!header) return;
 
+  const logo = $('.brand', header);
+  if (logo && !logo.querySelector('img')) logo.innerHTML = '<img src="assets/logo-place-locale.png" width="264" height="180" alt="Place Local">';
+  header.querySelector('#favoritesShortcut')?.remove();
   let nav = $('.main-nav', header);
   if (!nav) {
     nav = document.createElement('nav');
@@ -406,10 +409,12 @@ function renderPlaceLocaleNavigation() {
     { label:'Les annonces', href:'annonces.html' },
     { label:'Catégories', href:'categories.html' },
     { label:'Comment ça marche ?', href:'fonctionnement.html' },
-    { label:'Professionnels', href:'professionnels.html' },
-    { label:'♡ Favoris', href:'favoris.html' }
+    { label:'Professionnels', href:'professionnels.html' }
   ];
 
+  if (!document.querySelector('.pl-jumps a[href="favoris.html"]')) {
+    items.push({ label:'Favoris', href:'favoris.html' });
+  }
   if (connected) {
     items.push(
       { label:'Notifications', href:'notifications.html' },
@@ -423,7 +428,7 @@ function renderPlaceLocaleNavigation() {
     );
   }
 
-  items.push({ label:'＋ Créer une annonce', href:'deposer-une-annonce.html', style:'primary' });
+  items.push({ label:'＋ Déposer une annonce', href:'deposer-une-annonce.html', style:'primary' });
 
   nav.setAttribute('aria-label', 'Navigation principale');
   nav.id = 'pl-main-nav';

@@ -693,3 +693,27 @@ html:root body.page-messages .chat-panel .listing-chat-card :is(img,.listing-cha
  html:root body.page-messages .chat-panel .listing-chat-card :is(img,.listing-chat-placeholder){width:52px;height:52px}
  html:root body.page-messages .messenger-layout.reading:has(.pl-proposal[open]) .chat-panel{overflow-y:auto}
 }
+
+/* Même logo et même groupe d'actions sur toutes les pages. */
+html body header.header .brand img {
+ display:block; width:auto!important; height:53px!important; max-height:53px!important; object-fit:contain;
+}
+@media(max-width:760px){html body header.header .brand img{height:45px!important}}
+@media(min-width:1181px){
+ html body header.header{column-gap:10px!important;padding-inline:max(calc((100vw - 1200px)/2),clamp(16px,4vw,48px))!important}
+ html body header.header .main-nav{margin:0;gap:6px!important}
+ html body header.header .main-nav a.pl-nav-outline:first-of-type,
+ html body header.header .main-nav a:not(.pl-nav-outline) + a.pl-nav-outline{margin-left:auto!important}
+ html body header.header .main-nav a[href="notifications.html"]{display:none!important}
+ html body header.header .main-nav a.pl-nav-link{padding:9px 10px!important}
+}
+html body header.header .main-nav a.pl-nav-primary{background:#fe6c04;color:#191919;border-radius:11px;font-weight:700}
+html body header.header .main-nav a.pl-nav-outline{border:1px solid #e5e8ec;border-radius:10px}
+
+html body header.header .brand-tag{display:none!important}
+#signupBell:not([hidden]){display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid #dedede;border-radius:12px}
+@media(min-width:1181px){
+ html body header.header .header-actions{gap:8px;margin-left:auto}
+ html body header.header .main-nav a.pl-nav-primary{min-height:38px;display:inline-flex;align-items:center}
+ html body header.header .main-nav a.pl-nav-outline{min-height:38px;display:inline-flex;align-items:center}
+}

@@ -74,7 +74,7 @@
 <script defer src="assets/password-policy.js?v=1"></script><script src="assets/visits.js?v=29"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><link rel="stylesheet" href="assets/portraits.css?v=8"><script src="assets/portraits.js?v=10"></script>
   <meta name="robots" content="noindex,follow">
   <link rel="stylesheet" href="assets/catalogue.css?v=17dec1">
-<link rel="stylesheet" href="assets/place-local.css?v=5"><link rel="stylesheet" href="/assets/parcours.css?v=29"><script defer src="/assets/parcours.js?v=seo30"></script><script defer src="/assets/suivi.js?v=29"></script><link rel="manifest" href="/place.webmanifest"><script defer src="/assets/atelier.js?v=29"></script><script defer src="/assets/fidelite.js?v=29"></script></head>
+<link rel="stylesheet" href="assets/place-local.css?v=nav27"><link rel="stylesheet" href="/assets/parcours.css?v=29"><script defer src="/assets/parcours.js?v=seo30"></script><script defer src="/assets/suivi.js?v=29"></script><link rel="manifest" href="/place.webmanifest"><script defer src="/assets/atelier.js?v=29"></script><script defer src="/assets/fidelite.js?v=29"></script></head>
 
 <body class="page-signup"><script src="assets/fetes.js?v=seasons1"></script>
 
@@ -97,7 +97,8 @@
     </nav>
     <div class="header-actions">
       <a class="btn btn-outline" href="connexion.html">Se connecter</a>
-      <a class="btn btn-primary" href="index.html">Accueil</a>
+      <a class="btn btn-primary" href="deposer-une-annonce.html">＋ Déposer une annonce</a>
+      <a href="notifications.html" hidden aria-label="Notifications" id="signupBell"><svg width="21" height="21" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></a>
       <button class="mobile-menu" id="mobileMenu" aria-label="Ouvrir le menu">☰</button>
     </div>
   </header>
@@ -303,6 +304,12 @@
       };
 
       const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);window.placeLocaleClient=db;
+      db.auth.onAuthStateChange((_event, session) => {
+        const account = document.querySelector('.header-actions .btn-outline');
+        account.textContent = session ? 'Mon compte' : 'Se connecter';
+        account.href = session ? 'mon-compte.html' : 'connexion.html';
+        document.getElementById('signupBell').hidden = !session;
+      });
       window.plMeasure?.(db);
       window.plOffrePro?.(db);
 
