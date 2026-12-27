@@ -1,6 +1,6 @@
 const fs=require('node:fs');
 const journal=require('../assets/journal.js');
-const template=fs.readFileSync('conseils.html','utf8');
+const template=fs.readFileSync('journal/index.html','utf8');
 const rows=JSON.parse(fs.readFileSync(0,'utf8'));
 const valid=s=>/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s);
 if(!Array.isArray(rows)||rows.some(r=>!valid(r.slug)))throw Error('Journal invalide');
@@ -14,6 +14,6 @@ function render(slug,topic){
     .replace(/<main .*?<\/main>/s,()=>'<main id="jr" data-topic="'+topic+'" data-slug="'+slug+'" data-known="'+known.join(',')+'">'+result.html+'</main>');
   if(!html.includes('id="jr"')||!html.includes(result.head))throw Error('Gabarit du journal incompatible');
   if(topic)fs.mkdirSync('journal/'+topic,{recursive:true});
-  fs.writeFileSync(topic?'journal/'+topic+'/index.html':slug?'conseils/'+slug+'.html':'conseils.html',html);
+  fs.writeFileSync(topic?'journal/'+topic+'/index.html':slug?'conseils/'+slug+'.html':'journal/index.html',html);
 }
 

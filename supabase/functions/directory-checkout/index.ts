@@ -3,7 +3,7 @@ import Stripe from 'npm:stripe@17';
 const db=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 const stripe=new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!,{httpClient:Stripe.createFetchHttpClient()});
 const root='https://www.place-local.fr';
-const prices={month:490,week:599,boost:1690};
+const prices={month:490,week:499,boost:1699};
 const labels={month:'Annuaire Place Local · abonnement mensuel',week:'Profil en tête · 7 jours',boost:'Profil en tête · 1 mois'};
 type Kind=keyof typeof prices;
 const bills=()=>db.from('pl_directory_billing');
@@ -38,7 +38,7 @@ Deno.serve(async req=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers});
  if(req.method!=='POST')return send({},405);
  try{
-  const {ticket,action}=await req.json();
+  const {ticket,action,revision}=await req.json();
   if(ticket){
     if(check(await db.rpc('pl_directory_take_nonce',{token:ticket}))!==true)return send({},403);
     const cutoff=new Date(Date.now()+900000).toISOString(),prior=new Date(Date.now()-21600000).toISOString();
@@ -60,6 +60,20 @@ Deno.serve(async req=>{
   if(!row)return send({error:'Envoyez d’abord votre demande.'},403);
   if(row.pending||row.sub)await refresh(row);
   row=await get();
+  if(action==='remove'){
+    if(typeof revision!=='string'||row.pending||row.reserved_until&&Date.parse(row.reserved_until)>Date.now())return send({error:'Terminez le paiement en cours ou attendez son expiration.'},409);
+    const {data:files,error}=await db.rpc('pl_remove_own_directory',{who:id,revision});
+    if(error)return send({error:'La fiche a changé ou un paiement est en cours. Actualisez votre compte.'},409);
+    let cleanup=true;
+    if(files?.length){
+      try{
+        const paths=files.filter((f:string)=>/^[a-f0-9-]{36}\.webp$/.test(f)).map((f:string)=>id+'/'+f);
+        const removed=await db.storage.from('annuaire').remove(paths);
+        cleanup=!removed.error;
+      }catch{cleanup=false}
+    }
+    return send({ok:true,cleanup});
+  }
   if(action==='sync')return send({ok:true});
   if(action==='cancel'&&row.sub){
     const sub=await stripe.subscriptions.update(row.sub,{cancel_at_period_end:true});

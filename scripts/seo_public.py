@@ -47,15 +47,16 @@ def extend(rows,urls,old,devices,head,fits,slug,base,pages,locs):
  modified={}
  journal=[]
  for path in pages:
-  if path.startswith(('conseils/','journal/','pros/')) or path in ('conseils.html','annuaire.html'):
+  if path.startswith(('conseils/','journal/','annuaire/')) or path in ('journal/','annuaire/'):
    url=base+path
-   if not path.startswith('pros/') and path!='annuaire.html':journal.append(url)
+   if not path.startswith('annuaire/') and path!='annuaire/':journal.append(url)
    raw=Path(path+('index.html' if path.endswith('/') else '')).read_text()
-   if path.startswith(('conseils/','pros/')):
-    pics[url]=list(dict.fromkeys(re.findall(r'<img [^>]*src="(https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/(?:journal|annuaire)/[a-f0-9/.-]+)"',raw)))
+   if path.startswith(('conseils/','annuaire/')):
+    pics[url]=list(dict.fromkeys(re.findall(r'<img [^>]*src="(https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/(?:journal|annuaire)/[a-z0-9/.-]+)"',raw)))
     if '/assets/une-lavage.webp' in raw:pics[url].append(base+'assets/une-lavage.webp')
     if m:=re.search(r'"dateModified":"([0-9T:Z.-]+)"',raw):modified[url]=m[1]
  xml('sitemap-journal.xml',journal,True)
+ xml('sitemap-annuaire.xml',[base+p for p in pages if p.startswith('annuaire/')],True)
  sections=defaultdict(list);back=defaultdict(list);catalog=[];groups=defaultdict(list);pro=[];seen=set()
  sales=[r for r in rows if r['listing_kind']=='sale']
  depts=dict(x.split(':') for x in '01:Ain|03:Allier|07:Ardèche|15:Cantal|26:Drôme|38:Isère|42:Loire|43:Haute-Loire|63:Puy-de-Dôme|69:Rhône|73:Savoie|74:Haute-Savoie'.split('|'))
@@ -137,7 +138,7 @@ def extend(rows,urls,old,devices,head,fits,slug,base,pages,locs):
    return (x['city']==r['city'])*4+int(bool(x.get('brand')) and x.get('brand')==r.get('brand'))*3+int((x['postal_code'] or '')[:2]==(r['postal_code'] or '')[:2])
   peers=sorted([x for x in sales if x['id']!=ident and x['category']==r['category']],key=score,reverse=True)
   advice='conseils/'+guide.get(r['category'],'eviter-arnaques')+'.html'
-  routes=back[ident][:4]+[('Conseils pratiques',base+(advice if advice in pages else 'conseils.html'))]
+  routes=back[ident][:4]+[('Conseils pratiques',base+(advice if advice in pages else 'journal/'))]
   s=s.replace('</main>',nav(listinglinks(peers[:3]))+nav(routes)+'</main>',1)
   s=s.replace('</div>'+nav(listinglinks(peers[:3]))+nav(routes)+'</main>',nav(listinglinks(peers[:3]))+nav(routes)+'</div></main><template id="pl-route-links">'+nav(routes)+'</template>',1)
   f.write_text(s)

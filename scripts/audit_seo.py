@@ -84,12 +84,13 @@ def audit(live=False,reader=None):
    except ValueError:err(path,'JSON-LD invalide')
   if 'data-geo="' in s and (not v['script'] or not any(u.startswith('/annonce/') for u in graph[path])):critical.add('Génération locale '+path)
  main=maps.get('/sitemap.xml',set());geo=maps.get('/sitemap-geographique.xml',set())
- for key in ('/sitemap.xml','/sitemap-geographique.xml','/sitemap-annonces.xml','/sitemap-categories.xml','/sitemap-journal.xml'):
+ for key in ('/sitemap.xml','/sitemap-geographique.xml','/sitemap-annonces.xml','/sitemap-categories.xml','/sitemap-journal.xml','/sitemap-annuaire.xml'):
   if key not in maps:critical.add('Sitemap indisponible '+key)
  for path in sorted(main^eligible):err(path,'Absent du sitemap' if path in eligible else 'URL non indexable dans le sitemap')
  for name,prefix in [('/sitemap-annonces.xml','/annonce/'),('/sitemap-vitrines.xml','/vitrines/')]:
   if maps.get(name,set())!={u for u in main if u.startswith(prefix)}:critical.add('Contenu incohérent '+name)
  if '/sitemap-journal.xml' in maps and maps['/sitemap-journal.xml']!={u for u in main if u.startswith(('/journal/','/conseils/')) or u=='/conseils.html'}:critical.add('Sitemap du Journal incohérent')
+ if maps.get('/sitemap-annuaire.xml')!={u for u in main if u.startswith('/annuaire/')}:critical.add('Sitemap de l’annuaire incohérent')
  if geo!={u for u in eligible if 'data-geo="' in data[u][1]}:critical.add('Sitemap géographique incohérent')
  for name,urls in maps.items():
   if urls-main:critical.add('Hors sitemap principal '+name)

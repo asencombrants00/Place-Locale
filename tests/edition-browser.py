@@ -8,17 +8,17 @@ with sync_playwright() as pw:
  for w in (360,768,1440):
   page=b.new_page(viewport={'width':w,'height':900})
   page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(root+'/') else r.abort())
-  for url in ['/conseils.html','/journal/achat/','/conseils/tester-lave-linge-occasion.html','/annuaire.html']:
+  for url in ['/journal/','/journal/achat/','/conseils/pourquoi-votre-machine-a-laver-sent-elle-mauvais-0aa03ba2.html','/annuaire/']:
    page.goto(root+url)
    page.wait_for_selector('.festive',timeout=4000)
    page.wait_for_selector('.pl-advice',timeout=4000)
    assert page.locator('.pl-advice').inner_text().strip()=='Besoin de conseils ?'
    assert page.locator('.pl-discover a').all_text_contents()==['Le Journal Place Local','Annuaire des professionnels']
    assert page.evaluate("""()=>{const nav=document.querySelector('.pl-discover').getBoundingClientRect(),row=document.querySelector('.pl-advice-row').getBoundingClientRect();return nav.top>=row.bottom-1&&nav.bottom<=document.querySelector('main').getBoundingClientRect().top+1&&[...document.querySelectorAll('.pl-discover a')].every(a=>a.scrollWidth<=a.clientWidth+1)}""")
-   if url=='/conseils.html':
+   if url=='/journal/':
     assert page.locator('.jr-topics a').count()==8
-    assert page.locator('.jr-front img').first.evaluate('e=>e.naturalWidth>0')
-   if url=='/annuaire.html':
+    assert page.locator('.jr-front .jr-card').count()==1
+   if url=='/annuaire/':
     assert page.locator('#proSearch select[name=trade] option').count()==7
     page.locator('.dir-local summary').click(timeout=3000)
     page.fill('#proSearch input','Vienne')
@@ -53,9 +53,13 @@ with sync_playwright() as pw:
   assert page.locator('.own-form input[name=headline]').input_value()=='Machine'
   page.goto(root+'/index.html')
   assert page.locator('.pl-discover a').count()==2
-  assert page.locator('.pl-discover a[href="/conseils.html"]').is_visible()
-  assert page.locator('.pl-discover a[href="/annuaire.html"]').is_visible()
+  assert page.locator('.pl-discover a[href="/journal/"]').is_visible()
+  assert page.locator('.pl-discover a[href="/annuaire/"]').is_visible()
   page.goto(root+'/admin.html')
+  page.evaluate("""()=>document.querySelector('.admin-sections a[href="#journal"]').click()""")
+  assert page.locator('#directoryDesk').evaluate("e=>e.classList.contains('admin-folded')")
+  page.evaluate("()=>document.querySelector('.admin-all').click()")
+  assert not page.locator('#directoryDesk').evaluate("e=>e.classList.contains('admin-folded')")
   page.evaluate("""async()=>{
     const rows=Array.from({length:101},(_,i)=>({id:String(i),name:'Atelier '+i,trade:'plomberie',bio:'Test',town:'Vienne',state:'approved',code:'38544'}))
     const manual={...rows[0],name:'Sans compte',id:'manual',visible:true}
@@ -74,7 +78,8 @@ with sync_playwright() as pw:
    const db={from:()=>({select(){return this},eq(){return this},maybeSingle(){return {data:{name:'Essai',state:'approved',gallery:['demo.webp']}}},single(){return {data:{}}}})};
    await window.directoryAccount(db,{id:'x'},{siret:'00000000000000'},true)
   }""")
-  assert page.locator('#proPlan button').count()==3
+  assert page.locator('#proPlan button').count()==4
+  assert '4,99 €' in page.locator('#proPlan').text_content() and '16,99 €' in page.locator('#proPlan').text_content() and 'Supprimer ma fiche' in page.locator('#proPlan').text_content()
   assert page.locator('#proForm [data-gallery] img').count()==1
   page.add_init_script("""window.supabase={createClient:()=>({auth:{onAuthStateChange(){}},rpc:async()=>({data:0})})}""")
   page.goto(root+'/inscription.html?type=pro')

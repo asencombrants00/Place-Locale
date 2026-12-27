@@ -117,7 +117,9 @@
    const one=id('proPage').dataset.profile||params.get('pro');
    const city=selectors(form),fields=form.elements;
    fields.trade.value=Object.hasOwn(trades,params.get('metier'))?params.get('metier'):'';
-   const known=new Set([...list.querySelectorAll('[data-id]')].map(e=>e.dataset.id));
+   const near=window.plRegion.find(c=>c[1]===params.get('commune'));
+   if(!one&&near)fields.town.value=near[0]+' ('+near[2][0]+')';
+   const known=new Map([...list.querySelectorAll('[data-id]')].map(e=>[e.dataset.id,e.querySelector('a')?.getAttribute('href')]));
    const controls=id('dirControls'),buttons=id('proTrades'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
    let paused=reduced.matches,expanded=false,rolling=false;
    const labels={'':'Tous',debarras:'Débarras',depannage:'Dépannage électroménager',plomberie:'Plombiers',electricite:'Électriciens',magasin:'Magasins',ressourcerie:'Ressourceries'};
@@ -148,7 +150,7 @@
        const btn=el('button',label);btn.type='button';btn.dataset.trade=key;btn.append(el('span'));
        btn.onclick=()=>{
          fields.trade.value=key;fields.town.value='';fields.town.setCustomValidity('');expanded=false;form.closest('details').open=false;
-         const url=new URL(location.href);
+         const url=new URL(location.href);url.searchParams.delete('commune');
          if(key)url.searchParams.set('metier',key);else url.searchParams.delete('metier');
          history.replaceState(null,'',url);render();
        };
@@ -189,7 +191,13 @@
      }
      visible.sort((a,b)=>Number(b.boosted)-Number(a.boosted)||a.distance-b.distance||a.name.localeCompare(b.name,'fr'));
      list.replaceChildren();list.scrollLeft=0;
-     if(one){form.hidden=true;id('proPage').querySelector('h1').textContent=visible[0]?.name||'Fiche indisponible'}
+     if(one){
+       form.hidden=true;
+       const target=visible[0];
+       const heading=target?target.name+' à '+target.town:'Fiche indisponible';
+       id('proPage').querySelector('h1').textContent=heading;
+       if(target)document.title=heading+' · '+trades[target.trade]+' | Place Local';
+     }
      info.textContent=visible.length?(one?'':visible.length+' fiche'+(visible.length>1?'s':'')+' · Profils sponsorisés en premier, puis par '+(from?'distance à vol d’oiseau.':'nom.')):one?'Ce professionnel n’est plus référencé.':rows.length?'Aucune entreprise pour ces critères. Choisissez « Tous » pour retrouver l’annuaire complet.':'Les premières inscriptions sont ouvertes. Votre entreprise intervient dans la région ? Présentez-la ici.';
      for(const p of visible){
        const box=el('article',null,'dir-card');
@@ -197,11 +205,16 @@
        if(p.boosted)box.append(el('small','Sponsorisé'));
        box.append(el('strong',trades[p.trade]),el('h2',p.name),el('b',p.town+(p.distance!==null?' · '+Math.round(p.distance)+' km':'')),el('p',one?p.bio:p.bio.slice(0,170)+(p.bio.length>170?'…':'')));
        const link=el('a',one?'Retour à l’annuaire':'Voir la fiche →');
-       link.href=one?'/annuaire.html':known.has(p.id)?'/pros/'+p.id+'/':'/annuaire.html?pro='+p.id;
+       link.href=one?'/annuaire/':known.has(p.id)?known.get(p.id):'/annuaire/?pro='+p.id;
        if(one){
          showGallery(box,p.gallery,p.name);
          box.append(el('p','SIRET · '+p.siret));
          if(p.tel){const phone=el('a',p.tel);phone.href='tel:'+p.tel.replace(/[^+0-9]/g,'');box.append(phone)}
+       }
+       if(one){
+         const town=el('a','Autres professionnels à '+p.town);
+         town.href='/annuaire/?commune='+encodeURIComponent(p.code);
+         box.append(town);
        }
        box.append(link);list.append(box);
      }
@@ -229,7 +242,7 @@
    form.dataset.loaded='1';
    const city=selectors(form),owner=user.id;
    const bill=async action=>{
-     const {data,error}=await db.functions.invoke('directory-checkout',{body:{action}});
+     const {data,error}=await db.functions.invoke('directory-checkout',{body:{action,revision:row?.edited}});
      if(error){let message;try{message=(await error.context.json()).error}catch{}throw Error(message||'Paiement indisponible. Réessayez plus tard.')}
      return data;
    };
@@ -253,13 +266,21 @@
      form.hidden=!eligible;tools.replaceChildren();
      note.textContent=row?({pending:'En attente de validation',approved:'Fiche publiée · annuaire inclus à vie',rejected:'Fiche refusée. Corrigez-la puis renvoyez votre demande.',hidden:'Fiche masquée'})[row.state]:'Présentez votre activité. La fiche est incluse à vie.';
      if(!row)return;
+     action('Supprimer ma fiche',async()=>{
+       if(!confirm('Supprimer définitivement la fiche et ses photos ? Votre compte pro restera actif. Un boost en cours sera perdu. Pour une suspension temporaire, utilisez « Masquer ma fiche ».'))return;
+       const result=await bill('remove');
+       if(!result.ok)throw Error('Suppression non confirmée.');
+       await load();
+       note.textContent='Fiche supprimée. Votre compte pro est conservé. La page publique sera retirée à la prochaine actualisation.'+(result.cleanup===false?' Contactez Place Local pour finaliser le retrait des photos.':'');
+     });
+     tools.lastElementChild.className='dir-remove';
      const plan=await db.from('pl_directory_billing').select('boost_until').eq('owner_id',owner).single();
      if(plan.error)throw plan.error;
      const b=plan.data,date=v=>new Date(v).toLocaleDateString('fr-FR');
      const pay=(label,k)=>action(label,async()=>{const r=await bill(k);if(r.url)location.assign(r.url)});
      if(Date.parse(b.boost_until)>Date.now())tools.append(el('p','Boost actif jusqu’au '+date(b.boost_until)));
      else if(eligible&&row.state==='approved'){
-       pay('Booster 7 jours · 5,99 €','week');pay('Booster 1 mois · 16,90 €','boost');
+       pay('Booster 7 jours · 4,99 €','week');pay('Booster 1 mois · 16,99 €','boost');
      }
      if(row.state==='approved')action('Masquer ma fiche',async()=>{
        if(!confirm('Masquer la fiche dans l’annuaire ?'))return;
@@ -325,7 +346,7 @@
            const detail=el('details');detail.append(el('summary','Détails de la fiche'),el('p',[p.tel,p.siret||live?.siret,p.bio].filter(Boolean).join('\n')));
            showGallery(detail,p.gallery?.map(f=>folder+'/'+f),p.name);
            box.append(detail);
-           if(live){const link=el('a','Voir la fiche ↗');link.href='/annuaire.html?pro='+p.id;link.target='_blank';link.rel='noopener';box.append(link)}
+           if(live){const link=el('a','Voir la fiche ↗');link.href='/annuaire/?pro='+p.id;link.target='_blank';link.rel='noopener';box.append(link)}
            if(p.manual){
              const edit=el('button','Modifier');edit.type='button';
              edit.onclick=async()=>{id('manualDesk').open=true;await manual.load(p.id);id('manualDesk').scrollIntoView({block:'start'})};

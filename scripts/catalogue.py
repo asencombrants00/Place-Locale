@@ -39,7 +39,10 @@ def head(s,title,desc,path,typ='WebPage',noindex=False):
  tags='<base href="/"><title>'+safe(title)+'</title><link rel="canonical" href="'+url+'"><meta name="description" content="'+safe(desc)+'">'
  if noindex:tags+='<meta name="robots" content="noindex,follow">'
  for k,v in dict(title=title,description=desc,url=url,type='website',locale='fr_FR',site_name='Place Local',image=base+'assets/seconde-vie-appareils.png').items():tags+='<meta property="og:'+k+'" content="'+safe(v)+'">'
- tags+=schema({'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Accueil','item':base},{'@type':'ListItem','position':2,'name':title,'item':url}]})
+ trail=[('Accueil',base)]
+ if path.startswith('annuaire/'):trail.append(('Annuaire des professionnels',base+'annuaire/'))
+ trail.append((title,url))
+ tags+=schema({'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':i+1,'name':n,'item':u} for i,(n,u) in enumerate(trail)]})
  if typ:tags+=schema({'@context':'https://schema.org','@type':typ,'name':title,'description':desc,'url':url,'inLanguage':'fr-FR'})
  return s.replace('<head>','<head>'+tags,1)
 devices="""lave-linge-occasion|Lave-linge|lave-linge|Mesurez la profondeur avec les tuyaux. Demandez la capacité en kilos, la vitesse d’essorage et si les brides de transport sont disponibles.
@@ -124,7 +127,7 @@ def build(rows):
   put(path+'index.html',s)
  for ident,url in old.items():
   if ident not in urls and re.fullmatch(re.escape(base)+r'annonce/[a-z0-9-]+/',url):
-   put(url[len(base):]+'index.html','<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Annonce indisponible | Place Local</title><link rel="stylesheet" href="/assets/parcours.css"><link rel="stylesheet" href="/assets/saisons.css?v=journal2"><div class="pl-advice-row"><a class="pl-advice" href="/conseils.html"><img src="/assets/frigo-conseils.svg" width="34" height="38" alt="">Besoin de conseils ?</a></div><nav class="pl-discover" aria-label="Le Journal et les professionnels"><a href="/conseils.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h16v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9h2m2-4v12m3-8h8m-8 4h3v3h-3zm6 0h2m-2 3h2"/></svg><span>Le Journal Place Local</span></a><a href="/annuaire.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10v10h16V10M2 9l2-5h16l2 5c0 3-5 3-5 0 0 3-5 3-5 0 0 3-5 3-5 0 0 3-5 3-5 0ZM9 20v-6h6v6"/></svg><span>Annuaire des professionnels</span></a></nav><main class="pl-v2 pl-box"><h1>Cette annonce n’est plus disponible.</h1><a href="/recherche.html">Voir les annonces actuelles</a></main></html>')
+   put(url[len(base):]+'index.html','<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Annonce indisponible | Place Local</title><link rel="stylesheet" href="/assets/parcours.css"><link rel="stylesheet" href="/assets/saisons.css?v=journal2"><div class="pl-advice-row"><a class="pl-advice" href="/journal/"><img src="/assets/frigo-conseils.svg" width="34" height="38" alt="">Besoin de conseils ?</a></div><nav class="pl-discover" aria-label="Le Journal et les professionnels"><a href="/journal/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h16v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9h2m2-4v12m3-8h8m-8 4h3v3h-3zm6 0h2m-2 3h2"/></svg><span>Le Journal Place Local</span></a><a href="/annuaire/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10v10h16V10M2 9l2-5h16l2 5c0 3-5 3-5 0 0 3-5 3-5 0 0 3-5 3-5 0 0 3-5 3-5 0ZM9 20v-6h6v6"/></svg><span>Annuaire des professionnels</span></a></nav><main class="pl-v2 pl-box"><h1>Cette annonce n’est plus disponible.</h1><a href="/recherche.html">Voir les annonces actuelles</a></main></html>')
  put(manifest,'window.plSEO='+js(urls)+';\n')
  links=[]
  for line in devices.splitlines():
@@ -135,14 +138,14 @@ def build(rows):
   s=head(get('recherche.html'),heading+' en Auvergne-Rhône-Alpes',tip,path,'CollectionPage',not sales)
   s=s.replace('<body class="page-search"', '<body data-device="'+name+'" data-scope="'+key+'" class="page-search"')
   s=re.sub(r'(<div class="search-hero-copy">.*?)<h1>.*?</p>',r'\1<h1>'+heading+'</h1><p>'+tip+'</p>',s,count=1,flags=re.S)
-  s=s.replace('</main>','<div class="pl-foot"><a href="/conseils.html">Conseils avant l’achat</a><a href="/categories.html">Toutes les catégories</a></div></main>')
+  s=s.replace('</main>','<div class="pl-foot"><a href="/journal/">Conseils avant l’achat</a><a href="/categories.html">Toutes les catégories</a></div></main>')
   if sales:
    locs.append(base+path)
    s=s.replace('</main>','<noscript>'+''.join('<a href="'+urls[r['id']]+'">'+safe(r['title'])+' · '+safe(r['city'])+'</a> ' for r in sales[:15])+'</noscript></main>')
   put(path+'index.html',s)
  cats=get('categories.html')
  if 'DEVICE_LINKS' in cats:put('categories.html',cats.replace('DEVICE_LINKS','<div class="pl-foot">'+' '.join(links)+'</div>'))
- pages=['','annonces.html','recherche.html','categories.html','fonctionnement.html','professionnels.html','confidentialite.html','deposer-une-annonce.html','estimation.html','conseils.html']+publish_journal()+directory_pages()
+ pages=['','annonces.html','recherche.html','categories.html','fonctionnement.html','professionnels.html','confidentialite.html','deposer-une-annonce.html','estimation.html','journal/']+publish_journal()+directory_pages()
  sm=ET.Element('urlset',xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
  for u in [base+p for p in pages]+sorted(urls.values())+locs:ET.SubElement(ET.SubElement(sm,'url'),'loc').text=u
  ET.indent(sm)
