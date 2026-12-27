@@ -31,6 +31,9 @@
     <loc>https://www.place-local.fr/annonces.html</loc>
   </url>
   <url>
+    <loc>https://www.place-local.fr/annuaire.html</loc>
+  </url>
+  <url>
     <loc>https://www.place-local.fr/categories.html</loc>
   </url>
   <url>
@@ -41,33 +44,58 @@
   </url>
   <url>
     <loc>https://www.place-local.fr/conseils/acheter-lave-linge.html</loc>
+    <lastmod>2026-12-27T13:17:56.944Z</lastmod>
   </url>
   <url>
     <loc>https://www.place-local.fr/conseils/age-lave-linge.html</loc>
+    <lastmod>2026-12-27T13:17:56.944Z</lastmod>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/conseils/choisir-depanneur.html</loc>
+    <lastmod>2026-12-27T17:22:00.793Z</lastmod>
   </url>
   <url>
     <loc>https://www.place-local.fr/conseils/demande-locale.html</loc>
+    <lastmod>2026-12-27T13:17:56.944Z</lastmod>
   </url>
   <url>
     <loc>https://www.place-local.fr/conseils/eviter-arnaques.html</loc>
+    <lastmod>2026-12-27T13:17:56.944Z</lastmod>
   </url>
   <url>
     <loc>https://www.place-local.fr/conseils/fixer-prix.html</loc>
+    <lastmod>2026-12-27T13:17:56.944Z</lastmod>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/conseils/frigo-hors-service-isere.html</loc>
+    <lastmod>2026-12-27T17:22:00.793Z</lastmod>
   </url>
   <url>
     <loc>https://www.place-local.fr/conseils/nettoyer-appareil.html</loc>
+    <lastmod>2026-12-27T13:17:56.944Z</lastmod>
   </url>
   <url>
     <loc>https://www.place-local.fr/conseils/prix-refrigerateur.html</loc>
+    <lastmod>2026-12-27T13:17:56.944Z</lastmod>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/conseils/tester-lave-linge-occasion.html</loc>
+    <lastmod>2026-12-27T17:22:00.793Z</lastmod>
+    <image:image>
+      <image:loc>https://www.place-local.fr/assets/une-lavage.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.place-local.fr/conseils/transport-frigo.html</loc>
+    <lastmod>2026-12-27T13:17:56.944Z</lastmod>
   </url>
   <url>
     <loc>https://www.place-local.fr/conseils/vendre-localement.html</loc>
+    <lastmod>2026-12-27T13:17:56.944Z</lastmod>
   </url>
   <url>
     <loc>https://www.place-local.fr/conseils/verifier-lave-vaisselle.html</loc>
+    <lastmod>2026-12-27T13:17:56.944Z</lastmod>
   </url>
   <url>
     <loc>https://www.place-local.fr/deposer-une-annonce.html</loc>
@@ -83,6 +111,30 @@
   </url>
   <url>
     <loc>https://www.place-local.fr/fonctionnement.html</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/journal/achat/</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/journal/budget/</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/journal/entretien/</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/journal/marche-local/</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/journal/professionnels/</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/journal/securite/</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/journal/transport/</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/journal/vente/</loc>
   </url>
   <url>
     <loc>https://www.place-local.fr/petit-electromenager-occasion/</loc>

@@ -22,7 +22,7 @@ def fetch():
  else:assert key.startswith('sb_publishable_')
  rows=[]
  while True:
-  q=urllib.parse.urlencode(dict(select='id,title,category,brand,city,postal_code,listing_kind,state,price,created_at,is_pro,seller_id,capacity_kg,width_cm,depth_cm,height_cm,energy_class',status='eq.published',order='id.asc',limit=500,offset=len(rows)))
+  q=urllib.parse.urlencode(dict(select='id,title,description,category,brand,city,postal_code,listing_kind,state,price,created_at,is_pro,seller_id,capacity_kg,width_cm,depth_cm,height_cm,energy_class',status='eq.published',order='id.asc',limit=500,offset=len(rows)))
   req=urllib.request.Request(host+'/rest/v1/listings?'+q,headers={'apikey':key})
   with urllib.request.urlopen(req,timeout=25) as r:batch=json.load(r)
   if not isinstance(batch,list):raise ValueError()
@@ -75,7 +75,21 @@ def publish_journal():
   rows.extend(batch)
   if len(batch)<100:break
  subprocess.run(['node','scripts/journal.cjs'],input=json.dumps(rows),text=True,check=True)
- return ['conseils/'+r['slug']+'.html' for r in rows]
+ return ['conseils/'+r['slug']+'.html' for r in rows]+[str(f.parent)+'/' for f in Path('journal').glob('*/index.html')]
+ 
+def directory_pages():
+ from annuaire import publish
+ key=re.search(r"const SUPABASE_KEY\s*=\s*['\"]([^'\"]+)",get('app.js'))[1]
+ if not key.startswith('sb_publishable_'):raise ValueError('Public API key required')
+ people=[]
+ while True:
+  req=urllib.request.Request('https://mrxcbtighrkgbcuyyrof.supabase.co/rest/v1/rpc/pl_directory_public?limit=100&offset='+str(len(people)),headers={'apikey':key,'Content-Type':'application/json'},data=b'{}')
+  with urllib.request.urlopen(req,timeout=25) as resp:batch=json.load(resp)
+  if not isinstance(batch,list):raise ValueError('Annuaire indisponible')
+  people.extend(batch)
+  if len(batch)<100:break
+ return publish(people,head,base)
+
 
 def build(rows):
  # Remove the previous accessible fallback before reusing the search template.
@@ -104,6 +118,9 @@ def build(rows):
   if not wanted and float(row['price'] or 0)>0:obj['mainEntity']={'@type':'Product','name':device,'offers':{'@type':'Offer','price':float(row['price']),'priceCurrency':'EUR','url':base+path}}
   s=s.replace('</head>',schema(obj).replace('<script ','<script id="prerender-schema" ')+'</head>')
   s=re.sub(r'<div id="listingDetail">.*?</main>',lambda m:'<div id="listingDetail"><div class="detail-description-block"><h1>'+safe(title)+'</h1><p>'+safe(desc)+'</p><p>'+safe(row['state'])+'</p></div></div></main>',s,flags=re.S)
+  detail=(row.get('description') or '').strip()
+  if detail and not re.search(r'@|(?:\d[ .-]*){9}|https?://|\b(?:rue|avenue|boulevard|impasse|chemin)\b',detail,re.I):
+   s=s.replace('</h1><p>'+safe(desc)+'</p>','</h1><p>'+safe(desc)+'</p><p class="detail-description">'+safe(detail)+'</p>',1)
   put(path+'index.html',s)
  for ident,url in old.items():
   if ident not in urls and re.fullmatch(re.escape(base)+r'annonce/[a-z0-9-]+/',url):
@@ -125,7 +142,7 @@ def build(rows):
   put(path+'index.html',s)
  cats=get('categories.html')
  if 'DEVICE_LINKS' in cats:put('categories.html',cats.replace('DEVICE_LINKS','<div class="pl-foot">'+' '.join(links)+'</div>'))
- pages=['','annonces.html','recherche.html','categories.html','fonctionnement.html','professionnels.html','confidentialite.html','deposer-une-annonce.html','estimation.html','conseils.html']+publish_journal()
+ pages=['','annonces.html','recherche.html','categories.html','fonctionnement.html','professionnels.html','confidentialite.html','deposer-une-annonce.html','estimation.html','conseils.html']+publish_journal()+directory_pages()
  sm=ET.Element('urlset',xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
  for u in [base+p for p in pages]+sorted(urls.values())+locs:ET.SubElement(ET.SubElement(sm,'url'),'loc').text=u
  ET.indent(sm)
@@ -144,3 +161,4 @@ def build(rows):
    text=re.sub('(<div [^>]*id="'+key+'"[^>]*>)',lambda m:m[1]+fallback,text,count=1)
   put(file,text)
 if __name__=='__main__':build(fetch())
+

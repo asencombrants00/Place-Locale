@@ -12,6 +12,8 @@ Deno.serve(async req=>{
     const event=await stripe.webhooks.constructEventAsync(await req.text(),signature,webhookSecret);
     if(event.type!=="checkout.session.completed"&&event.type!=="checkout.session.async_payment_succeeded")return reply({received:true});
     const session=event.data.object as Stripe.Checkout.Session;
+    // Directory payments are reconciled independently against the stored Stripe session.
+    if(session.metadata?.directory && session.metadata?.plan)return reply({received:true});
     if(session.payment_status!=="paid"||session.mode!=="payment"||session.currency!=="eur")return new Response("Payment not valid",{status:400});
     const userId=session.metadata?.user_id,paymentType=session.metadata?.payment_type;
     if(!userId||!paymentType)return new Response("Payment metadata missing",{status:400});
@@ -62,3 +64,4 @@ Deno.serve(async req=>{
     return reply({received:true});
   }catch(error){console.error("Webhook error:",error);return new Response("Webhook signature or processing error",{status:400});}
 });
+

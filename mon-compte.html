@@ -624,7 +624,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
 </style>
   <meta name="robots" content="noindex,follow">
   <link rel="stylesheet" href="assets/catalogue.css?v=17dec1">
-<link rel="stylesheet" href="assets/catalog-plus.css?v=loc2"><script defer src="assets/password-policy.js?v=1"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script src="assets/settings.js?v=loc2"></script><link rel="stylesheet" href="assets/member-area.css?v=1"><link rel="stylesheet" href="assets/place-local.css?v=nav27"><link rel="stylesheet" href="/assets/parcours.css?v=29"><script defer src="/assets/parcours.js?v=seo30"></script><script defer src="/assets/suivi.js?v=29"></script><link rel="manifest" href="/place.webmanifest"><script defer src="/assets/atelier.js?v=29"></script><script defer src="/assets/push.js?v=1"></script><script defer src="/assets/fidelite.js?v=29c"></script></head>
+<link rel="stylesheet" href="assets/catalog-plus.css?v=loc2"><script defer src="assets/password-policy.js?v=1"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script src="assets/settings.js?v=loc2"></script><link rel="stylesheet" href="assets/member-area.css?v=1"><link rel="stylesheet" href="assets/place-local.css?v=nav27"><link rel="stylesheet" href="/assets/parcours.css?v=29"><script defer src="/assets/parcours.js?v=seo30"></script><script defer src="/assets/suivi.js?v=29"></script><link rel="manifest" href="/place.webmanifest"><script defer src="/assets/atelier.js?v=29"></script><script defer src="/assets/push.js?v=1"></script><script defer src="/assets/fidelite.js?v=29c"></script><link rel="stylesheet" href="/assets/edition.css?v=4"></head>
 
 <body class="account-page"><script src="assets/fetes.js?v=seasons1"></script>
 
@@ -665,7 +665,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
 
         <aside class="sidebar">
           <a class="active" href="#profil"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21a8 7 0 0 1 16 0M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Mon profil</a>
-          <a href="#annonces"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM7 10h10M7 14h6"/></svg>Mes annonces</a>
+          <a id="proTab" hidden href="#annuaire-pro">Annuaire des pros</a><a href="#annonces"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM7 10h10M7 14h6"/></svg>Mes annonces</a>
           <a href="favoris.html"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5z"/></svg>Mes favoris</a>
           <a href="notifications.html"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3zM10 21h4"/></svg>Notifications</a>
           <a href="messagerie.html"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v13H9l-6 4zM7 9h10M7 13h6"/></svg>Messagerie</a>
@@ -745,7 +745,20 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
             </div>
           </section>
 
-          <section class="panel" id="annonces">
+          <section class="panel" id="annuaire-pro" hidden><h2>Ma fiche dans l’annuaire</h2>
+<p>Option à 4,90 € par mois avec renouvellement automatique. Résiliation à la fin de la période payée. Les boosts sont ponctuels, sous réserve d’une fiche visible et d’un abonnement actif.</p>
+<p id="proNote" role="status"></p><div id="proPlan"></div>
+<form id="proForm" hidden>
+<label>Nom commercial<input name="company" required minlength="2" maxlength="100"></label>
+<label>Métier<select name="trade" required><option value="">Choisir un métier</option></select></label><label>Commune ou code postal<input name="town" required list="plTowns" autocomplete="off" placeholder="Ex. Vienne ou 38200"><datalist id="plTowns"></datalist></label>
+<label>Téléphone public (facultatif)<input type="tel" name="tel" maxlength="25"></label>
+<label>Présentation et services<textarea required name="bio" minlength="15" maxlength="3000" rows="6"></textarea></label>
+<img id="proPic" width="86" height="86" alt="Logo actuel" hidden>
+<label>Logo ou avatar public<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+<label><input name="drop" type="checkbox"> Retirer le logo actuel</label>
+<p id="proSiret"></p>
+<label><input type="checkbox" name="consent" required> Je demande la publication de ces informations, y compris le SIRET de mon compte, sur ma fiche publique indexable. Toute modification suspend l’affichage pendant sa validation, sans suspendre l’abonnement.</label>
+<button>Envoyer ma fiche pour validation</button></form></section><section class="panel" id="annonces">
             <h2>Mes annonces</h2>
             <div class="pl-tools"><input id="findAd" type="search" aria-label="Rechercher dans mes annonces" placeholder="Titre ou ville…"><select id="adType" aria-label="Type d’annonce"><option value="">Toutes</option><option value="sale">Ventes</option><option value="wanted">Recherches</option></select></div>
 <p id="noneFound" hidden>Aucune annonce ne correspond.</p><div id="listingsContainer">
@@ -826,7 +839,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
     <div class="account-footer-legal"><span>© <span id="year"></span> Place Local</span><nav><a href="fonctionnement.html#cgu">Conditions générales d'utilisation</a><a href="fonctionnement.html#mentions">Mentions légales</a><a href="confidentialite.html">Confidentialité</a></nav></div>
   <div class="pl-foot"><a href="/estimation.html">Estimer mon appareil</a><a href="/conseils.html">Conseils pratiques</a></div></footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/communes-ara.js"></script><script src="/assets/annuaire.js?v=4"></script><script src="/assets/mes-annonces.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     let db = null;
     const SUPABASE_URL = "https://mrxcbtighrkgbcuyyrof.supabase.co";
@@ -1030,6 +1043,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
           notice.after(pay);
         }
         const isApproved = approval === "approved";
+        if(isProfessional)window.directoryAccount(db,user,safeProfile,isApproved&&paid);
 
         if (approval === "pending") {
           showNotice(
@@ -1192,7 +1206,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
                   : (["suspended", "suspendue"].includes(rawStatus) ? "Suspendue" : "Publiée")));
 
         return `
-          <article class="listing" data-type="${item.listing_kind==='wanted'?'wanted':'sale'}">
+          <article class="listing" data-own-id="${escapeHTML(item.id)}" data-type="${item.listing_kind==='wanted'?'wanted':'sale'}">
             <h3>${item.listing_kind==='wanted'?'Recherche · ':''}${escapeHTML(title)}</h3>
             <p>${escapeHTML(description).slice(0, 220)}</p>
             <div class="listing-meta">
@@ -1209,6 +1223,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
         `;
       }).join("");
 
+      window.ownListingTools(db,container,visibleListings,userId);
       container.querySelectorAll('[data-boost-listing]').forEach(button => {
         button.addEventListener('click', async () => {
           button.disabled = true;
@@ -1391,3 +1406,4 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
 <script src="assets/account-nav.js?v=1"></script><nav class="pl-mobile-nav pl-standalone" aria-label="Navigation mobile"><a href="index.html"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10H15v-7H9v7H3Z"/></svg></span><span>Accueil</span></a><a href="recherche.html"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17l4 4 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z"/></svg></span><span>Recherche</span></a><a href="deposer-une-annonce.html"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></span><span>Créer</span></a><a href="messagerie.html"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4ZM8 8h8M8 12h5"/></svg></span><span>Messages</span></a><a href="mon-compte.html" aria-current="page"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0Z"/></svg></span><span>Mon compte</span></a></nav>
 </body>
 </html>
+
