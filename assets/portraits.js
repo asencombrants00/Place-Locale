@@ -21,7 +21,10 @@
    const el=n=>editor.querySelector('#pl'+n), input=el('Personal'),face=el('Face'),msg=el('Feedback');
    let saved={preset:0,jpeg:null,pending:false},draft=null,locked=false,loaded=signup;
    const header=document.querySelector('#memberPortrait');
-   if(!signup){
+   if(signup){
+     editor.querySelector('strong').textContent='Image de profil (obligatoire)';
+     editor.querySelector('.pl-overview p').textContent='Choisissez un avatar ou ajoutez votre photo.';
+   }else{
      editor.insertAdjacentHTML('beforeend','<div class="pl-actions"><button type="button" id="plUndo">Annuler</button><button type="button" id="plSave">Enregistrer</button></div>');
      el('Upload').insertAdjacentHTML('beforebegin','<span class="pl-or">ou</span>');
    }
@@ -46,9 +49,10 @@
    }
    function draw(){
      const shown=draft||saved;
+     face.hidden=signup&&!draft;
      paint(face,shown);
      paint(header,saved);
-     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(!shown.jpeg&&shown.preset===i)));
+     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(!(signup&&!draft)&&!shown.jpeg&&shown.preset===i)));
      el('Remove').hidden=!shown.jpeg&&!shown.pending;
      el('Upload').textContent=shown.jpeg||shown.pending?'Modifier ma photo':'Ajouter ma photo';
      if(!signup){
@@ -59,7 +63,7 @@
    }
    function choose(index,jpeg){
      if(locked||!loaded)return;
-     draft=!jpeg&&!saved.jpeg&&!saved.pending&&index===saved.preset?null:{preset:index,jpeg,pending:false};
+     draft=!signup&&!jpeg&&!saved.jpeg&&!saved.pending&&index===saved.preset?null:{preset:index,jpeg,pending:false};
      draw();
      msg.textContent=signup?(jpeg?'Votre photo sera soumise à validation à l’inscription.':'Avatar sélectionné.'):!draft?'':jpeg?'Enregistrez pour soumettre cette photo à validation.':saved.jpeg||saved.pending?'Enregistrer remplacera votre photo et annulera toute photo en attente.':'Choix non enregistré.';
    }
@@ -73,9 +77,14 @@
      }catch{msg.textContent='Photo illisible ou trop lourde. Choisissez un autre fichier.'}
      finally{locked=false;input.value='';sync()}
    };
-   el('Remove').onclick=()=>choose((draft||saved).preset,null);
+   el('Remove').onclick=()=>{
+     if(!signup)return choose((draft||saved).preset,null);
+     draft=null;
+     draw();
+     msg.textContent='Photo retirée. Choisissez un avatar ou ajoutez une photo.';
+   };
    draw();
-   if(signup){window.plSignupPicture=()=>({preset:(draft||saved).preset,jpeg:draft?.jpeg||null});return}
+   if(signup){window.plSignupPicture=()=>locked?null:draft;return}
    el('Undo').onclick=()=>{draft=null;draw();msg.textContent=saved.pending?'Photo en attente de validation.':'Modifications annulées.'};
    el('Save').onclick=async()=>{
      if(locked||!draft||!loaded)return;
