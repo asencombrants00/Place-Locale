@@ -106,7 +106,7 @@
         tab.tabIndex=on?0:-1;
         if(on)document.getElementById('kindFields').setAttribute('aria-labelledby',tab.id);
       }
-      document.getElementById('kindHint').textContent=wanted?'Décrivez ce que vous cherchez. Les membres près de chez vous pourront vous proposer leur appareil.':'Décrivez votre appareil et fixez votre prix pour le vendre près de chez vous.';
+      document.getElementById('kindHint').textContent=wanted?'Quel appareil cherchez-vous ? Précisez votre budget et la zone de retrait.':'Vous vendez un appareil ? Ajoutez son prix, son état et quelques photos.';
       setLabel(fields.title,wanted?'Quel appareil recherchez-vous ?':'Titre de l’annonce');
       fields.title.placeholder=wanted?'Ex. : Lave-linge 8 kg près de Lyon':'Ex. : Lave-linge Bosch en très bon état';
       setLabel(fields.price,wanted?'Budget maximum (€)':'Prix (€)');

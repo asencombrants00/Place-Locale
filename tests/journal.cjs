@@ -18,6 +18,9 @@ try{
  const render=rows=>execFileSync(process.execPath,[path.resolve('scripts/journal.cjs')],{input:JSON.stringify(rows),cwd:dir});
  const page=()=>fs.readFileSync(path.join(dir,'conseils/essai.html'),'utf8');
  render([article]);
+ const topic=k=>fs.readFileSync(path.join(dir,'journal',k,'index.html'),'utf8');
+ assert.doesNotMatch(topic('achat'),/content="noindex/);
+ assert.match(topic('budget'),/content="noindex/);
  assert.match(page(),/<h2>Sous-titre<\/h2>/);
  assert.doesNotMatch(page(),/<script>1|<img onerror/);
  assert.match(page(),/alt="Une &quot;photo&quot;"/);
@@ -25,6 +28,7 @@ try{
  render([{...article,title:'Titre révisé'}]);
  assert.match(page(),/<h1>Titre révisé<\/h1>/);
  render([]);
+ assert.match(topic('achat'),/content="noindex/);
  assert.match(page(),/noindex,follow/);
  assert.doesNotMatch(page(),/Titre révisé/);
  assert.doesNotMatch(fs.readFileSync(path.join(dir,'journal/index.html'),'utf8'),/essai.html/);

@@ -54,12 +54,13 @@
       #plConsent .pl-decide button:hover{background:#ffb36b}
       #plConsent :focus-visible{outline:3px solid #27211c;outline-offset:2px}
       #localWelcome[open]{max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+      html:root body #localWelcome .welcome-enter{background:#24211f;color:white}
       @media(max-width:760px),(max-height:650px){
         html:root body #localWelcome form>div{padding:18px 15px}
         html:root body #localWelcome form>img{max-height:14dvh;object-fit:contain}
         html:root body #localWelcome h2{font-size:24px;margin:0 0 6px}
         #localWelcome h2 br{display:none}
-        #localWelcome h2 em{margin-left:4px}
+
         html:root body #localWelcome p{font-size:14px;margin:5px 0}
         #plConsent{padding:10px;margin:10px auto}
       }`;

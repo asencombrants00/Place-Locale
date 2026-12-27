@@ -288,6 +288,7 @@
   function apply(value) {
     if (value && dialog.open) dialog.close();
     allowed = value === 'yes';
+    document.body.classList.toggle('has-partner-ads',allowed);
     if (!allowed) slots.forEach(slot => {slot.failed = false;});
     update();
   }

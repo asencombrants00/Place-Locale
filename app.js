@@ -19,7 +19,7 @@ let currentProfile = null;
 let listings = [];
 let favorites = [];
 let communes = [];
-let communesPromise = null;
+let communesPromise = null, regionScript;
 let selectedSearchCity = null;
 let selectedPhotos = [];
 let supabaseReady = false;
@@ -405,7 +405,7 @@ function renderPlaceLocaleNavigation() {
   const connected = !!authSession?.user;
   const currentFile = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   const items = [
-    { label:'Recherche', href:'recherche.html' },
+    { label:'Rechercher', href:'recherche.html' },
     { label:'Les annonces', href:'annonces.html' },
     { label:'Catégories', href:'categories.html' },
     { label:'Comment ça marche ?', href:'fonctionnement.html' },
@@ -2000,8 +2000,9 @@ function setOrigin(city,range='30'){
   render();
 }
 function chooseProfileCity(){
-  if(!$('#nearby')||locationChoice||$('#nearLocate').disabled||!document.body.classList.contains('page-home')||!cityIndex.size)return;
+  if(!$('#nearby')||locationChoice||$('#nearLocate').disabled||!document.body.classList.contains('page-home'))return;
   const profile=currentProfile||authSession?.user?.user_metadata;
+  if(profile?.city&&!cityIndex.size){loadCommunes().then(()=>{if(cityIndex.size)chooseProfileCity()}).catch(()=>{});return}
   const city=profile && resolveCity(profile.city,profile.postal_code);
   if(city && !selectedSearchCity)setOrigin(city);
 }
@@ -2045,6 +2046,8 @@ function initNearby(){
       }catch{if(id===locateRequest)fail();}
     },()=>{if(id===locateRequest)fail();},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});}catch{fail();}
   };
+  input.addEventListener('focus',()=>loadCommunes().catch(()=>{}),{once:true});
+  if(!params.get('lieu')&&!document.body.dataset.geo){chooseProfileCity();return}
   loadCommunes().then(()=>{
     const city=resolveCity(params.get('lieu'),params.get('cp'));
     if(city && input.value===params.get('lieu')){
@@ -2057,6 +2060,9 @@ function initNearby(){
 }
 
 async function loadCommunes() {
+  if(!window.plRegion&&!communes.length&&$('#nearby')){
+    try{await (regionScript??=loadScript('/assets/communes-ara.js'))}catch{regionScript=null}
+  }
   if(!communes.length && window.plRegion){
     communes=window.plRegion.flatMap(([name,code,codes,longitude,latitude])=>codes.map(postalCode=>({
       name,code,postalCode,longitude,latitude,department:departments[code.slice(0,2)]||code.slice(0,2)
@@ -2118,6 +2124,18 @@ function setupSearchCityAutocomplete() {
     list.className = 'search-city-suggestions hidden';
     input.parentElement.parentElement.appendChild(list);
   }
+  input.setAttribute('aria-controls',list.id);
+  input.setAttribute('aria-autocomplete','list');
+  input.parentElement.parentElement.addEventListener('keydown',e=>{
+    if(list.classList.contains('hidden'))return;
+    if(e.key==='Escape'){e.preventDefault();list.classList.add('hidden');input.focus();return}
+    const choices=[...list.querySelectorAll('button')];
+    if(!choices.length||!['ArrowDown','ArrowUp'].includes(e.key))return;
+    e.preventDefault();
+    const current=choices.indexOf(document.activeElement);
+    const next=current+(e.key==='ArrowDown'?1:-1);
+    (next<0?input:choices[next%choices.length]).focus();
+  });
   const autocompleteStyle = document.createElement('style');
   autocompleteStyle.textContent = '.search-field.location-field,.search-control.search-location{position:relative}.search-city-suggestions{position:absolute;z-index:1000;top:calc(100% + 5px);left:0;right:0;max-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:0;background:#fff;border:1px solid #eee8e1;border-radius:9px;box-shadow:0 8px 22px #1d1b1914;padding:3px}.search-city-suggestions.hidden{display:none}.search-city-suggestions .city-suggestion{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:12px;row-gap:1px;width:100%;min-height:38px;text-align:left;padding:6px 9px;border:0;border-bottom:1px solid #f3f0ec;border-radius:5px;background:#fff;cursor:pointer;color:#292724}.search-city-suggestions .city-suggestion:last-of-type{border-bottom:0}.search-city-suggestions .city-suggestion:hover,.search-city-suggestions .city-suggestion:focus{background:#fff6ef;outline:none}.search-city-suggestions .city-suggestion span{grid-column:1;grid-row:1 / span 2;min-width:0;font:600 12px/1.3 \'DM Sans\',sans-serif}.search-city-suggestions .city-suggestion b{grid-column:2;grid-row:1;color:#4f4a44;font:700 11px/1.2 \'DM Sans\',sans-serif}.search-city-suggestions .city-suggestion small{grid-column:2;grid-row:2;color:#8b847c;font-size:9px;line-height:1.2}.search-city-suggestions .city-suggestion-note{margin:0;padding:6px 9px;color:#8b847c;font-size:10px}';
   document.head.appendChild(autocompleteStyle);
@@ -2156,7 +2174,7 @@ function setupSearchCityAutocomplete() {
             setOrigin(city,$('#distanceFilter').value||'30');
           }else selectedSearchCity=city;
           input.value = city.name;
-          list.classList.add('hidden');
+          list.classList.add('hidden');input.focus();syncSearch();
           render();
         });
         list.append(button);
@@ -2341,11 +2359,13 @@ function showFavorites() {
 
 /* RECHERCHE */
 
-$('#searchForm')?.addEventListener('submit', event => {
+$('#searchForm')?.addEventListener('submit', async event => {
   event.preventDefault();
 
   const lieu = $('#locationInput')?.value.trim();
   if($('#nearby')&&lieu&&!selectedSearchCity){
+    if(!cityIndex.size)try{await loadCommunes()}catch{}
+    if(lieu!==$('#locationInput').value.trim())return;
     const city=resolveCity(lieu);
     if(city)setOrigin(city,$('#distanceFilter').value||'30');
   }
@@ -2677,7 +2697,7 @@ new MutationObserver(records => records.forEach(record => record.addedNodes.forE
   if (!document.body || document.querySelector('.pl-mobile-nav')) return;
   const items = [
     {href:'index.html', icon:'M3 10 12 3l9 7v10H15v-7H9v7H3Z', label:'Accueil', match:['/','index.html']},
-    {href:'recherche.html', icon:'M17 17l4 4 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z', label:'Recherche', match:['recherche.html','annonces.html']},
+    {href:'recherche.html', icon:'M17 17l4 4 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z', label:'Rechercher', match:['recherche.html','annonces.html']},
     {href:'deposer-une-annonce.html', icon:'M5 12h14M12 5v14', label:'Créer', match:['deposer-une-annonce.html']},
     {href:'messagerie.html', icon:'M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4ZM8 8h8M8 12h5', label:'Messages', match:['messagerie.html']},
     {href:'mon-compte.html', icon:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0Z', label:'Mon compte', match:['mon-compte.html','connexion.html','inscription.html','profil.html']}

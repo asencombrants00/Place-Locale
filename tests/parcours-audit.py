@@ -37,6 +37,9 @@ with sync_playwright() as pw:
    print('LAYOUT',edition,w,p.evaluate("""()=>[document.documentElement.scrollWidth,...['.festive','.pl-advice-row','.pl-discover','.header','#accueil','#annonces','.listing-photo','.listing-price'].map(s=>{const r=document.querySelector(s)?.getBoundingClientRect();return [s,Math.round(r?.y),Math.round(r?.height)]})]"""))
    if edition=='apres' and w in [390,1366]:
     print('BOXES',w,p.evaluate("""()=>['#searchForm','.local-landscape','.browse-strip','.listings-heading','.nearby','.region-line','.listing-card'].map(s=>{const el=document.querySelector(s),r=el.getBoundingClientRect();return [s,Math.round(r.y),Math.round(r.height),getComputedStyle(el).display]})"""))
+   if edition=='apres':
+    assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+    if w==1366:assert p.locator('#listingGrid .listing-price').first.evaluate('el=>el.getBoundingClientRect().bottom<=innerHeight')
    p.close()
   for path in ['/','/recherche.html','/'+str(next(Path('annonce').glob('fromagere-*/')) )+'/']:
    readings=[]
@@ -46,15 +49,6 @@ with sync_playwright() as pw:
     readings.append(p.evaluate("""()=>{const rows=performance.getEntriesByType('resource');return [rows.length,rows.reduce((n,r)=>n+r.transferSize,0),tasks.length,performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd]}"""))
     p.close()
    print('MESURE',edition,path,[round(statistics.median(col)) for col in zip(*readings)])
- import base64,io
- from PIL import Image
- for photo in ['apres-1366','bienvenue-390']:
-  img=Image.open('captures/'+photo+'.png').convert('RGB')
-  img.thumbnail((820,650))
-  buf=io.BytesIO()
-  img.save(buf,format='JPEG',quality=72)
-  raw=buf.getvalue()
-  print('REVIEW'+photo,base64.b64encode(raw).decode())
  p=visit(after,1366,'/recherche.html')
  p.evaluate(fixture)
  p.evaluate("""()=>{document.querySelector('#categoryFilter').value='Petit électroménager';document.querySelector('#searchForm').requestSubmit()}""")
@@ -83,5 +77,14 @@ with sync_playwright() as pw:
  assert 'type=recherche' in p.url
  p.reload()
  assert p.locator('#plWanted').get_attribute('aria-selected')=='true'
+ p.close()
+ p=visit(after,390,'/recherche.html?lieu=Vienne&cp=38200&distance=30&tri=proximite')
+ p.wait_for_function("selectedSearchCity?.postalCode==='38200'")
+ assert p.input_value('#distanceFilter')=='30'
+ p.fill('#locationInput','Roussill')
+ p.wait_for_selector('#searchCitySuggestions button')
+ p.press('#locationInput','ArrowDown')
+ p.keyboard.press('Escape')
+ assert p.evaluate("document.activeElement.id==='locationInput'")
  p.close()
  b.close()

@@ -755,3 +755,7 @@ html body header.header .brand-tag{display:none!important}
 @media(prefers-reduced-motion:reduce){
  .festive *,.pl-belt{animation:none}
 }
+
+@media(min-width:1051px){
+ body.page-home:not(.has-partner-ads) .partner-slot.home-left:not(.inline-promo){visibility:hidden}
+}
