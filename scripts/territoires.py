@@ -104,7 +104,7 @@ def build(rows,urls,devices,head,fits,slug,base,back,sections,xml):
   attrs='data-geo="'+code+'" data-place="'+esc(name)+'" data-cp="'+cps[0]+'"'
   if device:attrs+=' data-scope="'+device[2]+'" data-device="'+esc(heading)+'"'
   s=s.replace('<body class="page-search"', '<body '+attrs+' class="page-search"')
-  s=s.replace('</head>','<script defer src="/assets/territoires.js?v=31"></script></head>')
+  s=s.replace('</head>','<script defer src="/assets/territoires.js?v=audit51"></script></head>')
   crumb=[('Accueil','/'),('Catégories','/categories.html')]
   if device:crumb.append((name,directory_map[code]))
   crumb='<nav aria-label="Fil d’Ariane" class="pl-foot">'+''.join('<a href="'+u+'">'+esc(t)+'</a> › ' for t,u in crumb)+'<span>'+esc(heading if device else name)+'</span></nav>'
