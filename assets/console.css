@@ -33,3 +33,10 @@
 #surveillance .diag>details{margin:16px 0}
 #surveillance .guide strong{color:#763710}
 #surveillance .guide-link{display:inline-flex;align-items:center}
+
+#accessDesk{margin:18px 0;background:#fff6ec;padding:16px;border-radius:14px}
+#accessDesk summary{cursor:pointer;color:#803509;font-weight:700}
+#accessResult button{margin:4px 8px 4px 0}
+#accessResult button+button,#surveillance [data-directory]{background:#923800;color:#fff}
+#surveillance #clearReviewed{margin-top:22px;border-color:#deb3ae;color:#9c261d}
+#clearResult{color:#573522}

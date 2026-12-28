@@ -127,6 +127,73 @@
     window.plDeskDiagnostic=tag=>diagnostic({kind:tag});
     const displayTime=t=>new Date(t).toLocaleString('fr-FR',{timeZone:'Europe/Paris',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
     const watch=$('watchBody');
+    const help=$('accessDesk'),lookup=$('accessLookup'),answer=$('accessResult'),input=lookup.querySelector('input');
+    let searchNo=0;
+    function clearHelp(){searchNo++;answer.replaceChildren()}
+    input.oninput=clearHelp;
+    lookup.onsubmit=async ev=>{
+      ev.preventDefault();
+      const seq=++searchNo,q=input.value.trim().toLowerCase();
+      answer.textContent='Recherche en cours…';
+      if(!q){answer.textContent='Entrez le pseudo ou l’adresse e-mail.';return}
+      try{
+        const list=await client.rpc('pl_members',{q,page_no:0});
+        if(seq!==searchNo)return;
+        if(list.error||!list.data?.members)throw Error();
+        const matches=list.data.members.filter(m=>q.includes('@')&&!q.startsWith('@')?m.email?.toLowerCase()===q:m.handle?.toLowerCase()===q.replace(/^@/,''));
+        if(matches.length!==1){answer.textContent='Aucun compte identifié avec certitude. Vérifiez le pseudo ou utilisez l’adresse e-mail complète.';return}
+        const m=matches[0];
+        const check=async()=>{
+          const {data:info,error}=await client.rpc('pl_admin_support',{p_member:m.id});
+          if(error||!info||info.address!==m.email)throw Error();
+          return info;
+        };
+        if(m.locked){answer.textContent='Compte protégé ou profil absent. Vérifiez la fiche dans Membres.';return}
+        const info=await check();
+        if(seq!==searchNo)return;
+        const summary=document.createElement('p'),open=document.createElement('button');
+        summary.textContent=(m.handle?'@'+m.handle+' · ':'')+m.email+' · '+(info.confirmed?'E-mail confirmé':'E-mail à confirmer');
+        open.type='button';open.dataset.member=m.id;open.textContent='Ouvrir la fiche du membre';
+        answer.replaceChildren(summary,open);
+        if(info.blocked){summary.append(' · Accès suspendu. Vérifiez la suspension sur la fiche.');return}
+        const send=document.createElement('button'),status=document.createElement('p');
+        send.type='button';
+        send.textContent=info.confirmed?'Envoyer un lien pour changer le mot de passe':'Renvoyer le lien de confirmation';
+        answer.append(send,status);
+        send.onclick=async()=>{
+          if(seq!==searchNo||!confirm(send.textContent+' à '+m.email+' ? Confirmez uniquement si ce membre vous a demandé de l’aide.'))return;
+          send.disabled=true;status.textContent='Vérification du compte…';
+          try{
+            const fresh=await check();
+            if(seq!==searchNo||document.hidden||fresh.blocked||fresh.confirmed!==info.confirmed)throw Error();
+            const r=info.confirmed?
+              await client.auth.resetPasswordForEmail(m.email,{redirectTo:'https://www.place-local.fr/connexion.html?reset=1'}):
+              await client.auth.resend({type:'signup',email:m.email,options:{emailRedirectTo:'https://www.place-local.fr/mon-compte.html'}});
+            if(r.error)throw r.error;
+            status.textContent='Demande envoyée. Demandez au membre de vérifier ses spams, puis de réessayer avant de marquer le dossier comme traité.';
+          }catch{status.textContent='Envoi non confirmé. Vérifiez à nouveau le compte avant de réessayer.'}
+        };
+      }catch{if(seq===searchNo)answer.textContent='Lecture impossible. Vérifiez votre session administrateur et réessayez.'}
+    };
+    $('clearReviewed').onclick=async ev=>{
+      const btn=ev.currentTarget,out=$('clearResult'),v=version;
+      btn.disabled=true;out.textContent='Comptage des dossiers traités…';
+      try{
+        const preview=await client.rpc('pl_admin_clear_reviewed',{p_before:null});
+        if(preview.error||!Number.isInteger(preview.data?.total)||!preview.data.cutoff)throw Error();
+        if(!preview.data.total){out.textContent='Aucun incident traité à supprimer.';return}
+        if(v!==version||document.hidden)return;
+        if(!confirm('Supprimer définitivement les dossiers traités de toutes les périodes ('+preview.data.total+') ? Les incidents ouverts restent dans la liste. Cette suppression est irréversible.')){
+          out.textContent='Suppression annulée.';return;
+        }
+        const result=await client.rpc('pl_admin_clear_reviewed',{p_before:preview.data.cutoff});
+        if(result.error||!Number.isInteger(result.data?.removed))throw Error();
+        if(v!==version)return;
+        out.textContent='Dossiers traités supprimés · '+result.data.removed+'. Les incidents ouverts sont conservés.';
+        await load(true);
+      }catch{out.textContent='Suppression non confirmée. Actualisez la liste et vérifiez votre session administrateur.'}
+      finally{btn.disabled=false}
+    };
     function guide(e){
       const towns=e.step==='cities'||['city','city_api','city_down'].includes(e.reason);
       const account=['signup','login','confirm','reset','session','profile'].includes(e.step)||['expired','pending','missing','unconfirmed','credentials'].includes(e.reason);
@@ -140,7 +207,11 @@
         profile:'La fiche du membre peut être inaccessible.',session:'Une nouvelle connexion peut être nécessaire.'
       }[e.step]||'Une action a pu être interrompue. Le signal ne précise pas si le visiteur a pu continuer.';
       let advice=e.action,verify='Refaites le parcours concerné sans valider de nouvel envoi. Actualisez cette liste et comparez les heures des signaux.';
-      if(towns){
+      if(e.step==='login'&&['credentials','unknown','legacy','unconfirmed'].includes(e.reason)){
+        effect=e.reason==='credentials'?'L’identifiant ou le mot de passe a été refusé.':'La connexion n’a pas abouti.';
+        advice=e.reason==='unconfirmed'?'Renvoyez le lien de confirmation si le membre vous le demande.':'Si personne ne vous a demandé de l’aide, aucun envoi à faire. Sinon, cliquez sur « Aider ce membre » et entrez son e-mail.';
+        verify='Demandez au membre de vérifier ses spams puis de se reconnecter. Si plusieurs personnes restent bloquées, testez les services.';
+      }else if(towns){
         effect=e.reason==='city_api'?'La liste de secours a pris le relais. Les visiteurs peuvent encore choisir une commune.':'Sans commune sélectionnée, une inscription ou un dépôt peut rester bloqué.';
         advice='Testez les services. Si la liste externe échoue et que la liste locale fonctionne, activez le secours pour 24 h. Si les deux échouent, demandez une intervention technique.';
         verify='Rechargez le formulaire et saisissez une ville. Vérifiez que les suggestions apparaissent. Quand la liste externe répond à nouveau, revenez au mode automatique.';
@@ -157,7 +228,7 @@
       return '<div class="guide"><b>'+esc(e.page)+'</b><p><strong>Conséquence possible</strong> · '+esc(effect)+'</p><p><strong>Que faire ?</strong> '+esc(advice)+'</p><p><strong>Comment vérifier ?</strong> '+esc(verify)+'</p></div>'+
         '<div class="g-between"><button type="button" data-test-services>Tester les services</button>'+
         (towns?'<button type="button" data-city>Activer ou retirer le secours</button>':'')+
-        (account||payment?'<button type="button" data-directory>Rechercher le compte et gérer son accès</button>':'')+
+        (account||payment?'<button type="button" data-directory>Aider ce membre</button>':'')+
         '<a href="#desk" data-desk-filter="'+(['publish','upload'].includes(e.step)?'publish':'linked')+'">Consulter les demandes d’assistance</a></div>'+
         '<details><summary>Détails pour le support</summary><p class="ticket">'+esc([e.kind,e.page,e.cause,displayTime(e.latest)+' (Paris)',e.n+' signal(s)'].join(' · '))+'</p><button type="button" data-copy>Copier le diagnostic</button></details>';
     }
@@ -169,7 +240,7 @@
       const cards=list=>list.map(e=>'<details class="diag" data-ref="'+esc(e.day+'_'+e.kind)+'"><summary><span>'+esc(e.name)+' · '+esc(e.cause)+'</span><small>'+'Dernier signal le '+esc(displayTime(e.latest))+' · '+num(e.n)+(Number(e.n)>1?' signaux':' signal')+'</small></summary>'+
         guide(e)+
         (e.step==='upload'?'<p>La fiche peut être déjà publiée. Vérifier avant de déposer une nouvelle annonce.</p>':'')+
-        '<div class="g-between"><button type="button" data-review>'+ (e.reviewed_at?'Rouvrir':'Classer après vérification')+'</button></div><small role="status"></small></details>').join('');
+        '<div class="g-between"><button type="button" data-review>'+ (e.reviewed_at?'Rouvrir':'Marquer comme traité')+'</button></div><small role="status"></small></details>').join('');
       const group=(id,title,list)=>list.length?'<details class="incident-group" data-ref="'+id+'"><summary>'+title+' ('+num(sum(list,'n'))+')</summary>'+cards(list)+'</details>':'';
       return '<div class="g-box"><p>Un signal correspond à une tentative, pas forcément à une personne différente. Ouvrez une ligne pour voir les étapes. Les signalements anonymes ne permettent pas d’identifier un compte.</p><div class="g-between"><b>Relevé à <time id="watchStamp">'+stamp+'</time></b>'+(pending.length?'<b class="watch-alert">'+num(sum(pending,'n'))+' à examiner</b>':'')+'</div>'+
       (cards(pending)||'<p class="watch-empty">Aucun incident technique en attente.</p>')+
@@ -182,7 +253,7 @@
       const btn=ev.target.closest('button');
       if(!btn||!data||document.hidden)return;
       if(btn.hasAttribute('data-directory')){
-        document.querySelector('.admin-sections a[href="#directory"]').click();$('directory').scrollIntoView();$('memberSearch').querySelector('input').focus();return;
+        help.open=true;input.value='';clearHelp();help.scrollIntoView({block:'center'});input.focus();return;
       }
       const box=btn.closest('.diag');
       const out=box?box.querySelector('[role=status]'):$('diagResult');
@@ -321,7 +392,7 @@
       const link=document.createElement('a');link.download='Place-Local-'+data.day+'-'+range+'j.csv';link.href=url;link.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
     };
     function clear(){
-      version++;data=null;watch.textContent='Relevé indisponible. Vérifiez votre session et actualisez.';root.replaceChildren();csv.disabled=true;status.textContent='Statistiques en attente de vérification.';
+      version++;data=null;clearHelp();input.value='';$('clearResult').textContent='';watch.textContent='Relevé indisponible. Vérifiez votre session et actualisez.';root.replaceChildren();csv.disabled=true;status.textContent='Statistiques en attente de vérification.';
     }
     async function load(force=false){
       if(pending||document.hidden||$('adminDashboard').hidden)return;

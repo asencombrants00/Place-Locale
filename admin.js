@@ -50,7 +50,7 @@
     if(seq!==request)return;
     const rows=data?.members||[];
     $('#directoryStatus').textContent=error?'Annuaire indisponible. Vérifiez votre session admin.':rows.length?'':'Aucun membre trouvé.';
-    $('#memberRows').innerHTML=rows.slice(0,20).map(m=>'<button type="button" class="member-row" data-member="'+safe(m.id)+'">'+person(m)+'<span>'+safe(m.email)+'</span><small>'+safe(banText(m))+' ›</small></button>').join('');
+    $('#memberRows').innerHTML=rows.slice(0,20).map(m=>'<button type="button" class="member-row" data-member="'+safe(m.id)+'">'+person(m)+'<span>'+safe(m.email)+'</span><small>'+safe(banText(m))+(m.confirmed===false?' · E-mail à confirmer':'')+' ›</small></button>').join('');
     window.plShowPhotos?.($('#memberRows'));
     $('#previousPage').disabled=!page;
     const pages=Math.ceil(Number(data?.total||0)/20);

@@ -77,8 +77,10 @@ with sync_playwright() as pw:
    response=route.fetch()
    route.fulfill(response=response,body="""window.placeLocaleReady=Promise.resolve();
    window.placeLocaleClient={
-    auth:{getSession:async()=>({data:{session:null}})},
+    auth:{getSession:async()=>({data:{session:null}}),resend:async()=>{window.sent='confirm';return {}},resetPasswordForEmail:async()=>{window.sent='reset';return {}}},
     rpc:async(name,params)=>{
+      if(name==='pl_admin_clear_reviewed')return {data:params.p_before?{removed:1}:{total:1,cutoff:'2026-12-28T16:00:00Z'}}
+      if(name==='pl_admin_support')return {data:{address:'test@example.invalid',confirmed:!!window.confirmed,profile:true}}
       if(name==='pl_members')return {data:{total:10000,listings:[],members:[{id:'sample',name:'Test',handle:'test',phone:'0612345678',email:'test@example.invalid',missing_profile:window.noProfile||false,locked:window.noProfile||false}]}};
       if(name==='pl_admin_growth')return {data:{days:[{day:'2026-12-28'}],started:'2026-12-28',segments:[],ads:[],issues:[{day:'2026-12-28',latest:'2026-12-28T12:00Z',kind:'cities:city_down:signup',n:3}]}};
       if(name==='pl_city_local')return {data:!!window.localMode};
@@ -111,6 +113,15 @@ with sync_playwright() as pw:
    page.wait_for_function("v=>window.localMode===v && document.querySelector('.diag [role=status]').textContent.includes('Réglage vérifié')",arg=mode,timeout=4000)
   page.locator('.diag [data-review]').click()
   assert page.locator('.incident-group .diag').count()==1
+  page.locator('#clearReviewed').click(timeout=4000)
+  assert 'supprimés' in page.locator('#clearResult').text_content()
+  page.locator('#accessDesk summary').click(timeout=4000)
+  for state in ['confirm','reset']:
+   page.evaluate("state=>{window.confirmed=state==='reset'}",state)
+   page.fill('#accessLookup input','test@example.invalid')
+   page.locator('#accessLookup button').click(timeout=4000)
+   page.locator('#accessResult button').last.click(timeout=4000)
+   assert page.evaluate('window.sent')==state
   page.evaluate("""()=>{
     document.querySelector('.admin-sections a[href="#directory"]').click()
     document.querySelector('#memberSearch').requestSubmit()
@@ -182,5 +193,14 @@ with sync_playwright() as pw:
     return [codes,tags.filter(t=>t.startsWith('login:'))]
   }""")
   assert errors==[['invalid_credentials','invalid_credentials',429,503],['login:credentials:login','login:limited:login','login:server:login']],errors
+  assert page.evaluate("""async()=>{
+    for(const id of ['test@example.invalid','@test']){
+      const mock={auth:{signInWithPassword:async()=>({error:{code:'email_not_confirmed'}})},functions:{invoke:async()=>({data:{ok:false,code:'email_not_confirmed'}})}}
+      try{await accountAccess(mock,id,'fiction');return false}
+      catch(e){if(e.code!=='email_not_confirmed'||!e.message.includes('spams'))return false}
+    }
+    const mock={auth:{signInWithPassword:async()=>({data:{user:{email_confirmed_at:'2026-12-28'}}})}}
+    return !!(await accountAccess(mock,'test@example.invalid','fiction')).email_confirmed_at
+  }""")
   page.close()
  b.close()
