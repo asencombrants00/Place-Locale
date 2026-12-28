@@ -1868,6 +1868,8 @@ async function accountAccess(client, value, password) {
   const identifier = value.trim().toLowerCase();
   const reset = password === undefined;
   const invalid = 'Identifiant ou mot de passe incorrect. Vous pouvez aussi utiliser votre adresse e-mail.';
+  // Keep the machine-readable reason separate from the French message.
+  const refused = () => Object.assign(new Error(invalid), {code:'invalid_credentials'});
   if (!identifier) throw new Error('Saisissez votre nom d’utilisateur ou votre adresse e-mail.');
   if (identifier.indexOf('@') > 0) {
     if (reset) {
@@ -1878,7 +1880,10 @@ async function accountAccess(client, value, password) {
       return;
     }
     const { data, error } = await client.auth.signInWithPassword({ email: identifier, password });
-    if (error) throw new Error(error.code === 'invalid_credentials' ? invalid : error.message);
+    if (error) {
+      if (error.code === 'invalid_credentials') throw refused();
+      throw error;
+    }
     return data.user;
   }
   const handle = identifier.replace(/^@/, '');
@@ -1888,10 +1893,14 @@ async function accountAccess(client, value, password) {
   const { data, error } = await client.functions.invoke('login-by-handle', {
     body: reset ? { action: 'reset', handle } : { action: 'login', handle, password }
   });
-  if (error) throw new Error(error.context?.status === 429
-    ? 'Trop de tentatives. Réessayez dans quelques minutes.'
-    : 'Service indisponible. Réessayez avec votre adresse e-mail.');
-  if (!data?.ok) throw new Error(invalid);
+  if (error) {
+    const status = error.context?.status ?? error.status;
+    throw Object.assign(new Error(status === 429
+      ? 'Trop de tentatives. Réessayez dans quelques minutes.'
+      : 'Service indisponible. Réessayez avec votre adresse e-mail.'), {status});
+  }
+  if (!reset && data?.ok === false) throw refused();
+  if (data?.ok !== true) throw new Error('Service indisponible. Réessayez avec votre adresse e-mail.');
   if (reset) return;
   const result = await client.auth.setSession({access_token: data.access_token, refresh_token: data.refresh_token});
   if (result.error || !result.data.user) throw new Error('Connexion interrompue. Réessayez.');

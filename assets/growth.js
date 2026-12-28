@@ -82,7 +82,7 @@
     const kinds={signup:'Inscription',confirm:'Confirmation e-mail',login:'Connexion',publish:'Dépôt d’annonce',upload:'Ajout de photo',script:'Page et scripts',cities:'Liste des communes',reset:'Mot de passe',ads:'Chargement des annonces',profile:'Lecture du profil',favorites:'Favoris',messages:'Messagerie',photos:'Lecture des photos',session:'Session',payment:'Paiements'};
     const pages={home:'Accueil',deposit:'Formulaire de dépôt',login:'Page de connexion',signup:'Création de compte',account:'Mon compte',ad:'Fiche annonce',list:'Liste des annonces',messages:'Messagerie',favorites:'Favoris',other:'Autre page',search:'Recherche',profile:'Profil'};
     const causes={
-      credentials:['Identifiants refusés','Vérifier la saisie. Si le membre demande de l’aide, retrouver sa fiche pour lui proposer un lien de réinitialisation.'],
+      credentials:['Identifiants refusés','Le service a refusé la combinaison identifiant et mot de passe. Ce signal seul ne signifie pas que le site est en panne. Le membre peut vérifier sa saisie ou utiliser « Mot de passe oublié ».'],
       unconfirmed:['Adresse non confirmée','Retrouver le membre puis renvoyer le lien de confirmation à sa demande.'],
       blocked:['Accès suspendu','Examiner la suspension dans la fiche du membre avant toute décision.'],
       session:['Session absente, expirée ou refusée','Demander une nouvelle connexion. En cas de répétition, vérifier l’état du compte.'],

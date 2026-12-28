@@ -162,5 +162,24 @@ with sync_playwright() as pw:
   page.click('#plConsent [value=no]')
   assert not page.locator('#plConsent').is_visible()
   assert page.locator('a[href="/confidentialite.html#mes-choix"]').count()>=1
+  page.goto(root+'/connexion.html')
+  page.evaluate("""async()=>{
+    window.tags=[]
+    const record=async(name,args)=>{if(name==='pl_issue')tags.push(args.p_kind);return {data:0}}
+    if(window.placeLocaleClient)window.placeLocaleClient.rpc=record
+    plMeasure({rpc:record})
+  }""")
+  page.click('#plConsent [value=yes]',timeout=4000)
+  page.wait_for_function("!!localStorage.getItem('pl-day-visitor') && !!window.plIssue",timeout=4000)
+  errors=page.evaluate("""async()=>{
+    const codes=[]
+    for(const [id,err,status] of [['test@example.invalid','invalid_credentials',400],['@test',null,0],['@test',null,429],['@test',null,503]]){
+      const mock={auth:{signInWithPassword:async()=>({error:{code:err,status}})},functions:{invoke:async()=>status?{error:{context:{status}}}:{data:{ok:false}}}}
+      try{await accountAccess(mock,id,'fiction')}
+      catch(e){codes.push(e.code||e.status);await plIssue('login',e)}
+    }
+    return [codes,tags.filter(t=>t.startsWith('login:'))]
+  }""")
+  assert errors==[['invalid_credentials','invalid_credentials',429,503],['login:credentials:login','login:limited:login','login:server:login']],errors
   page.close()
  b.close()
