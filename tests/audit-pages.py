@@ -22,7 +22,7 @@ for page in ('fonctionnement.html','confidentialite.html'):
  raw=html(root+page)
  assert not re.search('à compléter|à renseigner|Montalant Vicenzo, [0-9]',raw,re.I)
  assert 'Saint Maurice l’Exil - 38550' in raw
- assert raw.count('Jacques Brel')==int(page=='fonctionnement.html')
+ assert 'à l’adresse des mentions légales' not in raw
 for file in Path('journal').glob('*/index.html'):
  raw=file.read_text()
  active='class="jr-card"' in raw
@@ -38,6 +38,7 @@ def normalize_brand(text):
  text=re.sub(r'\\u([a-fA-F0-9]{4})',lambda m:chr(int(m[1],16)),text)
  text=re.sub(r'<[^>]+>', ' ',text)
  return ''.join(c for c in unicodedata.normalize('NFKD',text.casefold()) if not unicodedata.combining(c))
+private_street=re.compile(r'\bjacques[\W_]+br[e]l\b')
 old_name=re.compile(r'(?<![a-z0-9])v[\W_]*depannage(?![a-z])')
 found=[]
 for name in subprocess.check_output(['git','ls-files','-z']).decode().split('\0'):
@@ -45,9 +46,9 @@ for name in subprocess.check_output(['git','ls-files','-z']).decode().split('\0'
  raw=Path(name).read_bytes()
  if b'\x00' in raw[:4096]:continue
  content=raw.decode('utf-8',errors='replace')
- if any(old_name.search(normalize_brand(value)) for value in (name,content,entities.escape(content))):
+ if any(old_name.search(normalize_brand(value)) or private_street.search(normalize_brand(value)) for value in (name,content,entities.escape(content))):
   found.append(name)
 assert not found,found
 for info in ['fonctionnement.html','confidentialite.html']:
  assert 'nom commercial' in entities.unescape(re.sub('<[^>]+>','',Path(info).read_text())).lower()
-print('Identité commerciale vérifiée')
+print('Identité commerciale et confidentialité de l’adresse vérifiées')
