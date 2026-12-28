@@ -41,13 +41,17 @@
   let page=0,query='',activeMember,request=0,detailRequest=0;
   const dialog=$('#memberCard');
   const banText=m=>!m.banned?'Actif':new Date(m.banned).getFullYear()>2150?'Banni définitivement':'Suspendu jusqu’au '+new Date(m.banned).toLocaleString('fr-FR',{timeZone:'Europe/Paris'})+' (Paris)';
+  function person(m){
+    return '<span class="admin-person"><img class="pl-avatar" alt="" hidden data-avatar="'+safe(m.id)+'"><b>'+safe(m.handle?'@'+m.handle:'Pseudo à choisir')+'<br><small>'+safe(m.name)+'</small></b></span>';
+  }
   async function directory(){
     const seq=++request;
     const {data,error}=await client.rpc('pl_members',{q:query,page_no:page});
     if(seq!==request)return;
     const rows=data?.members||[];
     $('#directoryStatus').textContent=error?'Annuaire indisponible. Vérifiez votre session admin.':rows.length?'':'Aucun membre trouvé.';
-    $('#memberRows').innerHTML=rows.slice(0,20).map(m=>'<button type="button" class="member-row" data-member="'+safe(m.id)+'"><b>'+safe(m.name)+'</b><span>'+safe(m.email)+'</span><small>'+safe(banText(m))+' ›</small></button>').join('');
+    $('#memberRows').innerHTML=rows.slice(0,20).map(m=>'<button type="button" class="member-row" data-member="'+safe(m.id)+'">'+person(m)+'<span>'+safe(m.email)+'</span><small>'+safe(banText(m))+' ›</small></button>').join('');
+    window.plShowPhotos?.($('#memberRows'));
     $('#previousPage').disabled=!page;
     $('#pageNo').textContent=page+1;
     $('#nextPage').disabled=rows.length<=20;
@@ -63,6 +67,10 @@
     $('#memberSupport').replaceChildren();$('#manageMember').hidden=true;
     $('#profileTitle').textContent='Chargement…';
     $('#profileInfo').textContent='';
+    $('#memberIdentity').replaceChildren();
+    $('#personalIdentity').open=false;
+    $('#personalIdentity')._identity=null;
+    $('#personalIdentity ol').replaceChildren();
     $('#memberAds').replaceChildren();
     $('#editStatus').textContent='';
     if(!dialog.open)dialog.showModal();
@@ -71,7 +79,15 @@
     const m=data?.members?.[0];
     if(error||!m){$('#profileTitle').textContent='Profil indisponible';return}
     activeMember=m;support(m);
-    $('#profileTitle').textContent=m.name;
+    $('#profileTitle').textContent=m.handle?'@'+m.handle:m.name;
+    const personBox=$('#memberIdentity');
+    const next=m.next_handle_at&&Date.parse(m.next_handle_at)>Date.now()?new Date(m.next_handle_at).toLocaleString('fr-FR'):'maintenant';
+    personBox.innerHTML=person(m);
+    const note=document.createElement('p');
+    note.textContent=(m.provisional?'Pseudo provisoire. ':m.legacy_shared_handle?'Ancien pseudo partagé. ':'')+'Modification possible dès '+next+'.';
+    personBox.append(note);
+    window.plShowPhotos?.(personBox);
+    window.plIdentityHistory($('#personalIdentity'),client,m.id);
     $('#profileInfo').textContent=[m.email,m.locked?'Profil protégé':m.account_type,banText(m)].join(' · ');
     const labels={sold:'Vendue',published:'Publiée',pending:'En attente',rejected:'Refusée',draft:'Brouillon'};
     $('#memberAds').innerHTML=data.listings.map(a=>{
@@ -438,6 +454,7 @@
       review.textContent='Nettoyage quotidien '+(data.enabled?'programmé':'désactivé')+'. Dernier succès '+last+'. Comptes sans connexion depuis deux ans à examiner · '+data.accounts+'. Conversations sans nouveau message depuis deux ans · '+data.threads+'.';
     }).catch(()=>{review.textContent='Contrôle indisponible.'});
     window.startJournal?.(client); window.directoryAdmin?.(client);
+    window.plIdentityHistory($('#allIdentity'),client);
     loadDesk();watchSignups();directory();reviewPhotos();
     window.plGrowth?.(client);identityQueue();
     const [reports,listings,media]=await Promise.all([

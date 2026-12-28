@@ -624,7 +624,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
 </style>
   <meta name="robots" content="noindex,follow">
   <link rel="stylesheet" href="assets/catalogue.css?v=17dec1">
-<link rel="stylesheet" href="assets/catalog-plus.css?v=loc2"><script defer src="assets/password-policy.js?v=1"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script src="assets/settings.js?v=loc2"></script><link rel="stylesheet" href="assets/member-area.css?v=1"><link rel="stylesheet" href="assets/place-local.css?v=audit51"><link rel="stylesheet" href="/assets/parcours.css?v=29"><script defer src="/assets/parcours.js?v=seo30"></script><script defer src="/assets/suivi.js?v=audit51"></script><link rel="manifest" href="/place.webmanifest"><script defer src="/assets/atelier.js?v=29"></script><script defer src="/assets/push.js?v=1"></script><script defer src="/assets/fidelite.js?v=29c"></script><link rel="stylesheet" href="/assets/edition.css?v=5"><style>#proPlan button.dir-remove{background:white;color:#98251b;border:1px solid #e7bab6}#proPlan{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#proPlan .dir-remove{order:10}</style></head>
+<link rel="stylesheet" href="assets/catalog-plus.css?v=loc2"><script defer src="assets/password-policy.js?v=1"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script src="assets/settings.js?v=identity14"></script><link rel="stylesheet" href="assets/member-area.css?v=1"><link rel="stylesheet" href="assets/place-local.css?v=audit51"><link rel="stylesheet" href="/assets/parcours.css?v=29"><script defer src="/assets/parcours.js?v=seo30"></script><script defer src="/assets/suivi.js?v=audit51"></script><link rel="manifest" href="/place.webmanifest"><script defer src="/assets/atelier.js?v=29"></script><script defer src="/assets/push.js?v=1"></script><script defer src="/assets/fidelite.js?v=29c"></script><link rel="stylesheet" href="/assets/edition.css?v=5"><style>#proPlan button.dir-remove{background:white;color:#98251b;border:1px solid #e7bab6}#proPlan{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#proPlan .dir-remove{order:10}</style></head>
 
 <body class="account-page"><script src="assets/fetes.js?v=audit51"></script>
 
@@ -788,8 +788,8 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
   <div class="prefs">
    <form id="handleForm">
     <h3><span>@</span> Nom d’utilisateur</h3>
-    <label>Mon pseudo<input id="handle" required pattern="[A-Za-z0-9._\-]{3,24}" maxlength="24" autocomplete="username" autocapitalize="none" disabled></label>
-    <small>3 à 24 caractères, sans espace. Une modification tous les 7 jours.</small>
+    <label>Mon pseudo<input id="handle" minlength="3" required pattern="[A-Za-z0-9._\-]{3,24}" maxlength="24" autocomplete="username" autocapitalize="none" disabled></label>
+    <small>Votre pseudo public figure sur toutes vos annonces. De 3 à 24 caractères, lettres, chiffres, point, tiret ou tiret bas. Une modification tous les 14 jours.</small>
     <button disabled>Enregistrer le pseudo</button><output role="status"></output>
    </form>
    <div id="plSaved" class="pl-v2"></div><form id="alertsForm">
@@ -966,12 +966,12 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
             .filter(Boolean).join(" ") ||
           user.email;
 
-        document.getElementById("memberName").textContent = name === user.email ? (safeProfile.username || user.user_metadata?.username || "!") : name;
+        document.getElementById("memberName").textContent = name === user.email ? ("!") : name;
         window.plPortraits?.(db,user.id);
         document.getElementById("profileName").textContent = name;
         document.getElementById("profileEmail").textContent = user.email;
         document.getElementById("profileUsername").textContent =
-          safeProfile.username || user.user_metadata?.username || "Non renseigné";
+          "Chargement…";
         document.getElementById("profilePhone").textContent =
           safeProfile.phone || "Non renseigné";
         document.getElementById("profileCity").textContent =

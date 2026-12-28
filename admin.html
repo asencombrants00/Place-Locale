@@ -58,7 +58,18 @@
   <link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<script defer src="assets/password-policy.js?v=1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><link rel="stylesheet" href="assets/growth.css?v=tri1"><link rel="stylesheet" href="assets/place-local.css?v=audit51"><link rel="stylesheet" href="/assets/edition.css?v=tous6"><link rel="stylesheet" href="/assets/console.css?v=1"></head>
+<script defer src="assets/password-policy.js?v=1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><link rel="stylesheet" href="assets/growth.css?v=tri1"><link rel="stylesheet" href="assets/place-local.css?v=audit51"><link rel="stylesheet" href="/assets/edition.css?v=tous6"><link rel="stylesheet" href="/assets/console.css?v=1"><style>
+.identity-log{margin:14px 0;padding:14px;border:1px solid #e3dacf;border-radius:14px;min-width:0;background:#fffaf4;color:#29241f}
+.identity-log summary{font-weight:750;cursor:pointer}
+.identity-log ol{list-style:none;padding:0;max-height:52vh;overflow:auto}
+.identity-log li{border-top:1px solid #e5dbcf;padding:12px 0;overflow-wrap:anywhere;line-height:1.55}
+.identity-log time{display:inline-block;margin-left:10px;font-size:12px;color:#62584f}
+.identity-log li button{display:block;color:#903904;border:none;background:none;text-decoration:underline;font-weight:650;cursor:pointer;padding:6px 0;overflow-wrap:anywhere;max-width:100%;text-align:left}
+.identity-log [hidden]{display:none}
+.admin-person{display:flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere}
+.admin-person img.pl-avatar{width:34px;height:34px;flex:none;margin:0}
+.admin-person b{min-width:0}
+</style></head>
 <body><script src="assets/fetes.js?v=seasons1"></script>
   <div class="topline"><span>Place Local · accès sécurisé</span><span>Administration <b>●</b></span></div>
   <header class="header"><a class="brand" href="/" aria-label="Place Local, accueil"><img src="assets/logo-place-locale.png" alt="Place Local"><span class="brand-tag">Administration</span></a><div class="header-actions"><a class="btn btn-outline" href="/">Retour au site</a></div></header>
@@ -174,7 +185,15 @@
       <section class="admin-card" id="directory">
  <h2>Gérer les membres</h2>
  <details style="margin:12px 0;padding:14px;border:1px solid #cad6dd;border-radius:14px"><summary style="cursor:pointer">Conservation des données</summary><p id="privacyReview" aria-live="polite">Vérification en cours…</p><p>Après deux ans, vérifiez l’activité réelle, les engagements à vie et les éventuels litiges avant toute suppression. Le nettoyage quotidien ne supprime ni les comptes ni les conversations.</p></details>
- <form id="memberSearch" class="member-tools"><input type="search" maxlength="100" aria-label="Nom ou e-mail" placeholder="Nom, pseudo ou e-mail"><button class="btn btn-primary">Chercher</button></form>
+ <details class="identity-log" id="allIdentity">
+ <summary>Historique des pseudos et photos</summary>
+ <p>Les événements sont enregistrés depuis l’activation du suivi. Les anciennes photos ne sont pas conservées.</p>
+ <form class="member-tools"><input name="search" type="search" maxlength="100" placeholder="Ancien ou nouveau pseudo, e-mail, identifiant" aria-label="Rechercher dans l’historique"><button class="btn btn-primary">Chercher</button></form>
+ <button type="button" class="btn btn-outline" data-reload>Actualiser</button>
+ <p role="status"></p><ol></ol>
+ <button type="button" class="btn btn-outline" data-older hidden>Voir les changements précédents</button>
+</details>
+ <form id="memberSearch" class="member-tools"><input type="search" maxlength="100" aria-label="Nom, pseudo actuel ou précédent, e-mail" placeholder="Nom, pseudo actuel ou précédent, e-mail"><button class="btn btn-primary">Chercher</button></form>
  <div id="memberRows"></div>
  <div class="member-tools"><button class="btn btn-outline" id="previousPage">Précédent</button><span id="pageNo"></span><button class="btn btn-outline" id="nextPage">Suivant</button></div>
  <p role="status" id="directoryStatus"></p>
@@ -182,6 +201,14 @@
 <dialog id="memberCard">
  <div class="admin-thread-head"><h2 id="profileTitle"></h2><button class="btn btn-outline" id="closeMember">Fermer</button></div>
  <p id="profileInfo"></p>
+ <div id="memberIdentity"></div><details class="identity-log" id="personalIdentity">
+ <summary>Historique du profil</summary>
+ <p>Les événements sont enregistrés depuis l’activation du suivi. Les anciennes photos ne sont pas conservées.</p>
+ 
+ <button type="button" class="btn btn-outline" data-reload>Actualiser</button>
+ <p role="status"></p><ol></ol>
+ <button type="button" class="btn btn-outline" data-older hidden>Voir les changements précédents</button>
+</details>
  <h3>Annonces du membre</h3><div id="memberAds"></div>
  <div id="memberSupport" aria-live="polite"></div><div id="manageMember">
  <h3>Modifier le profil</h3>
@@ -247,5 +274,5 @@
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=nav27"></script><script src="assets/secteurs-admin.js?v=32"></script><script src="assets/seo-admin.js?v=32"></script><link rel="stylesheet" href="/assets/parcours.css?v=29"><script src="/assets/pilotage.js?v=29"></script><script src="assets/growth.js?v=29"></script><script src="assets/journal-admin.js?v=une3"></script><script src="/assets/communes-ara.js"></script><script src="/assets/annuaire.js?v=local7"></script><script src="admin.js?v=privacy1"></script>
+  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=identity14"></script><script src="assets/secteurs-admin.js?v=32"></script><script src="assets/seo-admin.js?v=32"></script><link rel="stylesheet" href="/assets/parcours.css?v=29"><script src="/assets/pilotage.js?v=29"></script><script src="assets/growth.js?v=29"></script><script src="assets/journal-admin.js?v=une3"></script><script src="/assets/communes-ara.js"></script><script src="/assets/annuaire.js?v=local7"></script><script src="/assets/identity-history.js?v=1"></script><script src="admin.js?v=identity14"></script>
 <script src="/assets/console.js?v=1"></script></body></html>

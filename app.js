@@ -1106,9 +1106,11 @@ function render() {
 
     return `<article class="listing-card" data-id="${escapeHTML(item.id)}" aria-label="${escapeHTML(item.title)}">
       <div class="pl-card-meta">
-        <span class="listing-badge">
-          ${isUrgent(item)?urgentStamp(item):item.wanted ? 'DEMANDE' : item.pro ? 'VENDEUR PRO' : 'PARTICULIER'}
+        <span class="pl-author">
+          <span class="pl-face"><img class="pl-avatar" width="30" height="30" alt="" hidden data-avatar="${escapeHTML(item.sellerId||'')}"></span>
+          <b data-handle-for="${escapeHTML(item.sellerId||'')}">Membre Place Local</b>
         </span>
+        ${urgentStamp(item)}
         ${cardDate(item.date)}
       </div>
       <div class="listing-photo" style="position:relative">
@@ -1131,7 +1133,7 @@ function render() {
       <div class="listing-info">
         ${ambassadorBadge(item)}
         <div class="listing-category">
-          ${escapeHTML(item.category)} · ${escapeHTML(item.brand)}
+          ${item.pro?'Pro · ':''}${escapeHTML(item.category)}${item.brand?' · '+escapeHTML(item.brand):''}
         </div>
 
         <h3><a href="${window.plSEO?.[item.id]||'annonce.html?id='+encodeURIComponent(item.id)}">${item.wanted?'Demande · ':''}${escapeHTML(item.title)}</a></h3>
@@ -1164,6 +1166,8 @@ function render() {
     if(!results.length && $('#emptyState h3'))$('#emptyState h3').textContent=listings.some(x=>!x.wanted)?'Aucune vente avec ces critères.':'Aucune vente pour le moment.';
   }
 
+  const cards=grid.closest('#annonces')||grid;
+  hydrateAuthors(cards);
   updateAccountInterface();
 }
 
@@ -1220,6 +1224,13 @@ body button.pl-flag:is(:hover,:focus-visible){color:#ae3d00;background:#fff1e5;o
 body img.pl-avatar{width:56px;height:56px;display:block;border-radius:50%;object-fit:cover;margin:8px 0}
 body .conversation-row img.pl-avatar{width:34px;height:34px;flex:none;margin:0 8px 0 0}
 body img.pl-avatar[hidden]{display:none}
+body main .pl-card-meta{min-width:0}
+body main .pl-card-meta .pl-author{display:flex;align-items:center;gap:7px;min-width:0;max-width:100%;flex:1}
+body .pl-author b{font:650 13px/1.3 system-ui;letter-spacing:0;text-transform:none;color:#302b25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body .pl-face{display:block;flex:0 0 30px;height:30px;border-radius:50%;background:#ffead8;overflow:hidden;box-shadow:0 0 0 1px #eddbca}
+body .pl-face img.pl-avatar{width:30px;height:30px;margin:0;object-fit:cover}
+body .pl-card-meta time{flex:none}
+@media(max-width:540px){body .pl-author b{font-size:12px}body main .pl-card-meta .pl-author{gap:4px;flex-basis:100%}}
 #plKinds{display:flex;gap:4px;padding:5px;border:1px solid #ddd;background:#fff;border-radius:18px;margin:18px 0;width:min(100%,400px)}
 #plKinds button{flex:1;min-width:0;padding:12px 0;border:none;border-radius:13px;line-height:1.35;font-family:inherit;font-weight:750;font-size:15px;cursor:pointer;color:#292929;background:transparent}
 #plKinds [aria-selected=true]{background:#ff790e;color:#191919}
@@ -1320,7 +1331,37 @@ function showReport(item,trigger){
     };
 }
 
-const photoCache=new Map();
+const photoCache=new Map(), authorCache=new Map(), authorPending=new Map();
+async function hydrateAuthors(root){
+  if(!db||!root)return;
+  const labels=[...root.querySelectorAll('[data-handle-for]')];
+  if(!labels.length)return;
+  const ids=[...new Set(labels.map(x=>x.dataset.handleFor).filter(Boolean))];
+  const pending=ids.map(id=>authorPending.get(id)).filter(Boolean);
+  const fresh=ids.filter(id=>!authorPending.has(id)&&!authorCache.has(id));
+  for(let i=0;i<fresh.length;i+=50){
+    const batch=fresh.slice(i,i+50);
+    const task=Promise.resolve().then(async()=>{
+      const {data,error}=await db.rpc('pl_listing_handles',{p_ids:batch});
+      if(error||!data)return;
+      for(const id of batch)if(typeof data[id]==='string'&&data[id])authorCache.set(id,data[id]);
+    }).catch(()=>{}).finally(()=>batch.forEach(id=>authorPending.delete(id)));
+    pending.push(task);batch.forEach(id=>authorPending.set(id,task));
+  }
+  window.plShowPhotos(root);
+  await Promise.all(pending);
+  for(const node of labels){
+    const handle=authorCache.get(node.dataset.handleFor);
+    if(handle&&node.isConnected)node.title=node.textContent='@'+handle;
+  }
+}
+window.addEventListener('pageshow',event=>{
+  if(event.persisted){photoCache.clear();authorCache.clear();hydrateAuthors(document.getElementById('annonces'))}
+});
+function ensurePresets(){
+  if(document.querySelector('link[href*="portraits.css"]'))return;
+  const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/portraits.css?v=8';document.head.append(css);
+}
 window.plShowPhotos=async root=>{
   if(!db||!root)return;
   const imgs=[...root.querySelectorAll('img[data-avatar]')];
@@ -1335,8 +1376,8 @@ window.plShowPhotos=async root=>{
     }
     for(const img of imgs){
       const picture=photoCache.get(img.dataset.avatar);
-      const monster=()=>{img.onerror=null;img.dataset.monster=picture?.preset??0;img.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'};
-      if(picture?.jpeg){img.onerror=monster;img.src='data:image/jpeg;base64,'+picture.jpeg}
+      const monster=()=>{ensurePresets();img.onerror=null;img.dataset.monster=picture?.preset??0;img.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'};
+      if(picture?.jpeg){delete img.dataset.monster;img.onerror=monster;img.src='data:image/jpeg;base64,'+picture.jpeg}
       else monster();
       img.hidden=false;
     }
@@ -1481,8 +1522,7 @@ async function renderListingDetail() {
     else console.warn('Profil public du vendeur indisponible :', error);
   }
 
-  const sellerName = sellerProfile?.display_name || (sellerProfile?.username?'@'+sellerProfile.username:'Membre Place Local');
-  const username = sellerProfile?.username && sellerName!=='@'+sellerProfile.username ? '@'+sellerProfile.username : '';
+  const sellerName = sellerProfile?.username?'@'+sellerProfile.username:'Membre Place Local';
   const photos = item.images || [];
   const gallery = photos.length
     ? `<div class="detail-gallery">${photos.map((src, index) => `<img src="${escapeHTML(src)}" alt="${escapeHTML(deviceLabel(item))} – photo ${index + 1}" decoding="async" fetchpriority="${index ? 'low' : 'high'}" loading="${index ? 'lazy' : 'eager'}" >`).join('')}</div>`
@@ -1517,7 +1557,6 @@ async function renderListingDetail() {
           <div class="detail-divider"></div>
           <div class="detail-seller-label">${item.wanted?'Demande publiée par':'Vendeur'}</div>
           <img class="pl-avatar" hidden alt="Photo de profil" data-avatar="${escapeHTML(item.sellerId)}"><strong class="detail-seller-name">${escapeHTML(sellerName)}</strong>
-          ${username?'<span class="detail-username">'+escapeHTML(username)+'</span>':''}
           <span class="detail-seller-type">${item.pro ? 'Professionnel' : 'Particulier'}</span>
           ${ambassadorBadge(item)}
           <button class="detail-primary" id="detailContact">${item.wanted?'Proposer mon appareil':'Contacter le vendeur'}</button>

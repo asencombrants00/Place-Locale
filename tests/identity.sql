@@ -1,0 +1,63 @@
+-- Base vide et jetable uniquement. Ne jamais exécuter sur un projet Supabase.
+begin;
+create role anon;
+create role authenticated;
+create schema auth;
+create schema pl_internal;
+create table auth.users(id uuid primary key default gen_random_uuid(),email text, raw_user_meta_data jsonb, created_at timestamptz default now(),banned_until timestamptz,deleted_at timestamptz,is_anonymous boolean default false);
+create function auth.uid() returns uuid language sql as $$select nullif(current_setting('app.member',true),'')::uuid$$;
+create function public.pl_active() returns boolean language sql as $$select auth.uid() is not null$$;
+create function pl_internal.require_owner() returns void language plpgsql as $$
+begin if current_setting('app.owner',true) is distinct from 'yes' then raise insufficient_privilege;end if;end$$;
+create table profiles(id uuid,display_name text,first_name text,last_name text,city text,postal_code text,phone text,account_type text);
+create table admin_users(user_id uuid);
+create table listings(id uuid default gen_random_uuid(),seller_id uuid,title text,price numeric,city text,status text,created_at timestamptz default now());
+create table pl_avatars(user_id uuid,preset integer,jpeg text);
+create table pl_internal.member_options(member uuid primary key references auth.users on delete cascade,handle text,changed timestamptz,legacy_shared_handle boolean default false,radius integer default 30,onsite boolean default false,mail boolean default false,agreed_at timestamptz);
+create unique index pl_new_handles_unique on pl_internal.member_options(lower(trim(handle))) where handle is not null and not legacy_shared_handle;
+create function pl_internal.handle_init() returns trigger language plpgsql as $$begin return new; end$$;
+create trigger pl_handle_init after insert on auth.users for each row execute function pl_internal.handle_init();
+create function pl_internal.guard_handle() returns trigger language plpgsql as $$begin return new; end$$;
+create trigger pl_unique_handle before insert or update of handle,legacy_shared_handle on pl_internal.member_options for each row execute function pl_internal.guard_handle();
+insert into auth.users(id,email) values ('00000000-0000-0000-0000-000000000001','one@example.invalid'),('00000000-0000-0000-0000-000000000002','two@example.invalid');
+insert into pl_internal.member_options(member,handle,changed) values('00000000-0000-0000-0000-000000000002','avant',now()-interval '336 hours');
+\ir ../supabase/migrations/20261228120000_member_identity.sql
+
+do $$
+declare a uuid:='00000000-0000-0000-0000-000000000001';b uuid:='00000000-0000-0000-0000-000000000002';c uuid; info jsonb;
+begin
+ begin insert into auth.users(raw_user_meta_data) values('{}');raise exception 'missing accepted';
+ exception when raise_exception then if sqlerrm<>'invalid_handle' then raise;end if;end;
+ begin insert into auth.users(raw_user_meta_data) values('{"username":"    "}');raise exception 'blank accepted';
+ exception when raise_exception then if sqlerrm<>'invalid_handle' then raise;end if;end;
+ insert into auth.users(raw_user_meta_data) values('{"username":"Test_PRO"}') returning id into c;
+ assert (select handle from pl_internal.member_options where member=c)='test_pro';
+ begin insert into auth.users(raw_user_meta_data) values('{"username":"TEST_pro"}');raise exception 'duplicate accepted';
+ exception when unique_violation then null;end;
+ perform set_config('app.member',a::text,true);
+ assert (public.pl_options()->>'temporary')::boolean;
+ info:=public.pl_options('Mon.Pseudo');
+ assert info->>'username'='mon.pseudo' and (info->>'next_at')::timestamptz=now()+interval '336 hours';
+ perform public.pl_options(p_radius=>15);
+ perform public.pl_options('mon.pseudo');
+ begin perform public.pl_options('trop_vite');raise exception 'cooldown not enforced';
+ exception when raise_exception then if sqlerrm<>'wait_fourteen_days' then raise;end if;end;
+ perform set_config('app.member',b::text,true);
+ perform public.pl_options('apres');
+ assert (public.pl_options()->>'username')='apres';
+ insert into public.listings(seller_id,status) values(a,'published'),(b,'draft');
+ assert public.pl_listing_handles(array[a,b,c])=jsonb_build_object(a,'mon.pseudo');
+ insert into public.pl_avatars values(b,2,null);
+ update public.pl_avatars set jpeg='fixture' where user_id=b;
+ assert not has_function_privilege('anon','public.pl_identity_history(uuid,text,bigint)','execute');
+ assert not has_table_privilege('authenticated','pl_internal.identity_log','select');
+ begin perform public.pl_identity_history();raise exception 'history leaked';exception when insufficient_privilege then null;end;
+ perform set_config('app.owner','yes',true);
+ assert jsonb_array_length(public.pl_identity_history(b))=3;
+ assert public.pl_identity_history(null,'avant')->0->>'new_handle'='apres';
+ assert public.pl_members('@avant')->'members'->0->>'handle'='apres';
+ assert public.pl_members(target=>b)->'members'->0->>'handle'='apres';
+ delete from auth.users where id=b;
+ assert jsonb_array_length(public.pl_identity_history(b))=0;
+end$$;
+rollback;

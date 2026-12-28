@@ -4,12 +4,22 @@ window.plSettings=async(db)=>{
  const say=(form,msg)=>form.querySelector('output').textContent=msg;
  const btn=f=>f.querySelector('button');
  for(const km of [5,10,15,20,30,50,75,100,150])el('alertRadius').add(new Option(km+' km',km));
- function show(row){
+ let unlock;
+ function show(row,success=false){
+   clearTimeout(unlock);
    el('handle').value=row.username||'';
-   if(row.username)el('profileUsername').textContent=row.username;
+   const label=row.username?'@'+row.username:'À choisir';
+   el('profileUsername').textContent=label;
+   if(row.username)el('memberName').textContent=label;
    const locked=row.next_at&&Date.parse(row.next_at)>Date.now();
    el('handle').disabled=btn(handle).disabled=!!locked;
-   if(locked)say(handle,'Prochaine modification le '+new Date(row.next_at).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'}));
+   const message=success?'Pseudo enregistré. ':'';
+   if(locked){
+    say(handle,message+'Prochaine modification le '+new Date(row.next_at).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'medium'}));
+    unlock=setTimeout(()=>show(row),Math.min(2147483647,Date.parse(row.next_at)-Date.now()+100));
+   }else if(row.temporary||!row.username)say(handle,'Choisissez votre pseudo personnel dès maintenant. Votre identifiant provisoire sera remplacé.');
+   else if(row.shared)say(handle,'Ce pseudo est partagé avec un ancien compte. Choisissez un pseudo unique.');
+   else say(handle,message||'Vous pouvez modifier votre pseudo maintenant.');
  }
  pass.onsubmit=async e=>{
    e.preventDefault();
@@ -29,8 +39,14 @@ window.plSettings=async(db)=>{
    try{
     const {data,error}=await db.rpc('pl_options',{p_handle:el('handle').value.trim()});
     if(error)throw error;
-    say(handle,'Pseudo enregistré.');show(data);
-   }catch(e){btn(handle).disabled=false;say(handle,e.message==='handle_taken'?'Ce pseudo est déjà utilisé.':e.message==='wait_seven_days'?'Le délai de 7 jours est encore en cours.':'Modification impossible. Vérifiez le pseudo puis réessayez.')}
+    show(data,true);
+   }catch(e){
+    btn(handle).disabled=false;
+    if(/wait_fourteen_days|wait_seven_days/.test(e.message)){
+      say(handle,'Une modification est autorisée tous les 14 jours.');
+      try{const r=await db.rpc('pl_options');if(r.data)show(r.data)}catch{}
+    }else say(handle,/handle_taken|unique constraint/.test(e.message)?'Ce pseudo est déjà utilisé.':'Modification impossible. Vérifiez le pseudo puis réessayez.');
+   }
  };
  alerts.onsubmit=async e=>{
    e.preventDefault();btn(alerts).disabled=true;
@@ -45,7 +61,7 @@ window.plSettings=async(db)=>{
   const {data,error}=await db.rpc('pl_options');if(error||!data)throw error;
   show(data);el('alertRadius').value=data.radius;el('siteAlert').checked=data.onsite;el('mailAlert').checked=data.mail;
   for(const c of alerts.elements)c.disabled=false;
- }catch{for(const f of [handle,alerts])say(f,'Paramètres indisponibles. Rechargez la page.')}
+ }catch{el('profileUsername').textContent='Indisponible';for(const f of [handle,alerts])say(f,'Paramètres indisponibles. Rechargez la page.')}
 };
 window.plMemberBadge=async(db,id)=>{
  const box=document.getElementById('memberBadgeBox');

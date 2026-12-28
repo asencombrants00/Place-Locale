@@ -21,6 +21,13 @@ jobs:
           python3 scripts/veille.py --check
           python3 -m compileall -q scripts
           python3 tests/audit-pages.py
+      - name: Vérifier les pseudos dans une base PostgreSQL temporaire
+        run: |
+          node --check app.js
+          node --check admin.js
+          node --check assets/identity-history.js
+          node --check assets/settings.js
+          pg_virtualenv psql -X -v ON_ERROR_STOP=1 -f tests/identity.sql
       - name: Préparer les contrôles sans services distants
         if: always()
         run: |
