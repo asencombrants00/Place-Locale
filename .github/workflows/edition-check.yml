@@ -59,13 +59,14 @@ jobs:
       - name: 10 000 connexions HTTP sur boucle locale uniquement
         run: |
           ulimit -Sn 32768
-          pip install --quiet 'psycopg[binary]==3.2.9'
+          pip install --quiet 'psycopg[binary]==3.2.11'
           sed '/^rollback;/d' tests/identity.sql > tests/load-fixture.sql
           cat >> tests/load-fixture.sql <<'SQL'
 
           create index listings_seller_idx on public.listings(seller_id);
           insert into public.listings(seller_id,status,created_at)
           select md5(i::text)::uuid,'published',now()-i*interval '1 second' from generate_series(1,10000) i;
+          create index listings_status_created_idx on public.listings(status,created_at desc);
           analyze public.listings;
           commit;
           SQL
