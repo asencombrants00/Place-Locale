@@ -60,4 +60,31 @@ begin
  delete from auth.users where id=b;
  assert jsonb_array_length(public.pl_identity_history(b))=0;
 end$$;
+-- Charge simulée dans la base temporaire, hors des données réelles.
+create unique index fixture_profiles_id on profiles(id);
+insert into auth.users(id,email,raw_user_meta_data,created_at)
+select md5(i::text)::uuid,'fixture'||i||'@example.invalid',jsonb_build_object('username','fixture'||i),now()-i*interval '1 second'
+from generate_series(1,10000) i;
+insert into profiles(id,city,phone)
+select md5(i::text)::uuid,case when i=402 then 'AnnonayTest' end,case when i=402 then '0612345678' end
+from generate_series(1,9999) i;
+analyze auth.users;
+analyze profiles;
+analyze pl_internal.member_options;
+\timing on
+do $$
+declare r jsonb;
+begin
+ r:=public.pl_members('fixture');
+ assert (r->>'total')::int=10000 and jsonb_array_length(r->'members')=21;
+ assert r->'members'->20->>'id'=public.pl_members('fixture',1)->'members'->0->>'id';
+ r:=public.pl_members('fixture',499);
+ assert jsonb_array_length(r->'members')=20 and r->'members'->19->>'handle'='fixture10000';
+ assert (r->'members'->19->>'missing_profile')::boolean;
+ assert public.pl_members('AnnonayTest')->'members'->0->>'phone'='0612345678';
+ assert public.pl_members('fixture402@example.invalid')->'members'->0->>'first_name' is null;
+ assert public.pl_members(md5('402')::uuid::text)->'members'->0->>'handle'='fixture402';
+ assert public.pl_members('@fixture402')->'members'->0->>'city'='AnnonayTest';
+ raise notice '10k directory verified';
+end$$;
 rollback;

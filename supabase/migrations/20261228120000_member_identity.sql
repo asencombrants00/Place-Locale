@@ -148,19 +148,22 @@ CREATE OR REPLACE FUNCTION public.pl_members(q text DEFAULT ''::text, page_no in
 AS $function$
 begin
  perform pl_internal.require_owner();
- return (with people as (
- select u.id,u.email,u.created_at,o.handle,o.provisional,o.legacy_shared_handle,
+ return (with matches as (
+ select u.id,u.created_at
+ from auth.users u left join public.profiles p on p.id=u.id left join pl_internal.member_options o on o.member=u.id
+ where u.deleted_at is null and u.is_anonymous is not true and (target is null or u.id=target)
+ and (trim(q)='' or strpos(lower(concat_ws(' ',u.email,p.first_name,p.last_name,p.display_name,o.handle,u.id,p.city,p.postal_code,p.phone)),lower(trim(left(q,100))))>0
+ or lower(trim(o.handle))=lower(ltrim(trim(q),'@'))
+ or exists(select from pl_internal.identity_log h where h.member=u.id and h.previous_handle=lower(ltrim(trim(q),'@'))))
+ ), people as (
+ select u.id,u.email,u.created_at,p.id is null as missing_profile,p.display_name,o.handle,o.provisional,o.legacy_shared_handle,
  o.changed as handle_changed,o.changed+interval '336 hours' as next_handle_at,coalesce(nullif(p.display_name,''),nullif(trim(concat_ws(' ',p.first_name,p.last_name)),''),'Sans nom') as name,
  p.city,p.first_name,p.last_name,p.phone,p.postal_code,p.account_type,
  case when u.banned_until>now() then u.banned_until end as banned,
  (p.id is null or u.id=auth.uid() or lower(u.email)='placelocal@proton.me' or exists(select from public.admin_users a where a.user_id=u.id)) as locked
- from auth.users u left join public.profiles p on p.id=u.id left join pl_internal.member_options o on o.member=u.id
- where u.deleted_at is null and u.is_anonymous is not true and (target is null or u.id=target)
- and (strpos(lower(concat_ws(' ',u.email,p.first_name,p.last_name,p.display_name,o.handle,u.id)),lower(trim(left(q,100))))>0
- or lower(trim(o.handle))=lower(ltrim(trim(q),'@'))
- or exists(select from pl_internal.identity_log h where h.member=u.id and h.previous_handle=lower(ltrim(trim(q),'@'))))
- order by u.created_at desc,u.id limit 21 offset 20*greatest(0,least(page_no,100000)))
- select jsonb_build_object('members',coalesce((select jsonb_agg(people) from people),'[]'),
+ from (select id from matches order by created_at desc,id limit 21 offset 20*greatest(0,least(page_no,100000))) batch
+ join auth.users u on u.id=batch.id left join public.profiles p on p.id=u.id left join pl_internal.member_options o on o.member=u.id)
+ select jsonb_build_object('total',(select count(*) from matches),'members',coalesce((select jsonb_agg(people order by created_at desc,id) from people),'[]'),
  'listings',coalesce((select jsonb_agg(l order by created_at desc) from (select id,title,price,city,status,created_at from public.listings where seller_id=target and status::text not in ('removed','deleted')) l),'[]')));
 end $function$
 ;
