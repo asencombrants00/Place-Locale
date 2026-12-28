@@ -100,6 +100,26 @@ def extend(rows,urls,old,devices,head,fits,slug,base,pages,locs):
   local(url).parent.mkdir(parents=True,exist_ok=True);local(url).write_text(s)
  from territoires import build as cities
  geo,localities=cities(rows,urls,devices,head,fits,slug,base,back,sections,xml)
+ # Relier les fiches publiques à leur commune par le code INSEE.
+ from html import unescape
+ businesses=defaultdict(list)
+ for path in pages:
+  if not path.startswith('annuaire/') or path=='annuaire/':continue
+  profile=Path(path+'index.html')
+  raw=profile.read_text()
+  match=re.search(r'<article class="dir-card"[^>]+data-code="([0-9]{5})".*?<h2>(.*?)</h2>',raw,re.S)
+  if match:businesses[match[1]].append((unescape(match[2]),base+path))
+ for town,url in localities:
+  f=local(url)
+  raw=f.read_text()
+  code=re.search('data-geo="([0-9]{5})"',raw)[1]
+  entries=businesses.get(code,[])
+  if not entries:continue
+  block='<section class="pl-v2 pl-box"><h2>Annuaire des professionnels · '+E(town)+'</h2>'+nav(entries[:12]+[('Tout l’annuaire','/annuaire/')])+'</section>'
+  f.write_text(raw.replace('</main>',block+'</main>',1))
+  for _,profile in entries:
+   target=local(profile)
+   target.write_text(target.read_text().replace('</main>',nav([('Électroménager autour de '+town,url)])+'</main>',1))
  directory=Path('categories.html')
  content=re.sub(r'<!--start-areas-->.*?<!--end-areas-->','',directory.read_text(),flags=re.S)
  active=[(re.search('<h1>(.*?)</h1>',local(u).read_text())[1],u) for u in sections if '/secteur/' in u or '/vitrines/' in u]
@@ -138,7 +158,7 @@ def extend(rows,urls,old,devices,head,fits,slug,base,pages,locs):
    return (x['city']==r['city'])*4+int(bool(x.get('brand')) and x.get('brand')==r.get('brand'))*3+int((x['postal_code'] or '')[:2]==(r['postal_code'] or '')[:2])
   peers=sorted([x for x in sales if x['id']!=ident and x['category']==r['category']],key=score,reverse=True)
   advice='conseils/'+guide.get(r['category'],'eviter-arnaques')+'.html'
-  routes=back[ident][:4]+[('Conseils pratiques',base+(advice if advice in pages else 'journal/'))]
+  routes=list({u.rstrip('/'): (t,u) for t,u in back[ident]}.values())[:4]+[('Conseils pratiques',base+(advice if advice in pages else 'journal/'))]
   s=s.replace('</main>',nav(listinglinks(peers[:3]))+nav(routes)+'</main>',1)
   s=s.replace('</div>'+nav(listinglinks(peers[:3]))+nav(routes)+'</main>',nav(listinglinks(peers[:3]))+nav(routes)+'</div></main><template id="pl-route-links">'+nav(routes)+'</template>',1)
   f.write_text(s)
@@ -167,4 +187,3 @@ def extend(rows,urls,old,devices,head,fits,slug,base,pages,locs):
    if not re.search(pattern,s):missing.append([url,tag])
   if 'name="robots" content="noindex' in s:raise RuntimeError('Noindex in sitemap')
  Path('assets/seo-bilan.json').write_text(dump(dict(total=len(public),active=len(urls),catalog=len(catalog),pros=len(pro),photos=sum(map(len,pics.values())),missing=missing)))
-

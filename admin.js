@@ -41,17 +41,26 @@
   let page=0,query='',activeMember,request=0,detailRequest=0;
   const dialog=$('#memberCard');
   const banText=m=>!m.banned?'Actif':new Date(m.banned).getFullYear()>2150?'Banni définitivement':'Suspendu jusqu’au '+new Date(m.banned).toLocaleString('fr-FR',{timeZone:'Europe/Paris'})+' (Paris)';
+  function person(m){
+    return '<span class="admin-person"><img class="pl-avatar" alt="" hidden data-avatar="'+safe(m.id)+'"><b>'+safe(m.handle?'@'+m.handle:'Pseudo à choisir')+'<br><small>'+safe(m.name)+'</small></b></span>';
+  }
   async function directory(){
     const seq=++request;
     const {data,error}=await client.rpc('pl_members',{q:query,page_no:page});
     if(seq!==request)return;
     const rows=data?.members||[];
     $('#directoryStatus').textContent=error?'Annuaire indisponible. Vérifiez votre session admin.':rows.length?'':'Aucun membre trouvé.';
-    $('#memberRows').innerHTML=rows.slice(0,20).map(m=>'<button type="button" class="member-row" data-member="'+safe(m.id)+'"><b>'+safe(m.name)+'</b><span>'+safe(m.email)+'</span><small>'+safe(banText(m))+' ›</small></button>').join('');
+    $('#memberRows').innerHTML=rows.slice(0,20).map(m=>'<button type="button" class="member-row" data-member="'+safe(m.id)+'">'+person(m)+'<span>'+safe(m.email)+'</span><small>'+safe(banText(m))+(m.confirmed===false?' · E-mail à confirmer':'')+' ›</small></button>').join('');
+    window.plShowPhotos?.($('#memberRows'));
     $('#previousPage').disabled=!page;
-    $('#pageNo').textContent=page+1;
+    const pages=Math.ceil(Number(data?.total||0)/20);
+    $('#pageNo').textContent=pages?'Page '+(page+1)+' sur '+pages+' · '+data.total.toLocaleString('fr-FR')+' résultat'+(data.total>1?'s':''):(page+1);
+    $('#goPage').hidden=pages<2;
+    $('#goPage input').max=pages;
+    $('#goPage input').value=page+1;
     $('#nextPage').disabled=rows.length<=20;
   }
+  $('#goPage').onsubmit=e=>{e.preventDefault();page=Number($('#goPage input').value)-1;directory()};
   $('#memberSearch').onsubmit=e=>{e.preventDefault();query=e.target.querySelector('input').value.trim();page=0;directory()};
   $('#previousPage').onclick=()=>{if(page>0){page--;directory()}};
   $('#nextPage').onclick=()=>{page++;directory()};
@@ -63,16 +72,51 @@
     $('#memberSupport').replaceChildren();$('#manageMember').hidden=true;
     $('#profileTitle').textContent='Chargement…';
     $('#profileInfo').textContent='';
+    $('#memberIdentity').replaceChildren();
+    $('#personalIdentity').open=false;
+    $('#personalIdentity')._identity=null;
+    $('#personalIdentity ol').replaceChildren();
     $('#memberAds').replaceChildren();
     $('#editStatus').textContent='';
     if(!dialog.open)dialog.showModal();
     const {data,error}=await client.rpc('pl_members',{target});
     if(seq!==detailRequest||!dialog.open)return;
     const m=data?.members?.[0];
-    if(error||!m){$('#profileTitle').textContent='Profil indisponible';return}
+    if(error||!m){
+      $('#profileTitle').textContent='Profil indisponible';
+      $('#profileInfo').textContent=error?'La lecture a échoué. Vérifiez la connexion et la session administrateur, puis rouvrez cette fiche.':'Compte introuvable. Actualisez la liste des membres.';
+      return;
+    }
     activeMember=m;support(m);
-    $('#profileTitle').textContent=m.name;
-    $('#profileInfo').textContent=[m.email,m.locked?'Profil protégé':m.account_type,banText(m)].join(' · ');
+    $('#profileTitle').textContent='Fiche du membre';
+    const personBox=$('#memberIdentity');
+    const next=m.next_handle_at&&Date.parse(m.next_handle_at)>Date.now()?new Date(m.next_handle_at).toLocaleString('fr-FR'):'maintenant';
+    personBox.innerHTML=person(m);
+    const note=document.createElement('p');
+    note.textContent=(m.provisional?'Pseudo provisoire. ':m.legacy_shared_handle?'Ancien pseudo partagé. ':'')+'Modification possible dès '+next+'.';
+    personBox.append(note);
+    const facts=document.createElement('dl');
+    facts.className='member-facts';
+    const fields=[['Inscription',m.created_at?new Date(m.created_at).toLocaleDateString('fr-FR',{timeZone:'Europe/Paris'}):null],
+      ['Prénom',m.first_name],['Nom de famille',m.last_name],['Téléphone',m.phone],['Ville',m.city],['Code postal',m.postal_code]];
+    for(const [label,value] of fields){
+      const cell=document.createElement('div'),key=document.createElement('dt'),val=document.createElement('dd');
+      key.textContent=label;
+      val.textContent=value?.trim()||'Non renseigné';
+      if(!value?.trim())val.className='absent';
+      cell.append(key,val);facts.append(cell);
+    }
+    const explanation=document.createElement('p');
+    if(m.missing_profile){
+      explanation.textContent='Le compte existe, mais sa fiche de profil est absente. Modification bloquée. Faites vérifier le lien entre le compte et sa fiche sans créer de second compte.';
+    }else{
+      personBox.append(facts);
+      if(fields.slice(1).some(([,v])=>!v?.trim()))explanation.textContent='« Non renseigné » signifie que cette information manque dans le profil. L’inscription des particuliers ne demande ni identité civile, ni téléphone, ni ville.';
+    }
+    if(explanation.textContent)personBox.append(explanation);
+    window.plShowPhotos?.(personBox);
+    window.plIdentityHistory($('#personalIdentity'),client,m.id);
+    $('#profileInfo').textContent=[m.email,m.missing_profile?'Fiche absente':m.locked?'Profil protégé':m.account_type,banText(m)].join(' · ');
     const labels={sold:'Vendue',published:'Publiée',pending:'En attente',rejected:'Refusée',draft:'Brouillon'};
     $('#memberAds').innerHTML=data.listings.map(a=>{
       const text=safe(a.title)+' · '+safe(a.price)+' € · '+safe(a.city)+' · '+safe(labels[a.status]||a.status);
@@ -80,7 +124,10 @@
     }).join('')||'Aucune annonce.';
     $('#manageMember').hidden=m.locked;
     $('#release').hidden=!m.banned;
-    for(const input of $('#editMember').querySelectorAll('input'))input.value=m[input.name]||'';
+    for(const input of $('#editMember').querySelectorAll('input')){
+      input.value=(input.name==='name'&&'display_name' in m?m.display_name:m[input.name])||'';
+      input.placeholder=input.required?'À compléter':'Non renseigné';
+    }
     $('#editStatus').textContent=msg;
   }
   document.addEventListener('click',e=>{const b=e.target.closest('[data-member]');if(b)detail(b.dataset.member)});
@@ -438,6 +485,7 @@
       review.textContent='Nettoyage quotidien '+(data.enabled?'programmé':'désactivé')+'. Dernier succès '+last+'. Comptes sans connexion depuis deux ans à examiner · '+data.accounts+'. Conversations sans nouveau message depuis deux ans · '+data.threads+'.';
     }).catch(()=>{review.textContent='Contrôle indisponible.'});
     window.startJournal?.(client); window.directoryAdmin?.(client);
+    window.plIdentityHistory($('#allIdentity'),client);
     loadDesk();watchSignups();directory();reviewPhotos();
     window.plGrowth?.(client);identityQueue();
     const [reports,listings,media]=await Promise.all([

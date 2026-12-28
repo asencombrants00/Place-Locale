@@ -45,6 +45,8 @@ Deno.serve(async (req) => {
     if (result.error?.status === 429) return reply({}, 429);
     if (result.error && (result.error.status ?? 0) >= 500) return reply({}, 503);
     const session = result.data.session;
+    if (result.error?.code === "email_not_confirmed" || (session && !session.user.email_confirmed_at))
+      return reply({ ok: false, code: "email_not_confirmed" });
     if (!session) return reply({ ok: false });
     return reply({ ok: true, access_token: session.access_token, refresh_token: session.refresh_token });
   } catch {

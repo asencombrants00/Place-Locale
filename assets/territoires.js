@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded',async()=>{
  const {place,cp}=document.body.dataset;
  if(!new URLSearchParams(location.search).has('lieu')){
+  try{await loadCommunes()}catch{return}
   const city=resolveCity(place,cp);
   if(city){document.querySelector('#sortSelect').value='nearest';setOrigin(city,'30')}
  }

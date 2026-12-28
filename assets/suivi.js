@@ -67,10 +67,9 @@ function show(data){
 }
 window.plRefreshWatches=async()=>{try{show(await rpc())}catch{if($('#plSaved'))$('#plSaved').textContent='Les alertes sont disponibles après validation du compte.'}};
 document.addEventListener('click',async e=>{
- const b=e.target.closest('[data-watch],[data-wanted],[data-wider],[data-budget],[data-similar]');if(!b)return;
+ const b=e.target.closest('[data-watch],[data-wanted],[data-wider],[data-budget]');if(!b)return;
  if(b.hasAttribute('data-wider')){$('#distanceFilter').value='';$('#sortSelect').value='nearest';render();return}
  if(b.hasAttribute('data-budget')){$('#priceMin').value=$('#priceMax').value='';render();return}
- if(b.hasAttribute('data-similar')){$('#searchInput').value=$('#plBrand').value='';render();return}
  const c=criteria(),want=b.hasAttribute('data-wanted');
  if(want)Object.assign(c,{title:[c.q||c.category,c.brand].filter(Boolean).join(' '),price:c.max,brand:c.brand||'Toutes marques',description:Object.entries(c).filter(([k,v])=>v&&labels[k]&&!['cp','q','city','brand','category'].includes(k)).map(([k,v])=>labels[k]+' · '+v).join('\n')});
  if(!await login())return window.plAsk(want?'wanted':'alert',null,c);
@@ -78,11 +77,15 @@ document.addEventListener('click',async e=>{
 });
 window.plEmpty=n=>{
  const box=$('#plAlternatives');if(!box)return;
- $('#plAlertLink').hidden=!n;
+ if($('#plAlertLink'))$('#plAlertLink').hidden=!n;
  if(!n){
- $('#emptyState h3').textContent='Vous ne trouvez pas votre bonheur ?';
- $('#emptyState p').textContent='Publiez gratuitement votre recherche et laissez les vendeurs de votre région vous proposer leurs appareils.';
- box.innerHTML=(val('distanceFilter')?'<button class="pl-soft" data-wider>Voir les communes plus éloignées</button>':'')+(val('priceMin')||val('priceMax')?'<button class="pl-soft" data-budget>Retirer le budget</button>':'')+(val('searchInput')||val('plBrand')?'<button class="pl-soft" data-similar>Voir les appareils similaires</button>':'')
+ const term=val('searchInput')||val('plBrand')||val('categoryFilter');
+ const area=val('locationInput');
+ const wanted=document.querySelector('[data-kind=wanted][aria-selected=true]');
+ $('#emptyState h3').textContent=(wanted?'Aucune demande d’achat':'Aucun appareil à vendre')+(term?' pour « '+term+' »':'')+(area?' dans la zone de '+area:'')+'.';
+ $('#emptyState [data-watch]').textContent=term?'Créer une alerte pour « '+term+' »':'Créer une alerte';
+ $('#emptyState p').textContent='Gardez vos critères pour créer une alerte ou publiez votre demande.';
+ box.innerHTML=(val('distanceFilter')?'<button class="pl-soft" data-wider>Voir les communes plus éloignées</button>':'')+(val('priceMin')||val('priceMax')?'<button class="pl-soft" data-budget>Retirer le budget</button>':'')
  }
 };
 window.plRelated=async(item,all,root)=>{

@@ -7,7 +7,7 @@
     const marker = document.createComment('Position habituelle des offres');
     offers.before(marker);
     const order = () => {
-      const target = phone.matches && !offers.classList.contains('has-moments') ? results : marker;
+      const target = !offers.classList.contains('has-moments') ? results : marker;
       if (target.nextSibling !== offers) target.after(offers);
     };
     new MutationObserver(order).observe(offers, {attributes:true,attributeFilter:['class']});

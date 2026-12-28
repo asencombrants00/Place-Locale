@@ -134,14 +134,13 @@ Deno.serve(async (req) => {
       !city || city.length>90 || name.length<2 || name.length>100 || directory.bio.length<15 || directory.bio.length>3000 || body.publish_directory!==true))
       return send({ok:false,error:'Vérifiez votre métier, commune, présentation et accord de publication. Actualisez le formulaire si nécessaire.'},400);
 
-    // Activer après installation et test du SMTP et des modèles d’authentification.
     const invite = typeof body.ref === 'string' && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(body.ref) ? body.ref : null;
-    const needsConfirmation = !!invite || accountType === 'professionnel' || Deno.env.get('PL_CONFIRM_EMAIL') === 'enabled';
+    const needsConfirmation = true;
     const { data: created, error: createError } =
       await supabase.auth.admin.createUser({
         email,
         password,
-        email_confirm: !needsConfirmation,
+        email_confirm: false,
         app_metadata:{...(invite?{place_invite:invite}:{}),...(directory?{directory}:{})},
         user_metadata: {
           name,
@@ -178,7 +177,7 @@ Deno.serve(async (req) => {
       }
       return send({ok:false, error:"Image non enregistrée. Veuillez réessayer."}, 503);
     }
-    if (needsConfirmation && (body.first_mail === true || body.return_mail === true)) {
+    if (body.first_mail === true || body.return_mail === true) {
       try {
         const {error} = await supabase.rpc("pl_mail_choices", {
           p_first:body.first_mail===true,p_back:body.return_mail===true,p_signup:createdUserId
@@ -188,7 +187,7 @@ Deno.serve(async (req) => {
     }
 
     let confirmationSent = false;
-    if (needsConfirmation) {
+    {
       try {
         const {error} = await supabase.auth.resend({
           type: 'signup', email,

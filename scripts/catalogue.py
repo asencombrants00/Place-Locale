@@ -3,6 +3,8 @@ import re, json, os, unicodedata, html, urllib.parse, urllib.request, uuid
 from pathlib import Path
 from xml.etree import ElementTree as ET
 base='https://www.place-local.fr/'
+def money(value):
+ return f'{float(value or 0):,.2f}'.rstrip('0').rstrip('.').replace(',', ' ').replace('.', ',')
 def get(f):return Path(f).read_text()
 def put(f,s):
  p=Path(f);p.parent.mkdir(parents=True,exist_ok=True);p.write_text(s)
@@ -78,7 +80,7 @@ def publish_journal():
   rows.extend(batch)
   if len(batch)<100:break
  subprocess.run(['node','scripts/journal.cjs'],input=json.dumps(rows),text=True,check=True)
- return ['conseils/'+r['slug']+'.html' for r in rows]+[str(f.parent)+'/' for f in Path('journal').glob('*/index.html')]
+ return ['conseils/'+r['slug']+'.html' for r in rows]+[str(f.parent)+'/' for f in sorted(Path('journal').glob('*/index.html')) if 'content="noindex' not in f.read_text()]
  
 def directory_pages():
  from annuaire import publish
@@ -109,12 +111,12 @@ def build(rows):
   if re.search(r'@|(?:\d[ .-]*){9}|https?://',device+city,re.I):device=row['category'];city=postal
   wanted=row['listing_kind']=='wanted'
   if row.get('capacity_kg') and 'kg' not in device.lower() and slug(row['category'])=='lavage':device+=' '+str(row['capacity_kg'])+' kg'
-  title=('Recherche · ' if wanted else '')+device+' à '+city+(' ('+postal[:2]+')' if postal else '')
+  title=('Demande · ' if wanted else '')+device+' à '+city+(' ('+postal[:2]+')' if postal else '')
   path='annonce/'+slug(device+' '+city)[:78]+'-'+ident+'/'
   if ident in old:path=old[ident].removeprefix(base)
   if not re.fullmatch('annonce/[a-z0-9-]+-'+ident+'/',path):raise ValueError('path')
   urls[ident]=base+path
-  desc=title+' · '+('Budget maximum ' if wanted else '')+str(row['price'])+' €. '+('Proposez votre appareil' if wanted else 'Contactez le vendeur')+' sur Place Local pour une remise en main propre.'
+  desc=title+' · '+('Budget maximum ' if wanted else '')+money(row['price'])+' €. '+('Proposez votre appareil' if wanted else 'Contactez le vendeur')+' sur Place Local pour une remise en main propre.'
   s=head(get('annonce.html'),title,desc,path,None)
   s=s.replace('<body class="page-detail">','<body class="page-detail" data-ad-id="'+ident+'">')
   obj={'@context':'https://schema.org','@type':'WebPage','name':title,'url':base+path,'description':desc,'spatialCoverage':{'@type':'City','name':city}}
@@ -160,7 +162,15 @@ def build(rows):
    source=[r for r in rows if file!='index.html' or r['listing_kind']==kind]
    if not source:continue
    newest=sorted(source,key=lambda x:x.get('created_at') or '',reverse=True)[:4 if file=='index.html' else 24]
-   fallback='<!--pl-feed--><noscript>'+''.join('<p><a href="'+urls[r['id']]+'">'+('Recherche · ' if r['listing_kind']=='wanted' else 'Vente · ')+safe(r['title'])+' · '+safe(r['city'])+'</a></p>' for r in newest)+'</noscript><!--/pl-feed-->'
+   fallback='<!--pl-feed--><noscript>'+''.join('<p><a href="'+urls[r['id']]+'">'+('Demande · ' if r['listing_kind']=='wanted' else 'Vente · ')+safe(r['title'])+' · '+safe(r['city'])+'</a></p>' for r in newest)+'</noscript><!--/pl-feed-->'
    text=re.sub('(<div [^>]*id="'+key+'"[^>]*>)',lambda m:m[1]+fallback,text,count=1)
   put(file,text)
-if __name__=='__main__':build(fetch())
+if __name__=='__main__':
+ rows=fetch()
+ # Never treat a partial publication feed as a verified withdrawal.
+ previous=json.loads(get('assets/annonces-seo.js').split('=',1)[1].strip().rstrip(';'))
+ if set(previous)-{r['id'] for r in rows}:
+  repeat=fetch()
+  if {r['id'] for r in repeat}!={r['id'] for r in rows}:raise RuntimeError('Catalogue instable')
+  rows=repeat
+ build(rows)

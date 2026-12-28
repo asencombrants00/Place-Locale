@@ -577,7 +577,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
   <link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<script src="assets/visits.js?v=29"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><style>
+<script src="assets/visits.js?v=audit51"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><style>
 #listingsContainer .button.urgent{background:#c61424!important;color:#fff!important;font-weight:800;border:0;white-space:normal;min-height:44px}
 #listingsContainer .button.urgent:hover{background:#a60918!important}
 #listingsContainer .listing-actions{flex-wrap:wrap}
@@ -624,14 +624,14 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
 </style>
   <meta name="robots" content="noindex,follow">
   <link rel="stylesheet" href="assets/catalogue.css?v=17dec1">
-<link rel="stylesheet" href="assets/catalog-plus.css?v=loc2"><script defer src="assets/password-policy.js?v=1"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script src="assets/settings.js?v=loc2"></script><link rel="stylesheet" href="assets/member-area.css?v=1"><link rel="stylesheet" href="assets/place-local.css?v=nav27"><link rel="stylesheet" href="/assets/parcours.css?v=29"><script defer src="/assets/parcours.js?v=seo30"></script><script defer src="/assets/suivi.js?v=29"></script><link rel="manifest" href="/place.webmanifest"><script defer src="/assets/atelier.js?v=29"></script><script defer src="/assets/push.js?v=1"></script><script defer src="/assets/fidelite.js?v=29c"></script><link rel="stylesheet" href="/assets/edition.css?v=5"><style>#proPlan button.dir-remove{background:white;color:#98251b;border:1px solid #e7bab6}#proPlan{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#proPlan .dir-remove{order:10}</style></head>
+<link rel="stylesheet" href="assets/catalog-plus.css?v=loc2"><script defer src="assets/password-policy.js?v=1"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script src="assets/settings.js?v=identity14"></script><link rel="stylesheet" href="assets/member-area.css?v=1"><link rel="stylesheet" href="assets/place-local.css?v=audit51"><link rel="stylesheet" href="/assets/parcours.css?v=29"><script defer src="/assets/parcours.js?v=seo30"></script><script defer src="/assets/suivi.js?v=audit51"></script><link rel="manifest" href="/place.webmanifest"><script defer src="/assets/atelier.js?v=29"></script><script defer src="/assets/push.js?v=1"></script><script defer src="/assets/fidelite.js?v=29c"></script><link rel="stylesheet" href="/assets/edition.css?v=5"><style>#proPlan button.dir-remove{background:white;color:#98251b;border:1px solid #e7bab6}#proPlan{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#proPlan .dir-remove{order:10}</style></head>
 
-<body class="account-page"><script src="assets/fetes.js?v=seasons1"></script>
+<body class="account-page"><script src="assets/fetes.js?v=audit51"></script>
 
   <div class="topline"><span>Les bonnes affaires, près de chez vous.</span><span>Place Local</span></div>
   <header class="header account-header">
     <a class="brand" href="/" aria-label="Place Local, accueil"><img src="assets/logo-place-locale.png" width="264" height="180" alt="Place Local"></a>
-    <nav class="main-nav" id="accountMainNav" aria-label="Navigation principale"><a href="/journal/">Le Journal</a><a href="recherche.html">Recherche</a><a href="annonces.html">Les annonces</a><a href="messagerie.html">Ma messagerie</a><a href="categories.html">Catégories</a><a href="fonctionnement.html">Comment ça marche ?</a><a href="mon-compte.html" class="pl-nav-link pl-nav-outline" aria-current="page">Mon compte</a><a href="deposer-une-annonce.html" class="pl-nav-link pl-nav-primary">＋ Déposer une annonce</a><a id="accountLoginFallback" href="connexion.html" hidden>Se connecter</a></nav>
+    <nav class="main-nav" id="accountMainNav" aria-label="Navigation principale"><a href="/journal/">Le Journal</a><a href="recherche.html">Rechercher</a><a href="annonces.html">Les annonces</a><a href="messagerie.html">Ma messagerie</a><a href="categories.html">Catégories</a><a href="fonctionnement.html">Comment ça marche ?</a><a href="mon-compte.html" class="pl-nav-link pl-nav-outline" aria-current="page">Mon compte</a><a href="deposer-une-annonce.html" class="pl-nav-link pl-nav-primary">＋ Déposer une annonce</a><a id="accountLoginFallback" href="connexion.html" hidden>Se connecter</a></nav>
     <div class="account-tools">
       <a class="account-bell" id="accountBell" href="notifications.html" aria-label="Notifications" hidden>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
@@ -788,8 +788,8 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
   <div class="prefs">
    <form id="handleForm">
     <h3><span>@</span> Nom d’utilisateur</h3>
-    <label>Mon pseudo<input id="handle" required pattern="[A-Za-z0-9._\-]{3,24}" maxlength="24" autocomplete="username" autocapitalize="none" disabled></label>
-    <small>3 à 24 caractères, sans espace. Une modification tous les 7 jours.</small>
+    <label>Mon pseudo<input id="handle" minlength="3" required pattern="[A-Za-z0-9._\-]{3,24}" maxlength="24" autocomplete="username" autocapitalize="none" disabled></label>
+    <small>Votre pseudo public figure sur toutes vos annonces. De 3 à 24 caractères, lettres, chiffres, point, tiret ou tiret bas. Une modification tous les 14 jours.</small>
     <button disabled>Enregistrer le pseudo</button><output role="status"></output>
    </form>
    <div id="plSaved" class="pl-v2"></div><form id="alertsForm">
@@ -836,8 +836,8 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
       <div><b>Place Local</b><a href="fonctionnement.html">Comment ça marche ?</a><a href="/">Accueil</a><a href="inscription.html">Créer un compte</a></div>
       <div><b>Une question ?</b><a href="mailto:placelocal@proton.me">Nous contacter</a></div>
     </div>
-    <div class="account-footer-legal"><span>© <span id="year"></span> Place Local</span><nav><a href="fonctionnement.html#cgu">Conditions générales d'utilisation</a><a href="fonctionnement.html#mentions">Mentions légales</a><a href="confidentialite.html">Confidentialité</a></nav></div>
-  <div class="pl-foot"><a href="/estimation.html">Estimer mon appareil</a><a href="/journal/">Conseils pratiques</a></div></footer>
+    <div class="account-footer-legal"><span>© <span id="year"></span> Place Local</span><nav><a href="/fonctionnement.html#cgu">Conditions générales d'utilisation</a><a href="/fonctionnement.html#mentions">Mentions légales</a><a href="/confidentialite.html">Confidentialité</a></nav></div>
+  <div class="pl-foot"><a href="/estimation.html">Estimer mon appareil</a><a href="/journal/">Conseils pratiques</a></div><div class="pl-foot legal-links"><a href="/confidentialite.html#mes-choix">Gérer la mesure d’audience</a></div></footer>
 
   <script src="/assets/communes-ara.js"></script><script src="/assets/annuaire.js?v=local7"></script><script src="/assets/mes-annonces.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
@@ -966,12 +966,12 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
             .filter(Boolean).join(" ") ||
           user.email;
 
-        document.getElementById("memberName").textContent = name === user.email ? (safeProfile.username || user.user_metadata?.username || "!") : name;
+        document.getElementById("memberName").textContent = name === user.email ? ("!") : name;
         window.plPortraits?.(db,user.id);
         document.getElementById("profileName").textContent = name;
         document.getElementById("profileEmail").textContent = user.email;
         document.getElementById("profileUsername").textContent =
-          safeProfile.username || user.user_metadata?.username || "Non renseigné";
+          "Chargement…";
         document.getElementById("profilePhone").textContent =
           safeProfile.phone || "Non renseigné";
         document.getElementById("profileCity").textContent =

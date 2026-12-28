@@ -9,7 +9,7 @@ Place Local est une marketplace régionale consacrée à l’achat, la vente et 
 - Backend : fonctions Supabase Edge pour l’inscription, la création de sessions Stripe Checkout et le traitement des webhooks.
 - Paiements : Stripe pour l’inscription professionnelle et les options de boost.
 - Localisation : API officielle geo.api.gouv.fr.
-- Déploiement historique : le dépôt est associé à GitHub Pages et au domaine personnalisé indiqué dans `CNAME`.
+- GitHub Pages publie actuellement le site sur le domaine indiqué dans `CNAME`. Les branches de revue ne doivent pas être déployées.
 
 Les principales pages sont `index.html`, `recherche.html`, `annonces.html`, `categories.html`, `mon-compte.html`, `messagerie.html`, `notifications.html`, `professionnels.html` et `fonctionnement.html`. Les scripts principaux sont `app.js`, `admin.js`, `messagerie.js` et `notifications.js`. Les fonctions backend sont dans `supabase/functions/`; les migrations versionnées sont dans `database/`.
 
@@ -25,6 +25,6 @@ Les principales pages sont `index.html`, `recherche.html`, `annonces.html`, `cat
 
 La documentation officielle de GitHub précise que GitHub Pages n’est pas destiné à héberger une activité en ligne qui facilite des transactions commerciales. Place Local prévoit des inscriptions professionnelles et des options payantes : l’hébergement de production doit donc être déplacé vers un service compatible avant une ouverture commerciale. Voir [les limites de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
 
-## État de l’audit
+## Vérifications avant publication
 
-La version de travail associée à la branche `audit-improvements-preprod-20261214` n’a pas été déployée. Le rapport détaillé, les correctifs de navigation et de compte, ainsi que les limites de validation sont dans [AUDIT_PREPRODUCTION.md](AUDIT_PREPRODUCTION.md).
+Exécuter `node tests/journal.cjs`, puis contrôler le catalogue généré avec `python3 scripts/veille.py --check`. Le fichier sitemap.xml regroupe toutes les pages indexables. Les fichiers thématiques servent au diagnostic. Seul le fichier principal est annoncé dans robots.txt. Les vérifications locales indiquent si une page peut être indexée. Le suivi des pages effectivement retenues par Google se fait dans Search Console.

@@ -19,7 +19,7 @@ let currentProfile = null;
 let listings = [];
 let favorites = [];
 let communes = [];
-let communesPromise = null;
+let communesPromise = null, regionScript;
 let selectedSearchCity = null;
 let selectedPhotos = [];
 let supabaseReady = false;
@@ -405,7 +405,7 @@ function renderPlaceLocaleNavigation() {
   const connected = !!authSession?.user;
   const currentFile = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   const items = [
-    { label:'Recherche', href:'recherche.html' },
+    { label:'Rechercher', href:'recherche.html' },
     { label:'Les annonces', href:'annonces.html' },
     { label:'Catégories', href:'categories.html' },
     { label:'Comment ça marche ?', href:'fonctionnement.html' },
@@ -590,6 +590,7 @@ async function loadListings() {
     if (heading) heading.textContent = 'Les annonces ne sont pas disponibles';
     if (paragraph) paragraph.textContent = 'Le serveur n’a pas pu transmettre les annonces. Réessayez dans quelques instants.';
     empty?.classList.remove('hidden');
+    if(empty&&!$('#retryAds')){const b=document.createElement('button');b.id='retryAds';b.textContent='Réessayer';b.onclick=()=>loadListings();empty.append(b)}
     return;
   }
 
@@ -676,6 +677,7 @@ async function loadListings() {
   // Une seule source de données pour l’accueil (« Annonces récentes »)
   // et la page « Les annonces » : uniquement les annonces publiques publiées
   // (avec les annonces personnelles conservées dans l’espace du vendeur).
+  $('#retryAds')?.remove();
   window.placeLocaleListings = listings;window.plCompareSync?.();
 
   if (document.body.classList.contains('page-detail')) {
@@ -684,6 +686,15 @@ async function loadListings() {
     showFavorites();
   } else {
     render();
+    if(location.hash==='#annonces'){
+      try{
+        const saved=JSON.parse(sessionStorage.getItem('pl-results'));
+        if(saved?.path===location.pathname+location.search){
+          sessionStorage.removeItem('pl-results');
+          requestAnimationFrame(()=>scrollTo({top:saved.y,behavior:'instant'}));
+        }
+      }catch{}
+    }
   }
 }
 
@@ -720,7 +731,7 @@ function deviceLabel(item){
 }
 function listingAmount(item) {
   const amount=Number(item.price||0).toLocaleString('fr-FR')+' €';
-  return item.wanted ? 'Budget max. '+amount : amount;
+  return item.wanted ? 'Budget maximal '+amount : amount;
 }
 function emptyListingsMessage() {
   const empty = $('#emptyState');
@@ -852,7 +863,7 @@ function createMoments(){
           <a href="${window.plSEO?.[item.id]||'annonce.html?id='+encodeURIComponent(item.id)}">
             <div class="moment-photo">${photo?'<img alt="'+title+'" decoding="async" src="'+escapeHTML(photo)+'">':applianceIcon(item)}</div>
             <div class="moment-copy">
-              <small>${item.wanted?'Recherche · ':''}${escapeHTML(item.category)}${item.pro?' · Pro':''}</small>
+              <small>${item.wanted?'Demande · ':''}${escapeHTML(item.category)}${item.pro?' · Pro':''}</small>
               <h3>${title}</h3>
               <strong>${listingAmount(item)}</strong>
               <span>${pinIcon()} ${escapeHTML(item.city)} ${escapeHTML(item.postalCode)}</span>
@@ -878,6 +889,72 @@ function createMoments(){
 const renderMoments=createMoments();
 
 const kindTabs=[...document.querySelectorAll('#plKinds button')];
+const facets={q:'searchInput',lieu:'locationInput',categorie:'categoryFilter',etat:'stateFilter',departement:'departmentFilter',min:'priceMin',max:'priceMax',vendeur:'sellerTypeFilter',distance:'distanceFilter',tri:'sortSelect',marque:'plBrand'};
+function searchFields(){
+  const fields=Object.entries(facets).map(([k,id])=>[k,document.getElementById(id)]);
+  for(const field of document.querySelectorAll('#filters .pl-spec [name]'))fields.push([field.name,field]);
+  return fields.filter(([,el])=>el);
+}
+function criteriaParams(){
+  const params=new URLSearchParams();
+  for(const [key,el] of searchFields()){
+    let value=el.type==='checkbox'?(el.checked?'1':''):el.value.trim();
+    if(key==='tri'&&value==='recent')continue;
+    if(key==='tri'&&value==='nearest')value='proximite';
+    if(key==='lieu'&&selectedSearchCity?.gps)continue;
+    if(value)params.set(key,value);
+  }
+  if(selectedSearchCity?.postalCode)params.set('cp',selectedSearchCity.postalCode);
+  if(selectedSearchCity&&!selectedSearchCity.gps&&!params.has('distance'))params.set('distance','');
+  if(resultKind)params.set('type',resultKind==='wanted'?'recherche':'vente');
+  return params;
+}
+function restoreCriteria(){
+  const params=new URLSearchParams(location.search);
+  for(const [key,el] of searchFields()){
+    if(!params.has(key))continue;
+    const value=params.get(key);
+    if(el.type==='checkbox')el.checked=value==='1';
+    else el.value=key==='tri'&&value==='proximite'?'nearest':value;
+  }
+}
+function syncSearch(){
+  if(!['/annonces.html','/recherche.html'].includes(location.pathname))return;
+  const url=new URL(location.href);
+  url.search=criteriaParams().toString();
+  history.replaceState(history.state,'',url);
+  searchRobots();
+}
+function searchRobots(){
+  if(!['/annonces.html','/recherche.html'].includes(location.pathname))return;
+  if(!location.search){document.getElementById('filter-index')?.remove();return}
+  if(!document.head.querySelector('meta[name=robots]')){
+    const tag=document.createElement('meta');
+    tag.id='filter-index';tag.name='robots';tag.content='noindex,follow';document.head.append(tag);
+  }
+}
+function rememberResults(id){
+  if(!$('#listingGrid'))return;
+  try{
+    const url=new URL(location.href);
+    if(['/', '/annonces.html','/recherche.html'].includes(url.pathname))url.search=criteriaParams().toString();
+    sessionStorage.setItem('pl-results',JSON.stringify({id,path:url.pathname+url.search,y:scrollY,at:Date.now()}));
+  }catch{}
+}
+function backToResults(id){
+  try{
+    const saved=JSON.parse(sessionStorage.getItem('pl-results'));
+    const url=new URL(saved.path,location.origin);
+    if(url.origin===location.origin&&saved.id===id&&Date.now()-saved.at<3600000&&
+      /^\/(?:annonces\.html|recherche\.html|(?:[a-z-]+-occasion|pieces-detachees|electromenager-reconditionne|pros)\/(?:[a-z0-9-]+\/)?)?$/.test(url.pathname)&&
+      document.referrer&&new URL(document.referrer).origin===location.origin)return url.pathname+url.search+'#annonces';
+  }catch{}
+  return '/annonces.html';
+}
+document.addEventListener('click',event=>{
+  const card=event.target.closest('#listingGrid [data-id],#wantedGrid [data-id]');
+  if(card&&!event.target.closest('button'))rememberResults(card.dataset.id);
+},true);
 let initialArea=new URLSearchParams(location.search).get("tri")==="proximite" && !new URLSearchParams(location.search).has("type");
 let resultKind=kindTabs.length?(new URLSearchParams(location.search).get('type')==='recherche'?'wanted':'sale'):null;
 function pickResults(kind,refresh=true){
@@ -893,7 +970,7 @@ function pickResults(kind,refresh=true){
     const url=new URL(location.href);
     url.searchParams.set('type',kind==='wanted'?'recherche':'vente');
     history.replaceState(history.state,'',url);
-    render();
+    syncSearch();render();
   }
 }
 kindTabs.forEach((tab,i)=>{
@@ -913,7 +990,8 @@ function render() {
 
   if (!grid) return;
 
-  const q = normalize($('#searchInput')?.value || '');
+  const family=text=>normalize(text).replace(/\b(?:machines? a laver|lave[ -]?linges?)\b/g,'lave linge');
+  const q = family($('#searchInput')?.value || '').trim();
   const loc = normalize($('#locationInput')?.value || '');
   const cat = $('#categoryFilter')?.value || '';
   const state = $('#stateFilter')?.value || '';
@@ -945,8 +1023,8 @@ function render() {
   }
   let results = listings.filter(item =>
     (window.plDeviceMatch?.(item)??true) && (window.plMatch?.(item)??true) &&
-    (!resultKind || item.wanted===(resultKind==="wanted")) &&
-    (!q || normalize([
+
+    (!q || family([
       item.title,
       item.brand,
       item.category,
@@ -967,8 +1045,12 @@ function render() {
     (!selectedSearchCity || !radius || distances.get(item.id)<=Number(radius))
   );
 
-  if(document.body.classList.contains('page-search')&&['q','lieu','categorie','distance','type','alerte'].some(k=>new URLSearchParams(location.search).has(k))&&!document.head.querySelector('meta[name=robots]')){
-    const filterRobots=document.createElement('meta');filterRobots.name='robots';filterRobots.content='noindex,follow';document.head.append(filterRobots);
+  searchRobots();
+  if(kindTabs.length){
+    const sales=results.filter(x=>!x.wanted).length;
+    $('#plSale').textContent='À vendre · '+sales;
+    $('#plWanted').textContent='Demandes d’achat · '+(results.length-sales);
+    results=results.filter(x=>x.wanted===(resultKind==='wanted'));
   }
   clearTimeout(urgentTimer);
   const nearest=results.filter(isUrgent).reduce((min,x)=>Math.min(min,Date.parse(x.urgentUntil)),Infinity);
@@ -998,8 +1080,8 @@ function render() {
   const count = $('#resultsCount');
 
   if (count) {
-    count.textContent =
-      `${results.length} annonce${results.length > 1 ? 's' : ''}`;
+    count.setAttribute('role','status');
+    count.textContent=results.length+' '+(resultKind==='wanted'?'demande':'vente')+(results.length>1?'s':'');
   }
 
   $('#emptyState')?.classList.toggle(
@@ -1024,9 +1106,11 @@ function render() {
 
     return `<article class="listing-card" data-id="${escapeHTML(item.id)}" aria-label="${escapeHTML(item.title)}">
       <div class="pl-card-meta">
-        <span class="listing-badge">
-          ${isUrgent(item)?urgentStamp(item):item.wanted ? 'RECHERCHE' : item.pro ? 'VENDEUR PRO' : 'PARTICULIER'}
+        <span class="pl-author">
+          <span class="pl-face"><img class="pl-avatar" width="30" height="30" alt="" hidden data-avatar="${escapeHTML(item.sellerId||'')}"></span>
+          <b data-handle-for="${escapeHTML(item.sellerId||'')}">Membre Place Local</b>
         </span>
+        ${urgentStamp(item)}
         ${cardDate(item.date)}
       </div>
       <div class="listing-photo" style="position:relative">
@@ -1049,10 +1133,10 @@ function render() {
       <div class="listing-info">
         ${ambassadorBadge(item)}
         <div class="listing-category">
-          ${escapeHTML(item.category)} · ${escapeHTML(item.brand)}
+          ${item.pro?'Pro · ':''}${escapeHTML(item.category)}${item.brand?' · '+escapeHTML(item.brand):''}
         </div>
 
-        <h3><a href="${window.plSEO?.[item.id]||'annonce.html?id='+encodeURIComponent(item.id)}">${item.wanted?'Recherche · ':''}${escapeHTML(item.title)}</a></h3>
+        <h3><a href="${window.plSEO?.[item.id]||'annonce.html?id='+encodeURIComponent(item.id)}">${item.wanted?'Demande · ':''}${escapeHTML(item.title)}</a></h3>
 
         <div class="listing-price">
           ${listingAmount(item)}
@@ -1075,13 +1159,15 @@ function render() {
   grid.innerHTML=renderCards(wantedGrid?results.slice(0,4):results);
   if(wantedGrid){
     wantedGrid.innerHTML=renderCards(requests.slice(0,4));
-    $('#wantedCount').textContent=requests.length+' recherche'+(requests.length>1?'s':'');
+    $('#wantedCount').textContent=requests.length+' demande'+(requests.length>1?'s':'');
     $('#wantedNearTitle').textContent=$('#nearTitle').textContent;
     $('#wantedEmpty').hidden=!!requests.length;
     $('#wantedEmpty span').textContent=listings.some(x=>x.wanted)?'Aucune recherche avec ces critères.':'Aucune recherche pour le moment.';
     if(!results.length && $('#emptyState h3'))$('#emptyState h3').textContent=listings.some(x=>!x.wanted)?'Aucune vente avec ces critères.':'Aucune vente pour le moment.';
   }
 
+  const cards=grid.closest('#annonces')||grid;
+  hydrateAuthors(cards);
   updateAccountInterface();
 }
 
@@ -1106,6 +1192,7 @@ function closeModal() {
 /* DÉTAIL D'UNE ANNONCE */
 
 function openDetail(id) {
+  rememberResults(id);
   // Une annonce possède sa propre URL partageable, comme sur Leboncoin.
   location.href = window.plSEO?.[id] || `annonce.html?id=${encodeURIComponent(id)}`;
 }
@@ -1137,6 +1224,13 @@ body button.pl-flag:is(:hover,:focus-visible){color:#ae3d00;background:#fff1e5;o
 body img.pl-avatar{width:56px;height:56px;display:block;border-radius:50%;object-fit:cover;margin:8px 0}
 body .conversation-row img.pl-avatar{width:34px;height:34px;flex:none;margin:0 8px 0 0}
 body img.pl-avatar[hidden]{display:none}
+body main .pl-card-meta{min-width:0}
+body main .pl-card-meta .pl-author{display:flex;align-items:center;gap:7px;min-width:0;max-width:100%;flex:1}
+body .pl-author b{font:650 13px/1.3 system-ui;letter-spacing:0;text-transform:none;color:#302b25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body .pl-face{display:block;flex:0 0 30px;height:30px;border-radius:50%;background:#ffead8;overflow:hidden;box-shadow:0 0 0 1px #eddbca}
+body .pl-face img.pl-avatar{width:30px;height:30px;margin:0;object-fit:cover}
+body .pl-card-meta time{flex:none}
+@media(max-width:540px){body .pl-author b{font-size:12px}body main .pl-card-meta .pl-author{gap:4px;flex-basis:100%}}
 #plKinds{display:flex;gap:4px;padding:5px;border:1px solid #ddd;background:#fff;border-radius:18px;margin:18px 0;width:min(100%,400px)}
 #plKinds button{flex:1;min-width:0;padding:12px 0;border:none;border-radius:13px;line-height:1.35;font-family:inherit;font-weight:750;font-size:15px;cursor:pointer;color:#292929;background:transparent}
 #plKinds [aria-selected=true]{background:#ff790e;color:#191919}
@@ -1237,7 +1331,37 @@ function showReport(item,trigger){
     };
 }
 
-const photoCache=new Map();
+const photoCache=new Map(), authorCache=new Map(), authorPending=new Map();
+async function hydrateAuthors(root){
+  if(!db||!root)return;
+  const labels=[...root.querySelectorAll('[data-handle-for]')];
+  if(!labels.length)return;
+  const ids=[...new Set(labels.map(x=>x.dataset.handleFor).filter(Boolean))];
+  const pending=ids.map(id=>authorPending.get(id)).filter(Boolean);
+  const fresh=ids.filter(id=>!authorPending.has(id)&&!authorCache.has(id));
+  for(let i=0;i<fresh.length;i+=50){
+    const batch=fresh.slice(i,i+50);
+    const task=Promise.resolve().then(async()=>{
+      const {data,error}=await db.rpc('pl_listing_handles',{p_ids:batch});
+      if(error||!data)return;
+      for(const id of batch)if(typeof data[id]==='string'&&data[id])authorCache.set(id,data[id]);
+    }).catch(()=>{}).finally(()=>batch.forEach(id=>authorPending.delete(id)));
+    pending.push(task);batch.forEach(id=>authorPending.set(id,task));
+  }
+  window.plShowPhotos(root);
+  await Promise.all(pending);
+  for(const node of labels){
+    const handle=authorCache.get(node.dataset.handleFor);
+    if(handle&&node.isConnected)node.title=node.textContent='@'+handle;
+  }
+}
+window.addEventListener('pageshow',event=>{
+  if(event.persisted){photoCache.clear();authorCache.clear();hydrateAuthors(document.getElementById('annonces'))}
+});
+function ensurePresets(){
+  if(document.querySelector('link[href*="portraits.css"]'))return;
+  const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/portraits.css?v=8';document.head.append(css);
+}
 window.plShowPhotos=async root=>{
   if(!db||!root)return;
   const imgs=[...root.querySelectorAll('img[data-avatar]')];
@@ -1252,8 +1376,8 @@ window.plShowPhotos=async root=>{
     }
     for(const img of imgs){
       const picture=photoCache.get(img.dataset.avatar);
-      const monster=()=>{img.onerror=null;img.dataset.monster=picture?.preset??0;img.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'};
-      if(picture?.jpeg){img.onerror=monster;img.src='data:image/jpeg;base64,'+picture.jpeg}
+      const monster=()=>{ensurePresets();img.onerror=null;img.dataset.monster=picture?.preset??0;img.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'};
+      if(picture?.jpeg){delete img.dataset.monster;img.onerror=monster;img.src='data:image/jpeg;base64,'+picture.jpeg}
       else monster();
       img.hidden=false;
     }
@@ -1332,7 +1456,7 @@ async function renderListingDetail() {
   const device=deviceLabel(item);
   const dept=String(item.postalCode).match(/^([0-9]{2})[0-9]{3}$/)?.[1];
   const where=item.city?' à '+item.city+(dept?' ('+dept+')':''):' en Auvergne-Rhône-Alpes';
-  const seoTitle=document.body.dataset.adId&&document.querySelector('#prerender-schema')?document.title:(item.wanted?'Recherche · ':'')+device+where+' | Place Local';
+  const seoTitle=document.body.dataset.adId&&document.querySelector('#prerender-schema')?document.title:(item.wanted?'Demande · ':'')+device+where+' | Place Local';
   document.title = seoTitle;
   const seoMeta = (attribute, key, value) => {
     let node = document.head.querySelector('meta[' + attribute + '="' + key + '"]');
@@ -1398,10 +1522,7 @@ async function renderListingDetail() {
     else console.warn('Profil public du vendeur indisponible :', error);
   }
 
-  const sellerName = sellerProfile?.display_name || sellerProfile?.full_name ||
-    [sellerProfile?.first_name, sellerProfile?.last_name].filter(Boolean).join(' ') ||
-    item.seller || 'Membre Place Local';
-  const username = sellerProfile?.username ? `@${sellerProfile.username}` : 'Nom d’utilisateur non renseigné';
+  const sellerName = sellerProfile?.username?'@'+sellerProfile.username:'Membre Place Local';
   const photos = item.images || [];
   const gallery = photos.length
     ? `<div class="detail-gallery">${photos.map((src, index) => `<img src="${escapeHTML(src)}" alt="${escapeHTML(deviceLabel(item))} – photo ${index + 1}" decoding="async" fetchpriority="${index ? 'low' : 'high'}" loading="${index ? 'lazy' : 'eager'}" >`).join('')}</div>`
@@ -1410,18 +1531,18 @@ async function renderListingDetail() {
   const locationLabel = [item.city, item.postalCode, item.department].filter(Boolean).join(' · ') || 'Localisation non renseignée';
 
   root.innerHTML = `
-    <a class="detail-back" href="recherche.html">← Retour aux annonces</a>
+    <a class="detail-back" href="${escapeHTML(backToResults(id))}">← Retour aux annonces</a>
     <div class="detail-layout">
       <section class="detail-main">
         ${gallery}
         <div class="detail-description-block">
-          <div class="detail-eyebrow">${urgentStamp(item)} ${item.wanted?'Recherche · ':''}${escapeHTML(item.category || 'Électroménager')} · Publiée le ${escapeHTML(dateLabel)}</div>
-          <h1>${escapeHTML(item.title)}</h1>
+          <div class="detail-eyebrow">${urgentStamp(item)} ${item.wanted?'Demande · ':''}${escapeHTML(item.category || 'Électroménager')} · Publiée le ${escapeHTML(dateLabel)}</div>
+          <h1>${escapeHTML((item.wanted?"Demande · ":"")+device+where)}</h1>
           <div class="detail-price">${listingAmount(item)}</div>
           ${window.plTags?.(item,true)||''}${window.plCompare?.(item)||''}
           <div class="detail-specs">
             <div><small>Marque</small><strong>${escapeHTML(item.brand || 'Non renseignée')}</strong></div>
-            <div><small>Modèle</small><strong>${escapeHTML(item.model || 'Non renseigné')}</strong></div>
+            ${item.model?'<div><small>Modèle</small><strong>'+escapeHTML(item.model)+'</strong></div>':''}
             <div><small>${item.wanted?'État souhaité':'État'}</small><strong>${escapeHTML(item.state || 'Non renseigné')}</strong></div>
             <div><small>Catégorie</small><strong>${escapeHTML(item.category || 'Non renseignée')}</strong></div>
           </div>
@@ -1436,7 +1557,6 @@ async function renderListingDetail() {
           <div class="detail-divider"></div>
           <div class="detail-seller-label">${item.wanted?'Demande publiée par':'Vendeur'}</div>
           <img class="pl-avatar" hidden alt="Photo de profil" data-avatar="${escapeHTML(item.sellerId)}"><strong class="detail-seller-name">${escapeHTML(sellerName)}</strong>
-          <span class="detail-username">${escapeHTML(username)}</span>
           <span class="detail-seller-type">${item.pro ? 'Professionnel' : 'Particulier'}</span>
           ${ambassadorBadge(item)}
           <button class="detail-primary" id="detailContact">${item.wanted?'Proposer mon appareil':'Contacter le vendeur'}</button>
@@ -1748,6 +1868,14 @@ async function accountAccess(client, value, password) {
   const identifier = value.trim().toLowerCase();
   const reset = password === undefined;
   const invalid = 'Identifiant ou mot de passe incorrect. Vous pouvez aussi utiliser votre adresse e-mail.';
+  // Keep the machine-readable reason separate from the French message.
+  const unconfirmed = () => Object.assign(new Error('Confirmez votre adresse e-mail avant de vous connecter. Vérifiez aussi vos spams ou courriers indésirables.'), {code:'email_not_confirmed'});
+  async function verified(user) {
+    if (user?.email_confirmed_at) return user;
+    await client.auth.signOut({scope:'local'});
+    throw unconfirmed();
+  }
+  const refused = () => Object.assign(new Error(invalid), {code:'invalid_credentials'});
   if (!identifier) throw new Error('Saisissez votre nom d’utilisateur ou votre adresse e-mail.');
   if (identifier.indexOf('@') > 0) {
     if (reset) {
@@ -1758,8 +1886,12 @@ async function accountAccess(client, value, password) {
       return;
     }
     const { data, error } = await client.auth.signInWithPassword({ email: identifier, password });
-    if (error) throw new Error(error.code === 'invalid_credentials' ? invalid : error.message);
-    return data.user;
+    if (error) {
+      if (error.code === 'email_not_confirmed') throw unconfirmed();
+      if (error.code === 'invalid_credentials') throw refused();
+      throw error;
+    }
+    return verified(data.user);
   }
   const handle = identifier.replace(/^@/, '');
   if (!/^[a-z0-9._-]{3,24}$/.test(handle)) {
@@ -1768,14 +1900,19 @@ async function accountAccess(client, value, password) {
   const { data, error } = await client.functions.invoke('login-by-handle', {
     body: reset ? { action: 'reset', handle } : { action: 'login', handle, password }
   });
-  if (error) throw new Error(error.context?.status === 429
-    ? 'Trop de tentatives. Réessayez dans quelques minutes.'
-    : 'Service indisponible. Réessayez avec votre adresse e-mail.');
-  if (!data?.ok) throw new Error(invalid);
+  if (error) {
+    const status = error.context?.status ?? error.status;
+    throw Object.assign(new Error(status === 429
+      ? 'Trop de tentatives. Réessayez dans quelques minutes.'
+      : 'Service indisponible. Réessayez avec votre adresse e-mail.'), {status});
+  }
+  if (!reset && data?.code === 'email_not_confirmed') throw unconfirmed();
+  if (!reset && data?.ok === false) throw refused();
+  if (data?.ok !== true) throw new Error('Service indisponible. Réessayez avec votre adresse e-mail.');
   if (reset) return;
   const result = await client.auth.setSession({access_token: data.access_token, refresh_token: data.refresh_token});
   if (result.error || !result.data.user) throw new Error('Connexion interrompue. Réessayez.');
-  return result.data.user;
+  return verified(result.data.user);
 }
 
 function openLogin() {
@@ -1919,8 +2056,9 @@ function setOrigin(city,range='30'){
   render();
 }
 function chooseProfileCity(){
-  if(!$('#nearby')||locationChoice||$('#nearLocate').disabled||!document.body.classList.contains('page-home')||!cityIndex.size)return;
+  if(!$('#nearby')||locationChoice||$('#nearLocate').disabled||!document.body.classList.contains('page-home'))return;
   const profile=currentProfile||authSession?.user?.user_metadata;
+  if(profile?.city&&!cityIndex.size){loadCommunes().then(()=>{if(cityIndex.size)chooseProfileCity()}).catch(()=>{});return}
   const city=profile && resolveCity(profile.city,profile.postal_code);
   if(city && !selectedSearchCity)setOrigin(city);
 }
@@ -1964,18 +2102,23 @@ function initNearby(){
       }catch{if(id===locateRequest)fail();}
     },()=>{if(id===locateRequest)fail();},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});}catch{fail();}
   };
+  input.addEventListener('focus',()=>loadCommunes().catch(()=>{}),{once:true});
+  if(!params.get('lieu')&&!document.body.dataset.geo){chooseProfileCity();return}
   loadCommunes().then(()=>{
     const city=resolveCity(params.get('lieu'),params.get('cp'));
     if(city && input.value===params.get('lieu')){
       const local=params.get('tri')==='proximite';
       if(local && $('#sortSelect'))$('#sortSelect').value='nearest';
-      setOrigin(city,params.get('distance')||(local?'':'30'));
+      setOrigin(city,params.get('distance')??(local?'':'30'));
     }
     else chooseProfileCity();
   }).catch(()=>{info.textContent='Les distances sont indisponibles. La recherche par nom de ville reste accessible.';});
 }
 
 async function loadCommunes() {
+  if(!window.plRegion&&!communes.length&&$('#nearby')){
+    try{await (regionScript??=loadScript('/assets/communes-ara.js'))}catch{regionScript=null}
+  }
   if(!communes.length && window.plRegion){
     communes=window.plRegion.flatMap(([name,code,codes,longitude,latitude])=>codes.map(postalCode=>({
       name,code,postalCode,longitude,latitude,department:departments[code.slice(0,2)]||code.slice(0,2)
@@ -2037,6 +2180,18 @@ function setupSearchCityAutocomplete() {
     list.className = 'search-city-suggestions hidden';
     input.parentElement.parentElement.appendChild(list);
   }
+  input.setAttribute('aria-controls',list.id);
+  input.setAttribute('aria-autocomplete','list');
+  input.parentElement.parentElement.addEventListener('keydown',e=>{
+    if(list.classList.contains('hidden'))return;
+    if(e.key==='Escape'){e.preventDefault();list.classList.add('hidden');input.focus();return}
+    const choices=[...list.querySelectorAll('button')];
+    if(!choices.length||!['ArrowDown','ArrowUp'].includes(e.key))return;
+    e.preventDefault();
+    const current=choices.indexOf(document.activeElement);
+    const next=current+(e.key==='ArrowDown'?1:-1);
+    (next<0?input:choices[next%choices.length]).focus();
+  });
   const autocompleteStyle = document.createElement('style');
   autocompleteStyle.textContent = '.search-field.location-field,.search-control.search-location{position:relative}.search-city-suggestions{position:absolute;z-index:1000;top:calc(100% + 5px);left:0;right:0;max-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:0;background:#fff;border:1px solid #eee8e1;border-radius:9px;box-shadow:0 8px 22px #1d1b1914;padding:3px}.search-city-suggestions.hidden{display:none}.search-city-suggestions .city-suggestion{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:12px;row-gap:1px;width:100%;min-height:38px;text-align:left;padding:6px 9px;border:0;border-bottom:1px solid #f3f0ec;border-radius:5px;background:#fff;cursor:pointer;color:#292724}.search-city-suggestions .city-suggestion:last-of-type{border-bottom:0}.search-city-suggestions .city-suggestion:hover,.search-city-suggestions .city-suggestion:focus{background:#fff6ef;outline:none}.search-city-suggestions .city-suggestion span{grid-column:1;grid-row:1 / span 2;min-width:0;font:600 12px/1.3 \'DM Sans\',sans-serif}.search-city-suggestions .city-suggestion b{grid-column:2;grid-row:1;color:#4f4a44;font:700 11px/1.2 \'DM Sans\',sans-serif}.search-city-suggestions .city-suggestion small{grid-column:2;grid-row:2;color:#8b847c;font-size:9px;line-height:1.2}.search-city-suggestions .city-suggestion-note{margin:0;padding:6px 9px;color:#8b847c;font-size:10px}';
   document.head.appendChild(autocompleteStyle);
@@ -2075,7 +2230,7 @@ function setupSearchCityAutocomplete() {
             setOrigin(city,$('#distanceFilter').value||'30');
           }else selectedSearchCity=city;
           input.value = city.name;
-          list.classList.add('hidden');
+          list.classList.add('hidden');input.focus();syncSearch();
           render();
         });
         list.append(button);
@@ -2219,7 +2374,7 @@ function showFavorites() {
 
       <div class="listing-info">
         ${ambassadorBadge(item)}
-        <h3><a href="${window.plSEO?.[item.id]||'annonce.html?id='+encodeURIComponent(item.id)}">${item.wanted?'Recherche · ':''}${escapeHTML(item.title)}</a></h3>
+        <h3><a href="${window.plSEO?.[item.id]||'annonce.html?id='+encodeURIComponent(item.id)}">${item.wanted?'Demande · ':''}${escapeHTML(item.title)}</a></h3>
 
         <div class="listing-price">
           ${listingAmount(item)}
@@ -2260,35 +2415,25 @@ function showFavorites() {
 
 /* RECHERCHE */
 
-$('#searchForm')?.addEventListener('submit', event => {
+$('#searchForm')?.addEventListener('submit', async event => {
   event.preventDefault();
 
-  const params = new URLSearchParams();
-
-  const q = $('#searchInput')?.value.trim();
   const lieu = $('#locationInput')?.value.trim();
-  const cat = $('#categoryFilter')?.value;
-
-  if (q) params.set('q', q);
   if($('#nearby')&&lieu&&!selectedSearchCity){
+    if(!cityIndex.size)try{await loadCommunes()}catch{}
+    if(lieu!==$('#locationInput').value.trim())return;
     const city=resolveCity(lieu);
     if(city)setOrigin(city,$('#distanceFilter').value||'30');
   }
-  if(selectedSearchCity?.postalCode)params.set('cp',selectedSearchCity.postalCode);
-  if (lieu) params.set('lieu', lieu);
-  if (cat) params.set('categorie', cat);
-  const radius = $('#distanceFilter')?.value;
-  if (radius) params.set('distance', radius);
-
   if (document.body.classList.contains('page-search')||selectedSearchCity?.gps) {
-    render();
+    syncSearch();render();
 
     $('#annonces')?.scrollIntoView({
       behavior: 'smooth'
     });
   } else {
     location.href =
-      `recherche.html${params.toString() ? '?' + params.toString() : ''}`;
+      `recherche.html?${criteriaParams()}#annonces`;
   }
 });
 
@@ -2501,6 +2646,16 @@ if (params.get('categorie') && $('#categoryFilter')) {
   $('#filters')?.classList.add('visible');
 }
 
+if($('#listingGrid')){
+  restoreCriteria();searchRobots();
+  const filters=()=>{
+    const active=searchFields().filter(([key,el])=>!['tri','lieu','q'].includes(key)&&(el.type==='checkbox'?el.checked:el.value)).length;
+    if($('#filterToggle'))$('#filterToggle').textContent='Filtres'+(active?' ('+active+')':'');
+  };
+  filters();
+  document.addEventListener('change',e=>{if(e.target.closest('#filters,#sortSelect,#distanceFilter')){syncSearch();filters()}});
+  document.addEventListener('click',e=>{if(e.target.closest('#clearFilters,#nearReset,[data-wider],[data-budget]'))queueMicrotask(()=>{syncSearch();filters()})});
+}
 initNearby();
 
 /* Repli typographique si le fichier logo n'est pas présent dans le dépôt. */
@@ -2598,7 +2753,7 @@ new MutationObserver(records => records.forEach(record => record.addedNodes.forE
   if (!document.body || document.querySelector('.pl-mobile-nav')) return;
   const items = [
     {href:'index.html', icon:'M3 10 12 3l9 7v10H15v-7H9v7H3Z', label:'Accueil', match:['/','index.html']},
-    {href:'recherche.html', icon:'M17 17l4 4 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z', label:'Recherche', match:['recherche.html','annonces.html']},
+    {href:'recherche.html', icon:'M17 17l4 4 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z', label:'Rechercher', match:['recherche.html','annonces.html']},
     {href:'deposer-une-annonce.html', icon:'M5 12h14M12 5v14', label:'Créer', match:['deposer-une-annonce.html']},
     {href:'messagerie.html', icon:'M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4ZM8 8h8M8 12h5', label:'Messages', match:['messagerie.html']},
     {href:'mon-compte.html', icon:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0Z', label:'Mon compte', match:['mon-compte.html','connexion.html','inscription.html','profil.html']}

@@ -82,7 +82,7 @@ def audit(live=False,reader=None):
   for raw in v['script']:
    try: json.loads(raw)
    except ValueError:err(path,'JSON-LD invalide')
-  if 'data-geo="' in s and (not v['script'] or not any(u.startswith('/annonce/') for u in graph[path])):critical.add('Génération locale '+path)
+  if 'data-geo="' in s and (not v['script'] or (not no and not any(u.startswith('/annonce/') for u in graph[path]))):critical.add('Génération locale '+path)
  main=maps.get('/sitemap.xml',set());geo=maps.get('/sitemap-geographique.xml',set())
  for key in ('/sitemap.xml','/sitemap-geographique.xml','/sitemap-annonces.xml','/sitemap-categories.xml','/sitemap-journal.xml','/sitemap-annuaire.xml'):
   if key not in maps:critical.add('Sitemap indisponible '+key)

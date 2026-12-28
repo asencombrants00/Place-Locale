@@ -67,7 +67,7 @@ def build(rows,urls,devices,head,fits,slug,base,back,sections,xml):
   eligible=not reason
   if eligible:signatures.append((ids,name))
   path=ROOT+'/'+key(c)+'/'
-  make=eligible or bool(priority(c)<3 and sales and wanted)
+  make=eligible or bool(priority(c)<3 and ((sales and wanted) or Path(path+'index.html').exists()))
   report.append(dict(city=name,code=code,tier=priority(c),local=len(home),sales=len(sales),wanted=wanted,path='/'+path if make else None,indexable=eligible,reason=reason,pros=len(shops)))
   if not make:continue
   directory_map[code]='/'+path
@@ -96,32 +96,35 @@ def build(rows,urls,devices,head,fits,slug,base,back,sections,xml):
   needs=[v for v in area if v[2]['listing_kind']=='wanted']
   heading=device[1] if device else 'Électroménager'
   typ=heading+('' if device and device[2] in ('pieces','reconditionne') else ' d’occasion')
-  title=(typ if device else 'Acheter et vendre son électroménager')+' '+place+' ('+code[:2]+')'
+  nearby_label='autour de '+name if not name.startswith(('Le ','Les ')) else ('autour du '+name[3:] if name.startswith('Le ') else 'autour des '+name[4:])
+  title=typ+' '+nearby_label+' ('+code[:2]+')'
   around=sorted((t for t in cities if t[1]!=code and abs(c[4]-t[4])<.36 and abs(c[3]-t[3])<.6),key=lambda t:km(c,t))[:6]
-  desc=typ+' '+place+' et près de '+', '.join(t[0] for t in around[:2])+'. Consultez les ventes locales et déposez gratuitement votre annonce entre particuliers.'
+  desc=typ+' dans un rayon de 30 km '+nearby_label+'. Comparez les prix, vérifiez la commune de retrait ou publiez votre demande.'
   s=head(template,title,desc,path,'CollectionPage',not indexable).replace('assets/visits.js?v=29','assets/visits.js?v=31')
   attrs='data-geo="'+code+'" data-place="'+esc(name)+'" data-cp="'+cps[0]+'"'
   if device:attrs+=' data-scope="'+device[2]+'" data-device="'+esc(heading)+'"'
   s=s.replace('<body class="page-search"', '<body '+attrs+' class="page-search"')
-  s=s.replace('</head>','<script defer src="/assets/territoires.js?v=31"></script></head>')
+  s=s.replace('</head>','<script defer src="/assets/territoires.js?v=audit51"></script></head>')
   crumb=[('Accueil','/'),('Catégories','/categories.html')]
   if device:crumb.append((name,directory_map[code]))
   crumb='<nav aria-label="Fil d’Ariane" class="pl-foot">'+''.join('<a href="'+u+'">'+esc(t)+'</a> › ' for t,u in crumb)+'<span>'+esc(heading if device else name)+'</span></nav>'
   intro='Achetez ou vendez votre électroménager '+place+'. Les distances sont calculées depuis le centre de '+name+', dans un rayon de 30 km.'
   if device:intro=device[3]+' Retrouvez les offres dans un rayon de 30 km.'
-  if not any(k==code for d,k,r in sales):intro+=' La vente la plus proche se trouve '+at(sales[0][2]['city'])+'.'
-  hero=crumb+'<h1>'+esc(typ)+' <em>'+esc(place)+'</em></h1><p>'+esc(intro)+'</p><div class="pl-foot pl-v2"><a class="pl-go" href="/'+path+'#annonces">Voir les annonces '+esc(place)+'</a><a class="pl-soft" href="/deposer-une-annonce.html">Vendre mon électroménager</a></div>'
+  if sales and not any(k==code for d,k,r in sales):intro+=' La vente la plus proche se trouve '+at(sales[0][2]['city'])+'.'
+  if not sales:intro+=' Aucun appareil à vendre dans cette zone pour le moment. Créez une alerte pour être prévenu.'
+  hero=crumb+'<h1>'+esc(typ)+' <em>'+esc(nearby_label)+'</em></h1><p>'+esc(intro)+'</p><div class="pl-foot pl-v2"><a class="pl-go" href="/'+path+'#annonces">Voir les annonces '+esc(nearby_label)+'</a><a class="pl-soft" href="/deposer-une-annonce.html">Vendre mon électroménager</a></div>'
   s=re.sub(r'(<div class="search-hero-copy">.*?)<h1>.*?</p>',lambda m:m[1]+hero,s,count=1,flags=re.S)
   def links(group):
-   return [(r['title']+' · '+str(r['price'])+' € · '+r['city']+(' · '+str(round(d))+' km' if k!=code else ''),urls[r['id']]) for d,k,r in group[:16]]
+   return [(r['title']+' · '+format(float(r['price']),'.2f').rstrip('0').rstrip('.').replace('.',',')+' € · '+r['city']+(' · '+str(round(d))+' km' if k!=code else ''),urls[r['id']]) for d,k,r in group[:16]]
   pairs=links(sales)
   s=s.replace('id="listingGrid" role="tabpanel" aria-labelledby="plSale"></div>', 'id="listingGrid" role="tabpanel" aria-labelledby="plSale">'+nav(pairs)+'</div>')
   s=s.replace('</head>',ld(items(pairs))+'</head>')
   extra='<section class="pl-v2 pl-box" data-territory>'
-  if needs:extra+='<h2>Les recherches près de '+esc(name)+'</h2><div data-needs>'+nav(links(needs))+'</div>'
-  extra+='<button type="button" class="pl-soft" data-wanted>Publier ma recherche</button>'
+  if needs:extra+='<h2>Demandes d’achat près de '+esc(name)+'</h2><div data-needs>'+nav(links(needs))+'</div>'
+  extra+='<button type="button" class="pl-soft" data-wanted>Publier ma demande</button>'
   cats=sorted(set(r['category'] for d,k,r in sales))
-  extra+='<h2>Catégories disponibles</h2>'+nav([(cat,search(c,categorie=cat,type='vente')) for cat in cats])
+  if not sales:extra+='<button type="button" class="pl-soft" data-watch>Créer une alerte</button>'
+  if cats:extra+='<h2>Catégories disponibles</h2>'+nav([(cat,search(c,categorie=cat,type='vente')) for cat in cats])
   specific=[(a[4][1],'/'+a[1]) for a in pages if a[0][1]==code and a[4] and a[1]!=path]
   if specific:extra+=nav(specific)
   shops={r['shop']:((r.get('store') or {}).get('name') or 'Professionnel '+at(r['city'])) for d,k,r in sales if r.get('shop')}
@@ -133,7 +136,7 @@ def build(rows,urls,devices,head,fits,slug,base,back,sections,xml):
   extra+='<h2>Communes voisines</h2>'+nav([(t[0]+' · '+str(round(km(c,t)))+' km',directory_map.get(t[1],search(t))) for t in around])
   extra+='<h2>Questions pratiques</h2>'
   faq=[('Où vendre mon électroménager '+place+' ?','Déposez une annonce avec la marque, le modèle, le prix et la commune de retrait. Le dépôt est gratuit pour les particuliers.'),
-  ('Comment trouver un acheteur près de '+name+' ?','Consultez les demandes dans l’onglet Recherche. '+('Les recherches les plus proches concernent notamment '+', '.join(dict.fromkeys(r['title'] for d,k,r in needs[:2]))+'.' if needs else 'Vous pouvez aussi partager votre annonce après publication.')),
+  ('Comment trouver un acheteur près de '+name+' ?','Consultez les demandes dans l’onglet Demandes d’achat. '+('Les recherches les plus proches concernent notamment '+', '.join(dict.fromkeys(r['title'] for d,k,r in needs[:2]))+'.' if needs else 'Vous pouvez aussi partager votre annonce après publication.')),
   ('Comment vendre un lave-linge '+place+' ?','Pour revendre votre machine à laver, indiquez sa capacité en kilos, les dimensions avec les tuyaux et les défauts connus. Précisez les conditions d’enlèvement.'),
   ('Comment trouver un frigo près de '+name+' ?','Recherchez un réfrigérateur et précisez votre budget. Pour élargir le secteur, modifiez la distance ou créez une alerte dans les résultats.'),
   ('Comment vendre mon frigo '+place+' ?','Précisez le volume utile, la référence et les dimensions du réfrigérateur. Signalez les défauts et indiquez si le retrait se fait en étage.'),

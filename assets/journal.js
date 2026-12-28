@@ -54,7 +54,7 @@ function journal(rows,slug,known,category){
        card(items[0],true)+'<div>'+pro+'<a class="jr-tool" href="/estimation.html">Combien vaut mon appareil ?<b>Faire une estimation →</b></a></div></div>';
     }
     html+='<div class="jr-grid">'+(topic?items:items.slice(5)).map(r=>card(r)).join('')+'</div>';
-    if(!items.length)html+='<p>La prochaine édition arrive bientôt.</p>';
+    if(!items.length)html+='<p>Aucun article dans cette rubrique pour le moment. <a href="/journal/">Voir les articles à la une</a></p>';
   }
   else {
     const paragraphs=a.body.split(/\n+/).map(s=>s.trim()).filter(Boolean).map(s=>s.startsWith('## ')?'<h2>'+esc(s.slice(3))+'</h2>':'<p>'+esc(s)+'</p>');
@@ -75,7 +75,7 @@ function journal(rows,slug,known,category){
   if(a)trail.push([title,url]);
   const breadcrumb=trail.length>1?{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:trail.map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))}:null;
   const head='<title>'+esc(label)+'</title><link rel="canonical" href="'+esc(url)+'"><meta name="description" content="'+esc(desc)+'">'+
-    (missing?'<meta name="robots" content="noindex,follow">':'')+
+    (missing||topic&&!items.length?'<meta name="robots" content="noindex,follow">':'')+
     Object.entries({title:label,description:desc,url,image,type:a?'article':'website',site_name:'Place Local',locale:'fr_FR'}).map(([k,v])=>'<meta property="og:'+k+'" content="'+esc(v)+'">').join('')+
     (missing?'':'<script type="application/ld+json">'+JSON.stringify(ld).replace(/</g,'\\u003c')+'</script>');
   const extra=breadcrumb?'<script type="application/ld+json">'+JSON.stringify(breadcrumb).replace(/</g,'\\u003c')+'</script>':'';

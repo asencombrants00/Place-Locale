@@ -11,3 +11,32 @@
 #adminDashboard :is(input,textarea,select){max-width:100%;box-sizing:border-box}
 #adminDashboard #dirReview .dir-card{box-shadow:none}
 @media(max-width:640px){#adminDashboard .admin-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:7px}#adminDashboard .admin-sections :is(a,button){font-size:13px;padding:7px 8px;overflow-wrap:anywhere}}
+
+.member-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:12px;padding:16px;background:#fff6ed;border-radius:14px}
+.member-facts dt{color:#755337;font-size:.82rem}
+.member-facts dd{margin:4px 0 0;font-weight:650;overflow-wrap:anywhere}
+.member-facts .absent{color:#695f57;font-weight:400}
+#goPage[hidden]{display:none}
+#surveillance .diag{padding:14px 0;border-bottom:1px solid #eadfd7}
+#surveillance .diag p{line-height:1.55;margin:.65rem 0}
+#surveillance [role=status]{display:block;white-space:pre-line;line-height:1.6}
+#surveillance .guide{padding:12px 16px;background:#fff7ee;border-radius:12px;margin:12px 0}
+#surveillance .g-between{flex-wrap:wrap;gap:10px}
+
+#surveillance .g-between{display:flex;align-items:center;justify-content:space-between}
+#surveillance :is(button,select,.guide-link){border:1px solid #dcd5cf;background:white;color:#68320e;font:600 14px/1.4 system-ui;border-radius:11px;padding:10px 14px;cursor:pointer}
+#surveillance :is(button,select):hover{border-color:#b45512}
+#surveillance [data-city]{background:#923800;color:white}
+#surveillance button:disabled{opacity:.55;cursor:wait}
+#surveillance .watch-alert{color:#8e2d15;background:#ffede4;padding:6px 12px;border-radius:10px}
+#surveillance .ticket{font-family:monospace;overflow-wrap:anywhere}
+#surveillance .diag>details{margin:16px 0}
+#surveillance .guide strong{color:#763710}
+#surveillance .guide-link{display:inline-flex;align-items:center}
+
+#accessDesk{margin:18px 0;background:#fff6ec;padding:16px;border-radius:14px}
+#accessDesk summary{cursor:pointer;color:#803509;font-weight:700}
+#accessResult button{margin:4px 8px 4px 0}
+#accessResult button+button,#surveillance [data-directory]{background:#923800;color:#fff}
+#surveillance #clearReviewed{margin-top:22px;border-color:#deb3ae;color:#9c261d}
+#clearResult{color:#573522}

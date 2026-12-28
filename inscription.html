@@ -71,12 +71,12 @@
   <link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<script defer src="assets/password-policy.js?v=1"></script><script src="assets/visits.js?v=privacy1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><link rel="stylesheet" href="assets/portraits.css?v=8"><script src="assets/portraits.js?v=10"></script>
+<script defer src="assets/password-policy.js?v=1"></script><script src="assets/visits.js?v=audit51"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><link rel="stylesheet" href="assets/portraits.css?v=8"><script src="assets/portraits.js?v=10"></script>
   <meta name="robots" content="noindex,follow">
   <link rel="stylesheet" href="assets/catalogue.css?v=17dec1">
-<link rel="stylesheet" href="assets/place-local.css?v=nav27"><link rel="stylesheet" href="/assets/parcours.css?v=29"><script defer src="/assets/parcours.js?v=seo30"></script><script defer src="/assets/suivi.js?v=privacy1"></script><link rel="manifest" href="/place.webmanifest"><script defer src="/assets/atelier.js?v=29"></script><script defer src="/assets/fidelite.js?v=29"></script></head>
+<link rel="stylesheet" href="assets/place-local.css?v=audit51"><link rel="stylesheet" href="/assets/parcours.css?v=29"><script defer src="/assets/parcours.js?v=seo30"></script><script defer src="/assets/suivi.js?v=audit51"></script><link rel="manifest" href="/place.webmanifest"><script defer src="/assets/atelier.js?v=29"></script><script defer src="/assets/fidelite.js?v=29"></script></head>
 
-<body class="page-signup"><script src="assets/fetes.js?v=seasons1"></script>
+<body class="page-signup"><script src="assets/fetes.js?v=audit51"></script>
 
   <div class="topline">
     <span>La seconde vie de vos appareils commence ici.</span>
@@ -89,7 +89,7 @@
       <span class="brand-tag">L'occasion, tout simplement.</span>
     </a>
     <nav class="main-nav"><a href="/journal/">Le Journal</a>
-      <a href="recherche.html">Recherche</a>
+      <a href="recherche.html">Rechercher</a>
       <a href="annonces.html">Les annonces</a>
       <a href="categories.html">Catégories</a>
       <a href="fonctionnement.html">Comment ça marche ?</a>
@@ -140,7 +140,7 @@
           <label>
             Nom d’utilisateur (obligatoire)
             <input name="username" id="signupUsername" type="text" required minlength="3" maxlength="24" aria-describedby="handleRules handleAvailability" pattern="[A-Za-z0-9._\-]{3,24}" autocomplete="username" placeholder="Ex. vicenzo38">
-            <small id="handleRules">Choisissez un nom d’utilisateur unique de 3 à 24 caractères. Lettres, chiffres, point, tiret et tiret bas acceptés. Les majuscules ne font pas de différence.</small>
+            <small id="handleRules">Choisissez un nom d’utilisateur unique de 3 à 24 caractères. Lettres, chiffres, point, tiret et tiret bas acceptés. Les majuscules ne font pas de différence. Votre pseudo et votre avatar apparaîtront sur vos ventes et vos demandes. Vous pourrez modifier votre pseudo après 14 jours, puis une fois tous les 14 jours.</small>
             <small id="handleAvailability" role="status" aria-live="polite"></small>
           </label>
 
@@ -206,7 +206,7 @@
 
           <label class="signup-terms">
             <input type="checkbox" name="terms" required>
-            <span>J’ai lu et j’accepte les <a href="fonctionnement.html#cgu" target="_blank" rel="noopener">Conditions générales d’utilisation (CGU)</a> de Place Local. <strong>(Obligatoire)</strong></span>
+            <span>J’ai lu et j’accepte les <a href="/fonctionnement.html#cgu" target="_blank" rel="noopener">Conditions générales d’utilisation (CGU)</a> de Place Local. <strong>(Obligatoire)</strong></span>
           </label>
 
           <label class="signup-terms">
@@ -250,7 +250,7 @@
           <b>Comment ça se passe ?</b><br>
           Vous créez votre compte.<br>
           Le particulier accède gratuitement à son compte.<br>
-          Les professionnels confirment leur e-mail et découvrent leur statut dans Mon compte.
+          La confirmation par e-mail est obligatoire pour tous. Pensez à vérifier vos spams.
         </div>
       </aside>
     </div>
@@ -285,13 +285,13 @@
       <span>Auvergne-Rhône-Alpes <b>♥</b></span>
     </div>
     <div class="footer-legal-links">
-      <a href="fonctionnement.html#cgu">CGU</a>
-      <a href="fonctionnement.html#mentions">Mentions légales</a>
-      <a href="confidentialite.html">Confidentialité</a>
+      <a href="/fonctionnement.html#cgu">CGU</a>
+      <a href="/fonctionnement.html#mentions">Mentions légales</a>
+      <a href="/confidentialite.html">Confidentialité</a>
     </div>
-  <div class="pl-foot"><a href="/estimation.html">Estimer mon appareil</a><a href="/journal/">Conseils pratiques</a></div></footer>
+  <div class="pl-foot"><a href="/estimation.html">Estimer mon appareil</a><a href="/journal/">Conseils pratiques</a></div><div class="pl-foot legal-links"><a href="/confidentialite.html#mes-choix">Gérer la mesure d’audience</a></div></footer>
 
-  <script src="/assets/communes-ara.js"></script><script src="assets/offre-pro.js?v=3"></script>
+  <script src="/assets/communes-ara.js"></script><script src="assets/offre-pro.js?v=audit51"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
@@ -567,35 +567,7 @@
         return details;
       }
 
-      function showCompletedAccount(professional, email) {
-        form.classList.add('hidden');
-        accountChoice.classList.add('hidden');
-        loginText.classList.add('hidden');
-
-        heading.textContent = 'Votre compte est créé !';
-
-        if (professional) {
-          subtitle.textContent = 'Votre compte professionnel a été créé.';
-          showMessage(
-            'Consultez Mon compte pour vérifier votre accès professionnel.'
-          );
-        } else {
-          subtitle.textContent = 'Vous pouvez maintenant vous connecter à Place Local.';
-          showMessage(
-            'Votre compte particulier est créé. Vous pouvez vous connecter avec ' +
-            email + '. L’inscription est gratuite.'
-          );
-        }
-
-        const login = document.createElement('a');
-        login.href = 'connexion.html';
-        login.className = 'btn btn-primary signup-submit signup-return';
-        login.style.display = 'flex';
-        login.style.alignItems = 'center';
-        login.textContent = 'Me connecter';
-
-        document.querySelector('.signup-card').appendChild(login);
-      }
+      
 
       form.addEventListener('submit', async event => {
         event.preventDefault();
@@ -719,20 +691,22 @@
         if(professional && document.getElementById('directoryIntent')?.checked){
             try{localStorage.setItem('pl-directory-intent','1')}catch{}
           }
-          if(result.needsConfirmation){
+          {
             if(!result.confirmationSent)window.plIssue?.('confirm',null,'mail');
             const email=data.email.trim();
             form.classList.add('hidden');
             accountChoice.classList.add('hidden');
             heading.textContent='Confirmez votre adresse e-mail';
-            subtitle.textContent=result.confirmationSent?'Consultez votre messagerie à '+email+' et cliquez sur le lien de confirmation.':'Votre compte a été créé. Demandez un nouveau lien de confirmation.';
+            subtitle.textContent=result.confirmationSent?'Pour activer votre compte, cliquez sur le lien envoyé à '+email+'. Vérifiez aussi vos spams ou courriers indésirables.':'Votre compte attend votre confirmation. Demandez un nouveau lien et vérifiez aussi vos spams.';
+            heading.scrollIntoView({block:'center'});
             const retry=document.createElement('button');
             retry.className='btn btn-outline';
             retry.textContent='Renvoyer le lien';
             retry.onclick=async()=>{
               retry.disabled=true;
-              const {error}=await db.auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin+'/mon-compte.html'}});
+              try{const {error}=await db.auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin+'/mon-compte.html'}});
               if(error)window.plIssue?.('confirm',error);subtitle.textContent=error?'Envoi indisponible. Réessayez plus tard ou contactez placelocal@proton.me.':'Vérifiez votre messagerie et vos courriers indésirables.';
+              }catch{subtitle.textContent='Envoi non confirmé. Vérifiez votre connexion et vos spams.'}
               setTimeout(()=>retry.disabled=false,60000);
             };
             const card=document.querySelector('.signup-card');
@@ -747,8 +721,7 @@
             }
             return;
           }
-          if(professional){showCompletedAccount(true,data.email.trim());return;}
-          showCompletedAccount(false, data.email.trim());
+
 
         } catch (error) {
           if (/already (?:been )?registered|already exists|email_exists|adresse.{0,30}déjà utilisée/i.test(error.message)) {

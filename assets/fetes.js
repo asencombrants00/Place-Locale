@@ -153,6 +153,12 @@
     row.append(line);
     row.insertAdjacentHTML('beforeend','<a class="pl-advice" href="/journal/"><img src="/assets/frigo-conseils.svg" width="34" height="38" alt="">Besoin de conseils ?</a>');
     if(!document.querySelector('.pl-discover'))row.insertAdjacentHTML('afterend','<nav class="pl-discover" aria-label="Le Journal et les professionnels"><a href="/journal/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h16v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9h2m2-4v12m3-8h8m-8 4h3v3h-3zm6 0h2m-2 3h2"/></svg><span>Le Journal Place Local</span></a><a href="/annuaire/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10v10h16V10M2 9l2-5h16l2 5c0 3-5 3-5 0 0 3-5 3-5 0 0 3-5 3-5 0 0 3-5 3-5 0ZM9 20v-6h6v6"/></svg><span>Annuaire des professionnels</span></a></nav>');
+    const shortcuts=document.querySelector('.pl-discover');
+    if(shortcuts&&document.body.classList.contains('page-home')){
+      const wide=matchMedia('(min-width:1051px)');
+      const place=()=>wide.matches?row.prepend(shortcuts):row.after(shortcuts);
+      place();wide.addEventListener('change',place);
+    }
     const current=location.pathname;
     const active=current.startsWith('/conseils/')||current.startsWith('/journal/')?'/journal/':current.startsWith('/pros/')?'/annuaire/':current;
     for(const a of document.querySelectorAll('.pl-discover a'))if(a.pathname===active)a.setAttribute('aria-current',current===active?'page':'location');
@@ -162,9 +168,7 @@
     if(!admin){
       let line=document.querySelector('.topline');
       if(!line){line=document.createElement('div');line.className='topline';bar.after(line)}
-      line.classList.add('pl-ticker');
-      const phrase='Les bonnes affaires, près de chez vous. <strong>Place Local <b>♥</b></strong>';
-      line.innerHTML='<div class="pl-belt">'+repeat(6,i=>'<span '+(i?'aria-hidden="true"':'')+'>'+phrase+'</span>')+'</div>';
+      line.textContent='';line.hidden=true;line.style.display='none';
       addJournalLink(line);
     }else{
       addJournalLink(document.querySelector('.topline'));
