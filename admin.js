@@ -53,9 +53,14 @@
     $('#memberRows').innerHTML=rows.slice(0,20).map(m=>'<button type="button" class="member-row" data-member="'+safe(m.id)+'">'+person(m)+'<span>'+safe(m.email)+'</span><small>'+safe(banText(m))+' ›</small></button>').join('');
     window.plShowPhotos?.($('#memberRows'));
     $('#previousPage').disabled=!page;
-    $('#pageNo').textContent=page+1;
+    const pages=Math.ceil(Number(data?.total||0)/20);
+    $('#pageNo').textContent=pages?'Page '+(page+1)+' sur '+pages+' · '+data.total.toLocaleString('fr-FR')+' résultat'+(data.total>1?'s':''):(page+1);
+    $('#goPage').hidden=pages<2;
+    $('#goPage input').max=pages;
+    $('#goPage input').value=page+1;
     $('#nextPage').disabled=rows.length<=20;
   }
+  $('#goPage').onsubmit=e=>{e.preventDefault();page=Number($('#goPage input').value)-1;directory()};
   $('#memberSearch').onsubmit=e=>{e.preventDefault();query=e.target.querySelector('input').value.trim();page=0;directory()};
   $('#previousPage').onclick=()=>{if(page>0){page--;directory()}};
   $('#nextPage').onclick=()=>{page++;directory()};
@@ -86,9 +91,28 @@
     const note=document.createElement('p');
     note.textContent=(m.provisional?'Pseudo provisoire. ':m.legacy_shared_handle?'Ancien pseudo partagé. ':'')+'Modification possible dès '+next+'.';
     personBox.append(note);
+    const facts=document.createElement('dl');
+    facts.className='member-facts';
+    const fields=[['Inscription',m.created_at?new Date(m.created_at).toLocaleDateString('fr-FR',{timeZone:'Europe/Paris'}):null],
+      ['Prénom',m.first_name],['Nom de famille',m.last_name],['Téléphone',m.phone],['Ville',m.city],['Code postal',m.postal_code]];
+    for(const [label,value] of fields){
+      const cell=document.createElement('div'),key=document.createElement('dt'),val=document.createElement('dd');
+      key.textContent=label;
+      val.textContent=value?.trim()||'Non renseigné';
+      if(!value?.trim())val.className='absent';
+      cell.append(key,val);facts.append(cell);
+    }
+    const explanation=document.createElement('p');
+    if(m.missing_profile){
+      explanation.textContent='Le compte existe, mais sa fiche de profil est absente. Modification bloquée. Faites vérifier le lien entre le compte et sa fiche sans créer de second compte.';
+    }else{
+      personBox.append(facts);
+      if(fields.slice(1).some(([,v])=>!v?.trim()))explanation.textContent='« Non renseigné » signifie que cette information manque dans le profil. L’inscription des particuliers ne demande ni identité civile, ni téléphone, ni ville.';
+    }
+    if(explanation.textContent)personBox.append(explanation);
     window.plShowPhotos?.(personBox);
     window.plIdentityHistory($('#personalIdentity'),client,m.id);
-    $('#profileInfo').textContent=[m.email,m.locked?'Profil protégé':m.account_type,banText(m)].join(' · ');
+    $('#profileInfo').textContent=[m.email,m.missing_profile?'Fiche absente':m.locked?'Profil protégé':m.account_type,banText(m)].join(' · ');
     const labels={sold:'Vendue',published:'Publiée',pending:'En attente',rejected:'Refusée',draft:'Brouillon'};
     $('#memberAds').innerHTML=data.listings.map(a=>{
       const text=safe(a.title)+' · '+safe(a.price)+' € · '+safe(a.city)+' · '+safe(labels[a.status]||a.status);
@@ -96,7 +120,10 @@
     }).join('')||'Aucune annonce.';
     $('#manageMember').hidden=m.locked;
     $('#release').hidden=!m.banned;
-    for(const input of $('#editMember').querySelectorAll('input'))input.value=m[input.name]||'';
+    for(const input of $('#editMember').querySelectorAll('input')){
+      input.value=(input.name==='name'&&'display_name' in m?m.display_name:m[input.name])||'';
+      input.placeholder=input.required?'À compléter':'Non renseigné';
+    }
     $('#editStatus').textContent=msg;
   }
   document.addEventListener('click',e=>{const b=e.target.closest('[data-member]');if(b)detail(b.dataset.member)});

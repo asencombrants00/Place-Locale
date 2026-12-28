@@ -73,6 +73,50 @@ with sync_playwright() as pw:
   assert page.locator('#dirReview h3').all_text_contents()==['Sans compte']
   page.evaluate("""()=>document.querySelector('#dirReview button').click()""")
   assert page.locator('#manualForm input[name=company]').input_value()=='Sans compte'
+  def mock_admin(route):
+   response=route.fetch()
+   route.fulfill(response=response,body="""window.placeLocaleReady=Promise.resolve();
+   window.placeLocaleClient={
+    auth:{getSession:async()=>({data:{session:null}})},
+    rpc:async(name,params)=>{
+      if(name==='pl_members')return {data:{total:10000,listings:[],members:[{id:'sample',name:'Test',handle:'test',phone:'0612345678',email:'test@example.invalid',missing_profile:window.noProfile||false,locked:window.noProfile||false}]}};
+      if(name==='pl_admin_growth')return {data:{days:[{day:'2026-12-28'}],started:'2026-12-28',segments:[],ads:[],issues:[{day:'2026-12-28',latest:'2026-12-28T12:00Z',kind:'cities:city_down:signup',n:3}]}};
+      if(name==='pl_city_local')return {data:!!window.localMode};
+      if(name==='pl_admin_city')return {data:window.localMode=params.p_local};
+      if(name==='pl_admin_review_issue')return {data:true};
+      return {error:true}
+    }
+   };""" + response.text())
+  page.route('**/admin.js*',mock_admin)
+  page.goto(root+'/admin.html')
+  page.evaluate("""()=>{
+    document.querySelector('#adminDashboard').hidden=false
+    document.querySelector('#adminLoginCard').hidden=true
+    window.plPilotage=window.plSeoAdmin=null
+    window.plGrowth(window.placeLocaleClient)
+    document.querySelector('.admin-sections a[href="#surveillance"]').click()
+    window.confirm=()=>true
+  }""")
+  page.locator('#watchBody .diag > summary').first.click(timeout=4000)
+  assert 'Comment vérifier' in page.locator('.diag .guide').inner_text()
+  for mode in [True,False]:
+   page.locator('.diag [data-city]').click(timeout=4000)
+   page.wait_for_function("v=>window.localMode===v && document.querySelector('.diag [role=status]').textContent.includes('Réglage vérifié')",arg=mode,timeout=4000)
+  page.locator('.diag [data-review]').click()
+  assert page.locator('.incident-group .diag').count()==1
+  page.evaluate("""()=>{
+    document.querySelector('.admin-sections a[href="#directory"]').click()
+    document.querySelector('#memberSearch').requestSubmit()
+  }""")
+  assert '500' in page.locator('#pageNo').text_content()
+  page.locator('#memberRows button').first.evaluate('e=>e.click()')
+  assert '0612345678' in page.locator('.member-facts').inner_text(timeout=3000)
+  assert 'Non renseigné' in page.locator('.member-facts').inner_text()
+  page.evaluate("()=>{document.querySelector('#memberCard').close();window.noProfile=true}")
+  page.wait_for_timeout(80)
+  page.locator('#memberRows button').first.evaluate('e=>e.click()')
+  assert 'fiche de profil est absente' in page.locator('#memberIdentity').text_content()
+  assert page.locator('#manageMember').is_hidden()
   page.goto(root+'/mon-compte.html')
   page.evaluate("""async()=>{
    const db={from:()=>({select(){return this},eq(){return this},maybeSingle(){return {data:{name:'Essai',state:'approved',gallery:['demo.webp']}}},single(){return {data:{}}}})};

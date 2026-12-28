@@ -58,7 +58,7 @@
   <link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<script defer src="assets/password-policy.js?v=1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><link rel="stylesheet" href="assets/growth.css?v=tri1"><link rel="stylesheet" href="assets/place-local.css?v=audit51"><link rel="stylesheet" href="/assets/edition.css?v=tous6"><link rel="stylesheet" href="/assets/console.css?v=1"><style>
+<script defer src="assets/password-policy.js?v=1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><link rel="stylesheet" href="assets/growth.css?v=tri1"><link rel="stylesheet" href="assets/place-local.css?v=audit51"><link rel="stylesheet" href="/assets/edition.css?v=tous6"><link rel="stylesheet" href="/assets/console.css?v=desk52"><style>
 .identity-log{margin:14px 0;padding:14px;border:1px solid #e3dacf;border-radius:14px;min-width:0;background:#fffaf4;color:#29241f}
 .identity-log summary{font-weight:750;cursor:pointer}
 .identity-log ol{list-style:none;padding:0;max-height:52vh;overflow:auto}
@@ -157,7 +157,10 @@
 <button type="button" class="btn btn-outline" id="deskFilter">Voir les dossiers clos</button></div>
 <div id="deskList" aria-live="polite"></div>
 <div class="admin-row-actions"><button type="button" class="btn btn-outline" id="deskBack" disabled>Précédents</button><button type="button" class="btn btn-outline" id="deskNext" disabled>Suivants</button></div></section>
-<section id="traffic" class="admin-card">
+<section class="admin-card" id="surveillance"><h2>Surveillance technique</h2>
+  <div class="g-between"><label>Période <select id="watchDays"><option value="1">Aujourd’hui</option><option value="7" selected>7 jours</option><option value="30">30 jours</option></select></label><button class="btn btn-outline" id="watchReload" type="button">Actualiser</button></div>
+  <div id="watchBody">Chargement des signalements…</div></section>
+  <section id="traffic" class="admin-card">
   <div class="g-top"><div><div class="g-kicker">PLACE LOCAL · AUJOURD’HUI</div><h2>Audience en direct</h2></div>
     <div class="g-links"><button type="button" id="growRefresh">Actualiser</button><button type="button" id="growCsv" disabled>Exporter en CSV ↓</button></div>
   </div>
@@ -193,9 +196,10 @@
  <p role="status"></p><ol></ol>
  <button type="button" class="btn btn-outline" data-older hidden>Voir les changements précédents</button>
 </details>
- <form id="memberSearch" class="member-tools"><input type="search" maxlength="100" aria-label="Nom, pseudo actuel ou précédent, e-mail" placeholder="Nom, pseudo actuel ou précédent, e-mail"><button class="btn btn-primary">Chercher</button></form>
+ <form id="memberSearch" class="member-tools"><input type="search" maxlength="100" aria-label="Nom, pseudo actuel ou précédent, e-mail, téléphone, ville, code postal ou identifiant" placeholder="Pseudo, nom, e-mail, téléphone, ville…"><button class="btn btn-primary">Chercher</button></form>
  <div id="memberRows"></div>
  <div class="member-tools"><button class="btn btn-outline" id="previousPage">Précédent</button><span id="pageNo"></span><button class="btn btn-outline" id="nextPage">Suivant</button></div>
+ <form class="member-tools" id="goPage" hidden><label>Aller à la page <input type="number" min="1" required style="width:7em"></label><button class="btn btn-outline">Afficher</button></form>
  <p role="status" id="directoryStatus"></p>
 </section>
 <dialog id="memberCard">
@@ -211,7 +215,7 @@
 </details>
  <h3>Annonces du membre</h3><div id="memberAds"></div>
  <div id="memberSupport" aria-live="polite"></div><div id="manageMember">
- <h3>Modifier le profil</h3>
+ <h3>Modifier le profil</h3><p>Le nom affiché est distinct du pseudo. Ne déduisez pas le nom civil à partir du pseudo ou de l’adresse e-mail.</p>
  <form id="editMember" class="admin-form">
  <label>Nom affiché<input name="name" required maxlength="80"></label><label>Prénom<input name="first_name" maxlength="80"></label>
  <label>Nom<input name="last_name" maxlength="80"></label><label>Téléphone<input type="tel" name="phone" maxlength="24"></label>
@@ -274,5 +278,5 @@
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=identity14"></script><script src="assets/secteurs-admin.js?v=32"></script><script src="assets/seo-admin.js?v=32"></script><link rel="stylesheet" href="/assets/parcours.css?v=29"><script src="/assets/pilotage.js?v=29"></script><script src="assets/growth.js?v=29"></script><script src="assets/journal-admin.js?v=une3"></script><script src="/assets/communes-ara.js"></script><script src="/assets/annuaire.js?v=local7"></script><script src="/assets/identity-history.js?v=1"></script><script src="admin.js?v=identity14"></script>
+  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=identity14"></script><script src="assets/secteurs-admin.js?v=32"></script><script src="assets/seo-admin.js?v=32"></script><link rel="stylesheet" href="/assets/parcours.css?v=29"><script src="/assets/pilotage.js?v=29"></script><script src="assets/growth.js?v=desk52"></script><script src="assets/journal-admin.js?v=une3"></script><script src="/assets/communes-ara.js"></script><script src="/assets/annuaire.js?v=local7"></script><script src="/assets/identity-history.js?v=1"></script><script src="admin.js?v=desk52"></script>
 <script src="/assets/console.js?v=1"></script></body></html>
