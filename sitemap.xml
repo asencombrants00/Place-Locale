@@ -32,6 +32,27 @@
   </url>
   <url>
     <loc>https://www.place-local.fr/annuaire/</loc>
+    <image:image>
+      <image:loc>https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/annuaire/manual/0e91b6fe-9084-45dd-8c1d-6793c9322c7e.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/annuaire/as-encombrants-saint-maurice-l-exil-f025f264/</loc>
+    <image:image>
+      <image:loc>https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/annuaire/manual/0e91b6fe-9084-45dd-8c1d-6793c9322c7e.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/annuaire/manual/6af1251a-5351-4be2-8e5b-6940141d7131.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/annuaire/manual/7f7053f1-779c-4ac3-a037-ebc2b56ccdc2.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/annuaire/manual/515acd16-6b04-4326-9fed-e4a20d6080f3.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/annuaire/manual/1ceb3a7e-3330-4f76-8a5b-6aa040b3f2de.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.place-local.fr/categories.html</loc>
@@ -40,15 +61,18 @@
     <loc>https://www.place-local.fr/confidentialite.html</loc>
   </url>
   <url>
-    <loc>https://www.place-local.fr/journal/</loc>
-  </url>
-  <url>
     <loc>https://www.place-local.fr/conseils/pourquoi-jette-t-on-encore-des-appareils-electromenagers-qui-fonctionnent-fe77da73.html</loc>
     <lastmod>2026-12-27T21:22:05.258Z</lastmod>
+    <image:image>
+      <image:loc>https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/journal/4c33bc9d-0d58-4b50-98d2-cd20a47786f0.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.place-local.fr/conseils/pourquoi-votre-machine-a-laver-sent-elle-mauvais-0aa03ba2.html</loc>
     <lastmod>2026-12-27T21:27:58.829Z</lastmod>
+    <image:image>
+      <image:loc>https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/journal/3c079a99-afe9-4039-bf3a-50122c0c3b7a.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.place-local.fr/deposer-une-annonce.html</loc>
@@ -64,6 +88,9 @@
   </url>
   <url>
     <loc>https://www.place-local.fr/fonctionnement.html</loc>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/journal/</loc>
   </url>
   <url>
     <loc>https://www.place-local.fr/journal/achat/</loc>
@@ -94,9 +121,6 @@
   </url>
   <url>
     <loc>https://www.place-local.fr/professionnels.html</loc>
-  </url>
-  <url>
-    <loc>https://www.place-local.fr/annuaire/as-encombrants-saint-maurice-l-exil-f025f264/</loc>
   </url>
   <url>
     <loc>https://www.place-local.fr/recherche.html</loc>

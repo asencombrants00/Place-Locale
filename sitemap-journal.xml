@@ -1,15 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://www.place-local.fr/journal/</loc>
-  </url>
-  <url>
     <loc>https://www.place-local.fr/conseils/pourquoi-jette-t-on-encore-des-appareils-electromenagers-qui-fonctionnent-fe77da73.html</loc>
     <lastmod>2026-12-27T21:22:05.258Z</lastmod>
+    <image:image>
+      <image:loc>https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/journal/4c33bc9d-0d58-4b50-98d2-cd20a47786f0.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://www.place-local.fr/conseils/pourquoi-votre-machine-a-laver-sent-elle-mauvais-0aa03ba2.html</loc>
     <lastmod>2026-12-27T21:27:58.829Z</lastmod>
+    <image:image>
+      <image:loc>https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/journal/3c079a99-afe9-4039-bf3a-50122c0c3b7a.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.place-local.fr/journal/</loc>
   </url>
   <url>
     <loc>https://www.place-local.fr/journal/achat/</loc>
