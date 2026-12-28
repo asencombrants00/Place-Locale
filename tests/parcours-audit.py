@@ -87,4 +87,47 @@ with sync_playwright() as pw:
  p.keyboard.press('Escape')
  assert p.evaluate("document.activeElement.id==='locationInput'")
  p.close()
+ for width in (360,1366):
+  p=visit(after,width)
+  p.click('#plConsent [value=no]')
+  p.evaluate(fixture)
+  p.evaluate("""()=>{
+    const photo=document.createElement('canvas').toDataURL('image/jpeg').split(',')[1];
+    window.authorCalls=0;
+    db={
+      from:table=>({select:()=>({in:async()=>({data:[{user_id:'aa',jpeg:photo},{user_id:'bb',preset:3}]})})}),
+      rpc:async(name,params)=>{
+        if(name==='pl_listing_handles'){authorCalls++;return {data:{aa:'marion38',bb:'tom_07'}}}
+        return {data:null};
+      }
+    };
+    listings[0].sellerId='aa';listings[1].sellerId='bb';render();
+  }""")
+  p.wait_for_function("document.querySelector('#wantedGrid .pl-author b').textContent==='@tom_07'")
+  assert p.inner_text('#listingGrid .pl-author b')=='@marion38'
+  assert p.locator('#listingGrid .pl-face img').evaluate("e=>e.src.startsWith('data:image/jpeg') && !e.hidden")
+  assert p.locator('#wantedGrid .pl-face img').get_attribute('data-monster')=='3'
+  assert p.evaluate("authorCalls===1")
+  p.locator('#listingGrid .pl-card-meta').first.screenshot(path=f'captures/auteur-vente-{width}.png')
+  p.locator('#wantedGrid .pl-card-meta').first.screenshot(path=f'captures/auteur-demande-{width}.png')
+  p.close()
+ p=visit(after,1366,'/inscription.html')
+ assert p.evaluate("""()=>{const el=document.querySelector('#signupUsername');el.value='';if(!el.required||el.checkValidity())return false;el.value='a b';if(el.checkValidity())return false;el.value='a_b';return el.checkValidity()}""")
+ p.goto(after+'/mon-compte.html')
+ p.evaluate("""async()=>{
+  await window.plSettings({rpc:async(name,args)=>({data:args?{username:args.p_handle,next_at:new Date(Date.now()+14*86400000).toISOString()}:{username:'avant',radius:15}})});
+  const input=document.getElementById('handle');input.value='apres';document.getElementById('handleForm').requestSubmit();
+ }""")
+ p.wait_for_function("document.getElementById('profileUsername').textContent==='@apres'")
+ assert p.locator('#handle').is_disabled() and p.locator('#handleForm button').is_disabled()
+ assert 'Prochaine modification' in p.text_content('#handleForm output')
+ p.goto(after+'/admin.html')
+ p.evaluate("""()=>{
+   const pane=document.getElementById('allIdentity');
+   window.plIdentityHistory(pane,{rpc:async(name,params)=>({data:[{event_id:1,member:'m',handle:'apres',event_kind:'rename',previous_handle:'avant',new_handle:'apres',happened_at:'2026-12-28T10:00:00Z'}]})});
+   pane.open=true;
+ }""")
+ p.wait_for_function("document.getElementById('allIdentity').textContent.includes('@avant → @apres')")
+ assert p.locator('#allIdentity [data-member=m]').text_content()=='@apres · m'
+ p.close()
  b.close()
