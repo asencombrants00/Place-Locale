@@ -63,6 +63,8 @@ jobs:
           sed '/^rollback;/d' tests/identity.sql > tests/load-fixture.sql
           cat >> tests/load-fixture.sql <<'SQL'
 
+          -- Exclude the two earlier identity-test listings from the timed feed.
+          truncate public.listings;
           create index listings_seller_idx on public.listings(seller_id);
           insert into public.listings(seller_id,status,created_at)
           select md5(i::text)::uuid,'published',now()-i*interval '1 second' from generate_series(1,10000) i;
