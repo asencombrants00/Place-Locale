@@ -141,7 +141,10 @@
       <label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label>
       <button class="btn btn-link" id="forgotPasswordButton" type="button">Mot de passe oublié ?</button>
       <button class="btn btn-primary" type="submit">Se connecter</button>
-      <p id="loginFallbackMessage" role="status"></p><p><a href="admin.html">Accès administrateur sécurisé</a></p>
+      <p id="loginFallbackMessage" role="status"></p>
+      <details><summary>Vous n’avez pas reçu le lien de confirmation ?</summary>
+      <p>Vérifiez vos spams ou courriers indésirables. Pour recevoir un autre lien, saisissez votre adresse e-mail dans le champ de connexion.</p>
+      <button type="button" class="btn btn-outline" id="confirmAgain">Renvoyer le lien de confirmation</button></details><p><a href="admin.html">Accès administrateur sécurisé</a></p>
     </form>
   </section>
   <div class="modal-backdrop hidden" id="modalBackdrop">
@@ -153,7 +156,7 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=login54"></script>
+  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=email55"></script>
   <style>
     .login-admin-entry{margin:18px auto 0!important;font-size:14px}
     .login-admin-entry a{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 18px;border:1px solid #dedede;border-radius:12px;background:#f5f5f5;color:#191919;font-weight:750;text-decoration:none;transition:background .18s ease,border-color .18s ease,transform .18s ease}
@@ -174,6 +177,19 @@
       await accountAccess(client,identifier);output.textContent=recoveryMessage;}
       catch(err){window.plIssue?.('reset',err);output.textContent='Impossible d’envoyer le lien : '+err.message;}finally{button.disabled=false;}
     });
+    document.getElementById('confirmAgain').onclick=async e=>{
+      const btn=e.currentTarget, form=btn.closest('form'), email=form.elements.identifier.value.trim();
+      const out=document.getElementById('loginFallbackMessage');
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){out.textContent='Indiquez votre adresse e-mail à la place du pseudo.';form.elements.identifier.focus();return}
+      btn.disabled=true;
+      try{
+        await window.placeLocaleReady;
+        const {error}=await window.placeLocaleClient.auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin+'/mon-compte.html'}});
+        if(error && (!error.status||error.status>=500||error.status===429))throw error;
+        out.textContent='Si votre compte attend une confirmation, consultez vos e-mails et vérifiez vos spams.';
+      }catch{out.textContent='Envoi non confirmé. Patientez une minute et réessayez.'}
+      finally{setTimeout(()=>btn.disabled=false,60000)}
+    };
     document.getElementById('loginFallbackForm')?.addEventListener('submit',async e=>{
       e.preventDefault(); const f=e.currentTarget; const b=f.querySelector('button[type=submit]'); if(b.disabled)return; b.disabled=true;
       try{await window.placeLocaleReady; const client=window.placeLocaleClient; if(!client) throw new Error('Service de connexion indisponible. Réessayez dans un instant.');

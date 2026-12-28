@@ -4,7 +4,7 @@ create role anon;
 create role authenticated;
 create schema auth;
 create schema pl_internal;
-create table auth.users(id uuid primary key default gen_random_uuid(),email text, raw_user_meta_data jsonb, created_at timestamptz default now(),banned_until timestamptz,deleted_at timestamptz,is_anonymous boolean default false);
+create table auth.users(email_confirmed_at timestamptz,id uuid primary key default gen_random_uuid(),email text, raw_user_meta_data jsonb, created_at timestamptz default now(),banned_until timestamptz,deleted_at timestamptz,is_anonymous boolean default false);
 create function auth.uid() returns uuid language sql as $$select nullif(current_setting('app.member',true),'')::uuid$$;
 create function public.pl_active() returns boolean language sql as $$select auth.uid() is not null$$;
 create function pl_internal.require_owner() returns void language plpgsql as $$
@@ -87,4 +87,29 @@ begin
  assert public.pl_members('@fixture402')->'members'->0->>'city'='AnnonayTest';
  raise notice '10k directory verified';
 end$$;
+create table pl_internal.issue_totals(day date,kind text,latest timestamptz,reviewed_at timestamptz);
+\ir ../supabase/migrations/20261228231500_incidents_email.sql
+do $$
+declare preview jsonb; member_id uuid:=md5('402')::uuid;
+begin
+ perform set_config('app.member',member_id::text,true);
+ assert not public.pl_active();
+ update auth.users set email_confirmed_at=now() where id=member_id;
+ assert public.pl_active();
+ update auth.users set banned_until=now()+interval '1 day' where id=member_id;
+ assert not public.pl_active();
+ insert into pl_internal.issue_totals values
+ (current_date,'open',now(),null),(current_date-15,'reviewed',now(),now()),
+ (current_date,'reopened',now(),now()),(current_date,'later',now(),null);
+ perform set_config('app.owner','no',true);
+ begin perform public.pl_admin_clear_reviewed(now());raise exception 'unauthorized delete';exception when insufficient_privilege then null;end;
+ assert not has_function_privilege('anon','public.pl_admin_clear_reviewed(timestamptz)','execute');
+ perform set_config('app.owner','yes',true);
+ preview:=public.pl_admin_clear_reviewed();
+ assert (preview->>'total')::int=2;
+ update pl_internal.issue_totals set reviewed_at=null where kind='reopened';
+ update pl_internal.issue_totals set reviewed_at=clock_timestamp()+interval '1 second' where kind='later';
+ assert (public.pl_admin_clear_reviewed((preview->>'cutoff')::timestamptz)->>'removed')::int=1;
+ assert (select count(*)=3 and bool_and(kind<>'reviewed') from pl_internal.issue_totals);
+end $$;
 rollback;

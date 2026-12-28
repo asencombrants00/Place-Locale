@@ -250,7 +250,7 @@
           <b>Comment ça se passe ?</b><br>
           Vous créez votre compte.<br>
           Le particulier accède gratuitement à son compte.<br>
-          Les professionnels confirment leur e-mail et découvrent leur statut dans Mon compte.
+          La confirmation par e-mail est obligatoire pour tous. Pensez à vérifier vos spams.
         </div>
       </aside>
     </div>
@@ -531,35 +531,7 @@
         return details;
       }
 
-      function showCompletedAccount(professional, email) {
-        form.classList.add('hidden');
-        accountChoice.classList.add('hidden');
-        loginText.classList.add('hidden');
-
-        heading.textContent = 'Votre compte est créé !';
-
-        if (professional) {
-          subtitle.textContent = 'Votre compte professionnel a été créé.';
-          showMessage(
-            'Consultez Mon compte pour vérifier votre accès professionnel.'
-          );
-        } else {
-          subtitle.textContent = 'Vous pouvez maintenant vous connecter à Place Local.';
-          showMessage(
-            'Votre compte particulier est créé. Vous pouvez vous connecter avec ' +
-            email + '. L’inscription est gratuite.'
-          );
-        }
-
-        const login = document.createElement('a');
-        login.href = 'connexion.html';
-        login.className = 'btn btn-primary signup-submit signup-return';
-        login.style.display = 'flex';
-        login.style.alignItems = 'center';
-        login.textContent = 'Me connecter';
-
-        document.querySelector('.signup-card').appendChild(login);
-      }
+      
 
       form.addEventListener('submit', async event => {
         event.preventDefault();
@@ -683,20 +655,22 @@
         if(professional && document.getElementById('directoryIntent')?.checked){
             try{localStorage.setItem('pl-directory-intent','1')}catch{}
           }
-          if(result.needsConfirmation){
+          {
             if(!result.confirmationSent)window.plIssue?.('confirm',null,'mail');
             const email=data.email.trim();
             form.classList.add('hidden');
             accountChoice.classList.add('hidden');
             heading.textContent='Confirmez votre adresse e-mail';
-            subtitle.textContent=result.confirmationSent?'Consultez votre messagerie à '+email+' et cliquez sur le lien de confirmation.':'Votre compte a été créé. Demandez un nouveau lien de confirmation.';
+            subtitle.textContent=result.confirmationSent?'Pour activer votre compte, cliquez sur le lien envoyé à '+email+'. Vérifiez aussi vos spams ou courriers indésirables.':'Votre compte attend votre confirmation. Demandez un nouveau lien et vérifiez aussi vos spams.';
+            heading.scrollIntoView({block:'center'});
             const retry=document.createElement('button');
             retry.className='btn btn-outline';
             retry.textContent='Renvoyer le lien';
             retry.onclick=async()=>{
               retry.disabled=true;
-              const {error}=await db.auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin+'/mon-compte.html'}});
+              try{const {error}=await db.auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin+'/mon-compte.html'}});
               if(error)window.plIssue?.('confirm',error);subtitle.textContent=error?'Envoi indisponible. Réessayez plus tard ou contactez placelocal@proton.me.':'Vérifiez votre messagerie et vos courriers indésirables.';
+              }catch{subtitle.textContent='Envoi non confirmé. Vérifiez votre connexion et vos spams.'}
               setTimeout(()=>retry.disabled=false,60000);
             };
             const card=document.querySelector('.signup-card');
@@ -711,8 +685,7 @@
             }
             return;
           }
-          if(professional){showCompletedAccount(true,data.email.trim());return;}
-          showCompletedAccount(false, data.email.trim());
+
 
         } catch (error) {
           if (/already (?:been )?registered|already exists|email_exists|adresse.{0,30}déjà utilisée/i.test(error.message)) {

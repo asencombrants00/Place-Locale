@@ -1869,6 +1869,12 @@ async function accountAccess(client, value, password) {
   const reset = password === undefined;
   const invalid = 'Identifiant ou mot de passe incorrect. Vous pouvez aussi utiliser votre adresse e-mail.';
   // Keep the machine-readable reason separate from the French message.
+  const unconfirmed = () => Object.assign(new Error('Confirmez votre adresse e-mail avant de vous connecter. Vérifiez aussi vos spams ou courriers indésirables.'), {code:'email_not_confirmed'});
+  async function verified(user) {
+    if (user?.email_confirmed_at) return user;
+    await client.auth.signOut({scope:'local'});
+    throw unconfirmed();
+  }
   const refused = () => Object.assign(new Error(invalid), {code:'invalid_credentials'});
   if (!identifier) throw new Error('Saisissez votre nom d’utilisateur ou votre adresse e-mail.');
   if (identifier.indexOf('@') > 0) {
@@ -1881,10 +1887,11 @@ async function accountAccess(client, value, password) {
     }
     const { data, error } = await client.auth.signInWithPassword({ email: identifier, password });
     if (error) {
+      if (error.code === 'email_not_confirmed') throw unconfirmed();
       if (error.code === 'invalid_credentials') throw refused();
       throw error;
     }
-    return data.user;
+    return verified(data.user);
   }
   const handle = identifier.replace(/^@/, '');
   if (!/^[a-z0-9._-]{3,24}$/.test(handle)) {
@@ -1899,12 +1906,13 @@ async function accountAccess(client, value, password) {
       ? 'Trop de tentatives. Réessayez dans quelques minutes.'
       : 'Service indisponible. Réessayez avec votre adresse e-mail.'), {status});
   }
+  if (!reset && data?.code === 'email_not_confirmed') throw unconfirmed();
   if (!reset && data?.ok === false) throw refused();
   if (data?.ok !== true) throw new Error('Service indisponible. Réessayez avec votre adresse e-mail.');
   if (reset) return;
   const result = await client.auth.setSession({access_token: data.access_token, refresh_token: data.refresh_token});
   if (result.error || !result.data.user) throw new Error('Connexion interrompue. Réessayez.');
-  return result.data.user;
+  return verified(result.data.user);
 }
 
 function openLogin() {

@@ -156,7 +156,7 @@ begin
  or lower(trim(o.handle))=lower(ltrim(trim(q),'@'))
  or exists(select from pl_internal.identity_log h where h.member=u.id and h.previous_handle=lower(ltrim(trim(q),'@'))))
  ), people as (
- select u.id,u.email,u.created_at,p.id is null as missing_profile,p.display_name,o.handle,o.provisional,o.legacy_shared_handle,
+ select u.id,u.email,u.created_at,u.email_confirmed_at is not null as confirmed,p.id is null as missing_profile,p.display_name,o.handle,o.provisional,o.legacy_shared_handle,
  o.changed as handle_changed,o.changed+interval '336 hours' as next_handle_at,coalesce(nullif(p.display_name,''),nullif(trim(concat_ws(' ',p.first_name,p.last_name)),''),'Sans nom') as name,
  p.city,p.first_name,p.last_name,p.phone,p.postal_code,p.account_type,
  case when u.banned_until>now() then u.banned_until end as banned,
