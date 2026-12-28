@@ -82,9 +82,13 @@
     const {data,error}=await client.rpc('pl_members',{target});
     if(seq!==detailRequest||!dialog.open)return;
     const m=data?.members?.[0];
-    if(error||!m){$('#profileTitle').textContent='Profil indisponible';return}
+    if(error||!m){
+      $('#profileTitle').textContent='Profil indisponible';
+      $('#profileInfo').textContent=error?'La lecture a échoué. Vérifiez la connexion et la session administrateur, puis rouvrez cette fiche.':'Compte introuvable. Actualisez la liste des membres.';
+      return;
+    }
     activeMember=m;support(m);
-    $('#profileTitle').textContent=m.handle?'@'+m.handle:m.name;
+    $('#profileTitle').textContent='Fiche du membre';
     const personBox=$('#memberIdentity');
     const next=m.next_handle_at&&Date.parse(m.next_handle_at)>Date.now()?new Date(m.next_handle_at).toLocaleString('fr-FR'):'maintenant';
     personBox.innerHTML=person(m);

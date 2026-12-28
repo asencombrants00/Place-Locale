@@ -88,7 +88,7 @@
       session:['Session absente, expirée ou refusée','Demander une nouvelle connexion. En cas de répétition, vérifier l’état du compte.'],
       limited:['Trop de tentatives ou d’envois','Attendre la levée de la limite avant un nouvel essai.'],
       network:['Requête réseau interrompue','Tester les services. Le problème peut aussi venir de la connexion du visiteur.'],
-      server:['Erreur du service distant (5xx)','Tester les services puis consulter les journaux à l’heure indiquée.'],
+      server:['Un service du site ne répond pas correctement','Tester les services puis consulter les journaux à l’heure indiquée.'],
       forbidden:['Accès refusé par le service','Contrôler les droits du compte et la règle d’accès concernée. Ne pas désactiver la protection.'],
       duplicate:['Doublon refusé','Vérifier si l’élément existe déjà avant de réessayer.'],
       required:['Champ obligatoire manquant','Le formulaire attend une information obligatoire. Le nom du champ n’a pas été enregistré.'],
@@ -98,15 +98,15 @@
       pending:['Profil non approuvé','Vérifier la confirmation de l’adresse et l’état du profil dans la fiche du membre.'],
       missing:['Profil introuvable','Comparer le compte et son profil. Faire vérifier la création du profil sans recréer le compte.'],
       invalid:['Format de donnée refusé','Contrôler les champs numériques et les formats requis.'],
-      constraint:['Règle de validation refusée en base','Comparer les valeurs acceptées par le formulaire et les contraintes en base.'],
+      constraint:['Des données ont été refusées lors de l’enregistrement','Comparer les valeurs acceptées par le formulaire et les contraintes en base.'],
       size:['Fichier trop volumineux','Réduire le poids de la photo puis reprendre depuis l’annonce existante.'],
       format:['Format de fichier refusé','Utiliser une photo JPG, PNG ou WEBP.'],
       photo_link:['Photo transférée mais non associée','Vérifier les photos de l’annonce et le stockage avant toute nouvelle tentative.'],
       city_api:['Liste externe indisponible, secours chargé','La sélection reste disponible. Tester la source externe avant de revenir au mode automatique.'],
       city_down:['Liste des communes inaccessible','Tester la source et le fichier régional. Utiliser le secours si le fichier répond.'],
-      js_type:['Erreur de type JavaScript','Reproduire l’action sur la page indiquée puis vérifier le script.'],
-      js_reference:['Référence JavaScript inconnue','Vérifier le chargement des scripts et leur ordre.'],
-      js_syntax:['Syntaxe JavaScript invalide','Vérifier la dernière version de la page dans le navigateur concerné.'],
+      js_type:['La page a reçu une information inattendue','Reproduire l’action sur la page indiquée puis vérifier le script.'],
+      js_reference:['Une fonction de la page manque','Vérifier le chargement des scripts et leur ordre.'],
+      js_syntax:['Le navigateur ne peut pas lire une partie du programme','Vérifier la dernière version de la page dans le navigateur concerné.'],
       script_load:['Script du site non chargé','Vérifier la disponibilité des fichiers du site puis recharger la page.'],
       promise:['Erreur du navigateur sans cause précise','Une opération a échoué sans détail enregistré. Ce signal seul ne permet pas de savoir si le visiteur a été bloqué. Tester les services puis vérifier la page indiquée.'],
       expired:['Lien expiré','À la demande du membre, envoyer un nouveau lien depuis sa fiche.'],
@@ -157,7 +157,7 @@
       return '<div class="guide"><b>'+esc(e.page)+'</b><p><strong>Conséquence possible</strong> · '+esc(effect)+'</p><p><strong>Que faire ?</strong> '+esc(advice)+'</p><p><strong>Comment vérifier ?</strong> '+esc(verify)+'</p></div>'+
         '<div class="g-between"><button type="button" data-test-services>Tester les services</button>'+
         (towns?'<button type="button" data-city>Activer ou retirer le secours</button>':'')+
-        (account||payment?'<a href="#directory">Retrouver un membre</a>':'')+
+        (account||payment?'<button type="button" data-directory>Rechercher le compte et gérer son accès</button>':'')+
         '<a href="#desk" data-desk-filter="'+(['publish','upload'].includes(e.step)?'publish':'linked')+'">Consulter les demandes d’assistance</a></div>'+
         '<details><summary>Détails pour le support</summary><p class="ticket">'+esc([e.kind,e.page,e.cause,displayTime(e.latest)+' (Paris)',e.n+' signal(s)'].join(' · '))+'</p><button type="button" data-copy>Copier le diagnostic</button></details>';
     }
@@ -171,18 +171,18 @@
         (e.step==='upload'?'<p>La fiche peut être déjà publiée. Vérifier avant de déposer une nouvelle annonce.</p>':'')+
         '<div class="g-between"><button type="button" data-review>'+ (e.reviewed_at?'Rouvrir':'Classer après vérification')+'</button></div><small role="status"></small></details>').join('');
       const group=(id,title,list)=>list.length?'<details class="incident-group" data-ref="'+id+'"><summary>'+title+' ('+num(sum(list,'n'))+')</summary>'+cards(list)+'</details>':'';
-      return '<div class="g-box"><p>Un signal correspond à une tentative, pas forcément à une personne différente. Ouvrez une ligne pour voir les étapes. Les signalements anonymes ne permettent pas d’identifier un compte.</p><div class="g-between"><b>Dernier relevé à '+stamp+'</b>'+(pending.length?'<b class="watch-alert">'+num(sum(pending,'n'))+' à examiner</b>':'')+'</div>'+
+      return '<div class="g-box"><p>Un signal correspond à une tentative, pas forcément à une personne différente. Ouvrez une ligne pour voir les étapes. Les signalements anonymes ne permettent pas d’identifier un compte.</p><div class="g-between"><b>Relevé à <time id="watchStamp">'+stamp+'</time></b>'+(pending.length?'<b class="watch-alert">'+num(sum(pending,'n'))+' à examiner</b>':'')+'</div>'+
       (cards(pending)||'<p class="watch-empty">Aucun incident technique en attente.</p>')+
       group('inputs','Saisie et accès au compte',inputs)+group('history','Historique des signalements traités',history)+
       '<div class="g-between"><a href="#desk" data-desk-filter="publish">Dépôts en échec</a><a href="#desk" data-desk-filter="linked">Diagnostics avec compte</a></div>'+
-      '<p class="g-note">Signaux anonymes regroupés par jour, motif et page. Heure de Paris. Classer range le signal dans l’historique sans réparer le problème. Un nouveau signal rouvre le dossier.</p>'+
+      '<p class="g-note">Signaux anonymes regroupés par jour, motif et page. Heure de Paris. Le classement déplace le signal dans l’historique. Il ne corrige pas la panne. Un nouveau signal rouvre le dossier.</p>'+
       '<div class="g-between"><button type="button" data-test-services>Tester les services</button><button type="button" data-city>Gérer le secours communes</button></div><p role="status" id="diagResult"></p></div>';
     }
     watch.addEventListener('click',async ev=>{
       const btn=ev.target.closest('button');
       if(!btn||!data||document.hidden)return;
       if(btn.hasAttribute('data-directory')){
-        $('directory').scrollIntoView();$('memberSearch').querySelector('input').focus();return;
+        document.querySelector('.admin-sections a[href="#directory"]').click();$('directory').scrollIntoView();$('memberSearch').querySelector('input').focus();return;
       }
       const box=btn.closest('.diag');
       const out=box?box.querySelector('[role=status]'):$('diagResult');
@@ -228,7 +228,9 @@
           check('Lecture des annonces',async()=>!(await client.from('listings').select('id').limit(1)).error),
           check('Communes externes',async()=> (await (await read('https://geo.api.gouv.fr/communes?codeRegion=84&fields=nom,code,codesPostaux,codeDepartement&format=json')).json()).length>1000),
           check('Liste locale',async()=> (await (await read('/assets/communes-ara.js')).text()).includes('window.plRegion='))]);
-        out.textContent=results.join('\n')+'\nTests en lecture seule depuis ce navigateur. Aucun dépôt ni envoi effectué.';
+        const tips=['Reconnectez-vous à la console puis relancez le test.','Ouvrez les annonces en navigation privée. Si elles restent indisponibles, contactez la maintenance.','Si la liste locale fonctionne, activez le secours des communes.','Ne forcez pas la liste locale. Faites vérifier le fichier régional.'];
+        out.textContent=results.map((line,i)=>line.endsWith(' · OK')?line:line+' — '+tips[i]).join('\n')+
+          '\nTests depuis ce navigateur uniquement. Les paiements, les envois et les dépôts ne sont pas testés.';
       }catch{out.textContent='Action non confirmée. Actualisez la liste et vérifiez votre session avant de recommencer. Un nouveau signal a aussi pu arriver.'}
       finally{btn.disabled=false}
     });
@@ -248,7 +250,7 @@
       return {towns:[...towns.values()].sort((a,b)=>score(b)-score(a)||b.views-a.views||a.label.localeCompare(b.label,'fr')),errors:[...errors.values()].sort((a,b)=>Number(!!a.reviewed_at)-Number(!!b.reviewed_at)||new Date(b.latest)-new Date(a.latest))};
     }
     function sections(first){
-      const {towns,errors}=report(first);
+      const {towns}=report(first);
       const time=t=>new Date(t).toLocaleString('fr-FR',{timeZone:'Europe/Paris',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
       return '<div><section class="g-box" id="territoire"><h3>Activité par ville</h3><div class="g-list">'+
       (towns.map(t=>'<div class="g-row"><div><b>'+esc(t.label)+'</b><small>Inscrits · '+num(t.members)+' &nbsp; Ventes · '+num(t.sale)+' &nbsp; Recherches · '+num(t.wanted)+'</small></div><strong>'+num(t.views)+' vue'+(t.views===1?'':'s')+'</strong></div>').join('')||'<p>Aucune activité locale sur cette période.</p>')+
@@ -332,7 +334,7 @@
         const same=JSON.stringify(result)===JSON.stringify(data);
         data=result;stamp=new Date().toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris'});
         if(!same||force)render();
-        else status.textContent=status.textContent.replace(/Actualisé à .*/,'Actualisé à '+stamp);
+        else {status.textContent=status.textContent.replace(/Actualisé à .*/,'Actualisé à '+stamp);$('watchStamp').textContent=stamp;}
       }catch{
         clear();status.textContent='Statistiques indisponibles. Vérifiez votre session puis actualisez.';
       }finally{

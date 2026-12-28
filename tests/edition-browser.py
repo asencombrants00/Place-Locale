@@ -99,6 +99,13 @@ with sync_playwright() as pw:
   }""")
   page.locator('#watchBody .diag > summary').first.click(timeout=4000)
   assert 'Comment vérifier' in page.locator('.diag .guide').inner_text()
+  page.locator('.diag [data-test-services]').click(timeout=4000)
+  page.wait_for_function("()=>document.querySelector('.diag [role=status]').textContent.includes('Liste locale · OK')",timeout=4500)
+  page.route('**/assets/communes-ara.js',lambda route:route.fulfill(status=503,body='absent'))
+  page.locator('.diag [data-city]').click(timeout=4000)
+  page.wait_for_function("()=>document.querySelector('.diag [role=status]').textContent.includes('Aucun changement')",timeout=4000)
+  assert not page.evaluate('!!window.localMode')
+  page.unroute('**/assets/communes-ara.js')
   for mode in [True,False]:
    page.locator('.diag [data-city]').click(timeout=4000)
    page.wait_for_function("v=>window.localMode===v && document.querySelector('.diag [role=status]').textContent.includes('Réglage vérifié')",arg=mode,timeout=4000)
