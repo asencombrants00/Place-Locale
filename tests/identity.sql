@@ -112,4 +112,32 @@ begin
  assert (public.pl_admin_clear_reviewed((preview->>'cutoff')::timestamptz)->>'removed')::int=1;
  assert (select count(*)=3 and bool_and(kind<>'reviewed') from pl_internal.issue_totals);
 end $$;
+alter table listings add column boosted_until timestamptz;
+alter table profiles add column approval_status text default 'approved';
+create function pl_internal.eligible(m uuid) returns boolean language sql as $$
+ select exists(select from auth.users where id=m and email_confirmed_at is not null and banned_until is null)
+$$;
+\ir ../supabase/migrations/20261228235000_member_plus.sql
+do $$
+declare m uuid:=md5('402')::uuid; other uuid:=md5('403')::uuid; ad uuid:=gen_random_uuid();
+begin
+ update auth.users set banned_until=null,email_confirmed_at=now() where id in (m,other);
+ insert into pl_internal.member_plus(member) values(m);
+ insert into listings(id,seller_id,status) values(ad,other,'published');
+ perform set_config('app.member',other::text,true);
+ assert public.pl_plus_gift() is null;
+ assert cardinality(public.pl_plus_badges(array[m]))=0;
+ perform set_config('app.member',m::text,true);
+ begin perform public.pl_plus_gift(ad);raise check_violation;exception when raise_exception then null;end;
+ assert public.pl_plus_gift()=2;
+ update listings set seller_id=m where id=ad;
+ assert public.pl_plus_gift(ad)=1;
+ assert (select boosted_until=now()+interval '168 hours' from listings where id=ad);
+ begin perform public.pl_plus_gift(ad);raise check_violation;exception when raise_exception then null;end;
+ assert public.pl_plus_gift()=1;
+ update listings set boosted_until=null where id=ad;
+ assert public.pl_plus_gift(ad)=0;
+ assert public.pl_plus_badges(array[m])=array[m];
+ assert not has_function_privilege('anon','public.pl_plus_gift(uuid)','execute');
+end$$;
 rollback;

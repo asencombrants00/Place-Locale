@@ -25,12 +25,21 @@ async function rpc(name,args={}){
 }
 const hub=(p_action='read',p_id=null,p_data={})=>rpc('pl_hub',{p_action,p_id,p_data});
 const date=t=>new Date(t).toLocaleDateString('fr-FR');
-let state;
+let state, gifts=null;
 window.plMemberArea=async(profile,m)=>{
  const box=by('plMember');if(!box)return;
  try{
  state=await hub();if(!state?.code)return;
  box.replaceChildren();box.hidden=false;
+ gifts=null;
+ try{gifts=await rpc('pl_plus_gift')}catch{}
+ if(Number.isInteger(gifts)){
+   const panel=el('section',null,box);
+   panel.style.cssText='padding:16px;background:linear-gradient(115deg,#fff5e8,#ffdfbe);border:1px solid #ffc38a;border-radius:16px;color:#492508;margin:12px 0';
+   el('strong','★ Membre Place Local +',panel);
+   el('p',gifts?gifts+' boost'+(gifts>1?'s offerts':' offert')+' de 7 jours à utiliser dans Mes annonces.':'Vous avez utilisé vos deux boosts offerts. Votre badge reste visible.',panel);
+   if(gifts)document.querySelectorAll('[data-plus-gift]').forEach(x=>x.hidden=false);
+ }
  rpc('pl_reviews').then(rows=>{
   for(const x of rows||[]){
    const d=group(box,'Votre achat · '+x.title);
@@ -111,6 +120,11 @@ window.plMyAds=items=>{
  window.plTools(f,x);action(edit,'Enregistrer',async()=>{await hub('edit',x.id,values(f));location.reload()});
  action(host,'Partager',()=>window.plShare(x.id,x.title,x.price,x.city));
  if(!x.boosted_until||Date.parse(x.boosted_until)<=Date.now()){
+ const gift=action(host,'Utiliser un boost offert · 7 jours',async()=>{
+   if(!confirm('Activer un boost gratuit de 7 jours sur cette annonce ?'))return;
+   const left=await rpc('pl_plus_gift',{p_ad:x.id});
+   if(Number.isInteger(left))location.reload()
+ });gift.dataset.plusGift='';gift.hidden=!gifts;
  const b=action(host,'Utiliser une remontée gratuite',async()=>{if(confirm('Utiliser un crédit pour remonter cette annonce pendant 7 jours ?')){await rpc('pl_credit',{p_ad:x.id});location.reload()}});b.dataset.credit='';b.hidden=!state?.credits
  }
  if(x.listing_kind==='sale')action(host,'Marquer comme vendu',()=>{
