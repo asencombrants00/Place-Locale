@@ -162,6 +162,7 @@ with sync_playwright() as pw:
   page.click('#plConsent [value=no]')
   assert not page.locator('#plConsent').is_visible()
   assert page.locator('a[href="/confidentialite.html#mes-choix"]').count()>=1
+  page.evaluate("localStorage.removeItem('pl-audience-v1')")
   page.goto(root+'/connexion.html')
   page.evaluate("""async()=>{
     window.tags=[]
