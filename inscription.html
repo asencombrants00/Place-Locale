@@ -179,7 +179,7 @@
             <div class="signup-section-title">Mon activité professionnelle</div>
             <label>
               Numéro SIRET
-              <input name="siret" id="signupSiret" type="text" inputmode="numeric" pattern="[0-9]{14}" maxlength="14" placeholder="14 chiffres">
+              <input name="siret" id="signupSiret" type="text" inputmode="numeric" pattern="[0-9]{14}" title="SIRET de 14 chiffres" placeholder="14 chiffres">
             </label>
             <label>Métier<select name="trade" style="width:100%;padding:13px;border:1px solid #ded9d3;border-radius:12px;background:white;font:inherit"><option value="">Choisir une activité</option><option value="debarras">Débarras</option><option value="depannage">Dépannage électroménager</option><option value="plomberie">Plombier</option><option value="electricite">Électricien</option><option value="magasin">Magasin d’électroménager</option><option value="ressourcerie">Ressourcerie</option></select></label>
 <label>Présentation publique · 15 à 3 000 caractères<textarea style="width:100%;padding:12px;border:1px solid #ded9d3;border-radius:12px;font:inherit" rows="4" name="presentation" minlength="15" maxlength="3000" placeholder="Vos services, spécialités et zone d’intervention"></textarea></label>
@@ -353,7 +353,11 @@
         }
         return result;
       }
-      handleInput.addEventListener('input', () => { ++checkNumber; handleStatus(''); });
+      handleInput.addEventListener('input', () => {
+        ++checkNumber;
+        handleStatus('');
+        if (handleInput.value !== handleInput.value.trim()) handleInput.value = handleInput.value.trim();
+      });
       handleInput.addEventListener('blur', () => {
         const value = handleInput.value.trim().toLowerCase();
         if (/^[a-z0-9._-]{3,24}$/.test(value)) {
@@ -363,6 +367,37 @@
       });
       const signupType = document.getElementById('signupType');
       const siretInput = document.getElementById('signupSiret');
+
+      // Nettoyer les séparateurs avant la validation native, sans tronquer le collage.
+      function normalizeSiret() {
+        const digits = siretInput.value.replace(/[\s.-]/g, '');
+        if (digits !== siretInput.value) siretInput.value = digits;
+      }
+      siretInput.addEventListener('input', normalizeSiret);
+      siretInput.addEventListener('change', normalizeSiret);
+
+      const formatHelp = {
+        username: 'Nom d’utilisateur : choisissez 3 à 24 caractères sans espace ni accent (A–Z, 0–9, point, tiret ou tiret bas).',
+        email: 'Vérifiez votre adresse e-mail, par exemple nom@exemple.fr.',
+        siret: 'Le SIRET doit contenir exactement 14 chiffres.',
+        presentation: 'Votre présentation doit contenir de 15 à 3 000 caractères.',
+        passwordConfirm: 'Retapez le mot de passe complet de 12 caractères minimum.'
+      };
+      let invalidField;
+      form.addEventListener('invalid', event => {
+        const field = event.target;
+        if (field !== form.querySelector(':invalid')) return;
+        invalidField = field;
+        showMessage(field.validity.customError || field.validity.valueMissing
+          ? field.validationMessage
+          : formatHelp[field.name] || field.validationMessage);
+      }, true);
+      form.addEventListener('input', event => {
+        if (event.target === invalidField) {
+          invalidField = null;
+          message.classList.remove('visible');
+        }
+      });
 
       const cityInput = document.getElementById('signupCity');
       const postalInput = document.getElementById('signupPostalCode');
@@ -398,6 +433,7 @@
         individualButton.classList.toggle('active', !professional);
         professionalButton.classList.toggle('active', professional);
         professionalFields.classList.toggle('hidden', !professional);
+        siretInput.disabled = !professional;
         siretInput.required = professional;
         for(const k of ['trade','presentation','publish_directory']){form.elements[k].required=professional;form.elements[k].disabled=!professional}
 
