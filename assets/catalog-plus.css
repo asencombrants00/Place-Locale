@@ -16,7 +16,7 @@
 .prefs .pl-switch[hidden]{display:none!important}
 .prefs .pl-switch input,.pl-spec .pl-switch input{width:42px!important;flex:0 0 42px;appearance:none;height:25px!important;background:#bbb;border:0;border-radius:24px;padding:3px!important;margin:0;cursor:pointer}
 .pl-switch input:before{display:block;content:'';width:19px;height:19px;background:white;border-radius:50%}
-.prefs .pl-switch input:checked,.pl-spec .pl-switch input:checked{background:#d83800}
+.prefs .pl-switch input:checked,.pl-spec .pl-switch input:checked{background:#ff4200}
 .pl-switch input:checked:before{transform:translateX(17px)}
 .pl-spec{margin:14px 0;padding:10px 15px;border-radius:14px;border:1px solid #e8ded5;background:#fff8f6;grid-column:1/-1}
 .pl-spec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:4px 14px}

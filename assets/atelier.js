@@ -7,7 +7,7 @@ window.addEventListener('beforeinstallprompt',e=>{
  const b=$('#plInstall');if(!b)return;
  b.hidden=false;b.onclick=async()=>{b.hidden=true;await install.prompt();install=null}
 });
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/pl-worker.js?v=brand-tester1',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/pl-worker.js?v=brand-tester2',{updateViaCache:'none'}).catch(()=>{});
 const btn=(label,fn)=>{const b=document.createElement('button');b.type='button';b.className='pl-soft';b.textContent=label;b.onclick=fn;return b};
 window.plShare=(id,title,price,city,custom)=>{
  const link=new URL(custom||window.plSEO?.[id]||'/annonce.html?id='+encodeURIComponent(id),location.origin);

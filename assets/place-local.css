@@ -110,7 +110,7 @@ html body.page-messages :is(.conversation-folder-toggle,#backInbox){color:var(--
 html body.page-messages .conversation-panel .pl-tools{gap:8px;padding:12px}
 html body.page-messages #findChat{background:var(--local-cloud);border:1px solid transparent;border-radius:22px;padding-inline:14px}
 html body.page-messages #unreadOnly{border-radius:22px;border-color:#e6e5e3;font-size:13px}
-html body.page-messages #unreadOnly[aria-pressed=true]{background:var(--local-link)}
+html body.page-messages #unreadOnly[aria-pressed=true]{background:var(--site-accent,#ff4200);color:#191919}
 html body.page-messages .conversation-item{border-color:#e6e5e3;padding:6px}
 html body.page-messages .conversation-row{padding:12px;gap:12px;min-height:70px}
 html body.page-messages .conversation-row.active{background:#ffeae2;box-shadow:inset 3px 0 var(--local-link)}
@@ -126,7 +126,7 @@ html body.page-messages .listing-chat-copy b{font-size:16px;color:var(--local-in
 html body.page-messages .chat-messages{background:white;gap:12px;padding:clamp(14px,2vw,28px)}
 html body.page-messages .chat-bubble:not(.offer-bubble){border:0;padding:12px 16px;line-height:1.45;font-size:15px;box-shadow:none}
 html body.page-messages .chat-bubble.theirs:not(.offer-bubble){background:#f5f5f5;border-radius:19px 19px 19px 5px;color:var(--local-ink)}
-html body.page-messages .chat-bubble.mine:not(.offer-bubble){background:#a62b00;border-radius:19px 19px 5px 19px;color:white}
+html body.page-messages .chat-bubble.mine:not(.offer-bubble){background:#ff4200;border-radius:19px 19px 5px 19px;color:#191919}
 html body.page-messages .chat-bubble.mine:not(.offer-bubble) :is(.chat-message-text,small){color:white}
 html body.page-messages .chat-bubble.offer-bubble{background:#fff3ef;color:var(--local-ink);border:1px solid #ffc1ac;border-radius:16px}
 html body.page-messages .chat-placeholder span{background:#ffeae2;color:var(--local-link);border-radius:50%}
@@ -135,7 +135,7 @@ html body.page-messages #offerAmount{border-radius:12px;border-color:#e6e5e3}
 html body.page-messages #sendOffer{background:white!important;border:1px solid var(--local-link)!important;color:var(--local-link)!important}
 html body.page-messages #messageForm{border:0;align-items:center;background:white}
 html body.page-messages #messageInput{background:#f5f5f5;border:1px solid #e6e5e3;border-radius:20px;padding:13px 15px;line-height:1.35;min-height:48px;height:52px;color:var(--local-ink)}
-html body.page-messages #messageForm #sendMessage:not(:disabled){background:var(--local-link)!important;border-color:var(--local-link)!important;border-radius:24px!important}
+html body.page-messages #messageForm #sendMessage:not(:disabled){background:var(--site-accent,#ff4200)!important;border-color:var(--site-accent,#ff4200)!important;color:#191919!important;border-radius:24px!important}
 html body.page-messages .chat-privacy-note{color:var(--local-muted);background:white;font-size:12px}
 @media(min-width:761px){
  html body.page-messages .messenger-layout .conversation-panel{border-radius:20px 0 0 20px;border-right:1px solid var(--local-line)}

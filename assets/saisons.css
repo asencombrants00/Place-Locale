@@ -133,10 +133,10 @@ html body .pl-ticker .pl-belt span{display:inline-flex!important;justify-content
 
 body nav.pl-discover{display:flex;position:static;align-items:stretch;justify-content:center;gap:10px;padding:7px 12px;width:100%;box-sizing:border-box;background:#fff7f4;border-bottom:1px solid #ffd7c9}
 body .pl-discover a{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:40px;padding:6px 16px;border:1px solid #ffb49a;border-radius:22px;text-decoration:none;background:white;color:#8d2400;font:700 14px/1.26 system-ui,sans-serif;text-align:center;overflow-wrap:anywhere}
-body .pl-discover a:first-child{background:#ad2d00;color:white;border-color:#ad2d00}
+body .pl-discover a:first-child{background:#ff4200;color:#191919;border-color:#ff4200}
 body .pl-discover svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 body .pl-discover a:hover{background:#ffd8cb;color:#771f00}
-body .pl-discover a:first-child:hover{background:#822200;color:white}
+body .pl-discover a:first-child:hover{background:#e63b00;color:#191919}
 body .pl-discover a:focus-visible{outline:3px solid #28201b;outline-offset:2px}
 @media(max-width:540px){
  body nav.pl-discover{display:grid;grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);padding:6px 8px;gap:6px}

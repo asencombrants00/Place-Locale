@@ -336,9 +336,9 @@ function installPlaceLocaleNavigationStyles() {
       box-shadow:0 5px 13px rgba(255,66,0,.16);
     }
     .header .main-nav .pl-nav-link.pl-nav-primary:hover {
-      color:#fff;
-      border-color:#d93800;
-      background:#d93800;
+      color:#191919;
+      border-color:#e63b00;
+      background:#e63b00;
     }
     .header .header-actions > a { display:none !important; }
     .header .header-actions > .notification-shortcut {
@@ -352,8 +352,8 @@ function installPlaceLocaleNavigationStyles() {
     .notification-shortcut svg { width:21px; height:21px; }
     .notification-shortcut-badge {
       position:absolute; top:-4px; right:-4px; min-width:17px;
-      padding:2px 4px; border-radius:999px; background:#a82b00;
-      color:#fff; text-align:center; font-size:11px; line-height:1.2;
+      padding:2px 4px; border-radius:999px; background:#ff4200;
+      color:#191919; text-align:center; font-size:11px; line-height:1.2;
     }
     .notification-shortcut-badge[hidden] { display:none !important; }
     .header .header-actions { display:flex; align-items:center; gap:8px; margin-left:auto; }

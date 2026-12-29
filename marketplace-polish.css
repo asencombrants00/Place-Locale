@@ -349,10 +349,10 @@ body.page-home .hero-art.campaign-art img.hero-appliances:not(.custom-hero-image
 .page-home #pros .pro-benefits>div:last-child{border-bottom:0}
 .page-home #pros .benefit-mark{background:white}
 .page-home #pros a.btn-dark{
-  background:#c53300;color:white;border:2px solid white;box-shadow:none;
+  background:#ff4200;color:#191919;border:2px solid white;box-shadow:none;
   transition:background .2s,transform .2s;
 }
-.page-home #pros a.btn-dark:hover{background:#a92c00}
+.page-home #pros a.btn-dark:hover{background:#e63b00}
 .page-home #pros a.btn-dark:focus-visible{outline:3px solid #111;outline-offset:4px}
 @media(max-width:760px){
   .page-home #pros .pro-shape{display:none}
