@@ -53,6 +53,7 @@
     const card=$('#chatListingLink');if(!card)return;
     card.hidden=false;card.href=c.listing_id?`annonce.html?id=${encodeURIComponent(c.listing_id)}`:'#';
     card.hidden=true;const info=await getListingInfo(c);if(activeConversation!==c.id)return;card.hidden=false;
+    if(info.wanted&&$('#pm-pickup'))$('#pm-pickup').hidden=true;
     $('#chatTitle').textContent=info.title;$('#chatSubtitle').textContent=info.wanted?'Recherche d’un appareil':'Conversation liée à cette annonce';
     $('#chatListingPrice').textContent=info.price!=null?(info.wanted?'Budget max. ':'')+money(info.price):'';
     const img=$('#chatListingImage'),placeholder=$('#chatListingPlaceholder');
@@ -89,6 +90,25 @@
     if(matchMedia('(max-width:760px)').matches)layout.scrollIntoView({block:'start'});
     activeConversation=c.id;activeOtherUser=c.buyer_id===user.id?c.seller_id:c.buyer_id;
     setEnabled(true);$('#chatInfoMenu').hidden=true;$('#chatInfoButton').setAttribute('aria-expanded','false');
+    const pickup=$('#pm-pickup')
+    if(pickup){
+      const selling=c.seller_id===user.id
+      pickup.hidden=!c.listing_id
+      pickup.disabled=false
+      pickup.textContent=selling?'Confirmer la remise en main propre':'Voir les avis et noter le vendeur'
+      pickup.onclick=async()=>{
+        if(activeConversation!==c.id)return
+        if(!selling){location.assign('profil.html?id='+encodeURIComponent(c.seller_id)+'#avis');return}
+        if(!confirm('Avez-vous remis « '+(c.listing_title||'cet article')+' » à cette personne en main propre ? Cette action clôture l’annonce et permet à cette personne de laisser un avis.'))return
+        pickup.disabled=true
+        const {error}=await client.rpc('pl_pickup_confirm',{thread:c.id})
+        if(activeConversation!==c.id)return
+        pickup.disabled=!error
+        $('#chatInfoMenu').hidden=true
+        $('#chatInfoButton').setAttribute('aria-expanded','false')
+        note(error?'Confirmation impossible. Vérifiez que cette vente ou ce don est lié à un message de cette personne et que la remise n’est pas déjà validée.':'Remise confirmée. L’autre membre peut maintenant laisser un avis.',!!error)
+      }
+    }
     $('#viewProfile').href=`profil.html?id=${encodeURIComponent(activeOtherUser)}`;
     renderConversations();await Promise.all([renderListingHeader(c),loadMessages(c.id)]);
     if(activeConversation===c.id&&!document.hidden){await markRead(c.id);await refreshInbox();}

@@ -624,7 +624,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
 </style>
   <meta name="robots" content="noindex,follow">
   <link rel="stylesheet" href="assets/catalogue.css?v=pl-mineral3">
-<link rel="stylesheet" href="assets/catalog-plus.css?v=pl-mineral3"><script defer src="assets/password-policy.js?v=pl-mineral3"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script src="assets/settings.js?v=loc2"></script><link rel="stylesheet" href="assets/member-area.css?v=pl-mineral3"><link rel="stylesheet" href="assets/place-local.css?v=pl-mineral3"><link rel="stylesheet" href="/assets/parcours.css?v=pl-mineral3"><script defer src="/assets/parcours.js?v=seo30"></script><script defer src="/assets/suivi.js?v=29"></script><link rel="manifest" href="/place.webmanifest?v=orange-clair1"><script defer src="/assets/atelier.js?v=pl-mineral3"></script><script defer src="/assets/push.js?v=1"></script><script defer src="/assets/fidelite.js?v=pl-mineral3"></script><link rel="stylesheet" href="/assets/edition.css?v=pl-mineral3"><style>#proPlan button.dir-remove{background:white;color:#98251b;border:1px solid #e7bab6}#proPlan{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#proPlan .dir-remove{order:10}</style></head>
+<link rel="stylesheet" href="assets/catalog-plus.css?v=pl-mineral3"><script defer src="assets/password-policy.js?v=pl-mineral3"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script src="assets/settings.js?v=loc2"></script><link rel="stylesheet" href="assets/member-area.css?v=pl-mineral3"><link rel="stylesheet" href="assets/place-local.css?v=pl-mineral3"><link rel="stylesheet" href="/assets/parcours.css?v=pl-mineral3"><script defer src="/assets/parcours.js?v=seo30"></script><script defer src="/assets/suivi.js?v=29"></script><link rel="manifest" href="/place.webmanifest?v=orange-clair1"><script defer src="/assets/atelier.js?v=pl-mineral3"></script><script defer src="/assets/push.js?v=1"></script><script defer src="/assets/fidelite.js?v=member1"></script><link rel="stylesheet" href="/assets/edition.css?v=pl-mineral3"><style>#proPlan button.dir-remove{background:white;color:#98251b;border:1px solid #e7bab6}#proPlan{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#proPlan .dir-remove{order:10}</style><link rel="stylesheet" href="/assets/membres.css?v=1"><script src="/assets/membres.js?v=1"></script></head>
 
 <body class="account-page"><script src="assets/fetes.js?v=orange-clair1"></script>
 
@@ -695,7 +695,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
 
           <section class="panel" id="profil">
             <h2>Mon profil</h2>
-            <button id="plInstall" class="button secondary" type="button" hidden>Installer Place Local</button><div id="plPublished" class="pl-member-tools pl-v2" hidden><strong>Votre annonce est en ligne !</strong><p>Augmentez vos chances de trouver preneur en partageant votre annonce avec vos proches.</p></div><div id="plPortraits"></div>
+            <button id="plInstall" class="button secondary" type="button" hidden>Installer Place Local</button><div id="plPublished" class="pl-member-tools pl-v2" hidden><strong>Votre annonce est en ligne !</strong><p>Augmentez vos chances de trouver preneur en partageant votre annonce avec vos proches.</p></div><div id="plPortraits"></div><div id="pm-account"></div>
             <div class="pl-member-tools pl-v2" id="plMember" hidden></div>
             <div class="profile-grid">
               <div>
@@ -948,6 +948,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
         // n'est pas lisible : les informations Auth restent disponibles.
         if (profileError)window.plIssue?.('profile',profileError);if (profileError) console.error("Lecture du profil Supabase:", profileError);
         const safeProfile = profile || user.user_metadata || {};
+        if(profile) window.plEditMember?.(profile,user.id);
         if (!profile) {
           showNotice(
             profileError

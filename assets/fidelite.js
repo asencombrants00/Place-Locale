@@ -72,10 +72,6 @@ window.plMemberArea=async(profile,m)=>{
  action(ref,'Partager mon lien',()=>window.plShare(null,'Découvrez Place Local',null,null,url))
  }
  for(const r of state.history||[])el('small',date(r.earned)+' · '+(r.used?'Utilisée le '+date(r.used):r.stage==='valid'?'Disponible':'Suspendue ou annulée')+' ',el('p',null,ref));
- if(profile.account_type==='particulier'){
- const d=group(box,'Compléter mon profil'),f=inputs(d,{name:'Nom affiché',city:'Commune',phone:'Téléphone'},{...profile,name:profile.display_name});
- action(d,'Enregistrer',async()=>{await hub('profile',null,values(f));location.reload()})
- }
  if(state.pro){
  const d=group(box,'Ma vitrine professionnelle');
  el('p','Ces informations seront publiques. Indiquez uniquement les garanties proposées.',d);
