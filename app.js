@@ -637,6 +637,13 @@ async function loadListings() {
   }
 
   const owners=[...new Set(rows.map(r=>r.seller_id).filter(Boolean))];
+  const plus=new Set();
+  if(owners.length)try{
+    await Promise.all(Array.from({length:Math.ceil(owners.length/100)},async(_,i)=>{
+      const r=await db.rpc('pl_plus_badges',{p_ids:owners.slice(i*100,i*100+100)});
+      if(Array.isArray(r.data))r.data.forEach(id=>plus.add(id));
+    }));
+  }catch{}
   let badges={};const ambassadors=new Set();
   if(owners.length){
     try{
@@ -646,7 +653,7 @@ async function loadListings() {
   }
   if(owners.length)try{const r=await db.rpc('pl_badges',{p_ids:owners});if(!r.error)badges=r.data||{}}catch{}
   listings = rows.map(item => ({
-    tech:item,badge:badges[item.seller_id],
+    tech:item,badge:badges[item.seller_id],plus:plus.has(item.seller_id),
     ambassador: ambassadors.has(item.seller_id),
     id: String(item.id),
     wanted: item.listing_kind === 'wanted',
@@ -709,6 +716,7 @@ function pinIcon() {
 /* AFFICHAGE DES ANNONCES */
 
 function ambassadorBadge(item){
+  if(item.plus)return '<span style="display:inline-block;font:700 12px system-ui;border-radius:12px;padding:5px 9px;margin:5px 4px 5px 0;background:#ffead2;color:#773201">★ Membre Place Local +</span>'+ambassadorBadge({...item,plus:false});
   if(!item.ambassador&&['verified','pro'].includes(item.badge))return '<span style="display:inline-block;font:700 12px system-ui;border-radius:9px;padding:6px 9px;margin:6px 0;background:#e6f4f0;color:#12534a">'+(item.badge==='pro'?'◆ Professionnel':'✓ Particulier vérifié')+'</span>';
   return item.ambassador ? '<span title="Statut Ambassadeur confirmé par Place Local" style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;margin:5px 0;padding:5px 9px;border-radius:12px;background:#fff0df;color:#1b1917;font:700 12px/1.3 system-ui;text-transform:none;letter-spacing:normal">Ambassadeur Place Local <span style="display:inline-flex;align-items:center;gap:4px;color:#823800"><i aria-hidden="true" style="font:800 12px/17px system-ui;text-align:center;width:17px;border-radius:50%;background:#ff810a;color:#151515">✓</i> Vérifié</span></span>' : '';
 }
