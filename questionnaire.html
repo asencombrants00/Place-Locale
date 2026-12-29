@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Votre avis sur Place Local</title>
+<meta name="robots" content="noindex"><meta name="description" content="Après quelques jours sur Place Local, dites-nous comment faciliter la seconde main en Auvergne-Rhône-Alpes.">
+<link rel="icon" href="/favicon.ico"><style>
+*{box-sizing:border-box}body{margin:0;background:#f8f6f1;color:#182f39;font:16px/1.5 system-ui,sans-serif}main{max-width:690px;margin:auto;padding:28px 22px 64px}header,footer,nav,fieldset div,label{display:flex;align-items:center;gap:9px}header{justify-content:space-between;font-size:14px;color:#51616a}nav{margin:30px 0 20px;gap:6px}nav div{background:#e2ded6;height:6px;border-radius:4px;flex:1}.active{background:#ff580d}b{color:#a63a0a;font-size:14px}h1{font-size:clamp(29px,6vw,42px);line-height:1.13;letter-spacing:-.045em;margin:8px 0 18px}form,article{background:white;border:1px solid #e6e2da;border-radius:20px;padding:clamp(17px,4vw,32px);box-shadow:0 6px 24px #2c211107}article{margin-top:30px}p{margin:0 0 20px;color:#465963}fieldset{border:0;margin:0 0 23px;padding:0;min-width:0}legend,.write{padding:0;font-weight:650;margin-bottom:10px}fieldset div{flex-wrap:wrap}label:not(.write){cursor:pointer;border:1px solid #d5dadb;border-radius:11px;padding:10px 12px;min-height:45px;font-size:15px}label:has(input:checked){background:#fff1e7;border-color:#ee5916}input{accent-color:#c54408;margin:0}input:not([type=text]){width:16px;height:16px}.write{display:block}small{font-size:12px;color:#586970;font-weight:400;margin-left:6px}textarea,input[type=text]{width:100%;margin-top:8px;border:1px solid #bdc8cc;border-radius:10px;padding:12px;resize:vertical;font:400 16px/1.45 system-ui}.hint{font-size:14px}footer{margin-top:25px}button,a{border:none;background:none;color:#183541;font:600 16px system-ui;cursor:pointer;padding:14px}button[type=submit]{margin-left:auto;background:#ff631d;color:#181d21;border-radius:12px;padding:15px 24px}button:hover{filter:brightness(.95)}[role=alert]{color:#a42010}@media(max-width:600px){main{padding:18px 12px 40px}.rating{display:grid;grid-template-columns:1fr 1fr}label:not(.write){padding:9px;font-size:14px}nav{margin:20px 0 15px}}
+[hidden]{display:none!important}header a{padding:0}header img{display:block}button:disabled{opacity:.6}
+</style></head>
+<body><main>
+<header><a href="/"><img src="assets/logo-place-locale.png" width="93" height="63" alt="Accueil Place Local"></a><span>Questionnaire de test</span></header>
+<noscript>Activez JavaScript pour remplir ce questionnaire.</noscript>
+<section id="survey"><nav aria-label="Progression"></nav><b id="progress"></b><h1 tabindex="-1"></h1>
+<form><div id="fields"></div><p role="alert" hidden>Envoi impossible. Vos réponses sont toujours ici. Vérifiez votre connexion et réessayez.</p>
+<footer><button type="button" id="back">Retour</button><button type="submit">Continuer →</button></footer></form></section>
+<article hidden><b>Réponse enregistrée</b><h1>Merci pour votre coup de main !</h1><p>Votre avis a bien été transmis à Place Local. Vous pouvez fermer cette page.</p><a href="/">Retour sur Place Local →</a></article>
+</main><script>
+const actions=[
+['compte','Créer mon compte ou me connecter'],
+['vente','Publier une vente ou un don'],
+['photo','Ajouter les photos de mon appareil'],
+['etat','Indiquer son état (en panne, pour pièces…)'],
+['recherche','Publier une demande de recherche'],
+['distance','Trouver les annonces autour de chez moi'],
+['filtres','Filtrer les résultats par prix ou catégorie'],
+['message','Contacter un membre'],
+['annuaire','Trouver un professionnel dans l’annuaire'],
+['journal','Trouver un article qui m’intéresse dans le journal']]
+const notes=['Facile','Difficile','Bloqué','Pas testé']
+const choix={
+appareil:['Téléphone','Ordinateur','Tablette'],
+navigateur:['Chrome','Safari','Firefox','Edge','Autre','Je ne sais pas'],
+problemes:['Page lente','Bouton sans effet','Texte illisible','Affichage décalé','Erreur à l’envoi','Aucun souci'],
+priorite:['Navigation','Dépôt d’annonce','Demande de recherche','Offres près de chez moi','Filtres','Messagerie','Annuaire pro','Journal','Fiabilité','Autre','Aucune'],
+retour:['Oui','Probablement','Peu probable','Non'],...Object.fromEntries(actions.map(([k])=>[k,notes]))}
+const libres=['incident','amelioration','forts','faibles','suggestion']
+const $=s=>document.querySelector(s)
+const titles=['Votre expérience','Vos annonces','Vos recherches','Les difficultés','Votre bilan']
+const q=(k,t)=>`<fieldset><legend>${t}</legend><div class="${choix[k]===notes?'rating':''}">${choix[k].map(v=>`<label><input type="${k==='problemes'?'checkbox':'radio'}" name="${k}" value="${v}" ${k==='problemes'?'':'required'}>${v}</label>`).join('')}</div></fieldset>`
+const write=(k,t,h)=>`<label class="write">${t} <small>Facultatif</small><textarea name="${k}" maxlength="1200" rows="3" placeholder="${h}"></textarea></label>`
+const rate=(a,b)=>'<p>« Bloqué » si vous avez essayé sans y arriver, « Pas testé » si vous n’avez pas essayé.</p>'+actions.slice(a,b).map(([k,t])=>q(k,t)).join('')
+const pages=[
+`<p>Un lave-linge à donner, une pièce à récupérer, un réparateur à deux pas… J’ai créé Place Local pour qu’on puisse s’entraider en Auvergne-Rhône-Alpes et éviter de jeter ce qui peut encore servir.</p><p>Après ces quelques jours de test, qu’est-ce qui a bien marché pour vous ? Et où avez-vous perdu du temps ?</p>
+${q('appareil','Sur quel appareil avez-vous surtout utilisé le site ?')}
+${q('navigateur','Avec quel navigateur ?')}
+<label class="write">Votre pseudo Place Local <small>Facultatif</small><input type="text" name="pseudo" maxlength="60" placeholder="Votre pseudo"></label>
+<p class="hint">Indiquez votre pseudo pour recevoir le badge « Membre Place Local + » et vos 4 BOOST gratuits de 7 jours chacun.</p>`,
+rate(0,5)+write('depot','Une difficulté pendant la publication ?','Ex. Je ne savais pas où classer mon sèche-linge pour pièces.'),
+rate(5,10)+write('local','Qu’est-ce qui vous a manqué près de chez vous ?','Une catégorie, une commune, un type de professionnel…'),
+`<p>Plusieurs choix possibles. Vous pouvez aussi décrire un problème directement dans le champ libre.</p>
+${q('problemes','Qu’avez-vous rencontré pendant le test ?')}
+${write('incident','Où et comment le problème est-il arrivé ?','Ex. Sur mon téléphone, après la deuxième photo, le bouton Publier a disparu.')}
+${write('amelioration','Qu’est-ce qui vous aurait facilité la tâche ?','Ex. Pouvoir enregistrer mon annonce et la terminer plus tard.')}
+<p class="hint">Évitez d’indiquer des coordonnées ou des informations privées.</p>`,
+write('forts','Les points forts','Qu’avez-vous particulièrement apprécié ?')+
+write('faibles','Les points faibles','Qu’est-ce qui vous a déçu ou freiné ?')+
+q('priorite','Que faudrait-il améliorer en premier ?')+
+q('retour','Pensez-vous réutiliser Place Local ?')+
+write('suggestion','Une idée ou un dernier mot ?','Vous pouvez préciser votre priorité ou expliquer ce qui vous ferait revenir.')+
+'<p class="hint">Vos réponses sont réservées à Place Local pour améliorer le site et attribuer les récompenses.</p>']
+$('#fields').innerHTML=pages.map(s=>'<section>'+s+'</section>').join('')
+const blocks=[...document.querySelectorAll('#fields section')]
+const form=$('form'),next=$('button[type=submit]'),back=$('#back')
+let i=0,busy=false,id
+function go(n){
+ i=n
+ blocks.forEach((b,j)=>{b.hidden=j!==i;b.querySelectorAll('input,textarea').forEach(el=>el.disabled=b.hidden)})
+ $('nav').innerHTML=titles.map((_,j)=>'<div class="'+(j<=i?'active':'')+'"></div>').join('')
+ $('#progress').textContent='Étape '+(i+1)+' sur 5'+(i===0?' · Environ 4 min':'')
+ $('h1').textContent=titles[i]
+ back.hidden=i===0
+ next.textContent=i===4?'Envoyer mon avis':'Continuer →'
+ $('[role=alert]').hidden=true
+ window.scrollTo(0,0)
+}
+go(0)
+back.onclick=()=>go(i-1)
+form.onchange=e=>{
+ const x=e.target
+ if(x.name==='problemes'&&x.checked)form.querySelectorAll('[name=problemes]').forEach(y=>{if(y!==x&&(x.value==='Aucun souci'||y.value==='Aucun souci'))y.checked=false})
+}
+form.onsubmit=async e=>{
+ e.preventDefault()
+ if(busy)return
+ if(i<4)return go(i+1)
+ const data={}
+ for(const x of form.elements){
+  if(!x.name||x.type==='checkbox'||(x.type==='radio'&&!x.checked))continue
+  data[x.name]=x.value.trim()
+ }
+ data.problemes=Array.from(form.querySelectorAll('input:checked[type=checkbox]'),x=>x.value)
+ const pseudo=data.pseudo||null
+ delete data.pseudo
+ busy=true;back.disabled=next.disabled=true;next.textContent='Envoi…'
+ try{
+  id ||= crypto.randomUUID()
+  const r=await fetch('https://mrxcbtighrkgbcuyyrof.supabase.co/rest/v1/pl_avis_testeurs',{method:'POST',headers:{apikey:'sb_publishable_mbcD5s5iRE8HVyAYQql1-g_fm6SS8UF','Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({id,pseudo,reponses:data}),signal:AbortSignal.timeout(20000)})
+  if(!r.ok && !(r.status===409&&(await r.json()).code==='23505'))throw Error()
+  $('#survey').hidden=true;$('article').hidden=false;window.scrollTo(0,0)
+ }catch{
+  busy=false;back.disabled=next.disabled=false;next.textContent='Réessayer';$('[role=alert]').hidden=false
+ }
+}
+</script></body></html>
