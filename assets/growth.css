@@ -3,7 +3,7 @@ body .admin-shell{max-width:1220px}
 .admin-shell .admin-sections a{display:flex;align-items:center;font-size:14px}
 .admin-sections a:first-child{background:#1b2939;color:#fff;border-color:#1b2939}
 .admin-shell .admin-card{border:1px solid #e6e5e3;border-radius:20px;box-shadow:none}
-#traffic{--dark:#182838;--accent:#b72f00;--light:#f5f7f9;--rule:#e5e9ec;color:var(--dark);padding:clamp(15px,3vw,32px);font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums;scroll-margin-top:85px}
+#traffic{--dark:#182838;--accent:#b64300;--light:#f5f7f9;--rule:#e5e9ec;color:var(--dark);padding:clamp(15px,3vw,32px);font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums;scroll-margin-top:85px}
 #traffic .g-top,#traffic .g-links,#traffic .g-between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 #traffic h2,#traffic h3,#traffic p{margin:0}
 #traffic h2{font:800 clamp(21px,3vw,27px)/1.2 Manrope,system-ui;letter-spacing:-.04em}
@@ -16,7 +16,7 @@ body .admin-shell{max-width:1220px}
 #traffic .traffic-grid,#traffic .g-kpis,#traffic .g-pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 10px}
 #traffic .traffic-grid>div{background:var(--light);padding:16px 19px;font-size:14px}
 #traffic .traffic-grid strong{font:800 32px Manrope,system-ui;color:var(--dark);margin-top:5px}
-#traffic .traffic-grid>div:first-child{background:#ffece6}
+#traffic .traffic-grid>div:first-child{background:#ffefe6}
 #traffic #visitors{color:var(--accent)}
 #traffic #online:before{content:'';display:inline-block;width:10px;height:10px;background:#158072;border-radius:50%;margin:0 10px 4px 0}
 #traffic .g-note,#growStatus,#traffic figcaption,#traffic small{color:#576777;font-size:13px;font-weight:450;line-height:1.5}
@@ -31,13 +31,13 @@ body .admin-shell{max-width:1220px}
 #traffic .g-pair{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
 #traffic .g-plot{display:flex;gap:clamp(2px,1vw,12px);height:140px;margin:16px 0 0;align-items:stretch;border-bottom:1px solid var(--rule)}
 #traffic .g-plot button{flex:1;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;background:none;border:0;padding:0;border-radius:5px;min-width:0}
-#traffic .g-plot i{display:block;background:#ff4200;border-radius:6px 6px 0 0;width:min(100%,56px)}
-#traffic .g-plot button:hover,#traffic .g-plot button:focus-visible{background:#ffeee8}
+#traffic .g-plot i{display:block;background:#fe5e00;border-radius:6px 6px 0 0;width:min(100%,56px)}
+#traffic .g-plot button:hover,#traffic .g-plot button:focus-visible{background:#fff0e8}
 #traffic .g-plot .g-gap{height:100%;background:repeating-linear-gradient(135deg,#fafbfc 0 5px,#e7ebef 5px 7px)}
 #traffic figcaption{margin:10px 0 2px}
 #traffic .g-meter{height:7px;overflow:hidden;border-radius:8px;background:#eef1f3;margin-top:5px}
 #traffic .g-meter i{display:block;background:#1a8378;height:100%;border-radius:8px}
-#traffic .g-source .g-meter i{background:#ff4200}
+#traffic .g-source .g-meter i{background:#fe5e00}
 #traffic .g-break{margin-top:15px;font-size:14px}
 #traffic .g-focus{font:800 30px/1.3 Manrope,system-ui;color:var(--accent);margin:8px 0 4px}
 #traffic .g-list{display:grid;gap:0;max-height:365px;overflow:auto}
@@ -68,7 +68,7 @@ body .admin-shell{max-width:1220px}
  #traffic .g-kpis strong{font-size:23px}
 }
 
-#traffic .watch-alert{color:#b62f00;background:#fff0eb;padding:5px 10px;border-radius:8px}#traffic .watch-empty{margin:18px 0;color:#116556}#territoire,#surveillance{scroll-margin-top:90px;overflow-wrap:anywhere;min-width:0}#traffic .g-row small{line-height:1.55}
+#traffic .watch-alert{color:#b54300;background:#fff2eb;padding:5px 10px;border-radius:8px}#traffic .watch-empty{margin:18px 0;color:#116556}#territoire,#surveillance{scroll-margin-top:90px;overflow-wrap:anywhere;min-width:0}#traffic .g-row small{line-height:1.55}
 
 #surveillance .diag{margin:12px 0;padding:12px;background:#f6f8fa;border-radius:12px}
 #surveillance .diag summary{cursor:pointer;line-height:1.55;font-weight:700}

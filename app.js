@@ -314,31 +314,31 @@ function installPlaceLocaleNavigationStyles() {
       transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;
     }
     .header .main-nav .pl-nav-link:hover {
-      color:#a82b00;
-      background:#fff0eb;
-      border-color:#ffdbce;
+      color:#a73e00;
+      background:#fff2eb;
+      border-color:#ffe0ce;
       transform:translateY(-1px);
     }
     .header .main-nav .pl-nav-link[aria-current="page"] {
-      color:#a82b00;
-      background:#fff0eb;
-      border-color:#ffd1c1;
+      color:#a73e00;
+      background:#fff2eb;
+      border-color:#ffd8c1;
     }
     .header .main-nav .pl-nav-link.pl-nav-outline {
-      border-color:#ffcdbb;
-      color:#c43300;
+      border-color:#ffd4bb;
+      color:#c34800;
       background:#fff;
     }
     .header .main-nav .pl-nav-link.pl-nav-primary {
       color:#191919;
-      border-color:#ff4200;
-      background:#ff4200;
-      box-shadow:0 5px 13px rgba(255,66,0,.16);
+      border-color:#fe5e00;
+      background:#fe5e00;
+      box-shadow:0 5px 13px rgba(254,94,0,.16);
     }
     .header .main-nav .pl-nav-link.pl-nav-primary:hover {
       color:#191919;
-      border-color:#e63b00;
-      background:#e63b00;
+      border-color:#e55500;
+      background:#e55500;
     }
     .header .header-actions > a { display:none !important; }
     .header .header-actions > .notification-shortcut {
@@ -347,12 +347,12 @@ function installPlaceLocaleNavigationStyles() {
       border:1px solid #dedede; border-radius:12px; color:#292929;
       background:#fff; text-decoration:none;
     }
-    .notification-shortcut:hover { background:#ffeee8; }
-    .notification-shortcut:focus-visible { outline:2px solid #a82b00; outline-offset:3px; }
+    .notification-shortcut:hover { background:#fff0e8; }
+    .notification-shortcut:focus-visible { outline:2px solid #a73e00; outline-offset:3px; }
     .notification-shortcut svg { width:21px; height:21px; }
     .notification-shortcut-badge {
       position:absolute; top:-4px; right:-4px; min-width:17px;
-      padding:2px 4px; border-radius:999px; background:#ff4200;
+      padding:2px 4px; border-radius:999px; background:#fe5e00;
       color:#191919; text-align:center; font-size:11px; line-height:1.2;
     }
     .notification-shortcut-badge[hidden] { display:none !important; }
@@ -699,11 +699,11 @@ async function loadListings() {
 function applianceIcon(item) {
   const title = normalize(item?.title || '');
   const pictogram = /grille[ -]?pain|toaster/.test(title)
-    ? '<path d="M17 25V15C8 3 39 2 34 15v10M31 25V15C26 4 56 3 48 15v10" fill="#ffb196"/><rect x="7" y="24" width="50" height="28" rx="8" fill="#fff"/><path d="M16 31h30M15 52v4m34-4v4"/><circle cx="47" cy="42" r="4" fill="#ff4200"/>'
+    ? '<path d="M17 25V15C8 3 39 2 34 15v10M31 25V15C26 4 56 3 48 15v10" fill="#ffbd96"/><rect x="7" y="24" width="50" height="28" rx="8" fill="#fff"/><path d="M16 31h30M15 52v4m34-4v4"/><circle cx="47" cy="42" r="4" fill="#fe5e00"/>'
     : /air[ -]?fryer|friteuse/.test(title)
-    ? '<rect x="13" y="6" width="38" height="50" rx="12" fill="#fff"/><path d="M14 25h36M21 34h22v12H21z" fill="#ffb196"/><circle cx="32" cy="16" r="4" fill="#ff4200"/><rect x="29" y="31" width="6" height="18" rx="3" fill="#fff"/>'
+    ? '<rect x="13" y="6" width="38" height="50" rx="12" fill="#fff"/><path d="M14 25h36M21 34h22v12H21z" fill="#ffbd96"/><circle cx="32" cy="16" r="4" fill="#fe5e00"/><rect x="29" y="31" width="6" height="18" rx="3" fill="#fff"/>'
     : /fromagere|yaourtiere/.test(title)
-    ? '<path d="M10 36V23Q10 13 32 13T54 23V36M26 13V9h12v4" fill="#fff"/><path d="M7 36h50v10q0 6-7 6H14q-7 0-7-6Z" fill="#ffb196"/><path d="M16 36V23h12v13m8 0V23h12v13"/><circle cx="32" cy="44" r="3" fill="#fff"/>'
+    ? '<path d="M10 36V23Q10 13 32 13T54 23V36M26 13V9h12v4" fill="#fff"/><path d="M7 36h50v10q0 6-7 6H14q-7 0-7-6Z" fill="#ffbd96"/><path d="M16 36V23h12v13m8 0V23h12v13"/><circle cx="32" cy="44" r="3" fill="#fff"/>'
     : '';
   if (pictogram) return '<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+pictogram+'</svg>';
   return '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="7" width="36" height="50" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="32" cy="35" r="12" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="22" cy="15" r="1.7" fill="currentColor"/><path d="M29 15h13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
@@ -716,9 +716,9 @@ function pinIcon() {
 /* AFFICHAGE DES ANNONCES */
 
 function ambassadorBadge(item){
-  if(item.plus)return '<span style="display:inline-block;font:700 12px system-ui;border-radius:12px;padding:5px 9px;margin:5px 4px 5px 0;background:#ffded2;color:#781f00">★ Membre Place Local +</span>'+ambassadorBadge({...item,plus:false});
+  if(item.plus)return '<span style="display:inline-block;font:700 12px system-ui;border-radius:12px;padding:5px 9px;margin:5px 4px 5px 0;background:#ffe3d2;color:#782c00">★ Membre Place Local +</span>'+ambassadorBadge({...item,plus:false});
   if(!item.ambassador&&['verified','pro'].includes(item.badge))return '<span style="display:inline-block;font:700 12px system-ui;border-radius:9px;padding:6px 9px;margin:6px 0;background:#e6f4f0;color:#12534a">'+(item.badge==='pro'?'◆ Professionnel':'✓ Particulier vérifié')+'</span>';
-  return item.ambassador ? '<span title="Statut Ambassadeur confirmé par Place Local" style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;margin:5px 0;padding:5px 9px;border-radius:12px;background:#ffe7df;color:#1b1917;font:700 12px/1.3 system-ui;text-transform:none;letter-spacing:normal">Ambassadeur Place Local <span style="display:inline-flex;align-items:center;gap:4px;color:#822200"><i aria-hidden="true" style="font:800 12px/17px system-ui;text-align:center;width:17px;border-radius:50%;background:#ff4200;color:#151515">✓</i> Vérifié</span></span>' : '';
+  return item.ambassador ? '<span title="Statut Ambassadeur confirmé par Place Local" style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;margin:5px 0;padding:5px 9px;border-radius:12px;background:#ffebdf;color:#1b1917;font:700 12px/1.3 system-ui;text-transform:none;letter-spacing:normal">Ambassadeur Place Local <span style="display:inline-flex;align-items:center;gap:4px;color:#813000"><i aria-hidden="true" style="font:800 12px/17px system-ui;text-align:center;width:17px;border-radius:50%;background:#fe5e00;color:#151515">✓</i> Vérifié</span></span>' : '';
 }
 window.plAmbassadorBadge=ambassadorBadge;
 function deviceLabel(item){
@@ -1140,15 +1140,15 @@ plStyles.textContent=`
 .pl-urgent{display:inline-block;background:#c61424;color:white;padding:5px 9px;border-radius:20px;font:bold 11px/1.2 system-ui;letter-spacing:.04em}
 .listing-badge:has(.pl-urgent){padding:0!important;background:transparent!important}
 body button.pl-flag{position:absolute;bottom:9px;right:9px;display:grid;place-items:center;min-width:40px;height:40px;padding:0;border:1px solid #0001;background:#fff;color:#222;border-radius:50%;box-shadow:0 2px 6px #0001;cursor:pointer;z-index:3}
-body button.pl-flag:is(:hover,:focus-visible){color:#ae2d00;background:#ffece5;outline:2px solid #ff4200}
+body button.pl-flag:is(:hover,:focus-visible){color:#ad4000;background:#ffefe5;outline:2px solid #fe5e00}
 #detailReport{display:flex;align-items:center;justify-content:center;gap:8px}
 body img.pl-avatar{width:56px;height:56px;display:block;border-radius:50%;object-fit:cover;margin:8px 0}
 body .conversation-row img.pl-avatar{width:34px;height:34px;flex:none;margin:0 8px 0 0}
 body img.pl-avatar[hidden]{display:none}
 #plKinds{display:flex;gap:4px;padding:5px;border:1px solid #ddd;background:#fff;border-radius:18px;margin:18px 0;width:min(100%,400px)}
 #plKinds button{flex:1;min-width:0;padding:12px 0;border:none;border-radius:13px;line-height:1.35;font-family:inherit;font-weight:750;font-size:15px;cursor:pointer;color:#292929;background:transparent}
-#plKinds [aria-selected=true]{background:#ff4200;color:#191919}
-#plKinds [aria-selected=false]:hover{background:#ffe7df}
+#plKinds [aria-selected=true]{background:#fe5e00;color:#191919}
+#plKinds [aria-selected=false]:hover{background:#ffebdf}
 `;
 document.head.append(plStyles);
 document.addEventListener('click',event=>{
@@ -2046,7 +2046,7 @@ function setupSearchCityAutocomplete() {
     input.parentElement.parentElement.appendChild(list);
   }
   const autocompleteStyle = document.createElement('style');
-  autocompleteStyle.textContent = '.search-field.location-field,.search-control.search-location{position:relative}.search-city-suggestions{position:absolute;z-index:1000;top:calc(100% + 5px);left:0;right:0;max-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:0;background:#fff;border:1px solid #eee8e1;border-radius:9px;box-shadow:0 8px 22px #1d1b1914;padding:3px}.search-city-suggestions.hidden{display:none}.search-city-suggestions .city-suggestion{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:12px;row-gap:1px;width:100%;min-height:38px;text-align:left;padding:6px 9px;border:0;border-bottom:1px solid #f3f0ec;border-radius:5px;background:#fff;cursor:pointer;color:#292724}.search-city-suggestions .city-suggestion:last-of-type{border-bottom:0}.search-city-suggestions .city-suggestion:hover,.search-city-suggestions .city-suggestion:focus{background:#fff3ef;outline:none}.search-city-suggestions .city-suggestion span{grid-column:1;grid-row:1 / span 2;min-width:0;font:600 12px/1.3 \'DM Sans\',sans-serif}.search-city-suggestions .city-suggestion b{grid-column:2;grid-row:1;color:#4f4a44;font:700 11px/1.2 \'DM Sans\',sans-serif}.search-city-suggestions .city-suggestion small{grid-column:2;grid-row:2;color:#8b847c;font-size:9px;line-height:1.2}.search-city-suggestions .city-suggestion-note{margin:0;padding:6px 9px;color:#8b847c;font-size:10px}';
+  autocompleteStyle.textContent = '.search-field.location-field,.search-control.search-location{position:relative}.search-city-suggestions{position:absolute;z-index:1000;top:calc(100% + 5px);left:0;right:0;max-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:0;background:#fff;border:1px solid #eee8e1;border-radius:9px;box-shadow:0 8px 22px #1d1b1914;padding:3px}.search-city-suggestions.hidden{display:none}.search-city-suggestions .city-suggestion{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:12px;row-gap:1px;width:100%;min-height:38px;text-align:left;padding:6px 9px;border:0;border-bottom:1px solid #f3f0ec;border-radius:5px;background:#fff;cursor:pointer;color:#292724}.search-city-suggestions .city-suggestion:last-of-type{border-bottom:0}.search-city-suggestions .city-suggestion:hover,.search-city-suggestions .city-suggestion:focus{background:#fff5ef;outline:none}.search-city-suggestions .city-suggestion span{grid-column:1;grid-row:1 / span 2;min-width:0;font:600 12px/1.3 \'DM Sans\',sans-serif}.search-city-suggestions .city-suggestion b{grid-column:2;grid-row:1;color:#4f4a44;font:700 11px/1.2 \'DM Sans\',sans-serif}.search-city-suggestions .city-suggestion small{grid-column:2;grid-row:2;color:#8b847c;font-size:9px;line-height:1.2}.search-city-suggestions .city-suggestion-note{margin:0;padding:6px 9px;color:#8b847c;font-size:10px}';
   document.head.appendChild(autocompleteStyle);
   let request = 0;
   input.addEventListener('input', async () => {
@@ -2572,7 +2572,7 @@ function enhancePasswordFields(root = document) {
   });
 }
 const passwordToggleStyle = document.createElement('style');
-passwordToggleStyle.textContent = '.password-visibility-wrap{display:flex!important;position:relative;align-items:center;width:100%}.password-visibility-wrap>input{padding-right:82px!important;flex:1;min-width:0}.password-visibility-toggle{position:absolute;right:9px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#77736e;font-size:11px;font-weight:700;cursor:pointer;padding:7px}.password-visibility-toggle:hover{color:#a82b00}';
+passwordToggleStyle.textContent = '.password-visibility-wrap{display:flex!important;position:relative;align-items:center;width:100%}.password-visibility-wrap>input{padding-right:82px!important;flex:1;min-width:0}.password-visibility-toggle{position:absolute;right:9px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#77736e;font-size:11px;font-weight:700;cursor:pointer;padding:7px}.password-visibility-toggle:hover{color:#a73e00}';
 document.head.appendChild(passwordToggleStyle);
 enhancePasswordFields();
 new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => { if(node.nodeType===1){ if(node.matches?.('input[type="password"]')) enhancePasswordFields(node.parentNode || document); enhancePasswordFields(node); } }))).observe(document.documentElement,{childList:true,subtree:true});
@@ -2621,7 +2621,7 @@ new MutationObserver(records => records.forEach(record => record.addedNodes.forE
   }).join('');
   document.body.appendChild(nav);
   const style = document.createElement('style');
-  style.textContent = '.pl-mobile-nav{display:none}@media(max-width:760px){body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}.pl-mobile-nav{position:fixed;z-index:60;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e9e5df;box-shadow:0 -6px 22px rgba(32,25,17,.08);backdrop-filter:blur(12px)}.pl-mobile-nav a{min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#77736e;font:600 10px/1.2 "DM Sans",sans-serif;text-align:center}.pl-mobile-nav a[aria-current="page"]{color:#a82b00}.pl-mobile-icon{font-size:21px;line-height:1}.pl-mobile-nav a:focus-visible{outline:2px solid #ff4200;outline-offset:-2px;border-radius:8px}body:has(input:not([type=checkbox]):not([type=radio]):focus) .pl-mobile-nav,body:has(textarea:focus) .pl-mobile-nav,body:has(select:focus) .pl-mobile-nav{transform:translateY(110%);transition:transform .18s ease}}';
+  style.textContent = '.pl-mobile-nav{display:none}@media(max-width:760px){body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}.pl-mobile-nav{position:fixed;z-index:60;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e9e5df;box-shadow:0 -6px 22px rgba(32,25,17,.08);backdrop-filter:blur(12px)}.pl-mobile-nav a{min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#77736e;font:600 10px/1.2 "DM Sans",sans-serif;text-align:center}.pl-mobile-nav a[aria-current="page"]{color:#a73e00}.pl-mobile-icon{font-size:21px;line-height:1}.pl-mobile-nav a:focus-visible{outline:2px solid #fe5e00;outline-offset:-2px;border-radius:8px}body:has(input:not([type=checkbox]):not([type=radio]):focus) .pl-mobile-nav,body:has(textarea:focus) .pl-mobile-nav,body:has(select:focus) .pl-mobile-nav{transform:translateY(110%);transition:transform .18s ease}}';
   document.head.appendChild(style);
 })();
 

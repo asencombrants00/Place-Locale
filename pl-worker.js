@@ -1,4 +1,4 @@
-const version='pl-public-brand-tester2';
+const version='pl-public-orange-doux1';
 const safe=['/assets/frigo-conseils.svg','/assets/saisons.css','/hors-ligne.html','/assets/place-locale-192.png','/assets/place-local-512.png','/assets/place-local.css','/assets/parcours.css'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(safe))));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
