@@ -843,3 +843,7 @@ html:root body.page-home #offres-du-moment .moment-card .favorite-btn{right:10px
   html:root body.page-home main #accueil .pl-home-hero-copy{padding:18px}
 }
 @media(prefers-reduced-motion:reduce){.pl-plus-badge:after{animation:none;display:none}.pl-hero-link{transition:none!important}}
+
+/* Isolate the home photograph from dimensions of the former illustration. */
+html:root body.page-home main #accueil .pl-home-hero-copy #siteHomeHeadline{align-self:flex-start!important;grid-area:auto!important;color:#191919!important}
+html:root body.page-home main #accueil .pl-home-hero-panel .pl-home-hero-media>img.pl-hero-image{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;min-height:100%!important;max-height:none!important;max-width:none!important;object-fit:cover!important;object-position:58% 55%!important}
