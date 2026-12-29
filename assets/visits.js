@@ -36,8 +36,16 @@
     const settings=document.getElementById('mes-choix');
     const card=document.createElement('aside');
     card.id='plConsent';
-    card.setAttribute('aria-label','Mesure d’audience');
-    card.innerHTML='<strong>Mesure d’audience</strong><div>Avec votre accord, un identifiant journalier nous aide à compter les visites, recherches et inscriptions. Le site fonctionne aussi en cas de refus. <a href="/confidentialite.html#mes-choix">En savoir plus</a></div><div role="status"></div><div class="pl-decide"><button type="button" value="yes">Accepter</button><button type="button" value="no">Refuser</button></div>';
+    const adKey='pl.adcash.display.v2';
+    function adState(){
+      if(blocked())return 'blocked';
+      try{
+        const [v,t]=(localStorage.getItem(adKey)||'').split('/');
+        return ['yes','no'].includes(v)&&Number(t)>Date.now()?v:'';
+      }catch{return 'blocked'}
+    }
+    card.setAttribute('aria-label','Mesure d’audience et bannières publicitaires');
+    card.innerHTML=`<strong>Vos choix sur Place Local</strong><div><b>Mesure d’audience</b> · Un identifiant journalier nous aide à compter les visites, recherches et inscriptions.</div><div><b>Bannières publicitaires</b> · Adcash et ses partenaires peuvent utiliser des cookies et votre adresse IP pour personnaliser et mesurer les publicités.</div><div>Le site reste accessible si vous refusez. <a href="/confidentialite.html#mes-choix">En savoir plus</a></div><div role="status"></div><div class="pl-decide"><button type="button" value="yes">Tout accepter</button><button type="button" value="no">Tout refuser</button></div><details><summary>Personnaliser mes choix</summary><label><input type="checkbox" name="audience"> Mesure d’audience</label><label><input type="checkbox" name="ads"> Bannières publicitaires</label><button type="button" value="custom">Enregistrer mes choix</button></details>`;
     const sheet=document.createElement('style');
     sheet.textContent=`
       .pl-skip{position:fixed;left:8px;top:-150px;background:#fff5e9;color:#24211f;padding:12px;z-index:10000}
@@ -45,6 +53,12 @@
       :is(a,button,input,select,summary):focus-visible{outline:3px solid #aa4200;outline-offset:3px}
       .legal-links{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:12px}
       #plConsent{box-sizing:border-box;text-align:left;background:#fff5e9;border:1px solid #ffd4af;border-radius:14px;color:#2a2521;font:400 13px/1.45 system-ui;padding:13px 15px;margin:14px auto;max-width:640px}
+      #plConsent>div{margin:5px 0}
+      #plConsent b,#plConsent summary{color:#8b3600;font-weight:700}
+      #plConsent summary{padding:9px 0 2px;text-align:center;cursor:pointer;font-size:13px}
+      #plConsent label{display:flex;align-items:center;gap:8px;min-height:42px}
+      #plConsent input{width:19px;height:19px;accent-color:#ad4300;margin:0}
+      #plConsent details button{background:#27211c;color:white;border:0;border-radius:10px;width:100%;padding:12px;cursor:pointer}
       #plConsent[hidden]{display:none}
       #plConsent strong{display:block;font:750 15px/1.4 system-ui;margin-bottom:3px}
       #plConsent a{color:#8b3600;text-decoration:underline}
@@ -67,16 +81,22 @@
     document.head.append(sheet);
     const status=card.querySelector('[role=status]');
     function render(){
-      const value=state();
-      card.hidden=!!value&&!settings;
-      status.textContent=({yes:'Mesure activée. Cliquez sur Refuser pour retirer votre accord.',no:'Mesure désactivée.',blocked:'Mesure désactivée par votre navigateur.'})[value]||'Choix modifiable en bas de page.';
-      card.querySelectorAll('button').forEach(b=>b.disabled=value==='blocked');
+      const value=state(),ads=adState();
+      card.hidden=!!value&&!!ads&&!settings;
+      card.querySelector('[name=audience]').checked=value==='yes';
+      card.querySelector('[name=ads]').checked=ads==='yes';
+      const label=v=>v==='yes'?'oui':v==='no'?'non':'à choisir';
+      status.textContent=value==='blocked'?'Choix désactivés par votre navigateur.':(settings?'Audience · '+label(value)+' — Publicités · '+label(ads):'Choix modifiables en bas de page.');
+      card.querySelectorAll('button,input').forEach(b=>b.disabled=value==='blocked'||ads==='blocked');
     }
     for(const button of card.querySelectorAll('button')){
       button.onclick=()=>{
         try{
-          localStorage.removeItem(key);
-          localStorage.setItem(preference,button.value+'/'+Date.now());
+          const pick=name=>button.value==='custom'?(card.querySelector('[name='+name+']').checked?'yes':'no'):button.value;
+          const until=new Date();until.setMonth(until.getMonth()+6);
+          localStorage.setItem(adKey,pick('ads')+'/'+until.getTime());
+          if(pick('audience')!=='yes')localStorage.removeItem(key);
+          localStorage.setItem(preference,pick('audience')+'/'+Date.now());
         }catch{status.textContent='Choix non enregistré. Stockage indisponible.';return}
         render();
         if(card.hidden)card.closest('dialog[open]')?.close();
@@ -99,11 +119,11 @@
         else document.body.append(card);
       }
     }
-    window.addEventListener('storage',e=>{if(!e.key||e.key===preference){render();window.dispatchEvent(new Event('pl-consent'))}});
+    window.addEventListener('storage',e=>{if(!e.key||e.key===adKey||e.key===preference){render();window.dispatchEvent(new Event('pl-consent'))}});
     const links=document.createElement('div');
     links.style.cssText='display:flex;gap:12px 22px;justify-content:center;flex-wrap:wrap;padding:16px;font:14px/1.5 system-ui;grid-column:1/-1';
     const footer=document.querySelector('footer')||document.body;
-    for(const [url,name] of [['/fonctionnement.html#cgu','Conditions d’utilisation'],['/fonctionnement.html#mentions','Mentions légales'],['/confidentialite.html','Confidentialité'],['/confidentialite.html#mes-choix','Gérer la mesure d’audience']]){
+    for(const [url,name] of [['/fonctionnement.html#cgu','Conditions d’utilisation'],['/fonctionnement.html#mentions','Mentions légales'],['/confidentialite.html','Confidentialité'],['/confidentialite.html#mes-choix','Gérer l’audience et les publicités']]){
       if([...footer.querySelectorAll('a')].some(a=>a.href===location.origin+url))continue;
       const link=document.createElement('a');link.href=url;link.textContent=name;link.style.color='inherit';links.append(link);
     }

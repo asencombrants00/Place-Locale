@@ -219,16 +219,14 @@
   const key = 'pl.adcash.display.v2';
   const launcher = document.createElement('button');
   launcher.type = 'button';
-  launcher.textContent = 'Gérer les publicités';
+  launcher.textContent = 'État des bannières';
   launcher.style.cssText = 'background:white;color:black;border:1px solid #ccc;padding:12px 16px;border-radius:12px;margin:12px auto;display:block;cursor:pointer';
   const dialog = document.createElement('dialog');
   if (!dialog.showModal) return;
   dialog.setAttribute('aria-labelledby','adsHeading');
   dialog.style.cssText = 'margin:auto;padding:24px;width:min(430px,90vw);border:0;border-radius:20px;color:#191919;background:white;box-shadow:0 12px 60px #0003';
   dialog.innerHTML = `<h2 id="adsHeading">Bannières publicitaires</h2>
-    <p>Avec votre accord, Adcash et ses partenaires peuvent utiliser des cookies et votre adresse IP pour sélectionner, personnaliser et mesurer les publicités sur l’accueil et la recherche.</p>
-    <p>Si vous refusez, seules les promotions Place Local s’affichent. Vous pouvez changer votre choix à tout moment en bas de page.</p>
-    <p><a href="https://adcash.com/legal/" target="_blank" rel="noopener noreferrer">Informations Adcash</a></p>
+    <p><a href="/confidentialite.html#mes-choix">Gérer l’audience et les publicités</a></p>
     <details hidden style="margin:12px 0;font:14px/1.45 system-ui"><summary style="cursor:pointer;font-weight:700">État des publicités</summary><p aria-live="polite" style="white-space:pre-line"></p></details>
     <div style="display:flex;flex-wrap:wrap;gap:12px"></div>`;
   footer.append(launcher);
@@ -283,6 +281,7 @@
   dialog.id = 'pl-ad-choice';
   document.head.append(style);
   function choice() {
+    if(navigator.globalPrivacyControl||navigator.doNotTrack==='1')return null;
     try { const [v,t]=(localStorage.getItem(key)||"").split("/");return Number(t)>Date.now()?v:null; } catch { return null; }
   }
   function apply(value) {
@@ -292,18 +291,10 @@
     if (!allowed) slots.forEach(slot => {slot.failed = false;});
     update();
   }
-  for (const [value,label] of [['no','Refuser'],['yes','Accepter']]) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = label;
-    button.style.cssText = 'flex:1;background:#ff811a;color:black;font-weight:bold;padding:14px;border:0;border-radius:10px;cursor:pointer';
-    button.onclick = () => {
-      try { const expires=new Date();expires.setMonth(expires.getMonth()+6);localStorage.setItem(key,value+"/"+expires.getTime()); } catch {}
-      dialog.close();
-      apply(choice());
-    };
-    dialog.querySelector('div').append(button);
-  }
+  const close=document.createElement('button');
+  close.type='button';close.textContent='Fermer';close.className='btn btn-outline';
+  close.onclick=()=>dialog.close();dialog.append(close);
+  window.addEventListener('pl-consent',()=>apply(choice()));
   window.addEventListener('storage', e => {
     if (e.key === key || e.key === null) apply(choice());
   });

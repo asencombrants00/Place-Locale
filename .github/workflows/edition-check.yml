@@ -21,6 +21,9 @@ jobs:
           python3 scripts/veille.py --check
           python3 -m compileall -q scripts
           python3 tests/audit-pages.py
+          mkdir -p "$RUNNER_TEMP/public-main"
+          git archive origin/main | tar -x -C "$RUNNER_TEMP/public-main"
+          (cd "$RUNNER_TEMP/public-main" && python3 "$GITHUB_WORKSPACE/tests/controle-public.py")
       - name: Vérifier les pseudos dans une base PostgreSQL temporaire
         run: |
           node --check app.js
