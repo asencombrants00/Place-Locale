@@ -34,11 +34,12 @@ def fetch():
  return enrich(rows,host,key)
 def head(s,title,desc,path,typ='WebPage',noindex=False):
  url=base+path
- s=re.sub(r'<title>.*?</title>|<meta (?:name="(?:description|robots)"|property="og:[^"]+")[^>]*>|<link rel="canonical"[^>]*>|<script type="application/ld\+json">.*?</script>','',s,flags=re.S)
+ s=re.sub(r'<title>.*?</title>|<meta (?:name="(?:description|robots|twitter:[^"]+)"|property="og:[^"]+")[^>]*>|<link rel="canonical"[^>]*>|<script type="application/ld\+json">.*?</script>','',s,flags=re.S)
  title+=' | Place Local'
  tags='<base href="/"><title>'+safe(title)+'</title><link rel="canonical" href="'+url+'"><meta name="description" content="'+safe(desc)+'">'
  if noindex:tags+='<meta name="robots" content="noindex,follow">'
  for k,v in dict(title=title,description=desc,url=url,type='website',locale='fr_FR',site_name='Place Local',image=base+'assets/seconde-vie-appareils.png').items():tags+='<meta property="og:'+k+'" content="'+safe(v)+'">'
+ for k,v in dict(card='summary_large_image',title=title,description=desc,image=base+'assets/seconde-vie-appareils.png').items():tags+='<meta name="twitter:'+k+'" content="'+safe(v)+'">'
  trail=[('Accueil',base)]
  if path.startswith('annuaire/'):trail.append(('Annuaire des professionnels',base+'annuaire/'))
  trail.append((title,url))
@@ -118,7 +119,7 @@ def build(rows):
   s=head(get('annonce.html'),title,desc,path,None)
   s=s.replace('<body class="page-detail">','<body class="page-detail" data-ad-id="'+ident+'">')
   obj={'@context':'https://schema.org','@type':'WebPage','name':title,'url':base+path,'description':desc,'spatialCoverage':{'@type':'City','name':city}}
-  if not wanted and float(row['price'] or 0)>0:obj['mainEntity']={'@type':'Product','name':device,'offers':{'@type':'Offer','price':float(row['price']),'priceCurrency':'EUR','url':base+path}}
+  if not wanted and float(row['price'] or 0)>0:obj['mainEntity']={'@type':'Product','name':device,'offers':{'@type':'Offer','price':float(row['price']),'priceCurrency':'EUR','availability':'https://schema.org/InStock','url':base+path}}
   s=s.replace('</head>',schema(obj).replace('<script ','<script id="prerender-schema" ')+'</head>')
   s=re.sub(r'<div id="listingDetail">.*?</main>',lambda m:'<div id="listingDetail"><div class="detail-description-block"><h1>'+safe(title)+'</h1><p>'+safe(desc)+'</p><p>'+safe(row['state'])+'</p></div></div></main>',s,flags=re.S)
   detail=(row.get('description') or '').strip()

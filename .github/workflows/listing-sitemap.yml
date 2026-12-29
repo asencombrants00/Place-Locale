@@ -1,7 +1,7 @@
 name: Refresh public listing sitemap
 on:
   push:
-    branches: [feature/audit-seo-32]
+    branches: [main, feature/audit-seo-32]
   schedule:
     - cron: '17 * * * *'
   workflow_dispatch:
@@ -54,6 +54,9 @@ jobs:
           done
           exit 1
 
+      - name: Check IndexNow configuration
+        run: python3 scripts/indexnow.py --dry-run
+
       - name: Audit production and keep technical history
         if: always() && !cancelled()
         env:
@@ -68,3 +71,14 @@ jobs:
           git push
           gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
           python3 -c 'import json,sys;sys.exit(bool(json.load(open("assets/veille-seo.json"))["history"][0]["critical"]))'
+
+      - name: Notify IndexNow of deployed public changes
+        run: |
+          python3 scripts/indexnow.py
+          if [ -f assets/indexnow-state.json ]; then
+            git add -- assets/indexnow-state.json
+            if ! git diff --cached --quiet; then
+              git commit --only -m "Enregistrer les signalements IndexNow" -- assets/indexnow-state.json
+              git push
+            fi
+          fi

@@ -4,6 +4,120 @@ const topics=[
  ['entretien','Entretien','Conseils d’entretien'],['budget','Budget','Conseils budget'],
  ['transport','Transport','Conseils de transport'],['professionnels','Besoin d’un professionnel ?','Besoin d’un professionnel ?']
 ];
+const topicGuides={
+  "achat": [
+    [
+      "Avant de vous déplacer",
+      "Relevez la référence exacte de l’appareil, ses dimensions et les accessoires inclus. Comparez-les à votre emplacement, à votre installation et à la place nécessaire pour ouvrir les portes. Demandez au vendeur des photos de la plaque signalétique et des défauts signalés."
+    ],
+    [
+      "Lors de la remise en main propre",
+      "Convenez à l’avance des vérifications possibles. Si un essai peut se faire sans risque, demandez au vendeur de montrer un fonctionnement normal. Ne branchez pas un appareil dont le câble ou la prise est endommagé. Comparez plusieurs annonces avant de vous décider."
+    ],
+    [
+      "Voir les annonces",
+      "/recherche.html"
+    ]
+  ],
+  "marche-local": [
+    [
+      "Chercher près de chez soi",
+      "Commencez par votre commune et élargissez progressivement le rayon si vous ne trouvez pas le modèle voulu. Les annonces de Place Local sont destinées à la remise en main propre en Auvergne-Rhône-Alpes. Les distances et l’offre disponible évoluent selon les publications."
+    ],
+    [
+      "Donner une seconde vie à un appareil",
+      "Un appareil encore fonctionnel peut répondre à la recherche d’un voisin. Si une vente ne convient pas, envisagez un don ou une ressourcerie. Pour un équipement inutilisable, renseignez-vous auprès de votre déchèterie ou d’un point de collecte agréé."
+    ],
+    [
+      "Explorer les annonces locales",
+      "/recherche.html"
+    ]
+  ],
+  "securite": [
+    [
+      "Avant un rendez-vous",
+      "Privilégiez les échanges dans la messagerie Place Local et convenez du prix, de l’état déclaré et des modalités de remise avant de vous déplacer. Ne communiquez jamais vos identifiants, codes de connexion ou informations bancaires à un autre membre."
+    ],
+    [
+      "Au moment de la remise",
+      "Vérifiez que l’appareil correspond à l’annonce. Méfiez-vous des demandes de paiement inattendues, des liens reçus et des pressions pour agir vite. Organisez un retrait dans des conditions sûres et signalez une annonce ou un échange suspect avec les outils prévus sur le site."
+    ],
+    [
+      "Comprendre le fonctionnement",
+      "/fonctionnement.html"
+    ]
+  ],
+  "vente": [
+    [
+      "Une annonce qui inspire confiance",
+      "Indiquez la marque, le modèle, les dimensions, l’âge approximatif si vous le connaissez et les accessoires disponibles. Décrivez précisément l’état et les défauts, y compris les pannes. Utilisez des photos récentes et nettes, sans documents personnels visibles."
+    ],
+    [
+      "Fixer un prix et organiser le retrait",
+      "Comparez des appareils similaires, en tenant compte de leur état et de leur équipement. Précisez la commune et les conditions pratiques de retrait, sans publier votre adresse personnelle. Une fois l’appareil vendu ou donné, pensez à retirer l’annonce."
+    ],
+    [
+      "Déposer une annonce",
+      "/deposer-une-annonce.html"
+    ]
+  ],
+  "entretien": [
+    [
+      "Entretenir sans risque",
+      "Suivez la notice de votre modèle pour le nettoyage des filtres, joints et accessoires prévus par le fabricant. Avant tout entretien, coupez l’alimentation si la notice le demande. N’ouvrez pas le carter et ne mélangez pas de produits d’entretien."
+    ],
+    [
+      "Quand demander de l’aide",
+      "Une fuite, une odeur de brûlé, un câble abîmé ou un bruit inhabituel justifient d’arrêter l’utilisation et de demander conseil à un professionnel. Relevez le modèle et décrivez les symptômes, sans tenter une intervention électrique vous-même."
+    ],
+    [
+      "Trouver un professionnel",
+      "/annuaire/"
+    ]
+  ],
+  "budget": [
+    [
+      "Comparer des appareils comparables",
+      "Le prix d’occasion dépend du modèle, de l’état, de l’âge et des accessoires. Un appareil nécessitant une réparation ne se compare pas directement à un modèle prêt à fonctionner. Consultez plusieurs offres et demandez ce qui a été vérifié."
+    ],
+    [
+      "Penser au coût total",
+      "Ajoutez au prix le trajet, les éventuels accessoires manquants et, selon l’appareil, la consommation d’eau ou d’électricité. L’outil d’estimation de Place Local donne un repère : il ne remplace pas l’examen de l’appareil ni une expertise."
+    ],
+    [
+      "Estimer mon appareil",
+      "/estimation.html"
+    ]
+  ],
+  "transport": [
+    [
+      "Mesurer avant de partir",
+      "Vérifiez les dimensions de l’appareil et des passages, escaliers, ascenseurs et coffre du véhicule. Prévoyez une aide adaptée au poids, des protections et un moyen d’arrimer correctement l’appareil pour le trajet."
+    ],
+    [
+      "Respecter les consignes du fabricant",
+      "Consultez la notice pour préparer le transport et la remise en service. Les consignes varient selon les réfrigérateurs, les lave-linge et les autres appareils. Si le déplacement ou le raccordement semble difficile, demandez l’aide d’un professionnel."
+    ],
+    [
+      "Consulter l’annuaire",
+      "/annuaire/"
+    ]
+  ],
+  "professionnels": [
+    [
+      "Choisir la bonne activité",
+      "Pour une panne, recherchez un dépannage électroménager ; pour enlever un appareil encombrant, un service de débarras ; pour un don, une ressourcerie. Vérifiez la zone d’intervention et la spécialité sur chaque fiche de l’annuaire."
+    ],
+    [
+      "Préparer votre demande",
+      "Notez le modèle, l’âge approximatif, les symptômes et les conditions d’accès. Demandez au professionnel ses modalités d’intervention, un devis si nécessaire et le prix du déplacement. Vérifiez ses coordonnées et ses conditions avant de vous engager."
+    ],
+    [
+      "Voir les professionnels près de chez vous",
+      "/annuaire/"
+    ]
+  ]
+};
 const sectionFor=r=>topics.find(t=>t.includes(r.category))||topics[1];
 const categoryUrl=t=>'/journal/'+t[0]+'/';
 function journal(rows,slug,known,category){
@@ -54,7 +168,7 @@ function journal(rows,slug,known,category){
        card(items[0],true)+'<div>'+pro+'<a class="jr-tool" href="/estimation.html">Combien vaut mon appareil ?<b>Faire une estimation →</b></a></div></div>';
     }
     html+='<div class="jr-grid">'+(topic?items:items.slice(5)).map(r=>card(r)).join('')+'</div>';
-    if(!items.length)html+='<p>La prochaine édition arrive bientôt.</p>';
+    if(topic){const guide=topicGuides[topic[0]];html+='<section class="jr-topic-help" aria-label="Conseils pratiques">'+guide.slice(0,2).map(([h,p])=>'<div><h2>'+esc(h)+'</h2><p>'+esc(p)+'</p></div>').join('')+'<a href="'+esc(guide[2][1])+'">'+esc(guide[2][0])+' →</a></section>';}else if(!items.length)html+='<p>La prochaine édition arrive bientôt.</p>';
   }
   else {
     const paragraphs=a.body.split(/\n+/).map(s=>s.trim()).filter(Boolean).map(s=>s.startsWith('## ')?'<h2>'+esc(s.slice(3))+'</h2>':'<p>'+esc(s)+'</p>');
@@ -76,7 +190,8 @@ function journal(rows,slug,known,category){
   const breadcrumb=trail.length>1?{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:trail.map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))}:null;
   const head='<title>'+esc(label)+'</title><link rel="canonical" href="'+esc(url)+'"><meta name="description" content="'+esc(desc)+'">'+
     (missing?'<meta name="robots" content="noindex,follow">':'')+
-    Object.entries({title:label,description:desc,url,image,type:a?'article':'website',site_name:'Place Local',locale:'fr_FR'}).map(([k,v])=>'<meta property="og:'+k+'" content="'+esc(v)+'">').join('')+
+    Object.entries({title:label,description:desc,url,image,type:a?'article':'website',site_name:'Place Local',locale:'fr_FR','image:alt':a&&a.photos[0]?.alt?a.photos[0].alt:title}).map(([k,v])=>'<meta property="og:'+k+'" content="'+esc(v)+'">').join('')+
+    (missing?'':Object.entries({card:'summary_large_image',title:label,description:desc,image}).map(([k,v])=>'<meta name="twitter:'+k+'" content="'+esc(v)+'">').join(''))+
     (missing?'':'<script type="application/ld+json">'+JSON.stringify(ld).replace(/</g,'\\u003c')+'</script>');
   const extra=breadcrumb?'<script type="application/ld+json">'+JSON.stringify(breadcrumb).replace(/</g,'\\u003c')+'</script>':'';
   return {html,head:head+extra,label};
