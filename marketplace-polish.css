@@ -191,7 +191,7 @@ body.page-home .cta-band .btn-dark:hover{background:#ff9553!important}
 
 /* Vitrine des annonces sponsorisées */
 .moments[hidden],.moment-controls[hidden]{display:none!important}
-.moments{margin:8px auto 16px;width:min(1212px,90%);border:1px solid #ffdbc5;background:linear-gradient(112deg,#fff0e7,#fff9f6);border-radius:20px;padding:20px 24px;color:#191919;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.moments{margin:8px auto 16px;width:min(1212px,90%);border:1px solid #ededeb;background:linear-gradient(112deg,#f7f7f6,#fff9f6);border-radius:20px;padding:20px 24px;color:#191919;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .moments.has-moments{display:block}
 .moment-top,.moment-bottom,.moment-controls,.moment-top h2{display:flex;align-items:center;gap:12px}
 .moment-top,.has-moments .moment-bottom{justify-content:space-between}
@@ -205,7 +205,7 @@ body.page-home .cta-band .btn-dark:hover{background:#ff9553!important}
 #momentTrack{display:none}
 .has-moments #momentTrack{display:flex;position:relative;gap:16px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;overflow-x:auto;scrollbar-width:none;margin:16px 0;container-type:inline-size}
 #momentTrack::-webkit-scrollbar{display:none}
-.moment-card{flex:0 0 100%;position:relative;min-width:0;background:#fff;border:1px solid #eee0d7;border-radius:16px;scroll-snap-align:start;overflow:hidden}
+.moment-card{flex:0 0 100%;position:relative;min-width:0;background:#fff;border:1px solid #ededeb;border-radius:16px;scroll-snap-align:start;overflow:hidden}
 @container(min-width:900px){.pair .moment-card{flex-basis:calc(50% - 8px)}}
 .moment-card>a{display:grid;grid-template-columns:38% minmax(0,1fr);align-items:center;color:#191919;text-decoration:none}
 .moment-card>a:focus-visible{outline:3px solid #d85b0e;outline-offset:-4px}
@@ -255,7 +255,7 @@ body.page-home .cta-band .btn-dark:hover{background:#ff9553!important}
 .near-actions :is(select,button){min-height:42px;width:auto;cursor:pointer;background:white;color:#1c1c1c;padding:9px 14px;border:1px solid #ddd;border-radius:12px;font:600 14px 'DM Sans',sans-serif}
 #nearLocate{display:inline-flex;align-items:center;gap:7px}
 #nearLocate svg{color:#d5590d}
-#nearLocate:hover,#nearReset:hover{background:#fff1e9;border-color:#ff6b10}
+#nearLocate:hover,#nearReset:hover{background:#f7f7f6;border-color:#ff6b10}
 #nearReset[hidden]{display:none}
 #nearInfo:not(:empty){display:block;font-size:13px;color:#555;margin-top:8px}
 .listing-details .km{color:#333;white-space:nowrap}
@@ -269,7 +269,7 @@ body .listing-card .listing-details span{white-space:normal;overflow-wrap:anywhe
 }
 .partner-slot{display:none}
 @media(min-width:1280px){
-  .partner-slot{position:absolute;top:284px;left:calc((100% - 1280px)/4 - 80px);width:160px;min-height:565px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px 10px 24px;border:1px solid #ffd0b2;background:linear-gradient(165deg,#fff7f2,#ffdbc5);border-radius:20px;color:#191919}
+  .partner-slot{position:absolute;top:284px;left:calc((100% - 1280px)/4 - 80px);width:160px;min-height:565px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px 10px 24px;border:1px solid #e5e4e1;background:linear-gradient(165deg,#fafaf9,#ededeb);border-radius:20px;color:#191919}
   .partner-slot>span{font-size:11px;letter-spacing:.11em;text-transform:uppercase;font-weight:700}
   .partner-slot img{display:block;width:100%;height:auto;margin:24px 0 10px}
   .partner-slot h2{font:800 31px/1.05 Manrope,sans-serif;letter-spacing:-.05em;margin:0}
@@ -300,7 +300,7 @@ body:has(#localWelcome[open]){overflow:hidden}
   .partner-slot a{font-size:12px;padding-inline:4px}
 }
 #localWelcome .welcome-locate:not([hidden]){display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;width:100%;margin-top:8px;color:#191919;font-weight:700;font-size:14px;background:#fff;border:1px solid #ddd;border-radius:12px}
-#localWelcome .welcome-locate:hover{background:#fff2e9}
+#localWelcome .welcome-locate:hover{background:#f7f7f6}
 #localWelcome .welcome-locate svg{flex-shrink:0;color:#c0500c}
 
 /* Les quatre emplacements sont liés aux sections, sans position fixe. */

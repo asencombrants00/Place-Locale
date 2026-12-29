@@ -56,7 +56,7 @@
     const hero = document.querySelector('.hero-art');
     if (heroUrl && hero) {
       const modern=hero.classList.contains('pl-home-hero-media');
-      applyImage(hero, heroUrl, modern?'pl-hero-image custom-hero-image':'hero-appliances custom-hero-image', 'Électroménager d’occasion sur Place Local', hero.querySelector(modern?'.pl-hero-image':'.hero-appliances'));
+      applyImage(hero, heroUrl, modern?'pl-hero-image custom-hero-image':'hero-appliances custom-hero-image', 'Électroménager d’occasion sur Place Local', hero.querySelector(modern?'.pl-hero-image,.pl-hero-graphic':'.hero-appliances'));
     }
 
     const root = document.documentElement;

@@ -48,11 +48,11 @@
     card.innerHTML=`<strong>Vos choix sur Place Local</strong><div><b>Mesure d’audience</b> · Un identifiant journalier nous aide à compter les visites, recherches et inscriptions.</div><div><b>Bannières publicitaires</b> · Adcash et ses partenaires peuvent utiliser des cookies et votre adresse IP pour personnaliser et mesurer les publicités.</div><div>Le site reste accessible si vous refusez. <a href="/confidentialite.html#mes-choix">En savoir plus</a></div><div role="status"></div><div class="pl-decide"><button type="button" value="yes">Tout accepter</button><button type="button" value="no">Tout refuser</button></div><details><summary>Personnaliser mes choix</summary><label><input type="checkbox" name="audience"> Mesure d’audience</label><label><input type="checkbox" name="ads"> Bannières publicitaires</label><button type="button" value="custom">Enregistrer mes choix</button></details>`;
     const sheet=document.createElement('style');
     sheet.textContent=`
-      .pl-skip{position:fixed;left:8px;top:-150px;background:#fff2ea;color:#24211f;padding:12px;z-index:10000}
+      .pl-skip{position:fixed;left:8px;top:-150px;background:#f7f7f6;color:#24211f;padding:12px;z-index:10000}
       .pl-skip:focus{top:8px}
       :is(a,button,input,select,summary):focus-visible{outline:3px solid #aa470b;outline-offset:3px}
       .legal-links{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:12px}
-      #plConsent{box-sizing:border-box;text-align:left;background:#fff2ea;border:1px solid #ffd1b4;border-radius:14px;color:#2a2522;font:400 13px/1.45 system-ui;padding:13px 15px;margin:14px auto;max-width:640px}
+      #plConsent{box-sizing:border-box;text-align:left;background:#f7f7f6;border:1px solid #e5e4e1;border-radius:14px;color:#2a2522;font:400 13px/1.45 system-ui;padding:13px 15px;margin:14px auto;max-width:640px}
       #plConsent>div{margin:5px 0}
       #plConsent b,#plConsent summary{color:#8b3a09;font-weight:700}
       #plConsent summary{padding:9px 0 2px;text-align:center;cursor:pointer;font-size:13px}

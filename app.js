@@ -315,17 +315,17 @@ function installPlaceLocaleNavigationStyles() {
     }
     .header .main-nav .pl-nav-link:hover {
       color:#a8460b;
-      background:#fff3ec;
-      border-color:#ffe3d1;
+      background:#f7f7f6;
+      border-color:#f3f3f2;
       transform:translateY(-1px);
     }
     .header .main-nav .pl-nav-link[aria-current="page"] {
       color:#a8460b;
-      background:#fff3ec;
-      border-color:#ffdbc5;
+      background:#f7f7f6;
+      border-color:#ededeb;
     }
     .header .main-nav .pl-nav-link.pl-nav-outline {
-      border-color:#ffd8bf;
+      border-color:#ededeb;
       color:#c4520c;
       background:#fff;
     }
@@ -347,7 +347,7 @@ function installPlaceLocaleNavigationStyles() {
       border:1px solid #dedede; border-radius:12px; color:#292929;
       background:#fff; text-decoration:none;
     }
-    .notification-shortcut:hover { background:#fff2e9; }
+    .notification-shortcut:hover { background:#f7f7f6; }
     .notification-shortcut:focus-visible { outline:2px solid #a8460b; outline-offset:3px; }
     .notification-shortcut svg { width:21px; height:21px; }
     .notification-shortcut-badge {
@@ -724,9 +724,9 @@ function pinIcon() {
 /* AFFICHAGE DES ANNONCES */
 
 function ambassadorBadge(item){
-  if(item.plus)return '<span class="pl-plus-badge" title="Membre Place Local +"><span class="pl-plus-symbol" aria-hidden="true">✦</span><span>Membre Place Local <b>+</b></span></span>'+ambassadorBadge({...item,plus:false});
+  if(item.plus)return '<span class="pl-plus-badge" title="Membre Place Local +"><span class="pl-plus-symbol" aria-hidden="true"><span>+</span></span><span class="pl-plus-label"><span>Membre</span><strong>Place Local <b>+</b></strong></span></span>'+ambassadorBadge({...item,plus:false});
   if(!item.ambassador&&['verified','pro'].includes(item.badge))return '<span style="display:inline-block;font:700 12px system-ui;border-radius:9px;padding:6px 9px;margin:6px 0;background:#e6f4f0;color:#12534a">'+(item.badge==='pro'?'◆ Professionnel':'✓ Particulier vérifié')+'</span>';
-  return item.ambassador ? '<span title="Statut Ambassadeur confirmé par Place Local" style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;margin:5px 0;padding:5px 9px;border-radius:12px;background:#ffece1;color:#1b1917;font:700 12px/1.3 system-ui;text-transform:none;letter-spacing:normal">Ambassadeur Place Local <span style="display:inline-flex;align-items:center;gap:4px;color:#823608"><i aria-hidden="true" style="font:800 12px/17px system-ui;text-align:center;width:17px;border-radius:50%;background:#ff6b10;color:#151515">✓</i> Vérifié</span></span>' : '';
+  return item.ambassador ? '<span title="Statut Ambassadeur confirmé par Place Local" style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;margin:5px 0;padding:5px 9px;border-radius:12px;background:#f3f3f2;color:#1b1917;font:700 12px/1.3 system-ui;text-transform:none;letter-spacing:normal">Ambassadeur Place Local <span style="display:inline-flex;align-items:center;gap:4px;color:#823608"><i aria-hidden="true" style="font:800 12px/17px system-ui;text-align:center;width:17px;border-radius:50%;background:#ff6b10;color:#151515">✓</i> Vérifié</span></span>' : '';
 }
 window.plAmbassadorBadge=ambassadorBadge;
 function deviceLabel(item){
@@ -1162,7 +1162,7 @@ plStyles.textContent=`
 .pl-urgent{display:inline-block;background:#c61424;color:white;padding:5px 9px;border-radius:20px;font:bold 11px/1.2 system-ui;letter-spacing:.04em}
 .listing-badge:has(.pl-urgent){padding:0!important;background:transparent!important}
 body button.pl-flag{position:absolute;bottom:9px;right:9px;display:grid;place-items:center;min-width:40px;height:40px;padding:0;border:1px solid #0001;background:#fff;color:#222;border-radius:50%;box-shadow:0 2px 6px #0001;cursor:pointer;z-index:3}
-body button.pl-flag:is(:hover,:focus-visible){color:#ae490b;background:#fff0e7;outline:2px solid #ff6b10}
+body button.pl-flag:is(:hover,:focus-visible){color:#ae490b;background:#f7f7f6;outline:2px solid #ff6b10}
 #detailReport{display:flex;align-items:center;justify-content:center;gap:8px}
 body img.pl-avatar{width:56px;height:56px;display:block;border-radius:50%;object-fit:cover;margin:8px 0}
 body .conversation-row img.pl-avatar{width:34px;height:34px;flex:none;margin:0 8px 0 0}
@@ -1170,7 +1170,7 @@ body img.pl-avatar[hidden]{display:none}
 #plKinds{display:flex;gap:4px;padding:5px;border:1px solid #ddd;background:#fff;border-radius:18px;margin:18px 0;width:min(100%,400px)}
 #plKinds button{flex:1;min-width:0;padding:12px 0;border:none;border-radius:13px;line-height:1.35;font-family:inherit;font-weight:750;font-size:15px;cursor:pointer;color:#292929;background:transparent}
 #plKinds [aria-selected=true]{background:#ff6b10;color:#191919}
-#plKinds [aria-selected=false]:hover{background:#ffece1}
+#plKinds [aria-selected=false]:hover{background:#f3f3f2}
 `;
 document.head.append(plStyles);
 document.addEventListener('click',event=>{
@@ -2073,7 +2073,7 @@ function setupSearchCityAutocomplete() {
     input.parentElement.parentElement.appendChild(list);
   }
   const autocompleteStyle = document.createElement('style');
-  autocompleteStyle.textContent = '.search-field.location-field,.search-control.search-location{position:relative}.search-city-suggestions{position:absolute;z-index:1000;top:calc(100% + 5px);left:0;right:0;max-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:0;background:#fff;border:1px solid #eee8e1;border-radius:9px;box-shadow:0 8px 22px #1d1b1914;padding:3px}.search-city-suggestions.hidden{display:none}.search-city-suggestions .city-suggestion{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:12px;row-gap:1px;width:100%;min-height:38px;text-align:left;padding:6px 9px;border:0;border-bottom:1px solid #f3f0ec;border-radius:5px;background:#fff;cursor:pointer;color:#292724}.search-city-suggestions .city-suggestion:last-of-type{border-bottom:0}.search-city-suggestions .city-suggestion:hover,.search-city-suggestions .city-suggestion:focus{background:#fff6f0;outline:none}.search-city-suggestions .city-suggestion span{grid-column:1;grid-row:1 / span 2;min-width:0;font:600 12px/1.3 \'DM Sans\',sans-serif}.search-city-suggestions .city-suggestion b{grid-column:2;grid-row:1;color:#4f4a44;font:700 11px/1.2 \'DM Sans\',sans-serif}.search-city-suggestions .city-suggestion small{grid-column:2;grid-row:2;color:#8b847c;font-size:9px;line-height:1.2}.search-city-suggestions .city-suggestion-note{margin:0;padding:6px 9px;color:#8b847c;font-size:10px}';
+  autocompleteStyle.textContent = '.search-field.location-field,.search-control.search-location{position:relative}.search-city-suggestions{position:absolute;z-index:1000;top:calc(100% + 5px);left:0;right:0;max-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:0;background:#fff;border:1px solid #f3f3f2;border-radius:9px;box-shadow:0 8px 22px #1d1b1914;padding:3px}.search-city-suggestions.hidden{display:none}.search-city-suggestions .city-suggestion{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:12px;row-gap:1px;width:100%;min-height:38px;text-align:left;padding:6px 9px;border:0;border-bottom:1px solid #f3f0ec;border-radius:5px;background:#fff;cursor:pointer;color:#292724}.search-city-suggestions .city-suggestion:last-of-type{border-bottom:0}.search-city-suggestions .city-suggestion:hover,.search-city-suggestions .city-suggestion:focus{background:#fafaf9;outline:none}.search-city-suggestions .city-suggestion span{grid-column:1;grid-row:1 / span 2;min-width:0;font:600 12px/1.3 \'DM Sans\',sans-serif}.search-city-suggestions .city-suggestion b{grid-column:2;grid-row:1;color:#4f4a44;font:700 11px/1.2 \'DM Sans\',sans-serif}.search-city-suggestions .city-suggestion small{grid-column:2;grid-row:2;color:#8b847c;font-size:9px;line-height:1.2}.search-city-suggestions .city-suggestion-note{margin:0;padding:6px 9px;color:#8b847c;font-size:10px}';
   document.head.appendChild(autocompleteStyle);
   let request = 0;
   input.addEventListener('input', async () => {

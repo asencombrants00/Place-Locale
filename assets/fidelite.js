@@ -43,8 +43,8 @@ window.plMemberArea=async(profile,m)=>{
  if(gifts===undefined)el('p','Les avantages et les boosts payants sont temporairement indisponibles. Actualisez la page.',box);
  if(Number.isInteger(gifts)){
    const panel=el('section',null,box);
-   panel.style.cssText='padding:16px;background:linear-gradient(115deg,#fff2e9,#ffd9c2);border:1px solid #ffbb91;border-radius:16px;color:#512205;margin:12px 0';
-   const badge=el('span',null,panel,'pl-plus-badge');const star=el('span','✦',badge,'pl-plus-symbol');star.setAttribute('aria-hidden','true');el('span','Membre Place Local +',badge);
+   panel.style.cssText='padding:16px;background:linear-gradient(115deg,#f7f7f6,#ededeb);border:1px solid #d7d6d3;border-radius:16px;color:#512205;margin:12px 0';
+   const badge=el('span',null,panel,'pl-plus-badge');badge.title='Membre Place Local +';const star=el('span',null,badge,'pl-plus-symbol');star.setAttribute('aria-hidden','true');el('span','+',star);const label=el('span',null,badge,'pl-plus-label');el('span','Membre',label);const mark=el('strong','Place Local ',label);el('b','+',mark);
    el('p',gifts?gifts+' boost'+(gifts>1?'s offerts':' offert')+' de 7 jours à utiliser dans Mes annonces.':'Vous avez utilisé tous vos boosts offerts. Votre badge reste visible : vous pouvez toujours choisir un boost payant.',panel);
    syncGiftControls();
  }

@@ -20,7 +20,7 @@
       position:relative;display:flex;align-items:center;justify-content:center;
       width:min(300px,100vw);left:50%;transform:translateX(-50%);margin:26px 0 20px;
       padding:0;box-sizing:border-box;min-height:100px;border-radius:16px;
-      background:linear-gradient(110deg,#fff5ee,#ffd9c2);color:#171717;
+      background:linear-gradient(110deg,#f7f7f6,#ededeb);color:#171717;
     }
     .inline-promo::before{content:'PUBLICITÉ';position:absolute;top:-16px;left:0;font:600 9px/12px system-ui;letter-spacing:1.2px;color:#585858}
     .inline-promo>span,.inline-promo>p,.inline-promo>h2{display:none}

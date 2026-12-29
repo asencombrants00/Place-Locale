@@ -12,9 +12,9 @@ dialog#plPrompt{border:0;box-shadow:0 12px 70px #20161033;padding:32px 24px 24px
 .pl-v2 input:not([type=checkbox]),.pl-v2 select{display:block;width:100%;min-width:0;font:inherit;font-size:16px;border:1px solid #d5cbc5;border-radius:12px;padding:10px;background:white;color:#211813}
 .pl-v2 label{display:block;margin:8px 0}
 .pl-v2 input[type=checkbox]{width:19px;height:19px;vertical-align:middle;accent-color:#ff6b10}
-.pl-box{max-width:1120px;width:92%;margin:24px auto;padding:clamp(16px,3vw,30px);background:white;border:1px solid #ebe3de;border-radius:20px}
+.pl-box{max-width:1120px;width:92%;margin:24px auto;padding:clamp(16px,3vw,30px);background:white;border:1px solid #f3f3f2;border-radius:20px}
 .pl-related{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}
-.pl-related a{display:block;padding:15px;border-radius:14px;background:#fff6f0;text-decoration:none;color:#302721}
+.pl-related a{display:block;padding:15px;border-radius:14px;background:#fafaf9;text-decoration:none;color:#302721}
 .pl-related img{width:100%;aspect-ratio:1.6;object-fit:contain;background:white;border-radius:10px}
 .pl-v2 a:not(.pl-go){text-decoration:underline;text-underline-offset:3px}
 .pl-foot{display:flex;flex-wrap:wrap;gap:14px 24px;justify-content:center;font-size:14px;padding:18px 0}
