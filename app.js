@@ -637,7 +637,13 @@ async function loadListings() {
   }
 
   const owners=[...new Set(rows.map(r=>r.seller_id).filter(Boolean))];
-  const plus=new Set();
+  const plus=new Set(),handles={};
+  if(owners.length)try{
+    await Promise.all(Array.from({length:Math.ceil(owners.length/100)},async(_,i)=>{
+      const r=await db.rpc('pl_listing_handles',{p_ids:owners.slice(i*100,i*100+100)});
+      if(!r.error&&r.data&&typeof r.data==='object')Object.assign(handles,r.data);
+    }));
+  }catch{ /* Le profil reste visible avec un libellé générique si le pseudo manque. */ }
   if(owners.length)try{
     await Promise.all(Array.from({length:Math.ceil(owners.length/100)},async(_,i)=>{
       const r=await db.rpc('pl_plus_badges',{p_ids:owners.slice(i*100,i*100+100)});
@@ -673,7 +679,9 @@ async function loadListings() {
       item.hide_phone === true ||
       item.hidePhone === true,
     sellerId: item.seller_id || item.user_id || '',
-    seller: item.seller_name || 'Membre Place Local',
+    seller: typeof handles[item.seller_id]==='string'&&handles[item.seller_id].trim()?handles[item.seller_id]:'Membre Place Local',
+    sellerHandle: typeof handles[item.seller_id]==='string'?handles[item.seller_id]:'',
+    featuredUntil: item.featured_until || null,
     pro:badges[item.seller_id]==='pro'||ambassadors.has(item.seller_id),
     date: item.created_at || '',
     boostedUntil: item.boosted_until || null,
@@ -716,7 +724,7 @@ function pinIcon() {
 /* AFFICHAGE DES ANNONCES */
 
 function ambassadorBadge(item){
-  if(item.plus)return '<span style="display:inline-block;font:700 12px system-ui;border-radius:12px;padding:5px 9px;margin:5px 4px 5px 0;background:#ffe5d5;color:#783308">★ Membre Place Local +</span>'+ambassadorBadge({...item,plus:false});
+  if(item.plus)return '<span class="pl-plus-badge" title="Membre Place Local +"><span class="pl-plus-symbol" aria-hidden="true">✦</span><span>Membre Place Local <b>+</b></span></span>'+ambassadorBadge({...item,plus:false});
   if(!item.ambassador&&['verified','pro'].includes(item.badge))return '<span style="display:inline-block;font:700 12px system-ui;border-radius:9px;padding:6px 9px;margin:6px 0;background:#e6f4f0;color:#12534a">'+(item.badge==='pro'?'◆ Professionnel':'✓ Particulier vérifié')+'</span>';
   return item.ambassador ? '<span title="Statut Ambassadeur confirmé par Place Local" style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;margin:5px 0;padding:5px 9px;border-radius:12px;background:#ffece1;color:#1b1917;font:700 12px/1.3 system-ui;text-transform:none;letter-spacing:normal">Ambassadeur Place Local <span style="display:inline-flex;align-items:center;gap:4px;color:#823608"><i aria-hidden="true" style="font:800 12px/17px system-ui;text-align:center;width:17px;border-radius:50%;background:#ff6b10;color:#151515">✓</i> Vérifié</span></span>' : '';
 }
@@ -757,6 +765,17 @@ let urgentTimer;
 function activeBoost(item) {
   return Date.parse(item.boostedUntil) > Date.now();
 }
+function featuredBoost(item) {
+  return activeBoost(item)&&Date.parse(item.featuredUntil)>Date.now();
+}
+function ownerMeta(item,linked=true) {
+  const name=String(item.sellerHandle||'').trim();
+  const label=name?'@'+name.replace(/^@/,''):'Membre Place Local';
+  const fallback=name?name.replace(/^@/,'').slice(0,1).toLocaleUpperCase('fr-FR'):'PL';
+  const inner='<span class="pl-card-avatar"><span class="pl-avatar-fallback" aria-hidden="true">'+escapeHTML(fallback)+'</span>'+(item.sellerId?'<img class="pl-avatar" alt="" width="34" height="34" hidden data-avatar="'+escapeHTML(item.sellerId)+'">':'')+'</span><span class="pl-owner-name">'+escapeHTML(label)+'</span>';
+  return linked&&item.sellerId?'<a class="pl-card-owner" href="/profil.html?id='+encodeURIComponent(item.sellerId)+'" title="Voir le profil de '+escapeHTML(label)+'">'+inner+'</a>':'<span class="pl-card-owner">'+inner+'</span>';
+}
+function boostStamp(item){return activeBoost(item)?'<span class="listing-boost-badge pl-boost-chip"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3m-4 4 4-4 4 4"/></svg> Boostée</span>':'';}
 
 // La sélection reste indépendante des filtres du catalogue.
 function createMoments(){
@@ -814,12 +833,13 @@ function createMoments(){
     checking=true;
     nextCheck=Date.now()+5000;
     try{
-      const {data,error}=await db.from('listings').select('id,boosted_until')
-        .eq('status','published').gt('boosted_until',new Date().toISOString());
+      const now=new Date().toISOString();
+      const {data,error}=await db.from('listings').select('id,boosted_until,featured_until')
+        .eq('status','published').gt('boosted_until',now);
       if(error)throw error;
       if(!Array.isArray(data))throw new TypeError('Invalid listings response');
-      const current=new Map(offers.map(item=>[item.id,item.boostedUntil]));
-      if(data.length!==current.size||data.some(item=>current.get(String(item.id))!==item.boosted_until)){
+      const current=new Map(listings.filter(activeBoost).map(item=>[String(item.id),[item.boostedUntil,item.featuredUntil].join('|')]));
+      if(data.length!==current.size||data.some(item=>current.get(String(item.id))!==[item.boosted_until,item.featured_until].join('|'))){
         await loadListings();
       }
     }catch(error){
@@ -839,9 +859,9 @@ function createMoments(){
   });
   function update(){
     clearTimeout(expires);
-    const next=listings.filter(activeBoost);
+    const next=listings.filter(featuredBoost).sort((a,b)=>Date.parse(b.featuredUntil)-Date.parse(a.featuredUntil));
     if(next.length){
-      const delay=Math.min(...next.map(item=>Date.parse(item.boostedUntil)))-Date.now();
+      const delay=Math.min(...next.map(item=>Date.parse(item.featuredUntil)))-Date.now();
       expires=setTimeout(()=>render(),Math.max(20,Math.min(delay+20,2147483647)));
     }
     const view=JSON.stringify(next);
@@ -851,8 +871,8 @@ function createMoments(){
       section.hidden=false;
       section.classList.toggle('has-moments',offers.length>0);
       controls.hidden=offers.length<2;
-      track.classList.toggle('pair',offers.length>2);
-      $('#momentNote').textContent=offers.length?'Annonces sponsorisées':'Votre annonce ici dès 2,99 € pour 7 jours.';
+      track.classList.toggle('pair',offers.length>1);
+      $('#momentNote').textContent=offers.length?'Annonces sponsorisées · Boost 30 jours':'Votre annonce ici avec le boost de 30 jours · 8,99 €.';
       track.innerHTML=offers.map(item=>{
         const title=escapeHTML(item.title);
         const photo=item.images[0];
@@ -860,15 +880,17 @@ function createMoments(){
           <a href="${window.plSEO?.[item.id]||'annonce.html?id='+encodeURIComponent(item.id)}">
             <div class="moment-photo">${photo?'<img alt="'+title+'" decoding="async" src="'+escapeHTML(photo)+'">':applianceIcon(item)}</div>
             <div class="moment-copy">
-              <small>${item.wanted?'Recherche · ':''}${escapeHTML(item.category)}${item.pro?' · Pro':''}</small>
+              <div class="pl-moment-owner">${ownerMeta(item,false)}</div>
+              <small>${item.wanted?'Recherche · ':''}${escapeHTML(item.category)}</small>
               <h3>${title}</h3>
-              <strong>${listingAmount(item)}</strong>
-              <span>${pinIcon()} ${escapeHTML(item.city)} ${escapeHTML(item.postalCode)}</span>
+              <strong class="pl-moment-price">${listingAmount(item)}</strong>
+              <span class="pl-moment-location">${pinIcon()} ${escapeHTML(item.city)} ${escapeHTML(item.postalCode)}</span>
             </div>
           </a>
           <button class="favorite-btn" type="button" data-fav="${escapeHTML(item.id)}"></button>
         </article>`;
       }).join('');
+      window.plShowPhotos?.(track);
       track.scrollLeft=0;
       counter();
       schedule();
@@ -1032,10 +1054,8 @@ function render() {
 
     return `<article class="listing-card" data-id="${escapeHTML(item.id)}" aria-label="${escapeHTML(item.title)}">
       <div class="pl-card-meta">
-        <span class="listing-badge">
-          ${isUrgent(item)?urgentStamp(item):item.wanted ? 'RECHERCHE' : item.pro ? 'VENDEUR PRO' : 'PARTICULIER'}
-        </span>
-        ${cardDate(item.date)}
+        ${ownerMeta(item)}
+        <span class="pl-card-time">${isUrgent(item)?urgentStamp(item):''}${cardDate(item.date)}</span>
       </div>
       <div class="listing-photo" style="position:relative">
         ${flagButton(item)}
@@ -1044,7 +1064,7 @@ function render() {
           ? `<img src="${escapeHTML(photo)}" alt="${escapeHTML(deviceLabel(item))}" decoding="async" loading="lazy">`
           : `<div class="photo-placeholder">${applianceIcon(item)}</div>`}
 
-        ${activeBoost(item) ? '<span class="listing-boost-badge">BOOSTÉE</span>' : ''}
+        ${boostStamp(item)}
 
 
         <button class="favorite-btn ${isFav ? 'active' : ''}"
@@ -1090,6 +1110,8 @@ function render() {
     if(!results.length && $('#emptyState h3'))$('#emptyState h3').textContent=listings.some(x=>!x.wanted)?'Aucune vente avec ces critères.':'Aucune vente pour le moment.';
   }
 
+  window.plShowPhotos?.(grid);
+  if(wantedGrid)window.plShowPhotos?.(wantedGrid);
   updateAccountInterface();
 }
 
@@ -1260,10 +1282,18 @@ window.plShowPhotos=async root=>{
     }
     for(const img of imgs){
       const picture=photoCache.get(img.dataset.avatar);
-      const monster=()=>{img.onerror=null;img.dataset.monster=picture?.preset??0;img.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'};
-      if(picture?.jpeg){img.onerror=monster;img.src='data:image/jpeg;base64,'+picture.jpeg}
+      const monster=()=>{
+        img.onerror=null;
+        if(!picture&&img.closest('.pl-card-avatar')){img.hidden=true;return}
+        if(!document.querySelector('link[data-pl-avatar-style],link[href*="portraits.css"]')){
+          const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/portraits.css?v=orange-clair1';css.dataset.plAvatarStyle='';document.head.append(css);
+        }
+        img.dataset.monster=picture?.preset??0;
+        img.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+        img.hidden=false;
+      };
+      if(picture?.jpeg){delete img.dataset.monster;img.onerror=monster;img.src='data:image/jpeg;base64,'+picture.jpeg;img.hidden=false}
       else monster();
-      img.hidden=false;
     }
   }catch{ /* Une photo indisponible ne doit pas bloquer les annonces. */ }
 };
@@ -1406,10 +1436,8 @@ async function renderListingDetail() {
     else console.warn('Profil public du vendeur indisponible :', error);
   }
 
-  const sellerName = sellerProfile?.display_name || sellerProfile?.full_name ||
-    [sellerProfile?.first_name, sellerProfile?.last_name].filter(Boolean).join(' ') ||
-    item.seller || 'Membre Place Local';
-  const username = sellerProfile?.username ? `@${sellerProfile.username}` : 'Nom d’utilisateur non renseigné';
+  const handle=sellerProfile?.username||item.sellerHandle||'';
+  const sellerIdentity={...item,sellerHandle:handle};
   const photos = item.images || [];
   const gallery = photos.length
     ? `<div class="detail-gallery">${photos.map((src, index) => `<img src="${escapeHTML(src)}" alt="${escapeHTML(deviceLabel(item))} – photo ${index + 1}" decoding="async" fetchpriority="${index ? 'low' : 'high'}" loading="${index ? 'lazy' : 'eager'}" >`).join('')}</div>`
@@ -1443,9 +1471,8 @@ async function renderListingDetail() {
           <div class="detail-location">${pinIcon()} ${escapeHTML(locationLabel)}</div>
           <div class="detail-divider"></div>
           <div class="detail-seller-label">${item.wanted?'Demande publiée par':'Vendeur'}</div>
-          <img class="pl-avatar" hidden alt="Photo de profil" data-avatar="${escapeHTML(item.sellerId)}"><strong class="detail-seller-name">${escapeHTML(sellerName)}</strong>
-          <span class="detail-username">${escapeHTML(username)}</span>
-          <span class="detail-seller-type">${item.pro ? 'Professionnel' : 'Particulier'}</span>
+          <div class="pl-detail-owner">${ownerMeta(sellerIdentity,true)}</div>
+          ${item.pro?'<span class="detail-seller-type">Vendeur professionnel</span>':''}
           ${ambassadorBadge(item)}
           <button class="detail-primary" id="detailContact">${item.wanted?'Proposer mon appareil':'Contacter le vendeur'}</button>
           <button class="detail-secondary" id="detailOffer">${item.wanted?'Proposer un prix':'Faire une offre'}</button>
@@ -2213,7 +2240,7 @@ function showFavorites() {
 
   grid.innerHTML = filtered.map(item => `
     <article class="listing-card" data-id="${escapeHTML(item.id)}" aria-label="${escapeHTML(item.title)}">
-
+      <div class="pl-card-meta">${ownerMeta(item)}<span class="pl-card-time">${isUrgent(item)?urgentStamp(item):''}${cardDate(item.date)}</span></div>
       <div class="listing-photo" style="position:relative">
         ${flagButton(item)}
         ${photoPicker(item)}
@@ -2221,7 +2248,7 @@ function showFavorites() {
           ? `<img src="${escapeHTML(item.images[0])}" alt="${escapeHTML(deviceLabel(item))}">`
           : applianceIcon(item)}
 
-        <button class="favorite-btn active"
+        ${boostStamp(item)}<button class="favorite-btn active"
           data-fav="${escapeHTML(item.id)}">♥</button>
       </div>
 
@@ -2240,6 +2267,7 @@ function showFavorites() {
     </article>
   `).join('');
 
+  window.plShowPhotos?.(grid);
   if(authSession?.user)window.plRefreshWatches?.();
   const count = $('#resultsCount');
 

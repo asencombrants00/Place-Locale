@@ -41,6 +41,29 @@
   let page=0,query='',activeMember,request=0,detailRequest=0;
   const dialog=$('#memberCard');
   const banText=m=>!m.banned?'Actif':new Date(m.banned).getFullYear()>2150?'Banni définitivement':'Suspendu jusqu’au '+new Date(m.banned).toLocaleString('fr-FR',{timeZone:'Europe/Paris'})+' (Paris)';
+  let testerMailActive=false, testerMailBusy=false;
+  async function testerMailStatus(enable=null){
+    if(testerMailBusy)return;
+    const note=$('#testerMailSummary'),button=$('#testerMailToggle');
+    if(!note||!button)return;
+    testerMailBusy=true;button.disabled=true;
+    try{
+      const r=await client.rpc('pl_admin_tester_mail',{p_enable:enable});
+      if(r.error||!r.data)throw Error();
+      const d=r.data;testerMailActive=d.enabled===true;
+      note.textContent=(testerMailActive?'E-mails activés':'Envoi suspendu : valide le modèle reçu par e-mail avant de l’activer')+' · '+d.pending+' en attente · '+d.sent+' envoyé(s) · '+d.skipped+' ignoré(s) · '+d.review+' à vérifier.';
+      if(d.last_result&&d.last_result!=='approved'&&d.last_result!=='sent'&&d.last_result!=='paused')note.textContent+=' Dernier état : '+d.last_result+'.';
+      button.textContent=testerMailActive?'Suspendre les e-mails':'Valider le modèle et activer les e-mails';
+      button.disabled=false;
+    }catch{note.textContent='Statut indisponible. Actualisez.'}
+    finally{testerMailBusy=false}
+  }
+  $('#testerMailToggle')?.addEventListener('click',()=>{
+    const active=!testerMailActive;
+    if(!confirm(active?'As-tu lu et validé l’e-mail de prévisualisation ? Autoriser les e-mails de récompense testeur, déjà attribués et futurs, pour les membres éligibles ?':'Suspendre les futurs e-mails de récompense testeur ?'))return;
+    testerMailStatus(active);
+  });
+  $('#testerMailRefresh')?.addEventListener('click',()=>testerMailStatus());
   async function directory(){
     const seq=++request;
     const {data,error}=await client.rpc('pl_members',{q:query,page_no:page});
@@ -51,6 +74,7 @@
     $('#previousPage').disabled=!page;
     $('#pageNo').textContent=page+1;
     $('#nextPage').disabled=rows.length<=20;
+    if(!query&&page===0)testerMailStatus();
   }
   $('#memberSearch').onsubmit=e=>{e.preventDefault();query=e.target.querySelector('input').value.trim();page=0;directory()};
   $('#previousPage').onclick=()=>{if(page>0){page--;directory()}};
@@ -98,7 +122,7 @@
       if(!current())return;
       area.replaceChildren(heading,note);
       if(!info.eligible){note.textContent='Compte non éligible : le profil doit être validé et actif.';return}
-      if(info.awarded){note.textContent='Offre testeur déjà attribuée · '+info.remaining+' boost(s) offert(s) restant(s).';return}
+      if(info.awarded){const labels={pending:'en attente',reserved:'en cours',sent:'envoyé',skipped:'non envoyé (préférences ou compte)',review:'à vérifier'};note.textContent='Offre testeur déjà attribuée · '+info.remaining+' boost(s) offert(s) restant(s). Notification créée. E-mail : '+(labels[info.mail_state]||'en attente')+'.';return}
       note.textContent='Badge membre Place Local + et 4 boosts offerts de 7 jours. Une seule attribution par membre. Aucun paiement.';
       if(info.remaining>0)note.textContent+=' Les '+info.remaining+' crédit(s) déjà acquis seront conservés.';
       const button=document.createElement('button');
@@ -111,7 +135,7 @@
         try{
           const r=await client.rpc('pl_admin_tester_reward',{p_member:member.id,p_grant:true});
           if(r.error||!r.data?.awarded)throw Error();
-          render(r.data);
+          render(r.data);testerMailStatus();
         }catch{
           if(current()){note.textContent='Attribution non confirmée. Rouvrez la fiche pour vérifier avant de réessayer.';button.disabled=true}
         }

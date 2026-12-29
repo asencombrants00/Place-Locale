@@ -51,12 +51,10 @@ Deno.serve(async req=>{
       const {data:option,error:optionError}=await supabase.from("boost_options").select("id,price_cents,duration_days,active")
         .eq("id",optionId).maybeSingle();
       if(optionError||!option||!option.active||option.duration_days!==days||option.price_cents!==session.amount_total)return new Response("Boost option invalid",{status:400});
-      const {data:listing,error:listingError}=await supabase.from("listings").select("id,seller_id,status,boosted_until").eq("id",listingId).maybeSingle();
-      if(listingError||!listing||listing.seller_id!==userId||listing.status!=="published")return new Response("Listing unavailable for boost",{status:409});
-      const now=Date.now(),existing=listing.boosted_until?new Date(listing.boosted_until).getTime():0;
-      const start=Math.max(now,Number.isFinite(existing)?existing:0),expires=new Date(start+days*24*60*60*1000).toISOString();
-      const {error:updateError}=await supabase.from("listings").update({boosted_until:expires}).eq("id",listingId).eq("seller_id",userId);
+      // A paid, signed checkout is fulfilled atomically and idempotently.
+      const {data:activated,error:updateError}=await supabase.rpc("pl_paid_listing_boost",{p_ref:session.id,p_listing:listingId,p_owner:userId,p_option:optionId,p_days:days,p_amount:session.amount_total});
       if(updateError)return new Response("Boost activation failed",{status:500});
+      return reply({received:true,duplicate:activated===false});
     }else return new Response("Unsupported payment type",{status:400});
 
     const {error:updatePaymentError}=await supabase.from("payments").update({status:"paid"}).eq("id",payment.id).eq("status","pending");
