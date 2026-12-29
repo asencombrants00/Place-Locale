@@ -43,7 +43,7 @@ window.plMemberArea=async(profile,m)=>{
  if(gifts===undefined)el('p','Les avantages et les boosts payants sont temporairement indisponibles. Actualisez la page.',box);
  if(Number.isInteger(gifts)){
    const panel=el('section',null,box);
-   panel.style.cssText='padding:16px;background:linear-gradient(115deg,#fff0e8,#ffd6be);border:1px solid #ffb58a;border-radius:16px;color:#511e00;margin:12px 0';
+   panel.style.cssText='padding:16px;background:linear-gradient(115deg,#fff2e9,#ffd9c2);border:1px solid #ffbb91;border-radius:16px;color:#512205;margin:12px 0';
    el('strong','★ Membre Place Local +',panel);
    el('p',gifts?gifts+' boost'+(gifts>1?'s offerts':' offert')+' de 7 jours à utiliser dans Mes annonces.':'Vous avez utilisé tous vos boosts offerts. Votre badge reste visible : vous pouvez toujours choisir un boost payant.',panel);
    syncGiftControls();

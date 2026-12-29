@@ -48,25 +48,25 @@
     card.innerHTML=`<strong>Vos choix sur Place Local</strong><div><b>Mesure d’audience</b> · Un identifiant journalier nous aide à compter les visites, recherches et inscriptions.</div><div><b>Bannières publicitaires</b> · Adcash et ses partenaires peuvent utiliser des cookies et votre adresse IP pour personnaliser et mesurer les publicités.</div><div>Le site reste accessible si vous refusez. <a href="/confidentialite.html#mes-choix">En savoir plus</a></div><div role="status"></div><div class="pl-decide"><button type="button" value="yes">Tout accepter</button><button type="button" value="no">Tout refuser</button></div><details><summary>Personnaliser mes choix</summary><label><input type="checkbox" name="audience"> Mesure d’audience</label><label><input type="checkbox" name="ads"> Bannières publicitaires</label><button type="button" value="custom">Enregistrer mes choix</button></details>`;
     const sheet=document.createElement('style');
     sheet.textContent=`
-      .pl-skip{position:fixed;left:8px;top:-150px;background:#fff1e9;color:#24211f;padding:12px;z-index:10000}
+      .pl-skip{position:fixed;left:8px;top:-150px;background:#fff2ea;color:#24211f;padding:12px;z-index:10000}
       .pl-skip:focus{top:8px}
-      :is(a,button,input,select,summary):focus-visible{outline:3px solid #a93f00;outline-offset:3px}
+      :is(a,button,input,select,summary):focus-visible{outline:3px solid #aa470b;outline-offset:3px}
       .legal-links{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:12px}
-      #plConsent{box-sizing:border-box;text-align:left;background:#fff1e9;border:1px solid #ffccaf;border-radius:14px;color:#2a2521;font:400 13px/1.45 system-ui;padding:13px 15px;margin:14px auto;max-width:640px}
+      #plConsent{box-sizing:border-box;text-align:left;background:#fff2ea;border:1px solid #ffd1b4;border-radius:14px;color:#2a2522;font:400 13px/1.45 system-ui;padding:13px 15px;margin:14px auto;max-width:640px}
       #plConsent>div{margin:5px 0}
-      #plConsent b,#plConsent summary{color:#8a3300;font-weight:700}
+      #plConsent b,#plConsent summary{color:#8b3a09;font-weight:700}
       #plConsent summary{padding:9px 0 2px;text-align:center;cursor:pointer;font-size:13px}
       #plConsent label{display:flex;align-items:center;gap:8px;min-height:42px}
-      #plConsent input{width:19px;height:19px;accent-color:#ac4000;margin:0}
-      #plConsent details button{background:#27211c;color:white;border:0;border-radius:10px;width:100%;padding:12px;cursor:pointer}
+      #plConsent input{width:19px;height:19px;accent-color:#ad480b;margin:0}
+      #plConsent details button{background:#27211d;color:white;border:0;border-radius:10px;width:100%;padding:12px;cursor:pointer}
       #plConsent[hidden]{display:none}
       #plConsent strong{display:block;font:750 15px/1.4 system-ui;margin-bottom:3px}
-      #plConsent a{color:#8a3300;text-decoration:underline}
-      #plConsent [role=status]{color:#584132;margin:4px 0 9px}
+      #plConsent a{color:#8b3a09;text-decoration:underline}
+      #plConsent [role=status]{color:#584234;margin:4px 0 9px}
       #plConsent .pl-decide{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-      #plConsent .pl-decide button{cursor:pointer;min-height:44px;width:100%;margin:0;border:1px solid #fe5e00;background:#fe5e00;color:#201a15;border-radius:10px;font:700 14px system-ui;padding:8px 4px}
-      #plConsent .pl-decide button:hover{background:#fea26b}
-      #plConsent :focus-visible{outline:3px solid #27211c;outline-offset:2px}
+      #plConsent .pl-decide button{cursor:pointer;min-height:44px;width:100%;margin:0;border:1px solid #ff6b10;background:#ff6b10;color:#201a16;border-radius:10px;font:700 14px system-ui;padding:8px 4px}
+      #plConsent .pl-decide button:hover{background:#ffa974}
+      #plConsent :focus-visible{outline:3px solid #27211d;outline-offset:2px}
       #localWelcome[open]{max-height:92dvh;overflow:auto;overscroll-behavior:contain}
       html:root body #localWelcome .welcome-enter{background:#24211f;color:white}
       @media(max-width:760px),(max-height:650px){
@@ -274,7 +274,7 @@
       box?.remove();
       box=document.createElement('section');
       box.id='plHelpBox';box._deskKey=key;box.dataset.topic=topic;
-      box.style.cssText='background:white;color:#193449;padding:16px;border:1px solid #fe9b60;border-radius:16px;box-shadow:0 6px 25px #14273320;grid-column:1/-1;max-width:100%';
+      box.style.cssText='background:white;color:#193449;padding:16px;border:1px solid #ffa36a;border-radius:16px;box-shadow:0 6px 25px #14273320;grid-column:1/-1;max-width:100%';
       if(!publication)box.style.cssText+=';position:fixed;bottom:12px;right:12px;width:min(380px,92vw);z-index:10001;max-height:70vh;overflow:auto';
       box.innerHTML='<button type="button" aria-label="Fermer l’aide" style="float:right">Fermer</button><strong>Besoin d’aide ?</strong><p style="font-size:14px">Votre message et le diagnostic seront transmis à Place Local'+(publication?' avec le texte de cette tentative (hors photos et champ téléphone) si vous êtes connecté':'')+'. Compte associé si connecté. Aucun mot de passe ni donnée bancaire.</p><input type="text" autocomplete="off" maxlength="80" aria-label="Pseudo concerné (facultatif)" placeholder="Pseudo concerné (facultatif)" style="width:100%;padding:8px;margin-bottom:8px"><textarea maxlength="1200" aria-label="Message pour le support" placeholder="Que s’est-il passé ?" style="width:100%;padding:8px;min-height:64px"></textarea><button type="button" class="btn btn-primary">Envoyer au support</button><p role="status"></p>';
       host.append(box);

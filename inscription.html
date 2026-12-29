@@ -4,61 +4,61 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fe5e00">
+  <meta name="theme-color" content="#ff6b10">
   <meta name="description" content="Créez votre compte Place Local et rejoignez la plateforme régionale de l'électroménager d'occasion.">
   <title>Créer un compte — Place Local</title>
-  <link rel="stylesheet" href="styles.css?v=orange-doux1">
+  <link rel="stylesheet" href="styles.css?v=orange-clair1">
 
   <style>
     .signup-page{max-width:1160px;margin:auto;padding:55px 24px 85px}
     .signup-intro{text-align:center;max-width:680px;margin:0 auto 38px}
     .signup-intro h1{font-size:clamp(2.4rem,5vw,4.2rem);line-height:1.05;margin:15px 0}
-    .signup-intro h1 em{color:#a73e00}
+    .signup-intro h1 em{color:#a8460b}
     .signup-intro p{color:#777777;line-height:1.7}
     .signup-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:30px;align-items:start}
-    .signup-card{background:#ffffff;border:1px solid #eee5df;border-radius:22px;padding:clamp(22px,4vw,42px);box-shadow:0 15px 45px rgba(40,30,20,.06)}
+    .signup-card{background:#ffffff;border:1px solid #eee5e0;border-radius:22px;padding:clamp(22px,4vw,42px);box-shadow:0 15px 45px rgba(40,30,20,.06)}
     .signup-card h2{font-size:1.55rem;margin:0 0 8px}
     .signup-subtitle{color:#808080;font-size:.92rem;line-height:1.6;margin-bottom:25px}
     .account-choice{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:27px}
-    .account-option{border:1px solid #e8dfd8;background:#ffffff;border-radius:14px;padding:17px;text-align:left;cursor:pointer;color:#242424}
-    .account-option.active{border:2px solid #fe5e00;background:#fff6f1}
+    .account-option{border:1px solid #e8dfd9;background:#ffffff;border-radius:14px;padding:17px;text-align:left;cursor:pointer;color:#242424}
+    .account-option.active{border:2px solid #ff6b10;background:#fff7f2}
     .account-option strong{display:block;margin:5px 0}
     .account-option small{display:block;color:#7d7d7d;line-height:1.4}
     .signup-form{display:grid;gap:17px}
     .signup-form label{display:grid;gap:7px;font-size:.88rem;font-weight:650;color:#343434}
-    .signup-form input{width:100%;min-width:0;padding:13px 14px;border:1px solid #e3dbd5;border-radius:10px;background:#ffffff;color:#242424;font:inherit;outline:none}
-    .signup-form input:focus{border-color:#fe5e00;box-shadow:0 0 0 3px rgba(254,94,0,.10)}
+    .signup-form input{width:100%;min-width:0;padding:13px 14px;border:1px solid #e3dbd6;border-radius:10px;background:#ffffff;color:#242424;font:inherit;outline:none}
+    .signup-form input:focus{border-color:#ff6b10;box-shadow:0 0 0 3px rgba(255,107,16,.10)}
     .signup-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-    .signup-divider{height:1px;background:#eee5df;margin:8px 0}
-    .signup-section-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:#a73e00;font-weight:800;margin:5px 0 0}
-    .signup-price{border-radius:13px;background:#fff3ec;padding:15px 17px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #ffdeca}
-    .signup-price strong{font-size:1.35rem;color:#a73e00}
+    .signup-divider{height:1px;background:#eee5e0;margin:8px 0}
+    .signup-section-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:#a8460b;font-weight:800;margin:5px 0 0}
+    .signup-price{border-radius:13px;background:#fff4ed;padding:15px 17px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #ffe0cd}
+    .signup-price strong{font-size:1.35rem;color:#a8460b}
     .signup-price small{display:block;color:#6d6d6d;margin-top:3px}
     .signup-terms{display:flex!important;align-items:flex-start;gap:10px!important;font-weight:400!important;line-height:1.5;color:#777777!important;font-size:.82rem!important}
-    .signup-terms input{width:17px;height:17px;margin-top:2px;accent-color:#fe5e00;flex:0 0 17px}
-    .signup-terms a,.signup-privacy-note a{color:#d85000;text-decoration:underline;text-underline-offset:2px}
+    .signup-terms input{width:17px;height:17px;margin-top:2px;accent-color:#ff6b10;flex:0 0 17px}
+    .signup-terms a,.signup-privacy-note a{color:#d95b0e;text-decoration:underline;text-underline-offset:2px}
     .signup-privacy-note{font-size:.78rem;color:#7b7b7b;line-height:1.55;margin:-8px 0 0}
     .signup-submit{width:100%;justify-content:center;min-height:52px;border:0;cursor:pointer;font:inherit;font-weight:750}
     .signup-submit:disabled{opacity:.6;cursor:wait}
     .signup-login{text-align:center;color:#777777;font-size:.9rem;margin:22px 0 0}
-    .signup-login a{color:#a73e00;font-weight:700}
+    .signup-login a{color:#a8460b;font-weight:700}
     .signup-aside{background:#252525;color:#ffffff;border-radius:22px;padding:30px;position:sticky;top:25px}
     .signup-aside h2{font-size:1.8rem;line-height:1.15;margin:15px 0}
-    .signup-aside h2 em{color:#fe995d}
+    .signup-aside h2 em{color:#ffa167}
     .signup-aside>p{color:#c9c9c9;line-height:1.7;font-size:.93rem}
     .signup-benefit{display:flex;gap:13px;margin-top:24px;align-items:flex-start}
-    .signup-benefit>span{color:#fe995d;font-size:1.2rem}
+    .signup-benefit>span{color:#ffa167;font-size:1.2rem}
     .signup-benefit b{display:block;margin-bottom:4px}
     .signup-benefit small{color:#c2c2c2;line-height:1.5}
     .signup-steps{border-top:1px solid #494949;margin-top:28px;padding-top:22px;color:#c9c9c9;font-size:.85rem;line-height:1.8}
     .signup-steps b{color:#ffffff}
-    .signup-message{display:none;padding:15px;border-radius:10px;background:#fff3ec;color:#8f3500;line-height:1.6;font-size:.9rem;overflow-wrap:anywhere}
+    .signup-message{display:none;padding:15px;border-radius:10px;background:#fff4ed;color:#903c09;line-height:1.6;font-size:.9rem;overflow-wrap:anywhere}
     .signup-message.visible{display:block}
     .city-autocomplete{position:relative}
-    .city-suggestions{position:absolute;z-index:20;top:100%;left:0;right:0;max-height:220px;overflow-y:auto;background:#ffffff;border:1px solid #e8dfd8;border-radius:10px;box-shadow:0 8px 25px rgba(0,0,0,.1)}
+    .city-suggestions{position:absolute;z-index:20;top:100%;left:0;right:0;max-height:220px;overflow-y:auto;background:#ffffff;border:1px solid #e8dfd9;border-radius:10px;box-shadow:0 8px 25px rgba(0,0,0,.1)}
     .city-suggestions.hidden,.hidden{display:none!important}
-    .city-suggestion{display:flex;width:100%;gap:10px;align-items:center;padding:12px;border:0;border-bottom:1px solid #f1ece8;background:#ffffff;text-align:left;cursor:pointer;color:#252525}
-    .city-suggestion:hover{background:#fff3ec}
+    .city-suggestion{display:flex;width:100%;gap:10px;align-items:center;padding:12px;border:0;border-bottom:1px solid #f1ece9;background:#ffffff;text-align:left;cursor:pointer;color:#252525}
+    .city-suggestion:hover{background:#fff4ed}
     .city-suggestion b{margin-left:auto}
     .city-suggestion small{color:#888888}
     .suggestion-empty{padding:13px;color:#777777}
@@ -66,17 +66,17 @@
     @media(max-width:850px){.signup-layout{grid-template-columns:1fr}.signup-aside{position:static}}
     @media(max-width:560px){.signup-page{padding:35px 15px 55px}.signup-grid{grid-template-columns:1fr}.account-choice{gap:8px}.account-option{padding:12px}.signup-card{padding:22px 17px}}
   </style>
-  <link rel="stylesheet" href="marketplace-polish.css?v=orange-doux1">
+  <link rel="stylesheet" href="marketplace-polish.css?v=orange-clair1">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/place-locale-192.png">
   <link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<script defer src="assets/password-policy.js?v=orange-doux1"></script><script src="assets/visits.js?v=orange-doux1"></script><link rel="stylesheet" href="assets/saisons.css?v=orange-doux1"><link rel="stylesheet" href="assets/portraits.css?v=orange-doux1"><script src="assets/portraits.js?v=10"></script>
+<script defer src="assets/password-policy.js?v=orange-clair1"></script><script src="assets/visits.js?v=orange-clair1"></script><link rel="stylesheet" href="assets/saisons.css?v=orange-clair1"><link rel="stylesheet" href="assets/portraits.css?v=orange-clair1"><script src="assets/portraits.js?v=10"></script>
   <meta name="robots" content="noindex,follow">
-  <link rel="stylesheet" href="assets/catalogue.css?v=orange-doux1">
-<link rel="stylesheet" href="assets/place-local.css?v=orange-doux1"><link rel="stylesheet" href="/assets/parcours.css?v=orange-doux1"><script defer src="/assets/parcours.js?v=seo30"></script><script defer src="/assets/suivi.js?v=privacy1"></script><link rel="manifest" href="/place.webmanifest?v=orange-doux1"><script defer src="/assets/atelier.js?v=29"></script><script defer src="/assets/fidelite.js?v=orange-doux1"></script></head>
+  <link rel="stylesheet" href="assets/catalogue.css?v=orange-clair1">
+<link rel="stylesheet" href="assets/place-local.css?v=orange-clair1"><link rel="stylesheet" href="/assets/parcours.css?v=orange-clair1"><script defer src="/assets/parcours.js?v=seo30"></script><script defer src="/assets/suivi.js?v=privacy1"></script><link rel="manifest" href="/place.webmanifest?v=orange-clair1"><script defer src="/assets/atelier.js?v=29"></script><script defer src="/assets/fidelite.js?v=orange-clair1"></script></head>
 
-<body class="page-signup"><script src="assets/fetes.js?v=orange-doux1"></script>
+<body class="page-signup"><script src="assets/fetes.js?v=orange-clair1"></script>
 
   <div class="topline">
     <span>La seconde vie de vos appareils commence ici.</span>
@@ -185,7 +185,7 @@
 <label>Présentation publique · 15 à 3 000 caractères<textarea style="width:100%;padding:12px;border:1px solid #ded9d3;border-radius:12px;font:inherit" rows="4" name="presentation" minlength="15" maxlength="3000" placeholder="Vos services, spécialités et zone d’intervention"></textarea></label>
 <label style="display:flex;align-items:flex-start;gap:8px;margin:12px 0"><input type="checkbox" name="publish_directory" id="directoryIntent" style="width:20px;flex:none"> Je publie mon entreprise dans l’annuaire dès l’activation du compte. Nom commercial, métier, commune, SIRET et présentation seront publics et indexables. Je pourrai masquer ma fiche.</label>
             <div class="signup-price" style="display:block">
-              <b data-pro-label="title">Compte professionnel à vie</b><div hidden data-pro-bonus><span title="Statut Ambassadeur confirmé par Place Local" style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;margin:5px 0;padding:5px 9px;border-radius:12px;background:#ffebdf;color:#1b1917;font:700 12px/1.3 system-ui;text-transform:none;letter-spacing:normal">Ambassadeur Place Local <span style="display:inline-flex;align-items:center;gap:4px;color:#813000"><i aria-hidden="true" style="font:800 12px/17px system-ui;text-align:center;width:17px;border-radius:50%;background:#fe5e00;color:#151515">✓</i> Vérifié</span></span></div>
+              <b data-pro-label="title">Compte professionnel à vie</b><div hidden data-pro-bonus><span title="Statut Ambassadeur confirmé par Place Local" style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;margin:5px 0;padding:5px 9px;border-radius:12px;background:#ffece1;color:#1b1917;font:700 12px/1.3 system-ui;text-transform:none;letter-spacing:normal">Ambassadeur Place Local <span style="display:inline-flex;align-items:center;gap:4px;color:#823608"><i aria-hidden="true" style="font:800 12px/17px system-ui;text-align:center;width:17px;border-radius:50%;background:#ff6b10;color:#151515">✓</i> Vérifié</span></span></div>
               <small data-pro-label="count">Une place par SIRET, après confirmation de l’e-mail.</small>
               <small data-pro-label="terms">Vous connaîtrez votre tarif avant tout paiement. Aucun débit automatique.</small>
             </div>
