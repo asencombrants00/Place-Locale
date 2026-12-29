@@ -60,7 +60,7 @@
   async function detail(target,msg=''){
     const seq=++detailRequest;
     activeMember=null;
-    $('#memberSupport').replaceChildren();$('#manageMember').hidden=true;
+    $('#memberSupport').replaceChildren();$('#testerReward').replaceChildren();$('#manageMember').hidden=true;
     $('#profileTitle').textContent='Chargement…';
     $('#profileInfo').textContent='';
     $('#memberAds').replaceChildren();
@@ -70,7 +70,7 @@
     if(seq!==detailRequest||!dialog.open)return;
     const m=data?.members?.[0];
     if(error||!m){$('#profileTitle').textContent='Profil indisponible';return}
-    activeMember=m;support(m);
+    activeMember=m;support(m);testerReward(m);
     $('#profileTitle').textContent=m.name;
     $('#profileInfo').textContent=[m.email,m.locked?'Profil protégé':m.account_type,banText(m)].join(' · ');
     const labels={sold:'Vendue',published:'Publiée',pending:'En attente',rejected:'Refusée',draft:'Brouillon'};
@@ -84,6 +84,45 @@
     $('#editStatus').textContent=msg;
   }
   document.addEventListener('click',e=>{const b=e.target.closest('[data-member]');if(b)detail(b.dataset.member)});
+  async function testerReward(member){
+    const area=$('#testerReward');
+    area.replaceChildren();
+    if(member.locked)return;
+    const heading=document.createElement('h3');
+    heading.textContent='Offre testeur · Place Local +';
+    const note=document.createElement('p');
+    note.textContent='Vérification des avantages…';
+    area.append(heading,note);
+    const current=()=>activeMember===member&&dialog.open;
+    function render(info){
+      if(!current())return;
+      area.replaceChildren(heading,note);
+      if(!info.eligible){note.textContent='Compte non éligible : le profil doit être validé et actif.';return}
+      if(info.awarded){note.textContent='Offre testeur déjà attribuée · '+info.remaining+' boost(s) offert(s) restant(s).';return}
+      note.textContent='Badge membre Place Local + et 4 boosts offerts de 7 jours. Une seule attribution par membre. Aucun paiement.';
+      if(info.remaining>0)note.textContent+=' Les '+info.remaining+' crédit(s) déjà acquis seront conservés.';
+      const button=document.createElement('button');
+      button.type='button';button.className='btn btn-primary';
+      button.textContent='Attribuer l’offre testeur';
+      area.append(button);
+      button.onclick=async()=>{
+        if(!current()||!confirm('Attribuer définitivement le badge Place Local + et 4 boosts gratuits de 7 jours à ce membre ?'))return;
+        button.disabled=true;note.textContent='Attribution en cours…';
+        try{
+          const r=await client.rpc('pl_admin_tester_reward',{p_member:member.id,p_grant:true});
+          if(r.error||!r.data?.awarded)throw Error();
+          render(r.data);
+        }catch{
+          if(current()){note.textContent='Attribution non confirmée. Rouvrez la fiche pour vérifier avant de réessayer.';button.disabled=true}
+        }
+      };
+    }
+    try{
+      const r=await client.rpc('pl_admin_tester_reward',{p_member:member.id,p_grant:false});
+      if(r.error||!r.data)throw Error();
+      render(r.data);
+    }catch{if(current())note.textContent='Avantages indisponibles. Actualisez la fiche.'}
+  }
   async function support(member){
     const area=$('#memberSupport');
     area.replaceChildren();

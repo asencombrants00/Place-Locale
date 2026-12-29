@@ -25,20 +25,28 @@ async function rpc(name,args={}){
 }
 const hub=(p_action='read',p_id=null,p_data={})=>rpc('pl_hub',{p_action,p_id,p_data});
 const date=t=>new Date(t).toLocaleDateString('fr-FR');
-let state, gifts=null;
+let state, gifts=undefined;
+function syncGiftControls(){
+ const available=Number.isInteger(gifts)&&gifts>0;
+ document.querySelectorAll('[data-plus-gift]').forEach(b=>{b.hidden=!available;if(available)b.textContent='Utiliser un boost offert · 7 jours ('+gifts+' restant'+(gifts>1?'s':'')+')'});
+ document.querySelectorAll('[data-paid-boost]').forEach(b=>{b.hidden=available||gifts===undefined});
+}
+window.plSyncGiftControls=syncGiftControls;
 window.plMemberArea=async(profile,m)=>{
  const box=by('plMember');if(!box)return;
  try{
+ gifts=undefined;syncGiftControls();
+ try{gifts=await rpc('pl_plus_gift')}catch{}
+ syncGiftControls();
  state=await hub();if(!state?.code)return;
  box.replaceChildren();box.hidden=false;
- gifts=null;
- try{gifts=await rpc('pl_plus_gift')}catch{}
+ if(gifts===undefined)el('p','Les avantages et les boosts payants sont temporairement indisponibles. Actualisez la page.',box);
  if(Number.isInteger(gifts)){
    const panel=el('section',null,box);
-   panel.style.cssText='padding:16px;background:linear-gradient(115deg,#fff5e8,#ffdfbe);border:1px solid #ffc38a;border-radius:16px;color:#492508;margin:12px 0';
+   panel.style.cssText='padding:16px;background:linear-gradient(115deg,#ffeee8,#ffcfbe);border:1px solid #ffa88a;border-radius:16px;color:#511500;margin:12px 0';
    el('strong','★ Membre Place Local +',panel);
-   el('p',gifts?gifts+' boost'+(gifts>1?'s offerts':' offert')+' de 7 jours à utiliser dans Mes annonces.':'Vous avez utilisé vos deux boosts offerts. Votre badge reste visible.',panel);
-   if(gifts)document.querySelectorAll('[data-plus-gift]').forEach(x=>x.hidden=false);
+   el('p',gifts?gifts+' boost'+(gifts>1?'s offerts':' offert')+' de 7 jours à utiliser dans Mes annonces.':'Vous avez utilisé tous vos boosts offerts. Votre badge reste visible : vous pouvez toujours choisir un boost payant.',panel);
+   syncGiftControls();
  }
  rpc('pl_reviews').then(rows=>{
   for(const x of rows||[]){
@@ -123,8 +131,8 @@ window.plMyAds=items=>{
  const gift=action(host,'Utiliser un boost offert · 7 jours',async()=>{
    if(!confirm('Activer un boost gratuit de 7 jours sur cette annonce ?'))return;
    const left=await rpc('pl_plus_gift',{p_ad:x.id});
-   if(Number.isInteger(left))location.reload()
- });gift.dataset.plusGift='';gift.hidden=!gifts;
+   if(Number.isInteger(left)){gifts=left;syncGiftControls();location.reload()}
+ });gift.dataset.plusGift='';gift.hidden=true;syncGiftControls();
  const b=action(host,'Utiliser une remontée gratuite',async()=>{if(confirm('Utiliser un crédit pour remonter cette annonce pendant 7 jours ?')){await rpc('pl_credit',{p_ad:x.id});location.reload()}});b.dataset.credit='';b.hidden=!state?.credits
  }
  if(x.listing_kind==='sale')action(host,'Marquer comme vendu',()=>{

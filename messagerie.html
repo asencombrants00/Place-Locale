@@ -2,19 +2,19 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fe6c04"><meta name="description" content="Messagerie privée Place Local.">
+  <meta name="theme-color" content="#ff4200"><meta name="description" content="Messagerie privée Place Local.">
   <title>Ma messagerie — Place Local</title>
-  <link rel="stylesheet" href="styles.css?v=20261214-marketplace-v5"><link rel="stylesheet" href="messagerie.css">
-  <link rel="stylesheet" href="marketplace-polish.css?v=local1">
+  <link rel="stylesheet" href="styles.css?v=brand-tester1"><link rel="stylesheet" href="messagerie.css?v=brand-tester1">
+  <link rel="stylesheet" href="marketplace-polish.css?v=brand-tester1">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/place-locale-192.png">
   <link rel="icon" type="image/x-icon" sizes="16x16 24x24 32x32 48x48 64x64" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<script src="assets/visits.js?v=parcours1"></script><link rel="stylesheet" href="assets/saisons.css?v=seasons1"><link rel="stylesheet" href="assets/portraits.css?v=8">
+<script src="assets/visits.js?v=brand-tester1"></script><link rel="stylesheet" href="assets/saisons.css?v=brand-tester1"><link rel="stylesheet" href="assets/portraits.css?v=brand-tester1">
   <meta name="robots" content="noindex,follow">
-  <link rel="stylesheet" href="assets/catalogue.css?v=17dec1">
-<link rel="stylesheet" href="assets/member-area.css?v=1"><link rel="stylesheet" href="assets/place-local.css?v=5"><link rel="manifest" href="/place.webmanifest"><link rel="stylesheet" href="/assets/edition.css?v=4"></head>
-<body class="page-messages"><script src="assets/fetes.js?v=seasons1"></script>
+  <link rel="stylesheet" href="assets/catalogue.css?v=brand-tester1">
+<link rel="stylesheet" href="assets/member-area.css?v=brand-tester1"><link rel="stylesheet" href="assets/place-local.css?v=brand-tester1"><link rel="manifest" href="/place.webmanifest?v=brand-tester1"><link rel="stylesheet" href="/assets/edition.css?v=brand-tester1"></head>
+<body class="page-messages"><script src="assets/fetes.js?v=brand-tester1"></script>
   <div class="topline"><span>La seconde vie de vos appareils commence ici.</span><span>100 % Auvergne-Rhône-Alpes <b>↗</b></span></div>
   <header class="header">
     <a class="brand" href="index.html" aria-label="Place Local, accueil"><img src="assets/logo-place-locale.png" alt="Place Local"><span class="brand-tag">L'occasion, tout simplement.</span></a>
@@ -44,7 +44,7 @@
         <details class="pl-proposal"><summary><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h9l10 10-9 9L3 12zM9 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/></svg>Faire une offre</summary>
         <div class="offer-composer" id="offerComposer"><label for="offerAmount">Faire une offre (€)</label><input id="offerAmount" type="number" min="1" step="0.01" placeholder="Votre proposition"><button class="btn btn-outline" id="sendOffer" disabled>Envoyer l’offre</button></div>
         </details>
-        <div id="chatMessages" class="chat-messages"><div class="chat-placeholder"><span><svg width="54" height="54" viewBox="0 0 56 56" fill="none" aria-hidden="true"><path d="M24 25h26v19h-5v7l-8-7H24z" fill="#ff8a36"/><path d="M5 7h36v26H21l-10 9v-9H5z" fill="#202020"/><path d="M13 17h20M13 23h12" stroke="white" stroke-width="3" stroke-linecap="round"/></svg></span><b>Un échange commence ici.</b><p>Sélectionnez une conversation ou contactez un vendeur depuis une annonce.</p></div></div>
+        <div id="chatMessages" class="chat-messages"><div class="chat-placeholder"><span><svg width="54" height="54" viewBox="0 0 56 56" fill="none" aria-hidden="true"><path d="M24 25h26v19h-5v7l-8-7H24z" fill="#ff4200"/><path d="M5 7h36v26H21l-10 9v-9H5z" fill="#202020"/><path d="M13 17h20M13 23h12" stroke="white" stroke-width="3" stroke-linecap="round"/></svg></span><b>Un échange commence ici.</b><p>Sélectionnez une conversation ou contactez un vendeur depuis une annonce.</p></div></div>
         <form id="messageForm" class="message-composer"><textarea id="messageInput" aria-label="Votre message" rows="2" maxlength="2000" placeholder="Écrire un message…" disabled required></textarea><button class="btn btn-primary" type="submit" disabled id="sendMessage">Envoyer →</button></form>
         <p class="chat-privacy-note">Ne communiquez jamais vos mots de passe ou informations bancaires. Vous pouvez bloquer un membre à tout moment.</p>
       </section>
@@ -54,7 +54,7 @@
   <dialog id="reportDialog" class="pl-dialog"><form id="reportForm" method="dialog"><div class="pl-dialog-head"><b>Signaler un comportement</b><button type="button" class="dialog-close" data-close-dialog aria-label="Fermer">×</button></div><p>Choisissez le motif. La modération pourra lire les messages échangés jusqu’à l’envoi de ce signalement.</p><label for="reportReason">Motif du signalement</label><select id="reportReason" required><option value="">Choisir un motif</option><option>Insultes ou injures</option><option>Harcèlement</option><option>Menaces ou intimidation</option><option>Comportement offensant</option><option>Arnaque ou tentative de fraude</option><option>Spam ou publicité abusive</option><option>Contenu inapproprié</option><option>Autre comportement</option></select><label for="reportDetails">Détails (facultatif)</label><textarea id="reportDetails" rows="4" maxlength="1500" placeholder="Expliquez brièvement la situation…"></textarea><div class="pl-dialog-actions"><button type="button" class="btn btn-outline" data-close-dialog>Annuler</button><button type="submit" class="btn btn-primary" id="submitReport">Envoyer le signalement</button></div></form></dialog>
   <dialog id="counterOfferDialog" class="pl-dialog"><form id="counterOfferForm" method="dialog"><div class="pl-dialog-head"><b>Faire une contre-offre</b><button type="button" class="dialog-close" data-close-dialog aria-label="Fermer">×</button></div><label for="counterOfferAmount">Votre proposition (€)</label><input id="counterOfferAmount" type="number" min="0.01" step="0.01" required placeholder="Ex. 75"><div class="pl-dialog-actions"><button type="button" class="btn btn-outline" data-close-dialog>Annuler</button><button type="submit" class="btn btn-primary">Envoyer la contre-offre</button></div></form></dialog>
   <div class="winter-scene" aria-hidden="true"><img src="assets/village.svg" alt="" width="260" height="65" loading="lazy"></div><footer class="footer"><div class="footer-main"><div><img src="assets/logo-place-locale.png" alt="Place Local" class="footer-logo"><p>L'électroménager d'occasion,<br>près de chez vous.</p></div><div><b>Explorer</b><a href="annonces.html">Toutes les annonces</a><a href="categories.html">Catégories</a><a href="professionnels.html">Espace professionnel</a></div><div><b>Place Local</b><a href="fonctionnement.html">Comment ça marche ?</a><a href="connexion.html" data-account-link>Mon compte</a></div><div><b>Une question ?</b><a href="mailto:placelocal@proton.me">Nous contacter ↗</a></div></div><div class="footer-bottom"><span>© 2026 Place Local · Projet en lancement</span><span>Auvergne-Rhône-Alpes <b>♥</b></span></div><div class="footer-legal-links"><a href="fonctionnement.html#cgu">CGU</a><a href="fonctionnement.html#mentions">Mentions légales</a><a href="confidentialite.html">Confidentialité</a></div></footer>
-  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=seo30"></script>
+  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=brand-tester1"></script>
   <script src="messagerie.js?v=contact6"></script>
   <script src="appearance.js?v=brand-local1"></script>
 </body></html>

@@ -2,9 +2,9 @@
 #adminDashboard{--paper:#fff;--line:#e7e2db;--ink:#302a26;color:var(--ink);font:400 15px/1.6 system-ui,sans-serif}
 #adminDashboard .admin-sections{display:flex;gap:6px;flex-wrap:wrap;background:#f6f3ef;border:1px solid var(--line);border-radius:18px;padding:12px;margin:12px 0 24px}
 #adminDashboard .admin-sections :is(a,button){border:1px solid transparent;box-shadow:none;background:transparent;display:inline-flex;align-items:center;color:#51483f;border-radius:11px;min-height:40px;padding:8px 12px;font:620 14px/1.4 system-ui;text-decoration:none;cursor:pointer}
-#adminDashboard .admin-sections :is(a,button):hover,#adminDashboard .admin-sections .admin-all{background:white;border-color:#e4d8cb;color:#923800}
-#adminDashboard .admin-sections a[aria-current]{background:#963707;color:white}
-#adminDashboard>.admin-card{background:white;border:1px solid var(--line);box-shadow:0 6px 24px #34210f06;padding:clamp(16px,3vw,32px);border-radius:20px;margin-block:16px;scroll-margin-top:96px}
+#adminDashboard .admin-sections :is(a,button):hover,#adminDashboard .admin-sections .admin-all{background:white;border-color:#e4d8cb;color:#922600}
+#adminDashboard .admin-sections a[aria-current]{background:#9d2900;color:white}
+#adminDashboard>.admin-card{background:white;border:1px solid var(--line);box-shadow:0 6px 24px #43110006;padding:clamp(16px,3vw,32px);border-radius:20px;margin-block:16px;scroll-margin-top:96px}
 #adminDashboard .admin-card h2{font:720 clamp(21px,2.2vw,28px)/1.3 system-ui;letter-spacing:-.02em;color:var(--ink);margin:0 0 15px}
 #adminDashboard .admin-card :is(h3,p){overflow-wrap:anywhere}
 #adminDashboard .admin-card h3{margin-block:18px 8px}

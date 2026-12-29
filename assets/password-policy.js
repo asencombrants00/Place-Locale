@@ -9,7 +9,7 @@
  document.querySelectorAll('input[name=password][autocomplete=new-password]').forEach((input,i)=>{
    const box=document.createElement('div');
    box.id='passwordRules'+i;
-   box.style.cssText='grid-column:1/-1;background:#fff5eb;padding:14px 18px;font:14px/1.6 system-ui;border-radius:12px;color:#242424;margin:8px 0;text-align:left';
+   box.style.cssText='grid-column:1/-1;background:#fff0eb;padding:14px 18px;font:14px/1.6 system-ui;border-radius:12px;color:#242424;margin:8px 0;text-align:left';
    box.innerHTML='<strong>Votre mot de passe doit contenir au moins</strong><ul style="padding-left:18px;margin:6px 0 0"></ul>';
    const items=rules.map(()=>box.lastChild.appendChild(document.createElement('li')));
    input.closest('label').after(box);
