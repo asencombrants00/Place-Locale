@@ -586,7 +586,7 @@ html:root body .search-page #searchForm .search-submit,html:root body.page-home 
  html:root body.page-messages:has(.messenger-layout.reading) .header{position:relative!important;top:auto!important}
  html:root body.page-messages .messenger-layout.reading{scroll-margin:0;border-radius:0 0 16px 16px;border:0}
  html:root body.page-messages .messenger-layout.reading .chat-panel{height:calc(100dvh - 72px - env(safe-area-inset-bottom));min-height:0}
- html:root body.page-messages .messenger-layout.reading .chat-panel:focus-within:has(:is(input,textarea):focus){height:calc(100dvh - 4px)}
+ html:root body.page-messages .messenger-layout.reading .chat-panel:focus-within:has(:is(input,textarea,#sendMessage):focus){height:calc(100dvh - 4px)}
  html:root body.page-messages .messenger-layout.reading .chat-panel>*:not(.chat-messages){flex-shrink:0}
  html:root body.page-messages .messenger-layout.reading .chat-messages{min-height:90px;padding:12px 0}
  html:root body.page-messages .chat-panel #backInbox{padding-left:0;font-size:15px}

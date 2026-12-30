@@ -85,6 +85,9 @@ def deployment_ready(expected):
             time.sleep(20)
     raise RuntimeError("IndexNow verification key or sitemap not deployed; no submission")
 
+class DeploymentPending(RuntimeError):
+    """The public version is not yet the version built by this run."""
+
 def verify(url, expected):
     try:
         final, headers, body = get(url)
@@ -98,9 +101,32 @@ def verify(url, expected):
     allowed = not re.search(r"\b(noindex|none)\b", robots, re.I) and eligible(body.decode("utf-8"), url)
     if url in expected:
         if final != url or not allowed or digest(body) != expected[url]:
-            raise RuntimeError("Public page differs from repository or is not indexable; no submission")
+            raise DeploymentPending("Public page differs from repository or is not indexable; no submission")
     elif final == url and allowed:
-        raise RuntimeError("Removed page still public and indexable; no submission")
+        raise DeploymentPending("Removed page still public and indexable; no submission")
+
+def verify_batch(batch, desired):
+    # A CSS or HTML edit does not necessarily change the sitemap.
+    # Wait only for stale pages, fail closed before notifying the engine.
+    def ready(url):
+        try:
+            verify(url, desired)
+            return True
+        except DeploymentPending:
+            return False
+        except HTTPError as e:
+            if e.code == 404 and url in desired:
+                return False
+            raise
+    pending = list(batch)
+    for attempt in range(9):
+        with ThreadPoolExecutor(max_workers=5) as pool:
+            pending = [u for u, ok in zip(pending, pool.map(ready, pending)) if not ok]
+        if not pending:
+            return
+        if attempt < 8:
+            time.sleep(20)
+    raise DeploymentPending("Deployment not verified after retries; no submission")
 
 def main(dry=False):
     desired = current()
@@ -113,8 +139,7 @@ def main(dry=False):
         return
     deployment_ready(desired)
     batch = changed[:MAX_BATCH]
-    with ThreadPoolExecutor(max_workers=5) as pool:
-        list(pool.map(lambda url: verify(url, desired), batch))
+    verify_batch(batch, desired)
     data = {"host": "www.place-local.fr", "key": KEY, "keyLocation": KEY_URL, "urlList": batch}
     req = Request(ENDPOINT, data=json.dumps(data).encode(), headers={"Content-Type": "application/json; charset=utf-8", "User-Agent": "PlaceLocal-IndexNow/1.0"}, method="POST")
     with urlopen(req, timeout=30) as resp:
