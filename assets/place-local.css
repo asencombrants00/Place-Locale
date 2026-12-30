@@ -970,3 +970,14 @@ html:root body .pl-plus-label b{color:#ffb36b!important;font-size:1.1em}
   .pl-hero-scene{width:210px}
 }
 @media(prefers-reduced-motion:reduce){html:root body .pl-plus-symbol:after{animation:none;display:none}}
+
+#plCriteria:not(:empty){display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+#plCriteria button{padding:9px 13px;border-radius:22px;border:1px solid #ffc9a6;background:#fff3e9;color:#702d05;font:inherit;font-size:14px;font-weight:650;cursor:pointer;min-height:44px}
+#plMore[hidden]{display:none!important}
+#plMore:not([hidden]){display:flex;margin:24px auto;min-height:48px;justify-content:center;max-width:100%}
+html:root body:is(.page-search,.page-home) main #annonces .listing-grid article.listing-card .listing-info h3 a:focus-visible{outline:3px solid #bd4d09;outline-offset:3px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ html:root body:is(.page-search,.page-home) main #annonces .listing-grid article.listing-card .listing-photo{transition:box-shadow .18s ease}
+ html:root body:is(.page-search,.page-home) main #annonces .listing-grid article.listing-card:hover .listing-photo{box-shadow:0 6px 20px #41240c20!important}
+ html:root body:is(.page-search,.page-home) main #annonces .listing-grid article.listing-card:hover h3 a{text-decoration:underline;text-underline-offset:3px}
+}

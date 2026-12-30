@@ -238,8 +238,19 @@ async function initialiseSupabase() {
     await loadListings();
 
     // Les annonces publiées depuis un autre onglet apparaissent sans recharger la page.
+    let scheduled=false;
+    const queueRefresh=()=>{
+      if(scheduled)return;
+      scheduled=true;
+      const run=()=>{
+        if(document.hidden){document.addEventListener('visibilitychange',run,{once:true});return}
+        scheduled=false;
+        loadListings().catch(error=>window.plIssue?.('ads',error,'promise'));
+      };
+      setTimeout(run,350+Math.random()*1800);
+    };
     db.channel('place-locale-listings-live')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'listings' }, () => loadListings().catch(error=>window.plIssue?.('ads',error,'promise')))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'listings' }, queueRefresh)
       .subscribe();
 
     updateAccountInterface();
@@ -573,12 +584,19 @@ async function toggleFavorite(id) {
 async function loadListings() {
   if (!db) return;
 
-  let query=db.from('listings').select('*');
-  if($('#offres-du-moment')){
-    query=query.eq('status','published').order('boosted_until',{ascending:false,nullsFirst:false});
+  // Trier aussi par identifiant pour stabiliser les pages en cas de dates identiques.
+  let error=null;
+  const unique=new Map();
+  for(let offset=0;;offset+=500){
+    let query=db.from('listings').select('*').eq('status','published');
+    if($('#offres-du-moment'))query=query.order('boosted_until',{ascending:false,nullsFirst:false});
+    const page=await query.order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+499);
+    if(page.error){error=page.error;break}
+    const size=unique.size;
+    for(const row of page.data||[])unique.set(row.id,row);
+    if(!page.data||page.data.length<500||unique.size===size)break;
   }
-  const { data, error } = await query.order('created_at', { ascending: false });
-
+  const data=Array.from(unique.values());
   if (error) {
     window.plIssue?.('ads',error);console.error('Chargement des annonces :', error);
     const count = $('#resultsCount');
@@ -604,14 +622,17 @@ async function loadListings() {
   const photosByListing = {};
 
   if (ids.length) {
-    const { data: photos, error: photoError } = await db
-      .from('listing_photos')
-      .select('*')
-      .in('listing_id', ids);
-
-    if (photoError) {
-      window.plIssue?.('photos',photoError);console.error('Chargement des photos :', photoError);
-    } else {
+    const photos=[];
+    let next=0;
+    await Promise.all(Array.from({length:Math.min(3,Math.ceil(ids.length/80))},async()=>{
+      while(next<ids.length){
+        const part=ids.slice(next,next+80);next+=80;
+        const batch=await db.from('listing_photos').select('*').in('listing_id',part);
+        if(batch.error)window.plIssue?.('photos',batch.error);
+        else photos.push(...(batch.data||[]));
+      }
+    }));
+    {
       (photos || []).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).forEach(photo => {
         if (!photosByListing[photo.listing_id]) {
           photosByListing[photo.listing_id] = [];
@@ -639,30 +660,19 @@ async function loadListings() {
   const owners=[...new Set(rows.map(r=>r.seller_id).filter(Boolean))];
   const plus=new Set(),handles={};
   let badges={};const ambassadors=new Set();
-  if(owners.length)await Promise.all([
-  (async()=>{try{
-    await Promise.all(Array.from({length:Math.ceil(owners.length/100)},async(_,i)=>{
-      const r=await db.rpc('pl_listing_handles',{p_ids:owners.slice(i*100,i*100+100)});
-      if(!r.error&&r.data&&typeof r.data==='object')Object.assign(handles,r.data);
+  for(let i=0;i<owners.length;i+=100){
+    const p_ids=owners.slice(i,i+100);
+    await Promise.all(['pl_listing_handles','pl_plus_badges','pl_ambassador_info','pl_badges'].map(async name=>{
+      try{
+        const {data,error}=await db.rpc(name,{p_ids});
+        if(error||!data)return;
+        if(name==='pl_listing_handles')Object.assign(handles,data);
+        if(name==='pl_plus_badges'&&Array.isArray(data))data.forEach(id=>plus.add(id));
+        if(name==='pl_ambassador_info')for(const id of data.verified||[])ambassadors.add(id);
+        if(name==='pl_badges')Object.assign(badges,data);
+      }catch{ /* Une erreur de badge ne doit pas masquer les annonces. */ }
     }));
-  }catch{ /* Le profil reste visible avec un libellé générique si le pseudo manque. */ }
-  })(),
-  (async()=>{try{
-    await Promise.all(Array.from({length:Math.ceil(owners.length/100)},async(_,i)=>{
-      const r=await db.rpc('pl_plus_badges',{p_ids:owners.slice(i*100,i*100+100)});
-      if(Array.isArray(r.data))r.data.forEach(id=>plus.add(id));
-    }));
-  }catch{}
-
-  })(),
-  (async()=>{
-    try{
-      const {data}=await db.rpc('pl_ambassador_info',{p_ids:owners});
-      for(const id of data?.verified||[]) ambassadors.add(id);
-    }catch{ /* Une erreur de badge ne doit pas masquer les annonces. */ }
-  })(),
-  (async()=>{try{const r=await db.rpc('pl_badges',{p_ids:owners});if(!r.error)badges=r.data||{}}catch{}
-  })()]);
+  }
   listings = rows.map(item => ({
     tech:item,badge:badges[item.seller_id],plus:plus.has(item.seller_id),
     ambassador: ambassadors.has(item.seller_id),
@@ -1105,7 +1115,29 @@ function render() {
     </article>`;
   }).join('');
 
-  grid.innerHTML=renderCards(wantedGrid?results.slice(0,4):results);
+  const more=$('#plMore'),chips=$('#plCriteria');
+  if(chips){
+    const criteria=['categoryFilter','stateFilter','departmentFilter','sellerTypeFilter','priceMin','priceMax','distanceFilter'];
+    chips.replaceChildren();
+    for(const name of criteria){
+      const field=document.getElementById(name);
+      if(!field?.value)continue;
+      const label=field.selectedOptions?.[0]?.textContent||((name==='priceMin'?'Dès ':'Jusqu’à ')+field.value+' €');
+      const chip=document.createElement('button');
+      chip.type='button';chip.textContent=label+' ×';chip.setAttribute('aria-label','Retirer le filtre '+label);
+      chip.onclick=()=>{field.value='';field.dispatchEvent(new Event('input',{bubbles:true}));(chips.firstElementChild||$('#filterToggle'))?.focus()};
+      chips.appendChild(chip);
+    }
+  }
+  if(more){
+    const sig=JSON.stringify([q,loc,cat,state,dep,minPrice,maxPrice,sellerType,radius,sort,resultKind]);
+    if(more.dataset.search!==sig){more.dataset.search=sig;more.dataset.limit='24'}
+    const limit=Number(more.dataset.limit);
+    grid.innerHTML=renderCards(results.slice(0,limit));
+    more.hidden=limit>=results.length;
+    more.textContent='Afficher la suite · '+Math.min(limit,results.length)+' sur '+results.length;
+    more.onclick=()=>{more.dataset.limit=String(limit+24);render();grid.querySelectorAll('article')[limit]?.querySelector('h3 a')?.focus()};
+  }else grid.innerHTML=renderCards(wantedGrid?results.slice(0,4):results);
   if(wantedGrid){
     wantedGrid.innerHTML=renderCards(requests.slice(0,4));
     $('#wantedCount').textContent=requests.length+' recherche'+(requests.length>1?'s':'');

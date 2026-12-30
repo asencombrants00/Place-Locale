@@ -93,8 +93,34 @@
     </section>
     <section id="adminDashboard" hidden>
       <nav class="admin-sections" aria-label="Sections d’administration">
-        <a href="#directoryDesk">Annuaire</a><a href="#journal">Journal</a><a href="#traffic">Audience et croissance</a><a href="#territoire">Villes</a><a href="#desk" data-desk-filter="all">Assistance et bot</a><a href="#desk" data-desk-filter="publish">Dépôts en échec</a><a href="#surveillance">Surveillance technique</a><a href="#retours">Retours des testeurs</a><a href="#members">Inscrits</a><a href="#directory">Membres</a><a href="#identites">Badges</a><a href="#profileModeration">Photos et couvertures</a><a href="#adminModeration">Modération</a><a href="#adminAppearance">Apparence du site</a><a href="#adminPasswordForm">Sécurité du compte</a>
+        <a href="#operations">Pilotage</a><a href="#directoryDesk">Annuaire</a><a href="#journal">Journal</a><a href="#traffic">Audience et croissance</a><a href="#territoire">Villes</a><a href="#desk" data-desk-filter="all">Assistance et bot</a><a href="#desk" data-desk-filter="publish">Dépôts en échec</a><a href="#surveillance">Surveillance technique</a><a href="#retours">Retours des testeurs</a><a href="#members">Inscrits</a><a href="#directory">Membres</a><a href="#identites">Badges</a><a href="#profileModeration">Photos et couvertures</a><a href="#adminModeration">Modération</a><a href="#adminAppearance">Apparence du site</a><a href="#adminPasswordForm">Sécurité du compte</a>
       </nav>
+<section id="operations" class="admin-card">
+<style>
+#operations .op-top{background:#24221f;color:white;border-radius:20px;padding:22px}
+#operations .op-top h2{color:white;font-size:clamp(22px,4vw,32px);letter-spacing:-.04em;margin:8px 0}
+#operations .op-top small{color:#ffb477;font-weight:800;letter-spacing:.1em}
+#operations :is(.op-cards,.op-tasks){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:10px;margin:16px 0}
+#operations :is(.op-cards div,.op-tasks a){padding:15px;border:1px solid #e8e4de;border-radius:15px;background:#fff;display:grid;gap:6px;color:#24221f}
+#operations .op-cards b{font-size:28px;letter-spacing:-.04em}
+#operations span,#operations p{font-size:14px;color:#584f46}
+#operations .op-tasks a:hover,#operations button[aria-pressed=true]{background:#fff1e6;border-color:#f96809}
+#operations button{cursor:pointer;min-height:44px;background:white;border:1px solid #dedbd6;border-radius:12px;padding:10px 14px;font-weight:700;margin:3px}
+#operations button[hidden]{display:none}
+#operations h3{margin:22px 0 8px}
+</style>
+<div class="op-top"><small>PILOTAGE · PLACE LOCAL</small><h2 id="opState">Vérification en cours…</h2><div id="opTime"></div></div>
+<div class="op-cards"></div>
+<button data-op="read">Actualiser les contrôles</button><button data-op="seen" hidden>Marquer les alertes d’inscription comme lues</button>
+<h3>Débit des nouvelles inscriptions</h3>
+<p>Les réservations déjà attribuées gardent leur horaire. Une pause bloque aussi leur passage et peut obliger à relancer l’inscription. Les comptes existants restent accessibles.</p>
+<button data-op="slow" data-pace="2">Prudent · 2/s</button><button data-op="normal" data-pace="5">Normal · 5/s</button><button data-op="fast" data-pace="8">Renforcé · 8/s</button>
+<button data-op="pause">Suspendre 10 min</button><button data-op="resume" hidden>Rouvrir maintenant</button>
+<p id="opChanges"></p><p id="opMessage" role="status"></p>
+<h3>À examiner</h3><p>Dernières 24 heures et photos en attente. Lire une alerte ne résout pas sa cause.</p><div class="op-tasks"></div>
+<h3>Disponibilité des pages et référencement</h3><ul id="opPublic"></ul>
+<a href="#traffic">Ouvrir le suivi Google et les performances →</a>
+</section>
 <section class="admin-card" id="retours">
 <h2>Retours des testeurs</h2>
 <button class="btn btn-outline" type="button" id="avisRefresh">Actualiser</button>
@@ -261,5 +287,5 @@
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=pl-mineral3"></script><script src="assets/secteurs-admin.js?v=32"></script><script src="assets/seo-admin.js?v=33"></script><link rel="stylesheet" href="/assets/parcours.css?v=pl-mineral3"><script src="/assets/pilotage.js?v=29"></script><script src="assets/growth.js?v=29"></script><script src="assets/journal-admin.js?v=une3"></script><script src="/assets/communes-ara.js"></script><script src="/assets/annuaire.js?v=local7"></script><script src="admin.js?v=cover1"></script>
-<script src="/assets/console.js?v=1"></script><script src="assets/avis-admin.js?v=2"></script></body></html>
+  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=pl-mineral3"></script><script src="assets/secteurs-admin.js?v=33"></script><script src="assets/seo-admin.js?v=33"></script><link rel="stylesheet" href="/assets/parcours.css?v=pl-mineral3"><script src="/assets/pilotage.js?v=29"></script><script src="assets/growth.js?v=29"></script><script src="assets/journal-admin.js?v=une3"></script><script src="/assets/communes-ara.js"></script><script src="/assets/annuaire.js?v=local7"></script><script src="admin.js?v=cover1"></script>
+<script src="/assets/operations.js?v=1"></script><script src="/assets/console.js?v=1"></script><script src="assets/avis-admin.js?v=2"></script></body></html>

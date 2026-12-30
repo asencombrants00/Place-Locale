@@ -51,7 +51,8 @@ Deno.serve(async (req) => {
     );
   }
 
-  let createdUserId: string | null = null;
+  let slot:string|null=null;
+  let outcome="error";
 
   try {
     const body = await req.json();
@@ -137,6 +138,12 @@ Deno.serve(async (req) => {
     // Activer après installation et test du SMTP et des modèles d’authentification.
     const invite = typeof body.ref === 'string' && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(body.ref) ? body.ref : null;
     const needsConfirmation = !!invite || accountType === 'professionnel' || Deno.env.get('PL_CONFIRM_EMAIL') === 'enabled';
+    if(body.ticket!=null && !/^[0-9a-f-]{36}$/.test(String(body.ticket)))return send({ok:false,error:"Réservation incorrecte."},400);
+    const {data:gate,error:gateError}=await supabase.rpc("pl_admit",{p_ticket:body.ticket??null,p_outcome:null});
+    if(gateError||!gate)return send({ok:false,error:"Service momentanément indisponible. Réessayez dans quelques minutes."},503);
+    if(gate.status==="wait")return send({ok:false,queue:gate,error:"Affluence élevée. Patientez avant de réessayer."});
+    if(gate.status!=="go"||!gate.ticket)return send({ok:false,error:gate.status==="paused"?"Inscriptions en maintenance. Réessayez dans dix minutes.":gate.status==="expired"?"Délai dépassé. Relancez votre inscription.":"Beaucoup de demandes en cours. Réessayez dans quelques minutes."},429);
+    slot=gate.ticket;
     const { data: created, error: createError } =
       await supabase.auth.admin.createUser({
         email,
@@ -155,15 +162,16 @@ Deno.serve(async (req) => {
         },
       });
 
-    if (createError || !created.user) {
+    if (createError || !created?.user) {
+      outcome=(createError?.status===429||(createError?.status??500)>=500)?"auth":"invalid";
       return send({
         ok: false,
-        error: createError?.message ??
-          "Impossible de créer le compte.",
+        error: outcome==="auth"?"Service de création temporairement indisponible. Réessayez plus tard.":/already|exists/i.test(createError?.message||"")?"Si vous avez déjà un compte, connectez-vous ou utilisez « Mot de passe oublié ».":"Vérifiez votre adresse e-mail et votre mot de passe.",
       }, 400);
     }
 
-    createdUserId = created.user.id;
+    const createdUserId=created.user.id;
+    outcome="partial";
     // Ne pas finaliser une inscription dont l’image n’a pas été enregistrée.
     try {
       const {error} = await supabase.rpc("pl_set_picture", {
@@ -173,9 +181,10 @@ Deno.serve(async (req) => {
     } catch {
       const {error} = await supabase.auth.admin.deleteUser(created.user.id);
       if (error) {
-        console.error("Inscription incomplète", createdUserId, error.code);
+        console.error("Inscription incomplète");
         return send({ok:false, error:"Inscription incomplète. Contactez l’assistance."}, 500);
       }
+      outcome="image";
       return send({ok:false, error:"Image non enregistrée. Veuillez réessayer."}, 503);
     }
     if (needsConfirmation && (body.first_mail === true || body.return_mail === true)) {
@@ -198,6 +207,7 @@ Deno.serve(async (req) => {
       } catch { console.warn('Confirmation indisponible'); }
     }
 
+    outcome=needsConfirmation&&!confirmationSent?"mail":"ok";
     // Compte particulier : pas de paiement demandé.
     if (accountType === "particulier") {
       return send({
@@ -214,14 +224,12 @@ Deno.serve(async (req) => {
       needsConfirmation, confirmationSent, checkoutAfterConfirmation: true,
     });
 
-  } catch (error) {
-    console.error("Erreur register-account :", error);
-
-    return send({
-      ok: false,
-      error: error instanceof Error
-        ? error.message
-        : "Erreur serveur.",
-    }, 500);
+  } catch {
+    return send({ok:false,error:"Impossible de vérifier la création du compte. Vérifiez vos e-mails avant de réessayer."},500);
+  } finally {
+    if(slot)try{
+      const {error}=await supabase.rpc("pl_admit",{p_ticket:slot,p_outcome:outcome});
+      if(error)console.warn("Suivi d’inscription indisponible");
+    }catch{console.warn("Suivi d’inscription indisponible");}
   }
 });

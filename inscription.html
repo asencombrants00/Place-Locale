@@ -74,7 +74,29 @@
 <script defer src="assets/password-policy.js?v=pl-mineral3"></script><script src="assets/visits.js?v=pl-mineral3"></script><link rel="stylesheet" href="assets/saisons.css?v=pl-mineral3"><link rel="stylesheet" href="assets/portraits.css?v=orange-clair1"><script src="assets/portraits.js?v=10"></script>
   <meta name="robots" content="noindex,follow">
   <link rel="stylesheet" href="assets/catalogue.css?v=pl-mineral3">
-<link rel="stylesheet" href="assets/place-local.css?v=pl-mineral3"><link rel="stylesheet" href="/assets/parcours.css?v=pl-mineral3"><script defer src="/assets/parcours.js?v=seo30"></script><script defer src="/assets/suivi.js?v=privacy1"></script><link rel="manifest" href="/place.webmanifest?v=orange-clair1"><script defer src="/assets/atelier.js?v=pl-mineral3"></script><script defer src="/assets/fidelite.js?v=pl-mineral3"></script></head>
+<link rel="stylesheet" href="assets/place-local.css?v=pl-mineral3"><link rel="stylesheet" href="/assets/parcours.css?v=pl-mineral3"><script defer src="/assets/parcours.js?v=seo30"></script><script defer src="/assets/suivi.js?v=privacy1"></script><link rel="manifest" href="/place.webmanifest?v=orange-clair1"><script defer src="/assets/atelier.js?v=pl-mineral3"></script><script defer src="/assets/fidelite.js?v=pl-mineral3"></script><style>
+html body.page-signup main.signup-page{padding-top:32px}
+html body.page-signup .signup-intro{max-width:760px;margin:0 auto 26px}
+html body.page-signup .signup-intro h1{font-size:clamp(29px,4vw,48px);letter-spacing:-.05em;line-height:1.12;margin:10px 0}
+html body.page-signup .signup-intro p,html body.page-signup .signup-subtitle,html body.page-signup .account-choice small{color:#5d5753;line-height:1.45}
+html body.page-signup .signup-card .account-choice .account-option{position:relative;border:2px solid #e8e4de;border-radius:16px;min-width:0;transition:border-color .15s,background .15s}
+html body.page-signup .signup-card .account-choice .active{border-color:#f56810;background:#fff5ec}
+html body.page-signup .signup-card .account-choice .account-option:before{display:block;content:'';height:17px;width:17px;box-shadow:inset 0 0 0 1px #918272;border-radius:50%;background:#fff;margin-bottom:8px}
+html body.page-signup .signup-card .account-choice .active:before{box-shadow:inset 0 0 0 5px #f56810}
+html body.page-signup .signup-card .account-option strong{font-size:clamp(14px,2.4vw,17px)}
+html body.page-signup .signup-card .signup-section-title{letter-spacing:-.025em;font-size:18px}
+@media(max-width:600px){
+ html body.page-signup main.signup-page{padding:18px 12px 94px}
+ html body.page-signup .signup-intro{margin-bottom:16px;text-align:left;padding:0 6px}
+ html body.page-signup .signup-intro p{font-size:14px}
+ html body.page-signup .signup-intro .eyebrow{font-size:10px;letter-spacing:.07em}
+ html body.page-signup .signup-card{padding:18px 13px}
+ html body.page-signup .signup-card .account-choice .account-option{padding:10px 8px;overflow-wrap:anywhere}
+ html body.page-signup .signup-card .account-choice{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:18px}
+ html body.page-signup .signup-card input:not([type=checkbox]){font-size:16px}
+}
+</style>
+</head>
 
 <body class="page-signup"><script src="assets/fetes.js?v=orange-clair1"></script>
 
@@ -106,14 +128,14 @@
   <div class="winter-corners" aria-hidden="true"></div><main class="signup-page">
     <div class="signup-intro">
       <div class="eyebrow">PLACE LOCAL · AUVERGNE-RHÔNE-ALPES</div>
-      <h1>Bienvenue dans<br><em>la seconde vie.</em></h1>
-      <p>Créez votre compte pour acheter, vendre et échanger autour de l'électroménager d'occasion près de chez vous.</p>
+      <h1>Rejoignez <em>Place Local</em></h1>
+      <p>Achetez, vendez ou donnez votre électroménager près de chez vous.</p>
     </div>
 
     <div class="signup-layout">
       <section class="signup-card">
         <h2 id="signupHeading">Créer mon compte</h2>
-        <p class="signup-subtitle" id="signupSubtitle">Quelques informations suffisent pour rejoindre Place Local.</p>
+        <p class="signup-subtitle" id="signupSubtitle">Quel type de compte souhaitez-vous créer ?</p>
 
         <div class="account-choice" id="accountChoice">
           <button type="button" class="account-option active" id="chooseIndividual">
@@ -126,7 +148,7 @@
           </button>
         </div>
 
-        <form class="signup-form" id="fullSignupForm">
+        <script src="/assets/admission.js?v=1"></script><form class="signup-form" id="fullSignupForm">
           <input type="hidden" name="type" id="signupType" value="Particulier">
 
           <div id="plPortraits" role="group" aria-label="Image de profil obligatoire" tabindex="-1"></div>
@@ -218,6 +240,7 @@
           <div id="signupMessage" class="signup-message" role="status" aria-live="polite"></div>
 
           <p style="font-size:14px;line-height:1.55">Place Local utilise vos informations pour gérer le compte et publier les contenus que vous choisissez de partager. <a href="/confidentialite.html" target="_blank" rel="noopener">Données personnelles et droits</a></p>
+          <div id="waitSignup" hidden style="background:#fff5ec;padding:16px;border-radius:16px;color:#29211c"><strong role="status"></strong><progress style="width:100%;accent-color:#ed630c"></progress><p>Beaucoup de voisins s’inscrivent en même temps. Gardez cette page ouverte sans modifier le formulaire, la création reprendra automatiquement.</p><button class="btn btn-outline" type="button">Quitter la file</button></div>
           <button class="btn btn-primary signup-submit" type="submit" id="signupSubmit">
             Créer mon compte gratuitement →
           </button>
@@ -599,6 +622,7 @@
 
       form.addEventListener('submit', async event => {
         event.preventDefault();
+        if(submit.disabled)return;
         message.classList.remove('visible');
 
         if(document.querySelector('#plPortraits[aria-busy=true]')){showMessage('La photo est en cours de préparation. Réessayez dans un instant.');return}
@@ -668,10 +692,7 @@
           }
           // Appel direct à la fonction Supabase déployée.
           // Aucun appel à auth.signUp() ni à create-checkout-session.
-          const { data: result, error } = await db.functions.invoke(
-            'register-account',
-            {
-              body: {
+          const { data: result, error } = await window.plRegister(db,{
                 ref:new URLSearchParams(location.search).get('ref'),
                 avatar: avatar.jpeg ? { kind: 'photo', jpeg: avatar.jpeg, preset: avatar.preset } : { kind: 'avatar', preset: avatar.preset },
                 email: data.email.trim().toLowerCase(),
@@ -687,9 +708,7 @@
                 siret: professional ? data.siret.trim() : '',
                 terms_accepted: true,
                 information_accuracy_confirmed: true
-              }
-            }
-          );
+              },form);
 
           if (error) {
             throw Object.assign(new Error(await readFunctionError(error)),{status:error.context?.status});

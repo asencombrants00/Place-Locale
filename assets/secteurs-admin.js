@@ -18,7 +18,7 @@ window.plGeoDashboard=(box,client)=>{
  const root=el(box,'details');root.id='plGeoAdmin';el(root,'summary','Référencement par commune');
  const select=el(root,'select');select.setAttribute('aria-label','Période de suivi des communes');for(const n of [7,30,365])el(select,'option',n+' jours').value=n;
  select.value='30';const stats=el(root,'div');let data,run=0;
- const ga=el(root,'details');el(ga,'summary','Google Search Console · lecture seule');
+ const ga=el(root,'details');el(ga,'summary','Google Search Console · suivi et sitemaps');
  line(ga,'Utilisez l’identifiant client Web Google configuré pour ce domaine. Les résultats restent dans cet onglet. Aucune page n’est déclarée indexée sans inspection.');
  const input=el(ga,'input');input.placeholder='Identifiant client OAuth public';input.setAttribute('aria-label',input.placeholder);input.autocomplete='off';
  const report=el(ga,'div');
@@ -72,6 +72,34 @@ window.plGeoDashboard=(box,client)=>{
     }catch{report.textContent='Données indisponibles. Vérifiez l’autorisation, la propriété www.place-local.fr et l’activation de l’API Search Console.'}finally{done()}
    }}).requestAccessToken()
   }catch{done();report.textContent='Connexion impossible.'}
+ });
+ const submitMaps=button(ga,'Autoriser Google et soumettre les 6 sitemaps',()=>{
+  const id=input.value.trim();
+  if(!/^[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(id)){report.textContent='Renseignez l’identifiant client Web Google.';return}
+  if(!window.google?.accounts?.oauth2){
+   const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';submitMaps.disabled=true;
+   s.onload=()=>{submitMaps.disabled=false;report.textContent='Google est prêt. Cliquez de nouveau sur le bouton de soumission.'};
+   s.onerror=()=>{submitMaps.disabled=false;report.textContent='Google indisponible.'};document.head.append(s);return
+  }
+  submitMaps.disabled=true;
+  const fail=()=>{report.textContent='Autorisation Google indisponible. Vérifiez la propriété et les droits.';submitMaps.disabled=false};
+  try{window.google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/webmasters',include_granted_scopes:false,error_callback:fail,callback:async r=>{
+    if(!r.access_token)return fail();
+    report.replaceChildren();line(report,'Une soumission acceptée ne confirme pas l’indexation des pages.');
+    try{
+     for(const suffix of ['','-annonces','-categories','-annuaire','-journal','-geographique']){
+      const path='sitemap'+suffix+'.xml';
+      try{
+       const file=await fetch('/'+path,{cache:'no-store',redirect:'error'});
+       const xml=new DOMParser().parseFromString(await file.text(),'application/xml');
+       const urls=[...xml.getElementsByTagNameNS('http://www.sitemaps.org/schemas/sitemap/0.9','loc')];
+       if(!file.ok||xml.querySelector('parsererror')||!urls.length||urls.some(x=>!x.textContent.startsWith(base))){line(report,path+' · ignoré, vide ou invalide');continue}
+       const res=await fetch('https://www.googleapis.com/webmasters/v3/sites/'+encodeURIComponent(base)+'/sitemaps/'+encodeURIComponent(base+path),{method:'PUT',redirect:'error',headers:{Authorization:'Bearer '+r.access_token}});
+       line(report,path+(res.ok?' · soumission acceptée':' · refus HTTP '+res.status));
+      }catch{line(report,path+' · transmission non confirmée')}
+     }
+    }finally{submitMaps.disabled=false}
+  }}).requestAccessToken()}catch{fail()}
  });
  async function refresh(){
   const rev=++run;stats.textContent='Chargement…';report.replaceChildren();

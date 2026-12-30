@@ -1,0 +1,40 @@
+import {PGlite} from '@electric-sql/pglite';
+import {readFileSync as read} from 'node:fs';
+import {stripTypeScriptTypes} from 'node:module';
+import assert from 'node:assert/strict';
+const db=new PGlite();
+await db.exec(`create role anon;create role authenticated;create role service_role;create schema pl_internal;
+create function public.is_admin() returns boolean language sql as 'select false';
+create table pl_internal.issue_totals(reviewed_at timestamptz,latest timestamptz,n int);
+create table public.pl_photo_review(id int);create table public.pl_avis_testeurs(recu_le timestamptz);
+create table public.payments(created_at timestamptz,status text);create table public.reports(created_at timestamptz);`+read('database/20261230_exploitation.sql','utf8'));
+await assert.rejects(db.query('select pl_operations()'),e=>e.code==='42501');
+await db.exec("create or replace function public.is_admin() returns boolean language sql as 'select true'");
+const op=async(action='read')=>(await db.query('select pl_operations($1) v',[action])).rows[0].v;
+assert.equal((await op('slow')).pace,2);await op('normal');await op('pause');
+const rpc=async(n,a)=>n==='pl_admit'?{data:(await db.query('select pl_admit($1,$2) v',[a.p_ticket,a.p_outcome])).rows[0].v}:{};
+assert.equal((await rpc('pl_admit',{})).data.status,'paused');await op('resume');
+let handler;const created=new Set();
+globalThis.Deno={serve:f=>handler=f,env:{get:k=>'disabled'}};
+globalThis.createClient=()=>({rpc,auth:{admin:{createUser:async x=>{assert(!created.has(x.email));created.add(x.email);return {data:{user:{id:'local'}}}}}}});
+const src=read('supabase/functions/register-account/index.ts','utf8').replace(/^import .*$/m,'');
+await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(src)).toString('base64'));
+const submit=async(i,ticket)=> (await handler(new Request('https://localhost',{method:'POST',body:JSON.stringify({ticket,email:i+'@example.invalid',password:'AbcdeFGHi!1234',username:'test'+i,avatar:{kind:'avatar',preset:1},account_type:'particulier'})}))).json();
+const size=2000,start=Date.now();
+let results=await Promise.all(Array.from({length:size},(_,i)=>submit(i)));
+const first=results.filter(r=>r.ok).length,wait=results.filter(r=>r.queue).length;
+console.log({first,wait,maxWait:Math.max(...results.map(r=>r.queue?.delay||0)),ms:Date.now()-start});
+assert.equal(first+wait,size);
+const replay=results.find(r=>r.queue).queue.ticket;
+// Accélération de l’horloge de la file uniquement dans cette base locale.
+for(let i=0;i<size;i+=8){
+ const batch=results.slice(i,i+8);
+ const tickets=batch.filter(r=>r.queue).map(r=>r.queue.ticket);
+ await db.query("update pl_internal.arrivals set due=now() where ticket=any($1::uuid[])",[tickets]);
+ const out=await Promise.all(batch.map((r,j)=>r.ok?r:submit(i+j,r.queue.ticket)));
+ assert(out.every(r=>r.ok));
+}
+assert.equal((await submit(4000,replay)).ok,false);
+assert.equal(created.size,size);assert.equal((await op()).created,size);
+console.log('PASS 2000 local, auth simulated, no duplicates, pause, resume, replay, permissions');
+await db.close();
