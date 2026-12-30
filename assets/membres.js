@@ -162,7 +162,28 @@ async function profile(root){
  const db=window.placeLocaleClient,target=new URLSearchParams(location.search).get('id')?.toLowerCase()
  if(!target||!db)throw Error()
  const p=await rpc('pl_member_page',{target})
- if(!p)throw Error()
+ // Les exemples anonymes ne disposent pas de profil membre vérifié.
+ // Afficher uniquement les informations déjà visibles sur leur annonce publique.
+ if(!p){
+  const examples=new Set(["13e854b1-316b-4140-953c-b8a82d658921","bfe63496-b74f-4aee-9105-d58454fab01d","ae2bcef7-feff-4fe6-b873-a8f9479ba303","d5b7f1b1-85a9-4fae-8756-1a958fd4d176","6351b680-01c2-44e9-8ce3-fbab0d72140c"])
+  const ad=window.placeLocaleListings?.find(a=>a.sellerId===target && examples.has(a.id) && a.sellerHandle)
+  if(!ad)throw Error()
+  root.replaceChildren()
+  link(root,'← Recherche','/recherche.html')
+  const head=el(root,'section','','pm-head'),box=el(head,'div')
+  avatar(box,target);window.plShowPhotos?.(box)
+  const info=el(head,'div','','pm-name')
+  el(info,'h1','@'+ad.sellerHandle)
+  el(info,'p',ad.city)
+  el(info,'p','Profil d’exemple Place Local. Cet appareil n’est pas disponible et ce compte ne répond pas aux messages.')
+  const grid=el(root,'div','','pm-grid')
+  const card=link(grid,'','/annonce.html?id='+encodeURIComponent(ad.id),'pm-ad')
+  const cover=el(card,'div','','pm-cover')
+  if(ad.images?.length){const img=el(cover,'img');img.src=ad.images[0];img.alt=ad.title}
+  el(card,'h3',ad.title)
+  el(card,'strong',ad.price+' €')
+  return
+ }
  const user=(await db.auth.getSession()).data.session?.user,own=user?.id===target
  const items=(window.placeLocaleListings||[]).filter(a=>a.sellerId===target)
  if(!Array.isArray(window.placeLocaleListings))throw Error()
