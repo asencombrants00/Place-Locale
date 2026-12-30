@@ -109,7 +109,7 @@
     if(settings)settings.append(card);
     else {
       const welcome=document.querySelector('#localWelcome');
-      if(welcome?.showModal&&matchMedia('(max-width:760px)').matches&&document.getElementById('annonces')){
+      if(welcome&&document.getElementById('annonces')){
         document.getElementById('annonces').after(card);
       }else if(welcome?.showModal){
         welcome.querySelector('.welcome-enter').before(card);

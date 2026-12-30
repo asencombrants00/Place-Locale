@@ -10,13 +10,16 @@ async function rpc(name,args){const {data,error}=await window.placeLocaleClient.
 function search(){
  const old=$('#searchForm')
  if(!old)return
- const wrap=document.createElement('div');wrap.className='pm-wrap';old.before(wrap);wrap.append(old)
- const tabs=document.createElement('div');tabs.className='pm-switch';old.before(tabs)
+ const wrap=old.closest('.pm-wrap')||document.createElement('div')
+ if(!wrap.parentNode){wrap.className='pm-wrap';old.before(wrap);wrap.append(old)}
+ const tabs=wrap.querySelector('.pm-switch')||document.createElement('div')
+ if(!tabs.parentNode){tabs.className='pm-switch';old.before(tabs)}
  const box=document.createElement('section');box.className='pm-search';old.after(box)
  const form=el(box,'form'),input=el(form,'input'),go=el(form,'button','Rechercher','pm-btn')
  input.type='search';input.maxLength=25;input.placeholder='Pseudo du membre, ex. @lise';input.setAttribute('aria-label','Rechercher un membre par pseudo')
  const out=el(box,'div');out.setAttribute('aria-live','polite')
- const articles=button(tabs,'Articles',()=>switchTo(false)),members=button(tabs,'Membres',()=>switchTo(true))
+ const articles=tabs.children[0]||button(tabs,'Articles'),members=tabs.children[1]||button(tabs,'Membres')
+ articles.onclick=()=>switchTo(false);members.onclick=()=>switchTo(true)
  let seq=0,timer
  function switchTo(on){
   articles.setAttribute('aria-pressed',String(!on));members.setAttribute('aria-pressed',String(on))

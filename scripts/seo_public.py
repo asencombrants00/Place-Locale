@@ -30,7 +30,7 @@ def nav(pairs):
  return '<nav class="pl-foot" aria-label="Explorer les annonces et conseils">'+''.join('<a href="'+E(u)+'">'+E(t)+'</a>' for t,u in pairs)+'</nav>' if pairs else ''
 def images(r):
  return ['https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/listing-photos/'+quote(p,safe='/') for p in r.get('photos',[]) if '..' not in p and not p.startswith('/') and p.lower().endswith(('.png','.jpeg','.jpg','.webp','.avif'))]
-def extend(rows,urls,old,devices,head,fits,slug,base,pages,locs):
+def extend(rows,urls,old,devices,head,fits,slug,base,pages,locs,examples=()):
  def local(url):return Path(url.removeprefix(base)+'index.html')
  def listinglinks(group):return [(r['title'].strip()+' · '+r['city'],urls[r['id']]) for r in group[:16]]
  def xml(name,paths,photos=False):
@@ -114,6 +114,7 @@ def extend(rows,urls,old,devices,head,fits,slug,base,pages,locs):
   f.write_text(s)
  guide={'Lavage':'acheter-lave-linge','Froid':'prix-refrigerateur','Lave-vaisselle':'verifier-lave-vaisselle','Cuisson':'fixer-prix','Petit électroménager':'nettoyer-appareil'}
  for r in rows:
+  if r['id'] in examples:continue
   ident=r['id'];url=urls[ident];f=local(url);s=f.read_text()
   obj=json.loads(re.search(r'<script id="prerender-schema"[^>]*>(.*?)</script>',s,re.S)[1])
   product=obj.get('mainEntity')
@@ -153,6 +154,7 @@ def extend(rows,urls,old,devices,head,fits,slug,base,pages,locs):
   title=re.search('<h1>(.*?)</h1>',s)[1]
   if '"@type":"Article"' not in s:s=s.replace('</head>',ld({'@context':'https://schema.org','@type':'Article','headline':title,'inLanguage':'fr-FR','mainEntityOfPage':base+str(f),'publisher':{'@type':'Organization','name':'Place Local','url':base}})+'</head>')
   f.write_text(s)
+ urls={k:v for k,v in urls.items() if k not in examples}
  xml('sitemap-annonces.xml',urls.values(),True)
  xml('sitemap-categories.xml',catalog+[base+'categories.html'])
  if pro:xml('sitemap-vitrines.xml',pro)

@@ -14,7 +14,8 @@
   <link rel="preconnect" href="https://mrxcbtighrkgbcuyyrof.supabase.co" crossorigin>
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" as="style">
+<link rel="preload" as="image" href="assets/logo-place-locale.png" fetchpriority="high">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap">
 <link rel="stylesheet" href="styles.css?v=pl-mineral3">
 <style>
 .search-panel .location-field { min-width:0; }
@@ -26,7 +27,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
-<script defer src="assets/visits.js?v=channels3"></script><link rel="stylesheet" href="assets/saisons.css?v=pl-mineral3"><style>
+<script defer src="assets/visits.js?v=inline4"></script><link rel="stylesheet" href="assets/saisons.css?v=pl-mineral3"><style>
 #annonces .region-row{display:flex!important;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding:2px 0 8px;align-items:stretch}
 #annonces .region-row:empty{display:none!important}
 #annonces .region-row .listing-card{flex:0 0 calc((100% - 42px)/4);min-width:min(222px,88%);scroll-snap-align:start;height:auto;margin:0}
@@ -81,7 +82,7 @@
 #proximite a:hover{color:#a6460a}
 @media(max-width:600px){#proximite a{line-height:3}#proximite summary{font-size:14px}}
 </style>
-<link rel="stylesheet" href="/assets/parcours.css?v=pl-mineral3"><script defer src="/assets/parcours.js?v=inline1"></script><script defer src="/assets/suivi.js?v=privacy1"></script><link rel="manifest" href="/place.webmanifest?v=orange-clair1"><script defer src="/assets/atelier.js?v=pl-mineral3"></script><script defer src="/assets/fidelite.js?v=pl-mineral3"></script><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Place Local | Électroménager d’occasion en Auvergne-Rhône-Alpes"><meta name="twitter:description" content="Achetez et vendez votre électroménager d’occasion près de chez vous. Lave-linge, réfrigérateur, four et bien plus entre particuliers et professionnels."><meta name="twitter:image" content="https://www.place-local.fr/assets/seconde-vie-appareils.png"><link rel="stylesheet" href="/assets/membres.css?v=1"><script defer src="/assets/membres.js?v=1"></script><style>
+<link rel="stylesheet" href="/assets/parcours.css?v=pl-mineral3"><script defer src="/assets/parcours.js?v=inline1"></script><script defer src="/assets/suivi.js?v=privacy1"></script><link rel="manifest" href="/place.webmanifest?v=orange-clair1"><script defer src="/assets/atelier.js?v=pl-mineral3"></script><script defer src="/assets/fidelite.js?v=pl-mineral3"></script><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Place Local | Électroménager d’occasion en Auvergne-Rhône-Alpes"><meta name="twitter:description" content="Achetez et vendez votre électroménager d’occasion près de chez vous. Lave-linge, réfrigérateur, four et bien plus entre particuliers et professionnels."><meta name="twitter:image" content="https://www.place-local.fr/assets/seconde-vie-appareils.png"><link rel="stylesheet" href="/assets/membres.css?v=1"><script defer src="/assets/membres.js?v=instant1"></script><style>
 body.page-home #pl-season-space{height:88px}@media(max-width:760px){body.page-home #pl-season-space{height:46px}}
 @supports(content-visibility:auto){
  .page-home #proximite,.page-home #fonctionnement,.page-home #offres,.page-home #pros,.page-home .cta-band{content-visibility:auto;contain-intrinsic-block-size:auto 350px}
@@ -99,6 +100,13 @@ body.page-home .pl-season .pl-confetti{will-change:transform}
 }
 /* Dimensions connues avant l'initialisation du compte et du catalogue. */
 .page-home #accueil > #searchForm{margin-top:62px!important}
+body.page-home #plConsent{max-width:980px;width:92%;margin:16px auto;grid-column:1/-1}
+body.page-home .pl-jumps{min-height:44px}
+body.page-home .pl-stock-card .listing-photo>a{display:block;width:100%;height:100%}
+body.page-home .pl-stock-card .listing-photo>a img{object-fit:cover}
+body.page-home .pl-stock-card .pl-card-meta{min-height:36px;font-size:12px}
+body.page-home .pl-stock-card .listing-info{padding-top:8px}
+body.page-home .pl-stock-card .listing-photo a:focus-visible{outline:3px solid #a84200;outline-offset:-4px}
 .page-home #listingGrid:not(:has(article)),.page-home #wantedGrid:not(:has(article)){min-height:320px}
 .page-home .listing-photo{overflow:hidden}
 .page-home #listingGrid img,.page-home #wantedGrid img{aspect-ratio:auto}
@@ -139,7 +147,7 @@ body.page-home .pl-season .pl-confetti{will-change:transform}
  html:root body.page-home #localWelcome>form>img{display:none}
 }
 </style></head>
-<body data-pl-catalog class="page-home"><div id="pl-season-space" aria-hidden="true"></div><script defer src="assets/fetes.js?v=compact3"></script>
+<body data-pl-catalog class="page-home"><div id="pl-season-space" aria-hidden="true" data-current="nouvel-an"></div><script defer src="assets/fetes.js?v=instant1"></script>
   <div class="topline"><span>La seconde vie des appareils commence près de chez vous.</span><span>100 % Auvergne-Rhône-Alpes <b>↗</b></span></div><nav class="pl-discover" aria-label="Le Journal et les professionnels"><a href="/journal/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h16v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9h2m2-4v12m3-8h8m-8 4h3v3h-3zm6 0h2m-2 3h2"/></svg><span>Le Journal Place Local</span></a><a href="/annuaire/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10v10h16V10M2 9l2-5h16l2 5c0 3-5 3-5 0 0 3-5 3-5 0 0 3-5 3-5 0 0 3-5 3-5 0ZM9 20v-6h6v6"/></svg><span>Annuaire des professionnels</span></a></nav>
   <header class="header">
     <a class="brand" href="/" aria-label="Place Local, accueil"><img src="assets/logo-place-locale.png" width="264" height="180" alt="Place Local"><span class="brand-tag">L'occasion, tout simplement.</span></a>
@@ -148,12 +156,12 @@ body.page-home .pl-season .pl-confetti{will-change:transform}
   </header>
   <div class="winter-corners" aria-hidden="true"></div><main>
     <section class="hero" id="accueil">
-      <form class="search-panel" id="searchForm"><div class="search-field"><label for="searchInput">Quel appareil ?</label><div><span>⌕</span><input id="searchInput" placeholder="Ex. : lave-linge Bosch" autocomplete="off"></div></div><div class="search-divider"></div><div class="search-field location-field search-city-autocomplete"><label for="locationInput">Ville ou code postal</label><div><svg class="location-pin-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></svg><input id="locationInput" placeholder="Ville ou code postal" autocomplete="off" aria-autocomplete="list" aria-controls="searchCitySuggestions"></div></div><button class="btn btn-primary search-submit">Rechercher <span>→</span></button></form>
+      <div class="pm-wrap"><div class="pm-switch"><button type="button" class="pm-btn" aria-pressed="true">Articles</button><button type="button" class="pm-btn" aria-pressed="false">Membres</button></div><form class="search-panel" id="searchForm" action="/recherche.html" method="get"><div class="search-field"><label for="searchInput">Quel appareil ?</label><div><span>⌕</span><input id="searchInput" name="q" placeholder="Ex. : lave-linge Bosch" autocomplete="off"></div></div><div class="search-divider"></div><div class="search-field location-field search-city-autocomplete"><label for="locationInput">Ville ou code postal</label><div><svg class="location-pin-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></svg><input id="locationInput" name="lieu" placeholder="Ville ou code postal" autocomplete="off" aria-autocomplete="list" aria-controls="searchCitySuggestions"></div></div><button class="btn btn-primary search-submit">Rechercher <span>→</span></button></form></div>
       <nav aria-label="Accès rapide" class="pl-jumps"><a href="#annonces"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l1 14H3L4 7Zm5 2V6a3 3 0 0 1 6 0v3"/></svg>Ventes</a><a href="#demandes"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17l4 4 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z"/></svg>Recherches</a><a href="favoris.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5z"/></svg>Favoris</a></nav>
       <div class="pl-home-hero-panel">
         <div class="pl-home-hero-copy">
           <h1 id="siteHomeHeadline">La bonne affaire.<br><em>Juste à côté.</em></h1>
-          <p class="hero-intro" id="siteHomeDescription">Électroménager d’occasion en Auvergne-Rhône-Alpes. Remise en main propre.</p>
+          <p class="hero-intro" id="siteHomeDescription">Vente et don d’électroménager d’occasion en Auvergne-Rhône-Alpes.</p>
           <a class="pl-hero-link" href="#annonces">Découvrir les annonces <span aria-hidden="true">→</span></a>
         </div>
         <div class="pl-home-hero-media hero-art">
@@ -220,9 +228,10 @@ body.page-home .pl-season .pl-confetti{will-change:transform}
     <section class="cta-band"><div><span class="cta-icon">＋</span><div><h2>Un appareil à vendre ?</h2><p>Publiez votre annonce et trouvez un acheteur près de chez vous.</p></div></div><a class="btn btn-dark" href="deposer-une-annonce.html">Déposer mon annonce <span>→</span></a></section>
   <section id="proximite" aria-labelledby="titre-proximite">
 <h2 id="titre-proximite">L’électroménager d’occasion près de chez vous</h2>
-<p>Place Local facilite l’achat et la vente d’électroménager d’occasion entre particuliers et professionnels en Auvergne-Rhône-Alpes.</p>
-<p>Vous recherchez un lave-linge, un réfrigérateur, un lave-vaisselle, un four ou du petit électroménager ? Découvrez les annonces disponibles autour de chez vous et échangez directement avec les vendeurs.</p>
-<p>Faites des économies, privilégiez les échanges de proximité et donnez une seconde vie à vos appareils.</p>
+<!--local-nav--><!--/local-nav-->
+<p>Entre particuliers ou avec un professionnel, achetez, vendez ou donnez votre électroménager en Auvergne-Rhône-Alpes. Les échanges se font en main propre.</p>
+<p>Pour un lave-linge, un réfrigérateur ou un four, comparez les dimensions et l’état avant le retrait. Si vous ne trouvez pas le bon modèle, <a href="/deposer-une-annonce.html?type=recherche">publiez une recherche</a> avec votre budget. Vous vendez ? <a href="/estimation.html">Estimez votre appareil</a> avant de fixer le prix.</p>
+<p>Vous avez un appareil en panne ? Indiquez sa référence et ce qui fonctionne encore. Un voisin peut le récupérer pour ses pièces, ou un <a href="/annuaire/">réparateur près de chez vous</a> peut vous aider à le remettre en service.</p>
 <details><summary><svg aria-hidden="true" width="21" height="21" fill="none" stroke="#ff6b10" stroke-width="2" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>Les annonces près de chez vous</summary>
 <p>Choisissez une ville pour voir les annonces de la région, de la plus proche à la plus éloignée. Vous pouvez aussi saisir une commune environnante dans la recherche.</p>
 <div class="pl-towns"><div><h3>Ain (01)</h3><a href="recherche.html?lieu=Bourg-en-Bresse&amp;cp=01000&amp;tri=proximite#annonces">Bourg-en-Bresse</a> <a href="recherche.html?lieu=Oyonnax&amp;cp=01100&amp;tri=proximite#annonces">Oyonnax</a> <a href="recherche.html?lieu=Amb%C3%A9rieu-en-Bugey&amp;cp=01500&amp;tri=proximite#annonces">Ambérieu-en-Bugey</a></div>

@@ -1453,10 +1453,10 @@ async function renderListingDetail() {
     about:{'@type':'Thing', name:item.title.trim()},
     isPartOf:{'@type':'WebSite', name:'Place Local', url:'https://www.place-local.fr/'}
   };
-  if(!item.wanted){
+  if(!item.wanted&&!document.body.hasAttribute('data-example')){
     const product={'@type':'Product',name:device,category:item.category};
     if(item.brand&&!/^(peu importe|toutes marques|autre|sans marque)$/i.test(item.brand.trim()))product.brand={'@type':'Brand',name:item.brand};
-    if(item.price>0)product.offers={'@type':'Offer',price:item.price,priceCurrency:'EUR',url:seoUrl};
+    if(item.price>0)product.offers={'@type':'Offer',price:item.price,priceCurrency:'EUR',url:seoUrl,availability:'https://schema.org/InStock'};
     if(item.price>0){
       if(item.state==='Reconditionné')product.offers.itemCondition='https://schema.org/RefurbishedCondition';
       else if(['Fonctionnel','Fonctionnel avec défaut'].includes(item.state))product.offers.itemCondition='https://schema.org/UsedCondition';

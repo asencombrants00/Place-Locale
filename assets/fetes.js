@@ -122,7 +122,7 @@
   const admin=location.pathname.endsWith('/admin.html');
   if(!admin){
     const space=document.getElementById('pl-season-space');
-    if(space)show(active);else paint(bar,active);
+    if(space)show(valid(space.dataset.current)?space.dataset.current:active);else paint(bar,active);
     if(space)space.replaceWith(bar);else document.body.prepend(bar);
     if('IntersectionObserver' in window){
       new IntersectionObserver(entries=>{

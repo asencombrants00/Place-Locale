@@ -102,6 +102,8 @@ def build(rows):
  manifest=Path('assets/annonces-seo.js')
  old=json.loads(manifest.read_text().split('=',1)[1].rstrip(';\n')) if manifest.exists() else {}
  urls={};locs=[]
+ # Only identified demonstration posts have these local example illustrations.
+ examples={r['id'] for r in rows if Path('assets/exemples/'+str(uuid.UUID(r['id']))+'-0.webp').is_file()}
  for row in rows:
   ident=str(uuid.UUID(row['id']))
   device=row['title'].strip();brand=(row['brand'] or '').strip()
@@ -116,7 +118,7 @@ def build(rows):
   if not re.fullmatch('annonce/[a-z0-9-]+-'+ident+'/',path):raise ValueError('path')
   urls[ident]=base+path
   desc=title+' · '+('Budget maximum ' if wanted else '')+str(row['price'])+' €. '+('Proposez votre appareil' if wanted else 'Contactez le vendeur')+' sur Place Local pour une remise en main propre.'
-  s=head(get('annonce.html'),title,desc,path,None)
+  s=head(get('annonce.html'),title,desc,path,None,ident in examples)
   s=s.replace('<body class="page-detail">','<body class="page-detail" data-ad-id="'+ident+'">')
   obj={'@context':'https://schema.org','@type':'WebPage','name':title,'url':base+path,'description':desc,'spatialCoverage':{'@type':'City','name':city}}
   if not wanted and float(row['price'] or 0)>0:obj['mainEntity']={'@type':'Product','name':device,'offers':{'@type':'Offer','price':float(row['price']),'priceCurrency':'EUR','availability':'https://schema.org/InStock','url':base+path}}
@@ -125,6 +127,9 @@ def build(rows):
   detail=(row.get('description') or '').strip()
   if detail and not re.search(r'@|(?:\d[ .-]*){9}|https?://|\b(?:rue|avenue|boulevard|impasse|chemin)\b',detail,re.I):
    s=s.replace('</h1><p>'+safe(desc)+'</p>','</h1><p>'+safe(desc)+'</p><p class="detail-description">'+safe(detail)+'</p>',1)
+  if ident in examples:
+   s=s.replace('data-ad-id=', 'data-example="true" data-ad-id=',1)
+   s=re.sub(r'<script id="prerender-schema".*?</script>','',s,flags=re.S)
   put(path+'index.html',s)
  for ident,url in old.items():
   if ident not in urls and re.fullmatch(re.escape(base)+r'annonce/[a-z0-9-]+/',url):
@@ -152,7 +157,9 @@ def build(rows):
  ET.indent(sm)
  put('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n'+ET.tostring(sm,encoding='unicode')+'\n')
  from seo_public import extend
- extend(rows,urls,old,devices,head,fits,slug,base,pages,locs)
+ extend(rows,urls,old,devices,head,fits,slug,base,pages,locs,examples)
+ from accueil import card,home
+ rows=[r for r in rows if r['id'] not in examples]
  # Public fallback only. Never include contact or account fields.
  for file in ('index.html','annonces.html','recherche.html'):
   text=get(file)
@@ -162,6 +169,9 @@ def build(rows):
    if not source:continue
    newest=sorted(source,key=lambda x:x.get('created_at') or '',reverse=True)[:4 if file=='index.html' else 24]
    fallback='<!--pl-feed--><noscript>'+''.join('<p><a href="'+urls[r['id']]+'">'+('Recherche · ' if r['listing_kind']=='wanted' else 'Vente · ')+safe(r['title'])+' · '+safe(r['city'])+'</a></p>' for r in newest)+'</noscript><!--/pl-feed-->'
+   if file=='index.html':
+    fallback='<!--pl-feed-->'+''.join(card(r,urls[r['id']]) for r in newest)+'<!--/pl-feed-->'
    text=re.sub('(<div [^>]*id="'+key+'"[^>]*>)',lambda m:m[1]+fallback,text,count=1)
+  if file=='index.html':text=home(text)
   put(file,text)
 if __name__=='__main__':build(fetch())
