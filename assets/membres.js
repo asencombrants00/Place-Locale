@@ -44,11 +44,45 @@ function search(){
  input.oninput=()=>{seq++;clearTimeout(timer);timer=setTimeout(lookup,260)}
  form.onsubmit=e=>{e.preventDefault();clearTimeout(timer);lookup()}
 }
+function social(target,root,btn){
+ let current=false,generation=0
+ const number=(n,t)=>n+' '+t+(n>1?'s':'')
+ async function refresh(){
+  const req=++generation
+  try{
+   const counts=await rpc('pl_social_counts',{target})
+   if(!counts||req!==generation)return
+   current=counts.subscribed
+   if(root)root.textContent=number(counts.followers,'abonné')+'  ·  '+number(counts.following,'abonnement')
+   else{
+    $('#plFollowers').textContent=counts.followers
+    $('#plFollowing').textContent=counts.following
+   }
+   if(btn){btn.textContent=current?'Ne plus suivre':'＋ Suivre';btn.setAttribute('aria-pressed',String(current));btn.disabled=false}
+  }catch{if(btn){btn.textContent='Réessayer';btn.disabled=false;btn.onclick=()=>{btn.onclick=toggle;refresh()}}}
+ }
+ async function toggle(){
+  if(!(await window.placeLocaleClient.auth.getSession()).data.session?.user){location.assign('/connexion.html');return}
+  btn.disabled=true;generation++
+  try{
+   await rpc('pl_hub',{p_action:current?'leave':'follow',p_id:target})
+   await refresh()
+  }catch{btn.disabled=false;btn.textContent='Réessayer'}
+ }
+ if(btn){btn.disabled=true;btn.onclick=toggle}
+ const active=()=>{if(!document.hidden)refresh()}
+ window.addEventListener('pl-social-change',refresh)
+ window.addEventListener('pageshow',active)
+ document.addEventListener('visibilitychange',active)
+ setInterval(active,20000)
+ refresh()
+}
 window.plEditMember=async(p,id)=>{
  const host=$('#pm-account')
  if(!host||host.childElementCount)return
- link(host,'Voir mon profil public →',url(id))
- const d=el(host,'details');el(d,'summary','Modifier mes informations et ma description')
+ social(id)
+ link(host,'Voir mon profil public →',url(id),'my-public')
+ const d=el(host,'details');el(d,'summary','Modifier mes informations et ma bio')
  const form=el(d,'form'),labels={first_name:'Prénom',last_name:'Nom',display_name:'Nom affiché',city:'Commune',phone:'Téléphone',bio:'Description publique'}
  const fields={}
  for(const [key,title] of Object.entries(labels)){
@@ -66,6 +100,7 @@ window.plEditMember=async(p,id)=>{
  try{
   const me=await rpc('pl_member_page',{target:id})
   if(!me)throw Error()
+  if(me.bio){const summary=el(host,'p',me.bio,'my-bio');host.prepend(summary)}
   fields.bio.value=me.bio||'';update();save.disabled=false
  }catch{msg.textContent='Profil indisponible. Actualisez la page.'}
  form.onsubmit=async e=>{
@@ -139,15 +174,14 @@ async function profile(root){
  if(p.score?.count)el(main,'strong','★ '+Number(p.score.average).toLocaleString('fr-FR')+' / 5 · '+p.score.count+' avis')
  rpc('pl_store',{p_seller:target}).then(s=>{if(s?.name)for(const v of [s.name,s.city,s.intro,s.hours,s.guarantee])if(v)el(main,'p',v)}).catch(()=>{})
  const tools=el(head,'div','','pm-tools')
+ const numbers=el(main,'div','','pm-social')
+ let follow
  if(own)link(tools,'Modifier mon profil','/mon-compte.html#profil','pm-btn')
  else{
-  if(items.length)button(tools,'＋ Suivre',async e=>{
-   if(!user)return location.assign('/connexion.html')
-   const b=e.currentTarget;b.disabled=true
-   try{await rpc('pl_hub',{p_action:'follow',p_id:target});b.textContent='Suivi ✓'}catch{b.textContent='Réessayer';b.disabled=false}
-  })
+  follow=button(tools,'＋ Suivre',null)
   flag(tools,target,user)
  }
+ social(target,numbers,follow)
  const tabs=el(root,'div','','pm-switch'),grid=el(root,'div','','pm-grid'),avis=el(root,'section','','pm-avis')
  const one=button(tabs,'Annonces ('+items.length+')',()=>{location.hash='annonces'}),two=button(tabs,'Avis ('+(p.score?.count||0)+')',()=>{location.hash='avis'})
  function show(){
@@ -158,8 +192,8 @@ async function profile(root){
  if(!items.length)el(grid,'p','Aucune annonce en ligne.')
  for(const a of items){
   const card=link(grid,'','/annonce.html?id='+encodeURIComponent(a.id),'pm-ad')
-  const cover=el(card,'div','Photo indisponible','pm-cover')
-  if(a.images?.length){const img=el(cover,'img');img.loading='lazy';img.alt=a.title;img.src=a.images[0];img.onerror=()=>img.remove();if(a.images.length>1)el(cover,'span',a.images.length+' photos')}
+  const cover=el(card,'div',a.images?.length?'':'Photo indisponible','pm-cover')
+  if(a.images?.length){const img=el(cover,'img');img.loading='lazy';img.alt=a.title;img.src=a.images[0];img.onerror=()=>{cover.textContent='Photo indisponible'};if(a.images.length>1)el(cover,'span',a.images.length+' photos')}
   el(card,'h3',a.title)
   el(card,'strong',a.wanted?'Recherche · '+a.price+' €':a.price?Number(a.price).toLocaleString('fr-FR')+' €':'Don')
   el(card,'small',[a.city,a.state].filter(Boolean).join(' · '))

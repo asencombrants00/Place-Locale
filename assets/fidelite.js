@@ -79,17 +79,17 @@ window.plMemberArea=async(profile,m)=>{
  action(d,'Enregistrer',async b=>{await hub('shop',null,values(f));b.textContent='Vitrine enregistrée'});
  link(d,'Voir mon profil','/profil.html?id='+m)
  }
- const fol=group(box,'Mes vendeurs suivis');
+ const fol=group(box,'Mes abonnements');fol.id='mes-abonnements';
  if(!state.following?.length)el('p','Suivez un vendeur depuis son profil ou une annonce.',fol);
  for(const s of state.following||[]){
  const row=el('div',null,fol);link(el('p',null,row),s.name||'Profil du vendeur','/profil.html?id='+s.id);
  for(const a of s.latest||[])link(el('p',null,row),a.title,ad(a.id));
  action(row,s.alerts?'Couper les notifications':'Activer les notifications',async b=>{await hub('alerts',s.id,{on:!s.alerts});s.alerts=!s.alerts;b.textContent=s.alerts?'Couper les notifications':'Activer les notifications'});
- action(row,'Ne plus suivre',async()=>{await hub('leave',s.id);row.remove()})
+ action(row,'Ne plus suivre',async()=>{await hub('leave',s.id);row.remove();window.dispatchEvent(new Event('pl-social-change'));if(!fol.querySelector('div'))el('p','Vous ne suivez plus aucun membre.',fol)})
  }
- const pref=group(box,'Préférences de notification sur le site');
+ const pref=group(box,'Préférences de notification sur le site');pref.id='mes-preferences';
  window.plDeviceAlerts?.(pref).catch(()=>{});
- for(const [k,t] of Object.entries({message_received:'Messages',offer_received:'Offres',favorite:'Favoris',seller:'Recherches correspondant à mes ventes',new:'Vendeurs suivis',old:'Ventes de plus de 30 jours',reward:'Parrainage',draft:'Dépôt inachevé sur cet appareil'})){
+ for(const [k,t] of Object.entries({message_received:'Messages',offer_received:'Offres',favorite:'Favoris',new_follower:'Nouveaux abonnés',rating_received:'Avis reçus',seller:'Recherches correspondant à mes ventes',new:'Vendeurs suivis',old:'Ventes de plus de 30 jours',reward:'Parrainage',draft:'Dépôt inachevé sur cet appareil'})){
  const l=el('label','',pref),i=el('input',null,l);i.type='checkbox';i.value=k;i.checked=!state.muted?.includes(k);l.append(' '+t)
  }
  action(pref,'Enregistrer mes préférences',async b=>{state=await hub('prefs',null,[...pref.querySelectorAll('input:not(:checked)')].map(i=>i.value));b.textContent='Enregistré'});
@@ -163,9 +163,6 @@ document.addEventListener('DOMContentLoaded',async()=>{
  try{
  await window.placeLocaleReady;
  const db=window.placeLocaleClient;if(!db)return;
- if(by('notificationList')){
- const bar=el('div',null,null,'pl-member-tools');by('notificationList').before(bar);action(bar,'Tout marquer comme lu',async()=>{await hub('readall');location.reload()})
- }
  if(by('publishPageForm')){
  const u=(await db.auth.getSession()).data.session?.user;if(!u)return;
  const key='pl-draft-'+u.id,f=by('publishPageForm');

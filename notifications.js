@@ -1,7 +1,27 @@
 (() => {
   const status = document.getElementById('notificationsStatus');
   const list = document.getElementById('notificationList');
-  let db;
+  const account=!!document.getElementById('accountArea')
+  let db,limit=20,onlyUnread=false,version=0,last=''
+  const bar=element('div','','nl-bar')
+  function tool(label,fn){
+    const b=element('button',label);b.type='button';b.onclick=fn;bar.append(b);return b
+  }
+  const filter=tool('Non lues',()=>{onlyUnread=!onlyUnread;limit=20;filter.setAttribute('aria-pressed',String(onlyUnread));filter.textContent=onlyUnread?'Voir toutes':'Non lues';loadNotifications()})
+  const readAll=tool('Tout marquer comme lu',async()=>{
+    readAll.disabled=true
+    try{
+      const r=await db.rpc('pl_hub',{p_action:'readall'})
+      if(r.error)throw r.error
+      window.dispatchEvent(new Event('place-locale:notifications-changed'))
+      await loadNotifications()
+    }catch{showStatus('Lecture impossible. Réessayez.')}
+    finally{readAll.disabled=false}
+  })
+  const more=tool('Afficher la suite',()=>{limit+=20;loadNotifications()})
+  bar.hidden=true;more.hidden=true;list.before(bar);list.after(more);more.className='nl-more'
+  const types={message_received:'Message',favorite:'Favori',offer_received:'Offre',offer_reply:'Offre',local_match:'Correspondance',new_follower:'Abonnement',rating_received:'Avis',report_update:'Modération',listing_status:'Activité'}
+  
   const pending = new Set();
 
   function element(tag, text, className) {
@@ -21,7 +41,7 @@
     card.dataset.id = notification.id;
     card.classList.toggle('unread', !notification.read_at);
     const body = element('div');
-    body.append(element('h2', notification.title), element('p', notification.body));
+    body.append(element('span',types[notification.kind]||'Activité','nl-kind'),element('h3',notification.title),element('p',notification.body))
     const timestamp = new Date(notification.created_at);
     const time = element('time', timestamp.toLocaleString('fr-FR'));
     if (Number.isFinite(timestamp.getTime())) time.dateTime = timestamp.toISOString();
@@ -60,12 +80,16 @@
 
   async function loadNotifications() {
     try {
+      if(pending.size)return
+      const request=++version
       await window.placeLocaleReady;
       db = window.placeLocaleClient;
       if (!db) throw new Error('Supabase indisponible');
       const {data: {session}, error: authError} = await db.auth.getSession();
       if (authError) throw authError;
+      if(request!==version)return
       if (!session?.user) {
+        list.replaceChildren();last='';bar.hidden=more.hidden=true
         showStatus('Connectez-vous pour consulter vos notifications. ');
         const login = element('a', 'Se connecter');
         login.href = 'connexion.html';
@@ -73,13 +97,17 @@
         return;
       }
 
-      const {data, error} = await db.from('pl_notifications')
-        .select('id,title,body,link,created_at,read_at')
-        .eq('recipient_id', session.user.id)
-        .order('created_at', {ascending:false}).limit(100);
-      if (error) throw error;
-      list.replaceChildren(...data.map(renderNotification));
-      showStatus(data.length ? '' : 'Aucune notification pour le moment.');
+      const owner=session.user.id
+      let query=db.from('pl_notifications').select('id,kind,title,body,link,created_at,read_at').eq('recipient_id', owner)
+      if(onlyUnread)query=query.is('read_at',null)
+      const {data,error}=await query.order('created_at',{ascending:false}).order('id',{ascending:false}).limit(limit+1)
+      if(request!==version||pending.size)return
+      if(error)throw error
+      const rows=data.slice(0,limit)
+      const key=JSON.stringify(rows)
+      if(key!==last){list.replaceChildren(...rows.map(renderNotification));last=key}
+      bar.hidden=false;more.hidden=data.length<=limit
+      showStatus(rows.length?'':onlyUnread?'Tout est lu.':'Aucune notification pour le moment.');
     } catch (error) {
       showStatus('Impossible de charger les notifications. Actualisez la page pour réessayer.');
       console.warn('Chargement des notifications indisponible.', error);
@@ -97,7 +125,7 @@
 
     const id = card.dataset.id;
     if (pending.has(id)) return;
-    pending.add(id);
+    pending.add(id);version++;last='';
     card.setAttribute('aria-busy', 'true');
     const buttons = [...card.querySelectorAll('button')];
     buttons.forEach(button => { button.disabled = true; });
@@ -131,8 +159,18 @@
       pending.delete(id);
       card.removeAttribute('aria-busy');
       buttons.forEach(button => { button.disabled = false; });
+      if(action!=='open'&&!pending.size&&(!more.hidden||onlyUnread)&&!status.textContent.includes('Réessayez'))loadNotifications()
     }
   });
 
-  loadNotifications();
+  function visible(){return !document.hidden&&(!account||(!document.getElementById('accountArea').hidden&&!list.closest('.panel').hidden))}
+  function update(){if(visible())loadNotifications()}
+  if(account){
+    const watch=new MutationObserver(update)
+    for(const node of [document.getElementById('accountArea'),list.closest('.panel')])watch.observe(node,{attributes:true,attributeFilter:['hidden']})
+  }
+  window.addEventListener('pageshow',update)
+  document.addEventListener('visibilitychange',update)
+  setInterval(update,20000)
+  update()
 })();

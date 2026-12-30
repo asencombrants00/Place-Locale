@@ -1,0 +1,108 @@
+body.account-page{background:#f6f6f4!important;color:#202524}
+#mainContent.container{width:min(1150px,94%)!important;max-width:none!important;margin:28px auto 80px!important;padding:0!important}
+#accountArea [hidden],#notificationList [hidden],.nl-bar[hidden],.nl-more[hidden]{display:none!important}
+#accountArea .welcome{isolation:isolate;position:relative;overflow:hidden;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:20px!important;margin:0 0 24px!important;padding:30px 34px!important;border:none!important;border-radius:22px!important;background:#222725!important;color:white!important;box-shadow:none!important}
+#accountArea .welcome:after{content:"";z-index:-1;position:absolute;inset:0;background:repeating-radial-gradient(circle at 74% 160%,transparent 0 30px,#ffc88e21 31px,transparent 32px 45px),linear-gradient(110deg,transparent 35%,#7e492930);pointer-events:none}
+#accountArea .account-identity{display:flex;align-items:center;gap:20px;min-width:0}
+#accountArea .welcome-copy{min-width:0}
+#accountArea .welcome-label{color:#ffb581!important;font-size:12px!important;font-weight:750!important;letter-spacing:.11em;text-transform:uppercase;margin:0!important}
+#accountArea .welcome h1,#accountArea #memberName{color:white!important;font:800 clamp(24px,3vw,34px)/1.22 Manrope,system-ui!important;letter-spacing:-.04em!important;overflow-wrap:anywhere}
+#accountArea .welcome h1{margin:4px 0!important}
+.my-meta{font-size:14px;color:#e3e7e5}
+#accountArea #memberPortrait{width:88px!important;height:88px!important;flex:0 0 88px!important;border-radius:50%!important;box-shadow:0 0 0 3px #ffffff42!important;background-color:#fff1df!important;overflow:hidden}
+#accountArea .welcome-action{background:#ff762c!important;color:#231408!important;border:none!important;border-radius:13px!important;font-weight:750;white-space:nowrap;min-height:46px;padding:13px 20px!important}
+#accountArea .layout{display:grid!important;grid-template-columns:242px minmax(0,1fr)!important;gap:24px!important;align-items:start}
+#accountArea :is(.sidebar,.panel,.stats){background:#fff!important;border:1px solid #e6e5e0!important;border-radius:19px!important;box-shadow:0 3px 11px #26211905!important}
+#accountArea .sidebar{position:sticky!important;top:88px!important;display:flex!important;flex-direction:column!important;gap:4px!important;padding:12px!important}
+#accountArea .sidebar :is(a,button){min-width:0;display:flex!important;align-items:center;justify-content:flex-start!important;gap:11px!important;min-height:46px!important;font-size:14px!important;font-weight:620!important;line-height:1.35!important;padding:10px 12px!important;border:0!important;border-radius:12px!important;color:#414542!important;background:white!important;transition:background .16s}
+#accountArea .sidebar svg{width:19px;height:19px;flex-shrink:0}
+#accountArea .sidebar :is(a,button):hover{background:#f6f6f4!important}
+#accountArea .sidebar a.active{background:#fff0e5!important;color:#9c3906!important}
+#accountArea .sidebar #logoutButton{color:#aa3329!important;margin-top:8px!important}
+#accountArea #sideUnread{margin-left:auto;color:white;background:#ad3b06;font-size:12px;border-radius:20px;min-width:22px;text-align:center;padding:3px}
+#accountArea .content{display:grid;min-width:0;gap:18px}
+#accountArea .stats:not([hidden]){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;padding:17px 0!important;gap:0!important;margin:0!important}
+#accountArea .stats .stat{background:none!important;border:none!important;grid-column:auto!important;box-shadow:none!important;padding:5px!important;text-align:center;display:flex;flex-direction:column;align-items:center;border-radius:0!important;text-decoration:none;gap:3px;color:#565c59;font-size:14px}
+#accountArea .stats .stat+.stat{border-left:1px solid #e5e4de!important}
+#accountArea .stats strong{font:800 26px/1.1 Manrope,system-ui;color:#222725}
+#accountArea .stats a:hover strong{color:#c44800}
+#accountArea .panel{min-width:0;padding:26px!important;margin:0!important;overflow-wrap:anywhere}
+#accountArea .panel h2,.notifications-page h1{font:800 24px/1.25 Manrope,system-ui!important;color:#222725!important;letter-spacing:-.035em!important;margin:0 0 16px!important}
+#accountArea #pm-account{margin:0;padding:0;border:none;display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:baseline}
+#accountArea .my-public{color:#aa4109;font-size:14px}
+.my-bio{width:100%;margin:0 0 4px;color:#474b49}
+#accountArea #pm-account details{flex:1 1 270px;margin:0}
+#accountArea #pm-account summary,.my-avatar summary,#accountArea #plMember summary{font:650 15px/1.45 Manrope,system-ui;cursor:pointer;margin:0;padding:10px 0}
+#accountArea #pm-account form{margin:8px 0 14px}
+.my-avatar{border-bottom:1px solid #ebeae5;padding-bottom:10px}
+#accountArea .my-caption{font-size:16px;margin:20px 0 8px}
+#accountArea .profile-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 28px!important}
+#accountArea .profile-grid>div{background:transparent!important;min-width:0;border:none!important;border-bottom:1px solid #eee!important;border-radius:0!important;padding:13px 0!important}
+#accountArea .field-label{font-size:13px!important;color:#656965!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important;margin:0 0 3px!important}
+#accountArea .field-value{font-size:15px!important;font-weight:680!important;color:#242725!important;overflow-wrap:anywhere}
+#accountArea #plMember{padding:0!important;margin-top:20px;border:0!important;background:transparent!important}
+#accountArea #plMember>details{background:#fafaf8!important;border:1px solid #ecebe6!important;border-radius:13px!important;padding:5px 16px!important;margin:10px 0!important}
+#accountArea :is(input,textarea,select):focus-visible,.nl-bar button:focus-visible{outline:2px solid #ef671c;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){#accountArea .panel:not([hidden]){animation:panelIn .18s ease-out}@keyframes panelIn{from{opacity:.5;transform:translateY(4px)}}}
+.pm-social{font-weight:650;font-size:15px;color:#504b46;margin:8px 0}
+.nl-bar,.notification-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.nl-bar{margin:15px 0}
+.nl-bar button,.nl-more,.notification-actions :is(a,button){font:650 13px/1.35 Manrope,system-ui;color:#343833;background:white;border:1px solid #e2e1db;border-radius:10px;padding:10px 12px;min-height:42px;text-decoration:none;cursor:pointer}
+.nl-bar button[aria-pressed=true],.nl-bar button:hover,.notification-actions :is(a,button):hover{background:#fff0e5;color:#8f3408}
+.notification-actions [data-action=delete]{color:#a53627}
+#notificationList{display:grid;gap:12px;margin:16px 0}
+#notificationList .notification-card{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);background:#fff;border:1px solid #e6e5df;border-radius:16px;gap:12px;padding:18px;overflow-wrap:anywhere}
+#notificationList .notification-card.unread{background:#fffbf6;border-left:4px solid #ff701d}
+#notificationList .nl-kind{font-size:12px;font-weight:750;color:#9c3d08}
+#notificationList h3{margin:4px 0;font:750 17px/1.35 Manrope,system-ui}
+#notificationList p{margin:4px 0;color:#494f4a}
+#notificationList time,#notificationList .notification-state{display:inline-block;font-size:12px;color:#616460;margin:4px 10px 0 0}
+#notificationList .notification-state{font-weight:700;color:#9c3d08}
+#notificationList .notification-open{background:#252925;color:white}
+@media(max-width:850px){
+#accountArea .layout{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
+#accountArea .sidebar{position:static!important;display:flex!important;flex-flow:row nowrap!important;overflow-x:auto!important;justify-content:flex-start!important;max-width:100%;padding:7px!important;scrollbar-width:thin}
+#accountArea .sidebar :is(a,button){flex:0 0 auto!important;white-space:nowrap!important;padding:9px 11px!important;font-size:13px!important;gap:7px!important}
+#accountArea .sidebar #logoutButton{margin-top:0!important}
+#accountArea .panel{padding:18px!important}
+#accountArea .content{gap:14px}
+}
+@media(max-width:600px){
+#mainContent.container{margin:16px auto 90px!important}
+#accountArea .welcome{flex-direction:column!important;align-items:stretch!important;padding:20px!important;gap:16px!important;margin-bottom:14px!important}
+#accountArea .account-identity{gap:14px}
+#accountArea #memberPortrait{width:62px!important;height:62px!important;flex-basis:62px!important}
+#accountArea .stats .stat{font-size:clamp(10px,3.2vw,13px)}
+#accountArea .stats strong{font-size:22px}
+#accountArea .profile-grid{gap:0 15px!important}
+#accountArea .field-value{font-size:14px!important}
+#accountArea .profile-grid>div:nth-child(3){grid-column:1/-1}
+#accountArea #pm-account details{flex-basis:100%}
+#accountArea .panel h2{font-size:22px!important}
+#accountArea .welcome-action{width:100%!important;text-align:center}
+}
+
+#accountArea .sidebar a[hidden],#accountArea .sidebar button[hidden],#accountArea .panel[hidden],#accountArea .stats[hidden],#accountArea #sideUnread[hidden]{display:none!important}
+
+#accountArea .welcome::after{display:block!important;width:auto;height:auto;inset:0;border:0;border-radius:0;box-shadow:none}
+#accountArea .welcome .my-meta span{color:inherit!important;font-size:14px!important;font-weight:550!important}
+#accountArea .sidebar #sideUnread[hidden]{display:none!important}
+#accountArea .sidebar a.active::after{display:none!important}
+#accountArea .sidebar a #sideUnread:not([hidden]){display:inline-flex!important;justify-content:center;align-items:center;font-size:12px!important;font-weight:700;line-height:1;height:22px}
+@media(max-width:850px){#accountArea .sidebar a #sideUnread:not([hidden]){position:absolute;top:3px;right:2px;min-width:16px;height:16px;font-size:10px!important}#accountArea .sidebar a{position:relative}}
+
+#accountArea .my-avatar{padding:0 0 16px}
+#accountArea #pm-account{display:grid;grid-template-columns:1fr;gap:12px;margin:0 0 8px}
+#accountArea .my-public{justify-self:start}
+#accountArea #profil :is(.my-avatar,#pm-account details,#plMember details)>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;padding:13px 15px;border:1px solid #e8e8e3;border-radius:12px;font-size:14px;background:#fafaf9;transition:background .16s}
+#accountArea #profil summary::-webkit-details-marker{display:none}
+#accountArea #profil summary::after{content:'';flex:0 0 8px;height:8px;display:block;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:rotate(45deg);margin:0 3px 4px 0}
+#accountArea #profil details[open]>summary::after{transform:rotate(225deg);margin:4px 3px 0 0}
+#accountArea #profil #plMember details{padding:0!important;border:none!important;background:white!important}
+#accountArea #profil #plMember details[open]>summary{margin-bottom:14px}
+#accountArea #profil details>summary:hover{background:#fff1e5}
+#accountArea #pm-account form{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 0}
+#accountArea #pm-account form :is(small,output,button,label:last-of-type){grid-column:1/-1}
+#accountArea #pm-account input{margin-top:5px}
+@media(min-width:700px){#accountArea #pm-account{grid-template-columns:minmax(0,1fr) auto;align-items:center}#accountArea #pm-account details{grid-column:1/-1}#accountArea #pm-account .my-public{grid-column:2;grid-row:1}#accountArea .my-bio{grid-column:1;grid-row:1}}
+@media(max-width:600px){#accountArea #pm-account form{grid-template-columns:minmax(0,1fr)}}

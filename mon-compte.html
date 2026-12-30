@@ -624,7 +624,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
 </style>
   <meta name="robots" content="noindex,follow">
   <link rel="stylesheet" href="assets/catalogue.css?v=pl-mineral3">
-<link rel="stylesheet" href="assets/catalog-plus.css?v=pl-mineral3"><script defer src="assets/password-policy.js?v=pl-mineral3"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script src="assets/settings.js?v=loc2"></script><link rel="stylesheet" href="assets/member-area.css?v=pl-mineral3"><link rel="stylesheet" href="assets/place-local.css?v=pl-mineral3"><link rel="stylesheet" href="/assets/parcours.css?v=pl-mineral3"><script defer src="/assets/parcours.js?v=seo30"></script><script defer src="/assets/suivi.js?v=29"></script><link rel="manifest" href="/place.webmanifest?v=orange-clair1"><script defer src="/assets/atelier.js?v=pl-mineral3"></script><script defer src="/assets/push.js?v=1"></script><script defer src="/assets/fidelite.js?v=member1"></script><link rel="stylesheet" href="/assets/edition.css?v=pl-mineral3"><style>#proPlan button.dir-remove{background:white;color:#98251b;border:1px solid #e7bab6}#proPlan{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#proPlan .dir-remove{order:10}</style><link rel="stylesheet" href="/assets/membres.css?v=1"><script src="/assets/membres.js?v=1"></script></head>
+<link rel="stylesheet" href="assets/catalog-plus.css?v=pl-mineral3"><script defer src="assets/password-policy.js?v=pl-mineral3"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script src="assets/settings.js?v=loc2"></script><link rel="stylesheet" href="assets/member-area.css?v=pl-mineral3"><link rel="stylesheet" href="assets/place-local.css?v=pl-mineral3"><link rel="stylesheet" href="/assets/parcours.css?v=pl-mineral3"><script defer src="/assets/parcours.js?v=seo30"></script><script defer src="/assets/suivi.js?v=29"></script><link rel="manifest" href="/place.webmanifest?v=orange-clair1"><script defer src="/assets/atelier.js?v=pl-mineral3"></script><script defer src="/assets/push.js?v=1"></script><script defer src="/assets/fidelite.js?v=social2"></script><link rel="stylesheet" href="/assets/edition.css?v=pl-mineral3"><style>#proPlan button.dir-remove{background:white;color:#98251b;border:1px solid #e7bab6}#proPlan{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#proPlan .dir-remove{order:10}</style><link rel="stylesheet" href="/assets/membres.css?v=1"><script src="/assets/membres.js?v=2"></script><link rel="stylesheet" href="/assets/espace.css?v=1"><script defer src="/notifications.js?v=social2"></script></head>
 
 <body class="account-page"><script src="assets/fetes.js?v=orange-clair1"></script>
 
@@ -633,7 +633,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
     <a class="brand" href="/" aria-label="Place Local, accueil"><img src="assets/logo-place-locale.png" width="264" height="180" alt="Place Local"></a>
     <nav class="main-nav" id="accountMainNav" aria-label="Navigation principale"><a href="/journal/">Le Journal</a><a href="recherche.html">Recherche</a><a href="annonces.html">Les annonces</a><a href="messagerie.html">Ma messagerie</a><a href="categories.html">Catégories</a><a href="fonctionnement.html">Comment ça marche ?</a><a href="mon-compte.html" class="pl-nav-link pl-nav-outline" aria-current="page">Mon compte</a><a href="deposer-une-annonce.html" class="pl-nav-link pl-nav-primary">＋ Déposer une annonce</a><a id="accountLoginFallback" href="connexion.html" hidden>Se connecter</a></nav>
     <div class="account-tools">
-      <a class="account-bell" id="accountBell" href="notifications.html" aria-label="Notifications" hidden>
+      <a class="account-bell" id="accountBell" href="#notifications" aria-label="Notifications" hidden>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
         <span class="account-bell-count" aria-hidden="true" hidden></span>
       </a>
@@ -654,7 +654,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
           <a id="memberPortrait" href="#profil" aria-label="Modifier ma photo de profil" data-monster="0"></a>
           <div class="welcome-copy">
           <p class="welcome-label">Mon compte</p>
-          <h1>Bonjour<span id="memberName" style="margin-left:.22em">!</span></h1></div>
+          <h1>Bonjour<span id="memberName" style="margin-left:.22em">!</span></h1><div class="my-meta"><span id="accountType">—</span> · <span id="accountStatus">—</span></div></div>
         </div>
         <a class="button welcome-action" href="deposer-une-annonce.html">＋ Créer une annonce</a>
       </div>
@@ -667,7 +667,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
           <a class="active" href="#profil"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21a8 7 0 0 1 16 0M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Mon profil</a>
           <a id="proTab" hidden href="#annuaire-pro">Annuaire des pros</a><a href="#annonces"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM7 10h10M7 14h6"/></svg>Mes annonces</a>
           <a href="favoris.html"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5z"/></svg>Mes favoris</a>
-          <a href="notifications.html"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3zM10 21h4"/></svg>Notifications</a>
+          <a href="#notifications"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3zM10 21h4"/></svg>Notifications <span id="sideUnread" hidden></span></a>
           <a href="messagerie.html"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v13H9l-6 4zM7 9h10M7 13h6"/></svg>Messagerie</a>
           <a href="#paiements"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h20v14H2zM2 10h20M6 15h4"/></svg>Mes paiements</a>
           <a href="#parametres"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0"/></svg>Paramètres</a>
@@ -676,27 +676,18 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
 
         <div class="content">
 
-          <section class="stats">
-            <div class="stat">
-              <div class="stat-label">Type de compte</div>
-              <div class="stat-number" id="accountType">—</div>
-            </div>
-
-            <div class="stat">
-              <div class="stat-label">Mes annonces</div>
-              <div class="stat-number" id="listingCount">0</div>
-            </div>
-
-            <div class="stat">
-              <div class="stat-label">État du compte</div>
-              <div class="stat-number" style="font-size:16px" id="accountStatus">—</div>
-            </div>
-          </section>
+          <section class="stats" aria-label="Mon activité">
+<a href="#annonces" class="stat"><strong id="listingCount">0</strong><span>Mes annonces</span></a>
+<div class="stat"><strong id="plFollowers">—</strong><span>Abonnés</span></div>
+<a href="#profil" class="stat" id="openFollowing"><strong id="plFollowing">—</strong><span>Abonnements</span></a>
+</section>
+<section class="panel" id="notifications" hidden><h2>Notifications</h2>
+<div id="notificationsStatus" role="status" tabindex="-1">Chargement…</div>
+<div id="notificationList" class="notification-list"></div></section>
 
           <section class="panel" id="profil">
             <h2>Mon profil</h2>
-            <button id="plInstall" class="button secondary" type="button" hidden>Installer Place Local</button><div id="plPublished" class="pl-member-tools pl-v2" hidden><strong>Votre annonce est en ligne !</strong><p>Augmentez vos chances de trouver preneur en partageant votre annonce avec vos proches.</p></div><div id="plPortraits"></div><div id="pm-account"></div>
-            <div class="pl-member-tools pl-v2" id="plMember" hidden></div>
+            <button id="plInstall" class="button secondary" type="button" hidden>Installer Place Local</button><div id="plPublished" class="pl-member-tools pl-v2" hidden><strong>Votre annonce est en ligne !</strong><p>Augmentez vos chances de trouver preneur en partageant votre annonce avec vos proches.</p></div><div id="pm-account"></div><details class="my-avatar" id="photo"><summary>Changer ma photo de profil</summary><div id="plPortraits"></div></details><h3 class="my-caption">Informations personnelles</h3>
             <div class="profile-grid">
               <div>
                 <div class="field-label">Nom affiché</div>
@@ -743,6 +734,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
                 <div class="field-value" id="profileApproval">—</div>
               </div>
             </div>
+            <div class="pl-member-tools pl-v2" id="plMember" hidden></div>
           </section>
 
           <section class="panel" id="annuaire-pro" hidden><h2>Ma fiche dans l’annuaire</h2>
@@ -794,9 +786,9 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
    </form>
    <div id="plSaved" class="pl-v2"></div><form id="alertsForm">
     <h3><span>◎</span> Mes alertes locales</h3>
-    <p>Pour mes recherches publiées, me prévenir quand une vente correspond à proximité de la commune indiquée.</p>
+    <p>Pour mes recherches publiées, me prévenir quand une vente correspond à proximité de la commune indiquée. Même sans alerte, les correspondances restent dans les notifications.</p>
     <label>Rayon autour de chaque recherche<select id="alertRadius" disabled></select></label>
-    <label class="pl-switch">Sur Place Local<input type="checkbox" id="siteAlert" disabled></label>
+    <label class="pl-switch">Signaler les correspondances comme non lues<input type="checkbox" id="siteAlert" disabled></label>
     <label class="pl-switch">Par e-mail<input type="checkbox" id="mailAlert" disabled></label>
     <button disabled>Enregistrer mes alertes</button><output role="status"></output>
    </form>
@@ -1333,6 +1325,8 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
           if (error) return;
           badge.textContent = count > 99 ? "99+" : String(count || "");
           badge.hidden = !count;
+          const side=document.getElementById('sideUnread')
+          if(side){side.textContent=badge.textContent;side.hidden=!count}
           bell.setAttribute("aria-label", count ? "Notifications non lues : " + count : "Notifications");
         } catch (error) {
           console.warn("Compteur de notifications indisponible.", error);
@@ -1340,6 +1334,9 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
       }
       refresh();
       window.addEventListener("pageshow", refresh);
+      window.addEventListener("place-locale:notifications-changed",refresh);
+      document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+      setInterval(()=>{if(!document.hidden)refresh()},20000);
     }
 
     document.getElementById("mobileMenu")?.addEventListener("click", () => {
@@ -1412,6 +1409,6 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
   </script>
 
   <script src="appearance.js?v=pl-mineral3"></script>
-<script src="assets/account-nav.js?v=1"></script><nav class="pl-mobile-nav pl-standalone" aria-label="Navigation mobile"><a href="/"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10H15v-7H9v7H3Z"/></svg></span><span>Accueil</span></a><a href="recherche.html"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17l4 4 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z"/></svg></span><span>Recherche</span></a><a href="deposer-une-annonce.html"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></span><span>Créer</span></a><a href="messagerie.html"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4ZM8 8h8M8 12h5"/></svg></span><span>Messages</span></a><a href="mon-compte.html" aria-current="page"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0Z"/></svg></span><span>Mon compte</span></a></nav>
+<script src="assets/account-nav.js?v=social2"></script><nav class="pl-mobile-nav pl-standalone" aria-label="Navigation mobile"><a href="/"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10H15v-7H9v7H3Z"/></svg></span><span>Accueil</span></a><a href="recherche.html"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17l4 4 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z"/></svg></span><span>Recherche</span></a><a href="deposer-une-annonce.html"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></span><span>Créer</span></a><a href="messagerie.html"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4ZM8 8h8M8 12h5"/></svg></span><span>Messages</span></a><a href="mon-compte.html" aria-current="page"><span class="pl-mobile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0Z"/></svg></span><span>Mon compte</span></a></nav>
 </body>
 </html>
