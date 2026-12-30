@@ -1,10 +1,10 @@
 {
-  "last_submission": "2026-12-30T14:15:43+00:00",
+  "last_submission": "2026-12-30T18:40:10+00:00",
   "http_status": 200,
-  "submitted": 5,
+  "submitted": 2,
   "remaining": 0,
   "urls": {
-    "https://www.place-local.fr/": "0744dc25c81993b841f32df55f5e919c0f42adfc8da29a983dd6bcdb211c1b59",
+    "https://www.place-local.fr/": "b6771f2ab6748bf29e480ad3c653489f25924f240284c178ba410c509cd70558",
     "https://www.place-local.fr/annonce/air-fryer-kitchenchef-saint-etienne-de-saint-geoirs-c0ed8862-0a3c-439b-b19b-c8df9e18cc85/": "408f76ec5dd8340c3ea133b28a6549a10c79b1373063bae8918a372168663c74",
     "https://www.place-local.fr/annonce/air-fryer-saint-maurice-l-exil-8e38fbd0-1c7e-4915-8305-cb0f7da3d368/": "69149d04f47651268f7f06d67339da827726ef16befb35caf6cb62a3918f451a",
     "https://www.place-local.fr/annonce/fromagere-seb-saint-maurice-l-exil-6b2c1131-b4bf-4210-9ba5-be91e3ef4756/": "079a3dc0e4a2270d6190efdbe342a9745f6019223de4f8881287b238e4ee62e9",
@@ -17,7 +17,7 @@
     "https://www.place-local.fr/confidentialite.html": "5b63b71ad6aee53ac3770f0f9a922a32d7823951219c86873b13e3e1566835f0",
     "https://www.place-local.fr/conseils/pourquoi-jette-t-on-encore-des-appareils-electromenagers-qui-fonctionnent-fe77da73.html": "56299d1831db4819d4051d7ded398e654b92f5c77e6b1ec4645b4b5f2a6ac1e3",
     "https://www.place-local.fr/conseils/pourquoi-votre-machine-a-laver-sent-elle-mauvais-0aa03ba2.html": "19c1f1dae5c38a2d36aa787692dcf8acee156a512a0f806a1fd6ba5279babfd9",
-    "https://www.place-local.fr/deposer-une-annonce.html": "04f0fdedb9d1b51aba45c3900229bfd2310db6a6a9d42ee1d6616d3a08ed2371",
+    "https://www.place-local.fr/deposer-une-annonce.html": "4d3f67f6e7cf4e02610ac95e18589e0a0cd08c8b90eebd9618e599aabce15b39",
     "https://www.place-local.fr/electromenager-occasion/roussillon-38/": "198624830c3ecbc496bd787a6459cefe207a3714350652b218853d7438d0b5c9",
     "https://www.place-local.fr/electromenager-occasion/saint-maurice-l-exil/": "75b7e25835e6794608c14be0c6729fabc89b7c998ee82f885d0423d365c0132e",
     "https://www.place-local.fr/estimation.html": "8a9fd4225fe804ede47f005fd0cc95562abbfdb45f9daec16c0b9355deb3f3e9",
