@@ -326,15 +326,23 @@
     if(!root)return;
     const queue=root.querySelector('div');
     queue.textContent='Chargement…';
-    const {data,error}=await client.rpc('pl_photo_queue');
+    const [photos,covers]=await Promise.all([client.rpc('pl_photo_queue'),client.rpc('pl_cover_queue')])
+    const error=photos.error
+    const data=[...(covers.data||[]).map(row=>({...row,cover:true})),...(photos.data||[])]
     if(error){queue.textContent='Photos indisponibles. Vérifiez votre session administrateur.';return}
     queue.textContent=data?.length?'':'Aucune photo à examiner.';
+    if(covers.error)queue.append(' Chargement des couvertures impossible.')
     for(const row of data||[]){
       const card=document.createElement('article');
       card.className='admin-row';
       card.innerHTML='<div style="width:130px;height:130px;border-radius:20px;overflow:hidden"><img width="130" height="130" style="filter:blur(16px)" alt="Photo en attente"></div><p></p><button type="button" class="btn btn-outline">Afficher la photo</button> <button type="button" class="btn btn-primary" disabled>Accepter</button> <button type="button" class="btn btn-outline">Refuser</button>';
       const img=card.querySelector('img'), [see,yes,no]=card.querySelectorAll('button'),note=card.querySelector('p');
-      note.textContent='Reçue le '+new Date(row.submitted).toLocaleString('fr-FR');
+      if(row.cover){
+        img.parentElement.style.cssText='width:min(100%,520px);border-radius:14px;overflow:hidden'
+        img.alt='Couverture en attente'
+        img.style.width='100%';img.style.height='auto'
+      }
+      note.textContent=(row.cover?'Couverture · ':'Photo de profil · ')+new Date(row.submitted).toLocaleString('fr-FR');
       img.src='data:image/jpeg;base64,'+row.jpeg;
       see.onclick=()=>{
         const reveal=img.style.filter!=='none';
@@ -346,7 +354,7 @@
         if(!accept&&!confirm('Refuser cette photo et la retirer de la file ?'))return;
         yes.disabled=no.disabled=see.disabled=true;
         img.style.filter='blur(16px)';
-        const {error}=await client.rpc('pl_review_picture',{p_ticket:row.ticket,p_accept:accept});
+        const {error}=await client.rpc(row.cover?'pl_decide_cover':'pl_review_picture',{p_ticket:row.ticket,p_accept:accept});
         if(error){note.textContent='Décision non enregistrée. Actualisez la file.';return}
         await reviewPhotos();
       }

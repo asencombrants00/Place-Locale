@@ -100,6 +100,7 @@ window.plEditMember=async(p,id)=>{
  try{
   const me=await rpc('pl_member_page',{target:id})
   if(!me)throw Error()
+  window.plCover?.({head:$('.welcome'),avatar:$('#memberPortrait'),tools:$('.cv-actions'),own:true,id,account:true,profile:me})
   if(me.bio){const summary=el(host,'p',me.bio,'my-bio');host.prepend(summary)}
   fields.bio.value=me.bio||'';update();save.disabled=false
  }catch{msg.textContent='Profil indisponible. Actualisez la page.'}
@@ -165,19 +166,20 @@ async function profile(root){
  root.replaceChildren()
  link(root,'← Recherche','/recherche.html')
  const head=el(root,'section','','pm-head'),avatarBox=el(head,'div')
- avatar(avatarBox,target);window.plShowPhotos?.(avatarBox)
+ avatar(avatarBox,target);window.plShowPhotos?.(avatarBox);if(own)avatarBox.id='memberPortrait'
  const main=el(head,'div','','pm-name'),name=el(main,'h1',p.handle?'@'+p.handle:'Membre Place Local')
  const badges=el(main,'div')
  rpc('pl_badges',{p_ids:[target]}).then(r=>{if(r?.[target])el(badges,'span',r[target]==='pro'?'Professionnel':r[target]==='verified'?'✓ Particulier vérifié':'')}).catch(()=>{})
  rpc('pl_ambassador_info',{p_ids:[target]}).then(r=>{if(r?.verified?.includes(target)&&window.plAmbassadorBadge)name.insertAdjacentHTML('beforeend',window.plAmbassadorBadge({ambassador:true}))}).catch(()=>{})
- if(p.bio)el(main,'p',p.bio)
+ if(p.bio)el(main,'p',p.bio,'my-bio')
  if(p.score?.count)el(main,'strong','★ '+Number(p.score.average).toLocaleString('fr-FR')+' / 5 · '+p.score.count+' avis')
  rpc('pl_store',{p_seller:target}).then(s=>{if(s?.name)for(const v of [s.name,s.city,s.intro,s.hours,s.guarantee])if(v)el(main,'p',v)}).catch(()=>{})
  const tools=el(head,'div','','pm-tools')
  const numbers=el(main,'div','','pm-social')
  let follow
- if(own)link(tools,'Modifier mon profil','/mon-compte.html#profil','pm-btn')
- else{
+ window.plCover?.({head,avatar:avatarBox,tools,id:target,own,profile:p})
+ if(own&&!window.plCover)link(tools,'Modifier mon profil','/mon-compte.html#profil','pm-btn')
+ if(!own){
   follow=button(tools,'＋ Suivre',null)
   flag(tools,target,user)
  }
