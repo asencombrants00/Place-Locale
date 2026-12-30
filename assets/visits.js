@@ -321,6 +321,7 @@
     window.plIssue=async(kind,e,hint,field)=>{
       try{if(['signup','confirm','login','upload','publish','reset','payment','profile','messages'].includes(kind))offerHelp(kind,e,hint,field)}catch{}
       try{
+        if(kind==='boost')kind='payment';
         if(optedOut()||!['signup','confirm','login','upload','publish','script','cities','reset','ads','profile','favorites','messages','photos','session','payment'].includes(kind))return;
         const [stamp,id]=(localStorage.getItem(key)||'').split('/');
         if(day()!==stamp||!uuid.test(id))return;

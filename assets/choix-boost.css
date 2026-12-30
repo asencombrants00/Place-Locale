@@ -1,0 +1,32 @@
+html:has(#plBoostChoice[open]){overflow:hidden}
+#plBoostChoice{padding:0;border:0;border-radius:25px;margin:auto;width:min(540px,96vw);max-width:100%;height:min(880px,94dvh);max-height:100dvh;color:#22201e;background:#fff;box-shadow:0 24px 80px #190e0940;font:inherit;overflow:hidden}
+#plBoostChoice[open]{display:flex;flex-direction:column}
+#plBoostChoice::backdrop{background:#1e15118c}
+#plBoostChoice *{box-sizing:border-box}
+#plBoostChoice button{font:inherit;color:inherit;cursor:pointer;background:white;border:0;min-height:44px}
+#plBoostChoice button:focus-visible{outline:3px solid #095b86;outline-offset:2px}
+#plBoostChoice header{background:white;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:3px solid #ff6b10;gap:6px}
+#plBoostChoice header button{border:1px solid #dfdbd8;border-radius:50%;width:44px;font-size:23px;flex-shrink:0}
+#plBoostChoice h2{margin:0;line-height:1.2;font-family:inherit;font-size:clamp(16px,4.7vw,21px);font-weight:800;letter-spacing:-.03em;text-align:center}
+#plBoostChoice .boostBody{padding:20px;overflow:auto;overscroll-behavior:contain;flex:1}
+#plBoostChoice .boostSummary{display:flex;align-items:center;gap:14px;overflow-wrap:anywhere}
+#plBoostChoice .boostSummary span{display:block;color:#605950;font-size:14px}
+#plBoostChoice .boostThumb{flex:none;width:64px;height:64px;background:#fff0e2;border-radius:14px;overflow:hidden;display:grid;place-items:center;font-size:30px}
+#plBoostChoice .boostThumb img{width:64px;height:64px;object-fit:cover}
+#plBoostChoice p{font-size:15px;line-height:1.45;color:#544e48;margin:14px 0}
+#plBoostChoice .boostPlan{display:block;position:relative;text-align:left;width:100%;border:1.5px solid #ddd9d4;border-radius:19px;margin:12px 0;overflow:hidden;box-shadow:0 4px 12px #29160209;padding:0}
+#plBoostChoice .boostTag{display:block;font-weight:750;font-size:14px;padding:8px 14px;text-align:center;background:#30251e;color:white}
+#plBoostChoice .month{border-color:#f46c11}
+#plBoostChoice .month .boostTag{background:#ff731b;color:#211810}
+#plBoostChoice .boostLine{display:flex;align-items:center;padding:16px 15px 6px;gap:10px;font-size:18px;line-height:1.2}
+#plBoostChoice .boostLine:before{content:'';border:2px solid #918d88;border-radius:50%;width:21px;height:21px;box-sizing:border-box;flex:none}
+#plBoostChoice .boostLine b{margin-left:auto;white-space:nowrap;font-size:20px}
+#plBoostChoice .boostText{display:block;padding:2px 16px 17px 46px;line-height:1.45;font-size:15px;color:#504a45}
+#plBoostChoice [aria-pressed=true]{background:#fff5ec;border-color:#e65906;box-shadow:0 0 0 1px #e65906}
+#plBoostChoice [aria-pressed=true] .boostLine:before{border:6px solid #dd5200;background:#fff}
+#plBoostChoice .boostTerms{font-size:13px;margin-bottom:0}
+#plBoostChoice footer{position:static;background:white;box-shadow:0 -4px 20px #21130610;padding:12px 18px calc(12px + env(safe-area-inset-bottom));text-align:center}
+#plBoostChoice #boostNext{background:#ff731b;border-radius:28px;width:100%;font-weight:800;min-height:52px;padding:10px;font-size:16px}
+#plBoostChoice #boostSkip{font-weight:650;font-size:14px;text-decoration:underline}
+#plBoostChoice [hidden]{display:none!important}
+@media(max-width:580px){#plBoostChoice{width:100%;height:100dvh;border-radius:0}#plBoostChoice .boostBody{padding:16px}}

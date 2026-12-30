@@ -1115,6 +1115,12 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
           document.getElementById('plProAccess')?.remove();
           setTimeout(()=>location.replace('mon-compte.html'),3500);
         }
+        const boostReturn=new URLSearchParams(location.search).get('boost');
+        if(boostReturn==='annule')showNotice('Paiement annulé. Votre annonce reste publiée sans ce boost.');
+        if(boostReturn==='succes'){
+          showNotice('Retour de Stripe. Le boost sera visible après confirmation du paiement.');
+          setTimeout(()=>loadListings(user.id),3500);
+        }
         const outcome=new URLSearchParams(location.search).get('urgent');
         if(outcome==='annule')showNotice('Paiement annulé. Votre recherche reste inchangée.');
         if(outcome==='succes'){
@@ -1212,7 +1218,7 @@ body{font-family:'DM Sans',Arial,sans-serif;background:#f4f4f4;color:#191919}.co
             </div>
             <div class="pl-member-tools pl-v2" id="ad-${escapeHTML(item.id)}"></div>
             ${rawStatus==='published'?'<details class="pl-spec" data-edit-tech="'+escapeHTML(item.id)+'"></details>':''}
-            ${rawStatus !== 'removed'  ? `<div class="listing-actions"><button class="button secondary" type="button" data-remove-listing="${escapeHTML(item.id)}">Retirer l’annonce</button>${rawStatus === 'published' ? `${item.listing_kind==='wanted'?(Date.parse(item.urgent_until)>Date.now()?'<span class="urgent-active">URGENT jusqu’au '+new Date(item.urgent_until).toLocaleString('fr-FR')+'</span>':'<button type="button" class="button urgent" data-urgent="yes" data-boost-days="7" data-boost-listing="'+escapeHTML(item.id)+'">URGENT · Priorité 7 jours · 1,99 €</button>'):''}<button class="button" type="button" data-boost-listing="${escapeHTML(item.id)}" data-boost-days="7" data-paid-boost hidden>Booster 7 jours · 2,99 €</button><button class="button" type="button" data-boost-listing="${escapeHTML(item.id)}" data-boost-days="30" data-paid-boost hidden>Booster 30 jours · 8,99 € · Offres du moment</button>` : ''}</div>` : `<div class="listing-actions"><span class="empty">Cette annonce est retirée de la publication.</span></div>`}
+            ${rawStatus !== 'removed'  ? `<div class="listing-actions"><button class="button secondary" type="button" data-remove-listing="${escapeHTML(item.id)}">Retirer l’annonce</button>${rawStatus === 'published' ? `${item.listing_kind==='wanted'?(Date.parse(item.urgent_until)>Date.now()?'<span class="urgent-active">URGENT jusqu’au '+new Date(item.urgent_until).toLocaleString('fr-FR')+'</span>':'<button type="button" class="button urgent" data-urgent="yes" data-boost-days="7" data-boost-listing="'+escapeHTML(item.id)+'">URGENT · Priorité 7 jours · 1,99 €</button>'):''}<button class="button" type="button" data-boost-listing="${escapeHTML(item.id)}" data-boost-days="7" data-paid-boost hidden>Booster 7 jours · 2,99 €</button><button class="button" type="button" data-boost-listing="${escapeHTML(item.id)}" data-boost-days="30" data-paid-boost hidden>Booster 30 jours · 8,99 € · Épinglage dans « Nos offres du moment »</button>` : ''}</div>` : `<div class="listing-actions"><span class="empty">Cette annonce est retirée de la publication.</span></div>`}
           </article>
         `;
       }).join("");

@@ -67,3 +67,35 @@
  start();setInterval(()=>{if(!box.classList.contains('admin-folded'))refresh()},60000);
  window.addEventListener('hashchange',()=>{if(location.hash==='#operations')start()});
 })();
+
+(()=>{
+ const history=document.getElementById('themeHistory');
+ if(!history)return;
+ const info=document.getElementById('themeInfo'),rows=document.getElementById('themeRows');
+ let busy=false;
+ async function versions(restore,latest){
+  if(busy||document.getElementById('adminDashboard').hidden)return;
+  if(restore&&!confirm('Remettre cette apparence en ligne ? La page sera actualisée et les changements non enregistrés seront perdus.'))return;
+  busy=true;
+  rows.replaceChildren();
+  info.textContent=restore?'Restauration en cours…':'Lecture de l’historique…';
+  try{
+   const {data,error}=await window.placeLocaleClient.rpc('pl_admin_themes',{p_restore:restore||null,p_latest:latest||null});
+   if(error||!Array.isArray(data))throw Error();
+   if(restore){location.reload();return}
+   info.textContent=data.length?'Choisissez la version qui précédait une modification.':'Les prochaines modifications seront sauvegardées ici.';
+   for(const v of data){
+    const row=document.createElement('article'),label=document.createElement('strong'),text=document.createElement('p'),restoreButton=document.createElement('button');
+    row.style.cssText='padding:14px 0;border-top:1px solid #e8dfd9';
+    label.textContent='Avant le '+new Date(v.saved).toLocaleString('fr-FR')+' · '+v.settings.season;
+    text.textContent=[v.settings.headline||'Titre par défaut',v.settings.description,v.settings.accent,v.settings.ink,v.settings.background].filter(Boolean).join(' · ');
+    restoreButton.type='button';restoreButton.className='btn btn-outline';restoreButton.textContent='Restaurer cette version';
+    restoreButton.onclick=()=>versions(v.id,data[0].id);
+    row.append(label,text,restoreButton);rows.append(row);
+   }
+  }catch{info.textContent='Opération non confirmée. Actualisez l’historique et vérifiez votre session.'}
+  finally{busy=false}
+ }
+ history.ontoggle=()=>{if(history.open)versions()};
+ document.getElementById('themeRead').onclick=()=>versions();
+})();

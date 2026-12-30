@@ -6,7 +6,7 @@
   bar.setAttribute('aria-label','Vœux de Place Local');
   const flakes=Array.from({length:matchMedia("(max-width:760px)").matches?16:55},(_,i)=>
     '<i style="left:'+((i*37)%101)+'%;--size:'+(2+i%4)+'px;--fall-time:'+(4+i%7)+'s;animation-delay:-'+((i*1.63)%10)+'s">'+(i%6===0?'❄︎':'')+'</i>').join('');
-  bar.innerHTML=`
+  const christmas=`
     <div class="snowfall" aria-hidden="true">${flakes}</div>
     <svg class="snowfight" aria-hidden="true" viewBox="0 0 310 96">
       <defs>
@@ -54,7 +54,7 @@
       </g>
       <use href="#deer" x="55" y="-2"/>
     </svg>`;
-  const christmas=bar.innerHTML;
+
   // Chaque dessin est autonome, y compris dans l’aperçu administrateur.
   const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
   const at=(x,y,k,shape)=>`<g transform="translate(${x} ${y}) scale(${k})">${shape}</g>`;
@@ -82,7 +82,11 @@
   const pine='<path fill="#104465" d="M0-42L-22 0H-15L-29 24H29L15 0H22Z"/><path fill="#ebfbff" d="M0-42L-13-17L-3-21L4-16L13-17Z"/>';
   const peaks='<path d="M-20 96L66 8L115 66L166 17L248 96" fill="#8fb9db"/><path fill="white" d="M36 39L66 8L94 41L74 32L65 40L55 32ZM142 40L166 17L192 42L166 32Z"/>'+repeat(5,i=>at(30+i*54,78,.56+i%3*.26,pine));
   const star='<path d="M0-22Q3-2 17 0Q3 2 0 22Q-3 2-17 0Q-3-2 0-22" fill="#ffdb74"/>';
-  const burst=c=>`<g class="pl-burst">${rays(16,streak('M0-14V-29',c,2.4)+dot(1.7,'white',0,-36))}</g>`;
+  // Un seul tracé par couleur conserve les 16 rayons et les 16 points.
+  const point=(i,r)=>[Math.sin(i*Math.PI/8)*r,-Math.cos(i*Math.PI/8)*r].map(n=>n.toFixed(2)).join(' ');
+  const beamPath=repeat(16,i=>'M'+point(i,14)+'L'+point(i,29));
+  const sparkPath=repeat(16,i=>'M'+point(i,36)+'h.01');
+  const burst=c=>`<g class="pl-burst">${streak(beamPath,c,2.4)}${streak(sparkPath,'white',3.4)}</g>`;
   const drift=shape=>`<g class="pl-fly">${shape}</g>`;
   const shore='<svg aria-hidden="true" class="pl-shore" preserveAspectRatio="none" viewBox="0 0 600 32"><path d="M-5 8Q55 -2 120 8T240 8T360 8T480 8T605 8V35H-5Z" fill="#ffc8a6" stroke="#fff9df" stroke-width="3"/></svg>';
   const snow='<path fill="white" d="M0 85Q80 66 150 84T310 80V96H0Z"/>';
@@ -104,7 +108,9 @@
     node.style.setProperty('--tone',a);node.style.setProperty('--light',b);
     node.setAttribute('aria-label',msg);
     if(k==='noel'){node.innerHTML=christmas;return}
+    const compact=matchMedia('(max-width:760px)').matches;
     const specks=k==='hiver'?'<div class="snowfall" aria-hidden="true">'+flakes+'</div>':repeat(k==='ete'?0:13,i=>{
+      if(compact&&i%2===1&&document.body.classList.contains('page-home'))return '';
       const shape=k==='nouvel-an'?star:k==='halloween'?bat:motif;
       return `<i class="pl-confetti" aria-hidden="true" style="left:${(i*31)%99}%;animation-delay:-${i*1.72}s;animation-duration:${6+i%6}s">${art(shape,'','-34 -34 68 68')}</i>`;
     });
@@ -114,7 +120,16 @@
   let active='noel',revision=0,rendered='',busy=false;
   try{const cached=localStorage.getItem(key);if(valid(cached))active=cached}catch{}
   const admin=location.pathname.endsWith('/admin.html');
-  if(!admin){paint(bar,active);document.getElementById('pl-season-space')?.remove();document.body.prepend(bar)}
+  if(!admin){
+    const space=document.getElementById('pl-season-space');
+    if(space)show(active);else paint(bar,active);
+    if(space)space.replaceWith(bar);else document.body.prepend(bar);
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(entries=>{
+        for(const entry of entries)entry.target.classList.toggle('pl-outside',!entry.isIntersecting);
+      }).observe(bar);
+    }
+  }
   function show(k){
     if(!valid(k)||rendered===k)return;
     rendered=active=k;
