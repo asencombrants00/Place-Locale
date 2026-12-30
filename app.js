@@ -620,6 +620,17 @@ async function loadListings() {
   });
   const ids = rows.map(item => item.id);
   const photosByListing = {};
+  // Photos statiques réservées aux cinq annonces d’exemple, retirées avec leurs annonces.
+  const exampleIds = new Set([
+    "13e854b1-316b-4140-953c-b8a82d658921",
+    "bfe63496-b74f-4aee-9105-d58454fab01d",
+    "ae2bcef7-feff-4fe6-b873-a8f9479ba303",
+    "d5b7f1b1-85a9-4fae-8756-1a958fd4d176",
+    "6351b680-01c2-44e9-8ce3-fbab0d72140c"
+]);
+  for (const {id} of rows) {
+    if (exampleIds.has(id)) photosByListing[id] = [0, 1].map(n => '/assets/exemples/' + id + '-' + n + '.webp');
+  }
 
   if (ids.length) {
     const photos=[];
