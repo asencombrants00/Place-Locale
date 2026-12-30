@@ -24,6 +24,8 @@ def publish(rows,head,base):
   desc=title+' — '+p['bio'][:120]
   image='https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/annuaire/'+quote(p['avatar']) if p.get('avatar') else ''
   org={'@context':'https://schema.org','@type':'LocalBusiness','name':name,'address':{'@type':'PostalAddress','addressLocality':p['town'],'addressCountry':'FR'},'@id':base+path+'#entreprise','description':p['bio'],'areaServed':p['town'],'url':base+path,'identifier':{'@type':'PropertyValue','propertyID':'SIRET','value':p['siret']}}
+  org['knowsAbout']=trade
+  org['address']['addressRegion']='Auvergne-Rhône-Alpes'
   if image:org['image']=image
   if p['tel']:org['telephone']=p['tel']
   view='<article class="dir-card" data-trade="'+E(p['trade'])+'" data-code="'+E(p['code'])+'" data-id="'+ident+'" >'+('<img src="'+E(image)+'" alt="Logo de '+E(name)+'">' if image else '')+('<small>Sponsorisé</small>' if p.get('boosted') else '')+'<strong>'+E(trade)+'</strong><h2>'+E(name)+'</h2><b>'+E(p['town'])+'</b>'
@@ -34,6 +36,7 @@ def publish(rows,head,base):
   s=s.replace('<main id="proPage"','<main data-profile="'+ident+'" id="proPage"').replace('<div id="proBrowse">','<div hidden id="proBrowse">').replace('<form id="proSearch"','<form hidden id="proSearch"').replace('<h1>L’Annuaire des pros</h1>','<h1>'+E(name)+' à '+E(p['town'])+'</h1>')
   s=s.replace('Un appareil à réparer, à remplacer ou à faire enlever ? Trouvez un professionnel près de chez vous.',E(trade)+' · Annuaire des professionnels Place Local')
   s=s.replace('</head>','<script type="application/ld+json">'+json.dumps(org,ensure_ascii=False).replace('<',r'\u003c')+'</script></head>')
+  s=s.replace('</main>','<nav class="pl-foot" aria-label="Dans le secteur"><a href="/recherche.html?lieu='+quote(p['town'])+'&amp;tri=proximite">Électroménager près de '+E(p['town'])+'</a> · <a href="/journal/">Le Journal Place Local</a></nav></main>',1)
   target=Path(path+'index.html');target.parent.mkdir(parents=True,exist_ok=True)
   target.write_text(fill(s,full));pages.append(path)
  f.write_text(fill(template,''.join(cards)))

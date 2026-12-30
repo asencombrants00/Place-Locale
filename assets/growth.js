@@ -3,10 +3,17 @@
   const pct=(n,total)=>total?num(n*100/total)+' %':'—';
   const date=d=>d.slice(8,10)+'/'+d.slice(5,7);
   const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const labels={google:'Google',facebook:'Facebook',bing:'Bing',tiktok:'TikTok',linkedin:'LinkedIn',instagram:'Instagram',other:'Autres sites et campagnes',qr:'QR code balisé',email:'E-mail identifié',internal:'Page interne',search:'Autres moteurs',direct:'Direct ou provenance masquée',unknown:'Non renseigné',mobile:'Mobile',desktop:'Ordinateur',tablet:'Tablette'};
+  const labels={google:'Google · historique non ventilé',google_search:'Google naturel présumé',google_ads:'Google Ads',facebook_ads:'Facebook Ads',instagram_ads:'Instagram Ads',bing_ads:'Bing Ads',paid:'Autres campagnes payantes',facebook:'Facebook',bing:'Bing',tiktok:'TikTok',linkedin:'LinkedIn',instagram:'Instagram',other:'Autres sites et campagnes',qr:'QR code balisé',email:'E-mail identifié',internal:'Page interne',search:'Autres moteurs',direct:'Direct ou provenance masquée',unknown:'Non renseigné',mobile:'Mobile',desktop:'Ordinateur',tablet:'Tablette'};
   const measures={visitors:'Visiteurs par jour',views:'Pages vues',engaged:'Au moins deux pages',members:'Inscriptions',confirmed:'Comptes confirmés',sales:'Ventes publiées',wanted:'Recherches publiées'};
   const sum=(arr,key)=>arr.reduce((s,x)=>s+Number(x[key]||0),0);
   const card=(name,n,detail)=>'<div class="g-box"><b>'+name+'</b><strong>'+n+'</strong><small>'+detail+'</small></div>';
+  function acquisition(segments){
+    const labelsSeen=[...new Set(segments.filter(x=>['source','signup','publish'].includes(x.dimension)).map(x=>x.label))];
+    const count=(label,kind)=>sum(segments.filter(x=>x.label===label&&x.dimension===kind),'n');
+    return '<h3>Visites et conversions par canal</h3><div class="g-scroll"><table><thead><tr><th>Premier canal du jour</th><th>Visiteurs</th><th>Inscrits</th><th>Ayant publié</th></tr></thead><tbody>'+
+    labelsSeen.sort((a,b)=>count(b,'source')-count(a,'source')).map(k=>'<tr><th>'+esc(labels[k]||labels.unknown)+'</th>'+['source','signup','publish'].map(d=>'<td>'+num(count(k,d))+'</td>').join('')+'</tr>').join('')+
+    '</tbody></table></div><p class="g-note">Depuis le 30 décembre 2026, avec accord. Un navigateur par jour et par action. Les anciennes conversions ne sont pas ventilées. Une campagne sans marquage peut apparaître en trafic naturel ou direct. Pour les annonces payantes, utilisez par exemple utm_source=google et utm_medium=cpc.</p>';
+  }
   function distribution(title,segments,dimension,total){
     const counts=Object.create(null);
     for(const s of segments.filter(s=>s.dimension===dimension))counts[s.label]=(counts[s.label]||0)+s.n;
@@ -225,7 +232,7 @@
         '</div><p class="g-note">Comptes et annonces hors administrateurs. Seules les annonces encore publiées sont comptées. '+(v?pct(n('engaged'),v)+' des visiteurs journaliers ont vu au moins deux pages.':'')+'</p>'+
         sections(days[0].day)+
         '<div style="margin-top:16px">'+chart+table+'</div>'+
-        '<div class="g-pair">'+distribution('Appareils',segments,'device',v)+distribution('Origine des visites',segments,'source',v)+'</div>'+
+        acquisition(segments)+'<div class="g-pair">'+distribution('Appareils',segments,'device',v)+distribution('Origine des visites',segments,'source',v)+'</div>'+
         '<div class="g-pair">'+distribution('Domaines référents',segments,'host',0)+distribution('Liens par groupe ou partenaire',segments,'link',0)+'</div><p class="g-note">Depuis le 21 décembre. Un domaine et un lien peuvent décrire la même visite. Le navigateur peut masquer la provenance.</p>'+
         '<div class="g-pair">'+conversion('Visite → inscription',n('joined'),base)+conversion('Visite → publication',n('posted'),base)+'</div>'+
         '<div class="g-box"><div class="g-between"><h3>Consultations par annonce</h3><b>'+num(sum(ads,'n'))+' vues</b></div><p class="g-note">Mesure depuis le 18 décembre 2026. Fiches actuellement publiques, administrateurs inclus. Les rechargements comptent.</p><div class="g-list">'+
@@ -253,12 +260,12 @@
         rows.push([d.day,...Object.keys(measures).map(k=>d[k]),d.measured&&d.day>='2026-12-18'?total:'',total?d.joined:'',total?d.posted:'',rate(d.joined),rate(d.posted)]);
       }
       rows.push([],['Appareil ou source','Libellé','Visiteurs cumulés']);
-      for(const dim of ['device','source','host','link']){
+      for(const dim of ['device','source','signup','publish','host','link']){
         const counts=new Map();
         for(const s of segments.filter(s=>s.dimension===dim))counts.set(s.label,(counts.get(s.label)||0)+s.n);
         const missing=sum(days,'visitors')-sum(segments.filter(s=>s.dimension===dim),'n');
         if(missing>0&&['device','source'].includes(dim))counts.set('unknown',(counts.get('unknown')||0)+missing);
-        counts.forEach((value,k)=>rows.push([({device:'Appareil',source:'Provenance',host:'Domaine',link:'Lien'})[dim],['host','link'].includes(dim)?k:labels[k]||labels.unknown,value]));
+        counts.forEach((value,k)=>rows.push([({device:'Appareil',source:'Provenance',signup:'Inscrits par canal',publish:'Ayant publié par canal',host:'Domaine',link:'Lien'})[dim],['host','link'].includes(dim)?k:labels[k]||labels.unknown,value]));
       }
       rows.push([],['Annonce','Ville','Type','Consultations','ID'],...ads.map(a=>[a.title,a.city,a.kind==='sale'?'Vente':'Recherche',a.n,a.id]));
       const {towns,errors}=report(days[0].day);

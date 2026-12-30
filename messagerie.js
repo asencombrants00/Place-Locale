@@ -46,7 +46,7 @@
   async function getListingInfo(c){
     let listing=null,photo='';
     if(c.listing_id){const r=await client.from('listings').select('id,title,price,listing_kind').eq('id',c.listing_id).maybeSingle();if(!r.error)listing=r.data;}
-    if(c.listing_id){const p=await client.from('listing_photos').select('*').eq('listing_id',c.listing_id).limit(1).maybeSingle();if(!p.error&&p.data){const x=p.data,path=x.storage_path||x.path;if(path){const u=client.storage.from('listing-photos').getPublicUrl(path);photo=u.data?.publicUrl||'';}else photo=x.url||x.image_url||'';}}
+    if(c.listing_id){const p=await client.from('listing_photos').select('*').eq('listing_id',c.listing_id).order('sort_order').limit(1).maybeSingle();if(!p.error&&p.data){const x=p.data,path=x.storage_path||x.path;if(path){const u=client.storage.from('listing-photos').getPublicUrl(window.plCard?.(path)||path);photo=u.data?.publicUrl||'';}else photo=x.url||x.image_url||'';}}
     return {title:listing?.title||c.listing_title||'Annonce Place Local',wanted:listing?.listing_kind==='wanted',price:listing?.price,photo};
   }
   async function renderListingHeader(c){

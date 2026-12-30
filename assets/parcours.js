@@ -69,23 +69,29 @@ document.addEventListener('click',async e=>{
  const u=new URL(link.href||'/deposer-une-annonce.html',location.href);
  if(u.origin!==location.origin||u.pathname!=='/deposer-une-annonce.html'||!window.placeLocaleReady||link.hasAttribute('data-direct'))return;
  e.preventDefault();e.stopImmediatePropagation();await window.placeLocaleReady;
- if(window.placeLocaleClient&&(await window.placeLocaleClient.auth.getSession()).data.session)location.assign(u);
- else window.plAsk(u.searchParams.get('type')==='recherche'?'wanted':'sale')
+ location.assign(u);
 },true);
 document.addEventListener('DOMContentLoaded',async()=>{
  await window.placeLocaleReady;
  if($('#loginFallbackForm')||$('#fullSignupForm'))googleButtons();
- if($('#publishPageForm')&&!new URLSearchParams(location.search).has('reprendre')&&window.placeLocaleClient){
+ if($('#publishPageForm')&&window.placeLocaleClient){
    const {data}=await window.placeLocaleClient.auth.getSession();
-   if(!data?.session)window.plAsk(new URLSearchParams(location.search).get('type')==='recherche'?'wanted':'sale');
+   if(!data?.session){
+    const f=$('#publishPageForm'),bar=document.createElement('p');
+    bar.style.cssText='background:#fff5ee;padding:12px;border-radius:12px;line-height:1.55';
+    bar.innerHTML='Pour publier, <a href="/connexion.html?retour=1"><u>connectez-vous</u></a> ou <a href="/inscription.html?retour=1"><u>créez votre compte</u></a>. Vous pouvez déjà préparer votre annonce. Les photos seront à sélectionner après connexion.';
+    bar.onclick=e=>{if(e.target.closest('a')){const criteria={};for(const k of ['title','brand','price','category','state','description','width_cm','height_cm','depth_cm','capacity_kg','energy_class','city'])criteria[k]=f.elements[k]?.value||'';save({kind:f.elements.listing_kind.value,criteria})}};
+    f.before(bar);
+   }
  }
  if($('#publishPageForm')&&new URLSearchParams(location.search).has('reprendre')){
  const a=read(),f=$('#publishPageForm');
  if(['sale','wanted'].includes(a?.kind)){
  const c=a.criteria||{};
  for(const k of ['title','brand','price','category','state','description','width_cm','height_cm','depth_cm','capacity_kg','energy_class']){
- if(f.elements[k]&&c[k]&&String(c[k]).length<1600)f.elements[k].value=c[k]
+ if(f.elements[k]&&c[k]&&String(c[k]).length<=(k==='description'?5000:1600))f.elements[k].value=c[k]
  }
+ if(c.price==='0'&&a.kind==='sale')$('#giftTab')?.click();
  if(c.city)window.plFillCity?.(c.city,c.cp);
  window.plClearAction()
  }}

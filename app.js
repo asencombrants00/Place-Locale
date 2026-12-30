@@ -217,7 +217,7 @@ async function initialiseSupabase() {
 
     db.auth.onAuthStateChange(async (_event, session) => {
       // La session initiale est déjà chargée ci-dessus. Conserver les changements de session.
-      if (_event === 'INITIAL_SESSION' && !session && !authSession && document.body.classList.contains('page-home')) return;
+      if (_event === 'INITIAL_SESSION' && session?.user?.id===authSession?.user?.id) return;
       authSession = session;
 
       if (session?.user) {
@@ -273,7 +273,7 @@ async function loadProfile() {
   }
 
   currentProfile = data;
-  chooseProfileCity();
+  if(document.body.classList.contains("page-home"))loadCommunes().then(chooseProfileCity).catch(()=>{});else chooseProfileCity();
 }
 
 /* =========================================================
@@ -638,26 +638,31 @@ async function loadListings() {
 
   const owners=[...new Set(rows.map(r=>r.seller_id).filter(Boolean))];
   const plus=new Set(),handles={};
-  if(owners.length)try{
+  let badges={};const ambassadors=new Set();
+  if(owners.length)await Promise.all([
+  (async()=>{try{
     await Promise.all(Array.from({length:Math.ceil(owners.length/100)},async(_,i)=>{
       const r=await db.rpc('pl_listing_handles',{p_ids:owners.slice(i*100,i*100+100)});
       if(!r.error&&r.data&&typeof r.data==='object')Object.assign(handles,r.data);
     }));
   }catch{ /* Le profil reste visible avec un libellé générique si le pseudo manque. */ }
-  if(owners.length)try{
+  })(),
+  (async()=>{try{
     await Promise.all(Array.from({length:Math.ceil(owners.length/100)},async(_,i)=>{
       const r=await db.rpc('pl_plus_badges',{p_ids:owners.slice(i*100,i*100+100)});
       if(Array.isArray(r.data))r.data.forEach(id=>plus.add(id));
     }));
   }catch{}
-  let badges={};const ambassadors=new Set();
-  if(owners.length){
+
+  })(),
+  (async()=>{
     try{
       const {data}=await db.rpc('pl_ambassador_info',{p_ids:owners});
       for(const id of data?.verified||[]) ambassadors.add(id);
     }catch{ /* Une erreur de badge ne doit pas masquer les annonces. */ }
-  }
-  if(owners.length)try{const r=await db.rpc('pl_badges',{p_ids:owners});if(!r.error)badges=r.data||{}}catch{}
+  })(),
+  (async()=>{try{const r=await db.rpc('pl_badges',{p_ids:owners});if(!r.error)badges=r.data||{}}catch{}
+  })()]);
   listings = rows.map(item => ({
     tech:item,badge:badges[item.seller_id],plus:plus.has(item.seller_id),
     ambassador: ambassadors.has(item.seller_id),
@@ -736,7 +741,7 @@ function deviceLabel(item){
 }
 function listingAmount(item) {
   const amount=Number(item.price||0).toLocaleString('fr-FR')+' €';
-  return item.wanted ? 'Budget max. '+amount : amount;
+  return item.wanted ? 'Budget max. '+amount : Number(item.price)===0?'Don':amount;
 }
 function emptyListingsMessage() {
   const empty = $('#emptyState');
@@ -875,10 +880,10 @@ function createMoments(){
       $('#momentNote').textContent=offers.length?'Annonces sponsorisées · Boost 30 jours':'Votre annonce ici avec le boost de 30 jours · 8,99 €.';
       track.innerHTML=offers.map(item=>{
         const title=escapeHTML(item.title);
-        const photo=item.images[0];
+        const photo=plCard(item.images[0]);
         return `<article class="moment-card">${flagButton(item)}
           <a href="${window.plSEO?.[item.id]||'annonce.html?id='+encodeURIComponent(item.id)}">
-            <div class="moment-photo">${photo?'<img alt="'+title+'" decoding="async" src="'+escapeHTML(photo)+'">':applianceIcon(item)}</div>
+            <div class="moment-photo">${photo?'<img loading="lazy" alt="'+title+'" decoding="async" src="'+escapeHTML(photo)+'">':applianceIcon(item)}</div>
             <div class="moment-copy">
               <div class="pl-moment-owner">${ownerMeta(item,false)}</div>
               <small>${item.wanted?'Recherche · ':''}${escapeHTML(item.category)}</small>
@@ -1049,7 +1054,7 @@ function render() {
 
   window.plEmpty?.(results.length);
   const renderCards = items => items.map(item => {
-    const photo = item.images?.[0] || '';
+    const photo = plCard(item.images?.[0]) || '';
     const isFav = favorites.includes(String(item.id));
 
     return `<article class="listing-card" data-id="${escapeHTML(item.id)}" aria-label="${escapeHTML(item.title)}">
@@ -1524,52 +1529,93 @@ async function renderListingDetail() {
 
 /* COMPRESSION DES PHOTOS */
 
-async function compressImage(file) {
-  return new Promise((resolve,reject) => {
-    const reader = new FileReader();
-
-    reader.onerror = reject;
-
-    reader.onload = () => {
-      const img = new Image();
-
-      img.onerror = reject;
-
-      img.onload = () => {
-        const scale = Math.min(
-          1,
-          1400 / Math.max(img.width,img.height)
-        );
-
-        const canvas = document.createElement('canvas');
-
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-
-        canvas.getContext('2d').drawImage(
-          img,
-          0,
-          0,
-          canvas.width,
-          canvas.height
-        );
-
-        canvas.toBlob(blob => {
-          if (!blob) {
-            return reject(new Error('Compression impossible'));
-          }
-
-          resolve(blob);
-        }, 'image/jpeg', 0.78);
-      };
-
-      img.src = reader.result;
-    };
-
-    reader.readAsDataURL(file);
-  });
+function plCard(url){
+  return url?.replace(/\.pl-full\.(webp|jpg)$/i,'.pl-card.$1');
 }
-
+window.plCard=plCard;
+document.addEventListener('error',e=>{
+ const img=e.target;
+ if(!(img instanceof HTMLImageElement)||!img.src.includes('/listing-photos/'))return;
+ if(/\.pl-card\.(webp|jpg)$/.test(img.src))img.src=img.src.replace('.pl-card.','.pl-full.');
+ else if(/\.(jpe?g|png|webp)\.pl-full\.webp$/i.test(img.src))img.src=img.src.slice(0,-13);
+},true);
+async function compressImage(file){
+ const img=new Image(),url=URL.createObjectURL(file);
+ try{
+  img.src=url;await img.decode();
+  async function encode(max,q,mime){
+   const ratio=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+   const c=document.createElement('canvas');
+   c.width=Math.max(1,Math.round(img.naturalWidth*ratio));
+   c.height=Math.max(1,Math.round(img.naturalHeight*ratio));
+   const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
+   const blob=await new Promise(ok=>c.toBlob(ok,mime,q));
+   if(blob?.type===mime)return blob;
+   if(mime==='image/webp')return encode(max,q,'image/jpeg');
+   throw Error('Format indisponible');
+  }
+  const full=await encode(1600,.85,'image/webp');
+  const card=await encode(568,.79,full.type);
+  return {full,card,ext:full.type==='image/webp'?'webp':'jpg'};
+ }finally{URL.revokeObjectURL(url)}
+}
+function plPhotoPicker(input,box){
+ let files=[],urls=[];
+ const line=document.createElement('p');line.setAttribute('role','status');box.before(line);
+ box.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:10px';
+ function render(){
+  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];box.replaceChildren();
+  if(typeof DataTransfer==='function'){
+   const t=new DataTransfer();files.forEach(f=>t.items.add(f));input.files=t.files;
+  }
+  files.forEach((f,i)=>{
+   const div=document.createElement('div'),img=new Image();
+   img.alt='Photo '+(i+1);img.src=URL.createObjectURL(f);urls.push(img.src);
+   img.style.cssText='display:block;width:100%;height:114px;object-fit:contain;background:#f8f6f3;border-radius:12px';
+   div.append(img,document.createTextNode(i?'Photo '+(i+1):'Photo principale'),document.createElement('br'));
+   for(const [delta,label,name] of [[-1,'←','Avancer'],[1,'→','Reculer'],[0,'Retirer','Retirer']]){
+    const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-label',name+' la photo '+(i+1));
+    b.style.cssText='min-height:44px;min-width:42px;padding:5px;border:1px solid #ddd;background:white;border-radius:10px;cursor:pointer;margin:3px 2px 0 0';
+    b.disabled=i+delta<0||i+delta>=files.length;
+    b.onclick=()=>{files.splice(i,1);if(delta)files.splice(i+delta,0,f);line.textContent='';render();input.dispatchEvent(new Event('input',{bubbles:true}))};
+    div.append(b);
+   }
+   box.append(div);
+  });
+ }
+ input.onchange=()=>{
+  line.textContent='';
+  for(const f of input.files){
+   if(!/^image\/(webp|jpeg|png)$/.test(f.type)){line.textContent='Choisissez une image JPG, PNG ou WebP.';continue}
+   if(files.length===4){line.textContent='Quatre photos maximum. Retirez-en une avant d’en ajouter une autre.';break}
+   files.push(f);
+  }
+  render();
+ };
+ input.form.addEventListener('reset',()=>{files=[];render()});
+ return async()=>{
+  const ready=[];
+  for(const f of [...files]){
+   try{ready.push(await compressImage(f))}
+   catch{throw Error('Photo '+(ready.length+1)+' illisible. Retirez-la ou choisissez une autre image JPG, PNG ou WebP.')}
+  }
+  return ready;
+ };
+}
+async function plPhotoUpload(client,prefix,pair,listing_id,sort_order){
+ const store=client.storage.from('listing-photos');
+ async function send(size){
+  const path=prefix+'.pl-'+size+'.'+pair.ext;
+  const {error}=await store.upload(path,pair[size],{contentType:pair[size].type,upsert:false});
+  if(error)throw error;
+  return path;
+ }
+ const full=await send('full');
+ const path=full;
+ try{await send('card')}catch{window.plIssue?.('upload',new Error('Miniature indisponible'))}
+ const {error}=await client.from('listing_photos').insert({listing_id,storage_path:path,sort_order});
+ if(error)throw error;
+}
 /* DÉPOSER UNE ANNONCE */
 
 async function openPublish() {
@@ -1585,7 +1631,7 @@ async function openPublish() {
 
     <h2 id="modalTitle">Déposer une annonce</h2>
 
-    <form class="modal-form" id="publishForm"><label style="display:block;margin:10px 0;font-size:14px"><input type="checkbox" id="deskCopy" checked style="width:auto"> En cas d’échec, transmettre au support le texte du dépôt et mon compte pour diagnostic (60 jours, hors photos et champ téléphone).</label>
+    <form class="modal-form" id="publishForm"><label style="display:block;margin:10px 0;font-size:14px"><input type="checkbox" id="deskCopy" style="width:auto"> En cas d’échec, transmettre au support le texte du dépôt et mon compte pour diagnostic (60 jours, hors photos et champ téléphone).</label>
 
       <label>
         Titre de l'annonce
@@ -1673,27 +1719,7 @@ async function openPublish() {
       </button>
     </form>`);
 
-  $('#photoUpload')?.addEventListener('change', async event => {
-    const files = [...event.target.files].slice(0,4);
-
-    if (event.target.files.length > 4) {
-      notify('4 photos maximum.');
-    }
-
-    try {
-      selectedPhotos = await Promise.all(
-        files.map(compressImage)
-      );
-
-      $('#photoPreview').innerHTML = selectedPhotos.map(blob =>
-        `<img src="${URL.createObjectURL(blob)}" alt="Aperçu de la photo">`
-      ).join('');
-    } catch (error) {
-      console.error(error);
-      window.plIssue?.('upload',error);notify('Une photo n’a pas pu être lue.');
-    }
-  });
-
+  const preparePhotos=plPhotoPicker($('#photoUpload'),$('#photoPreview'));
   $('#publishForm')?.addEventListener('submit', async event => {
     event.preventDefault();
 
@@ -1708,7 +1734,7 @@ async function openPublish() {
 
     let stage='publish';
     try {
-      const listingId = crypto.randomUUID();
+      selectedPhotos=await preparePhotos();const listingId = crypto.randomUUID();
 
       const { error: insertError } = await db
         .from('listings')
@@ -1733,29 +1759,8 @@ async function openPublish() {
       if (insertError) throw insertError;stage='upload';
 
       for (let i = 0; i < selectedPhotos.length; i++) {
-        const path =
-          `${authSession.user.id}/${listingId}/${i + 1}.jpg`;
-
-        const { error: uploadError } = await db.storage
-          .from('listing-photos')
-          .upload(path, selectedPhotos[i], {
-            contentType: 'image/jpeg',
-            upsert: false
-          });
-
-        if (uploadError) throw uploadError;
-
-        const { error: photoError } = await db
-          .from('listing_photos')
-          .insert({
-            listing_id: listingId,
-            storage_path: path,
-            sort_order: i + 1
-          });
-
-        if (photoError) throw photoError;
+        await plPhotoUpload(db,authSession.user.id+'/'+listingId+'/'+(i+1),selectedPhotos[i],listingId,i+1);
       }
-
       window.plConversion?.('publish',listingId);
       closeModal();
       await loadListings();
@@ -1764,10 +1769,8 @@ async function openPublish() {
     } catch (error) {
       window.plIssue?.(stage,error);console.error('Publication :', error);
 
-      notify(
-        'Erreur lors de la publication : ' +
-        (error.message || 'vérifiez les paramètres de la base.')
-      );
+      if(stage==='upload'){notify('Annonce créée, photo manquante. Vérifiez Mes annonces avant tout nouveau dépôt.');return}
+      notify(/^Photo /.test(error.message)?error.message:'Publication impossible. Vérifiez les champs et votre connexion.');
 
       button.disabled = false;
       button.textContent = 'Publier mon annonce →';
@@ -1999,6 +2002,7 @@ function initNearby(){
       }catch{if(id===locateRequest)fail();}
     },()=>{if(id===locateRequest)fail();},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});}catch{fail();}
   };
+  if(!params.get('lieu')&&document.body.classList.contains('page-home')&&!authSession?.user)return;
   loadCommunes().then(()=>{
     const city=resolveCity(params.get('lieu'),params.get('cp'));
     if(city && input.value===params.get('lieu')){
@@ -2010,7 +2014,12 @@ function initNearby(){
   }).catch(()=>{info.textContent='Les distances sont indisponibles. La recherche par nom de ville reste accessible.';});
 }
 
+let regionalData;
 async function loadCommunes() {
+  if(!window.plRegion && document.body.classList.contains('page-home')){
+    regionalData ||= loadScript('/assets/communes-ara.js').catch(()=>{});
+    await regionalData;
+  }
   if(!communes.length && window.plRegion){
     communes=window.plRegion.flatMap(([name,code,codes,longitude,latitude])=>codes.map(postalCode=>({
       name,code,postalCode,longitude,latitude,department:departments[code.slice(0,2)]||code.slice(0,2)
@@ -2245,7 +2254,7 @@ function showFavorites() {
         ${flagButton(item)}
         ${photoPicker(item)}
         ${item.images?.[0]
-          ? `<img src="${escapeHTML(item.images[0])}" alt="${escapeHTML(deviceLabel(item))}">`
+          ? `<img loading="lazy" src="${escapeHTML(plCard(item.images[0]))}" alt="${escapeHTML(deviceLabel(item))}">`
           : applianceIcon(item)}
 
         ${boostStamp(item)}<button class="favorite-btn active"
@@ -2397,7 +2406,7 @@ regionGrid.addEventListener('click', event => {
     const img=picker.parentElement.querySelector('img');
     if(!img||!images?.length)return;
     const i=(Number(picker.dataset.position)+1)%images.length;
-    img.src=images[i];
+    img.src=plCard(images[i]);
     picker.dataset.position=String(i);
     picker.querySelector('span').textContent=(i+1)+'/'+images.length;
     picker.setAttribute('aria-label','Photo suivante, '+(i+1)+' sur '+images.length);

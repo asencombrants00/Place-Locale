@@ -34,19 +34,19 @@ with sync_playwright() as pw:
   p.click('dialog button:has-text("Garder")');assert p.input_value('textarea[name=description]')=='Porte rayée'
   p.click('.pl-quality button');p.click('dialog button:has-text("Utiliser")');assert 'Test' in p.input_value('textarea[name=description]')
   go('annonce.html?id=11111111-1111-4111-8111-111111111111')
-  p.click('[data-tools] button:has-text("Partager")');assert p.locator('dialog a').count()==4
+  p.click('[data-tools] button:has-text("Partager")');assert p.locator('dialog[open] a').count()==4
   assert p.evaluate("document.documentElement.scrollWidth")<=w
   p.keyboard.press('Escape')
   go('mon-compte.html')
   p.wait_for_selector('#plMember details')
   p.click('#parrainage summary');p.click('#parrainage button:has-text("Partager")')
-  assert 'ref%3D' in p.locator('dialog a').first.get_attribute('href')
+  assert 'ref%3D' in p.locator('dialog[open] a').first.get_attribute('href')
   p.keyboard.press('Escape')
   p.evaluate("location.hash='annonces'")
   p.locator('summary:has-text("Statistiques et conseils")').first.click()
   p.wait_for_selector('text=2 favoris actuels')
   p.locator('button:has-text("Marquer comme vendu")').first.click()
-  assert 'Félicitations' in p.inner_text('dialog')
+  assert 'Félicitations' in p.inner_text('dialog[open]')
   assert p.evaluate("document.documentElement.scrollWidth")<=w
   print(w,'OK',errors,flush=True)
   p.close()

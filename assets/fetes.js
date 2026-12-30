@@ -4,7 +4,7 @@
   const bar=document.createElement('aside');
   bar.className='festive';
   bar.setAttribute('aria-label','Vœux de Place Local');
-  const flakes=Array.from({length:55},(_,i)=>
+  const flakes=Array.from({length:matchMedia("(max-width:760px)").matches?16:55},(_,i)=>
     '<i style="left:'+((i*37)%101)+'%;--size:'+(2+i%4)+'px;--fall-time:'+(4+i%7)+'s;animation-delay:-'+((i*1.63)%10)+'s">'+(i%6===0?'❄︎':'')+'</i>').join('');
   bar.innerHTML=`
     <div class="snowfall" aria-hidden="true">${flakes}</div>
@@ -114,7 +114,7 @@
   let active='noel',revision=0,rendered='',busy=false;
   try{const cached=localStorage.getItem(key);if(valid(cached))active=cached}catch{}
   const admin=location.pathname.endsWith('/admin.html');
-  if(!admin){paint(bar,active);document.body.prepend(bar)}
+  if(!admin){paint(bar,active);document.getElementById('pl-season-space')?.remove();document.body.prepend(bar)}
   function show(k){
     if(!valid(k)||rendered===k)return;
     rendered=active=k;

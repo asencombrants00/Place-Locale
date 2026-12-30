@@ -107,7 +107,9 @@
     if(settings)settings.append(card);
     else {
       const welcome=document.querySelector('#localWelcome');
-      if(welcome?.showModal){
+      if(welcome?.showModal&&matchMedia('(max-width:760px)').matches&&document.getElementById('annonces')){
+        document.getElementById('annonces').after(card);
+      }else if(welcome?.showModal){
         welcome.querySelector('.welcome-enter').before(card);
         let seen=false;
         try{seen=sessionStorage.getItem('pl-welcome-seen')==='1'}catch{}
@@ -140,15 +142,22 @@
     const params=new URLSearchParams(location.search);
     const medium=(params.get('utm_medium')||'').toLowerCase();
     const label=(params.get('utm_source')||'').toLowerCase();
+    const ad=/^(cpc|ppc|paid|paid[_ -]?(social|search)|display|cpm|ads?|sponsored|retargeting)$/.test(medium);
+    if(['gclid','gbraid','wbraid','dclid'].some(k=>params.get(k))||ad&&label==='google')return 'google_ads';
+    if(params.get('msclkid')||ad&&label==='bing')return 'bing_ads';
+    if(ad)return ['facebook','fb','instagram','ig'].includes(label)?(['facebook','fb'].includes(label)?'facebook_ads':'instagram_ads'):'paid';
+    if(label==='ig'||params.has('igshid'))return 'instagram';
+    if(label==='fb'||(!label&&params.has('fbclid')))return 'facebook';
     if(['email','e-mail','newsletter'].includes(medium))return 'email';
     if(['qr','qrcode','qr_code'].includes(medium))return 'qr';
-    if(['google','bing','facebook','instagram','tiktok','linkedin','email','qr'].includes(label))return label;
+    if(label==='google')return !medium||['organic','search','seo'].includes(medium)?'google_search':'other';
+    if(['bing','facebook','instagram','tiktok','linkedin','email','qr'].includes(label))return label;
     if(!document.referrer)return medium||label?'other':'direct';
     let host;
     try{host=new URL(document.referrer).hostname.toLowerCase()}catch{return 'unknown'}
     const matches=domain=>host===domain||host.endsWith('.'+domain);
     if(matches('place-local.fr'))return 'internal';
-    if(/(^|\.)google\.(com|fr|be|ch|ca|de|it|co\.uk)$/.test(host))return host==='mail.google.com'?'email':'google';
+    if(/(^|\.)google\.(com|fr|be|ch|ca|de|it|co\.uk)$/.test(host))return host==='mail.google.com'?'email':'google_search';
     if(matches('fb.com')||matches('fb.me'))return 'facebook';
     for(const name of ['facebook','instagram','tiktok','linkedin','bing'])if(matches(name+'.com'))return name;
     if(['duckduckgo.com','ecosia.org','qwant.com','search.yahoo.com'].some(matches))return 'search';

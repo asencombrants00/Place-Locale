@@ -42,25 +42,30 @@ window.plGeoDashboard=(box,client)=>{
       const r=await fetch(url,{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+response.access_token,'Content-Type':'application/json'},body:JSON.stringify(obj)});
       if(!r.ok)throw Error();return r.json()
      };
+     const xml=await (await fetch('/sitemap.xml',{cache:'no-store'})).text();
+     const urls=Array.from(new DOMParser().parseFromString(xml,'application/xml').getElementsByTagNameNS('http://www.sitemaps.org/schemas/sitemap/0.9','loc'),x=>x.textContent);
+     const priority=[...new Set([base,...data.pages,...urls].filter(u=>u.startsWith(base)&&urls.includes(u)))];
      const labels=new Map(data.areas.filter(x=>x.path).map(x=>[x.path,x.city]));
-     for(const u of data.pages){const path=new URL(u).pathname;if(!labels.has(path))labels.set(path,path)}
+     for(const u of priority){const path=new URL(u).pathname;if(!labels.has(path))labels.set(path,path)}
      const day=n=>new Date(Date.now()-n*86400000).toISOString().slice(0,10);
      const query=async dimensions=>(await post('https://www.googleapis.com/webmasters/v3/sites/'+encodeURIComponent(base)+'/searchAnalytics/query',{startDate:day(+select.value),endDate:day(1),dimensions,rowLimit:25000,dimensionFilterGroups:[{filters:[{dimension:'page',operator:'includingRegex',expression:'/([a-z-]+-occasion|pieces-detachees|electromenager-reconditionne)/[a-z0-9-]+/'}]}]})).rows||[];
      const pages=await query(['page']),keywords=await query(['page','query']);
      for(const r of pages)r.queries=keywords.filter(q=>q.keys[0]===r.keys[0]).slice(0,15);
      report.replaceChildren();line(report,'Résultats Google du '+day(+select.value)+' au '+day(1));
-     if(!pages.length)line(report,'Aucune performance locale dans la réponse de Google.');
+     if(!pages.length)line(report,'Aucune performance dans la réponse de Google.');
      cityReport(report,pages,labels);
-     const inspections=el(report,'div');let cursor=0;
+     const tally=line(report,'Inspection Google…'),inspections=el(report,'div');let cursor=0,indexed=0;
      const inspect=async()=>{
       more.disabled=true;
       try{
-       for(const url of data.pages.slice(cursor,cursor+20)){
+       for(const url of priority.slice(cursor,cursor+20)){
         const res=await post('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect',{inspectionUrl:url,siteUrl:base,languageCode:'fr-FR'});
         const i=res.inspectionResult?.indexStatusResult;
+        if(i?.verdict==='PASS')indexed++;
+        tally.textContent=indexed+' URL confirmées par Google sur '+(cursor+1)+' inspectées · '+priority.length+' proposées';
         line(inspections,new URL(url).pathname+' · '+(i?.coverageState||'État inconnu'));cursor++
        }
-       more.hidden=cursor>=data.pages.length
+       more.hidden=cursor>=priority.length
       }catch{line(inspections,'Inspection interrompue. Vérifiez les droits et le quota de Google.')}finally{more.disabled=false}
      };
      const more=button(report,'Inspecter les 20 pages suivantes',inspect);await inspect()

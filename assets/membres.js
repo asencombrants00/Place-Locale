@@ -195,7 +195,7 @@ async function profile(root){
  for(const a of items){
   const card=link(grid,'','/annonce.html?id='+encodeURIComponent(a.id),'pm-ad')
   const cover=el(card,'div',a.images?.length?'':'Photo indisponible','pm-cover')
-  if(a.images?.length){const img=el(cover,'img');img.loading='lazy';img.alt=a.title;img.src=a.images[0];img.onerror=()=>{cover.textContent='Photo indisponible'};if(a.images.length>1)el(cover,'span',a.images.length+' photos')}
+  if(a.images?.length){const img=el(cover,'img');img.loading='lazy';img.alt=a.title;img.src=window.plCard?.(a.images[0])||a.images[0];img.onerror=()=>{cover.textContent='Photo indisponible'};if(a.images.length>1)el(cover,'span',a.images.length+' photos')}
   el(card,'h3',a.title)
   el(card,'strong',a.wanted?'Recherche · '+a.price+' €':a.price?Number(a.price).toLocaleString('fr-FR')+' €':'Don')
   el(card,'small',[a.city,a.state].filter(Boolean).join(' · '))

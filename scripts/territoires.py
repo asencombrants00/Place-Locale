@@ -96,7 +96,7 @@ def build(rows,urls,devices,head,fits,slug,base,back,sections,xml):
   needs=[v for v in area if v[2]['listing_kind']=='wanted']
   heading=device[1] if device else 'Électroménager'
   typ=heading+('' if device and device[2] in ('pieces','reconditionne') else ' d’occasion')
-  title=(typ if device else 'Acheter et vendre son électroménager')+' '+place+' ('+code[:2]+')'
+  title=typ+' '+place+(' · Isère (38)' if code.startswith('38') else ' ('+code[:2]+')')
   around=sorted((t for t in cities if t[1]!=code and abs(c[4]-t[4])<.36 and abs(c[3]-t[3])<.6),key=lambda t:km(c,t))[:6]
   desc=typ+' '+place+' et près de '+', '.join(t[0] for t in around[:2])+'. Consultez les ventes locales et déposez gratuitement votre annonce entre particuliers.'
   s=head(template,title,desc,path,'CollectionPage',not indexable).replace('assets/visits.js?v=29','assets/visits.js?v=31')
@@ -120,6 +120,8 @@ def build(rows,urls,devices,head,fits,slug,base,back,sections,xml):
   extra='<section class="pl-v2 pl-box" data-territory>'
   if needs:extra+='<h2>Les recherches près de '+esc(name)+'</h2><div data-needs>'+nav(links(needs))+'</div>'
   extra+='<button type="button" class="pl-soft" data-wanted>Publier ma recherche</button>'
+  extra+='<h2>Vente et don entre particuliers</h2><p>Pour donner un appareil '+esc(place)+', choisissez « Je donne ». Indiquez son état et les conditions de retrait. Pour un appareil en panne, comparez le coût du dépannage avec celui d’un remplacement.</p>'
+  extra+=nav([('Dépannage électroménager près de '+name,'/annuaire/?metier=depannage&commune='+code),('Les conseils du Journal','/journal/'),('Déposer une annonce','/deposer-une-annonce.html')])
   cats=sorted(set(r['category'] for d,k,r in sales))
   extra+='<h2>Catégories disponibles</h2>'+nav([(cat,search(c,categorie=cat,type='vente')) for cat in cats])
   specific=[(a[4][1],'/'+a[1]) for a in pages if a[0][1]==code and a[4] and a[1]!=path]

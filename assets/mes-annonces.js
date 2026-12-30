@@ -35,7 +35,7 @@ window.ownListingTools=async(db,container,items,userId)=>{
    const path=covers.get(card.dataset.ownId);if(!path)continue;
    const img=card.querySelector('.own-photo');if(!img)continue;
    img.onerror=()=>{img.onerror=null;img.src='/assets/atelier-local.svg'};
-   img.src=db.storage.from('listing-photos').getPublicUrl(path).data.publicUrl;
+   img.loading="lazy";img.src=db.storage.from('listing-photos').getPublicUrl(window.plCard?.(path)||path).data.publicUrl;
    img.alt=map.get(card.dataset.ownId).title;
  }
 };

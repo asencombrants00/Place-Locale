@@ -48,6 +48,22 @@ window.plSeoAdmin=(root,client)=>{
    line('GitHub Actions · '+(x.mode!=='production'?'premier contrôle en ligne attendu':Date.now()-Date.parse(x.at)>9*3600000?'contrôle en retard':x.critical.length?'incident détecté':'dernier contrôle effectué')+' · programmation toutes les 6 h.');
    line(x.http+' erreurs HTTP · '+x.broken+' liens cassés · '+x.issues+' anomalies');
    for(const issue of [...x.critical,...v.broken,...v.errors.map(a=>a.join(' · '))])line(issue);
+   add(result,'h4','Priorités');
+   line(x.critical.length||x.broken||x.http||x.issues?'Corriger les incidents ci-dessus, puis relancer le contrôle.':'Contrôle technique sans anomalie. Vérifier la couverture Google et les impressions des pages locales.');
+   const fresh=add(result,'details','');add(fresh,'summary','Nouvelles URL au dernier contrôle ('+x.added+')');
+   for(const u of v.added||[])add(fresh,'p',u);
+   const maps=add(result,'details','');add(maps,'summary','Sitemaps et pages indexables');
+   for(const [url,n] of Object.entries(x.maps))add(maps,'p',url+' · '+n);
+   fetch('/sitemap.xml',{cache:'no-store'}).then(r=>r.text()).then(xml=>{
+    for(const n of new DOMParser().parseFromString(xml,'application/xml').getElementsByTagNameNS('http://www.sitemaps.org/schemas/sitemap/0.9','loc'))add(maps,'p',n.textContent);
+   }).catch(()=>add(maps,'p','Sitemap indisponible.'));
+   const engines=add(result,'div','');
+   fetch('/assets/indexnow-state.json',{cache:'no-store'}).then(r=>r.json()).then(i=>add(engines,'p','IndexNow · '+date(i.last_submission)+' · HTTP '+i.http_status+' · '+i.submitted+' URL soumises · '+i.remaining+' en attente. Ce statut ne confirme aucune indexation.')).catch(()=>add(engines,'p','État IndexNow indisponible.'));
+   const perf=add(result,'div','');add(perf,'h4','Vitesse de l’accueil · Lighthouse');
+   fetch('/assets/mesures-accueil.json',{cache:'no-store'}).then(r=>r.json()).then(data=>{
+    for(const m of data) add(perf,'p',m.device+' · '+date(m.at)+' · '+m.score+'/100 · LCP '+m.lcp+' s · CLS '+m.cls+(m.cls>.1||m.lcp>=2.5||m.score<90?' · à optimiser':' · objectifs atteints sur ce test'));
+   }).catch(()=>add(perf,'p','Pas encore de mesure enregistrée.'));
+   const psi=add(perf,'a','Relancer sur PageSpeed Insights ↗');psi.href='https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.place-local.fr%2F';psi.target='_blank';psi.rel='noopener';
    const ex=add(result,'details','');add(ex,'summary','Motifs d’exclusion');
    const areas=(await (await fetch('/assets/secteurs.json',{cache:'no-store'})).json()).areas;
    for(const u of v.excluded){
@@ -72,14 +88,14 @@ window.plSeoAdmin=(root,client)=>{
    if(xml.querySelector('parsererror'))throw Error();
    const urls=Array.from(xml.getElementsByTagNameNS('*','url'),x=>x.getElementsByTagNameNS('*','loc')[0].textContent);
    const {data,error}=await client.rpc('pl_funnel',{p_days:30});
-   const list=error?[]:data||[],g=list.find(x=>x.kind==='source'&&x.label==='google');
+   const list=error?[]:data||[],g=list.find(x=>x.kind==='source'&&x.label==='google_search');
    const actual=await client.from('listings').select('id').eq('status','published').limit(1000);
    let check='Comparaison avec les annonces indisponible.';
    if(!actual.error&&actual.data?.length<1000){
     const live=new Set(actual.data.map(x=>x.id)),indexed=new Set(urls.map(x=>x.slice(-37,-1)));
     check=[...live].filter(i=>!indexed.has(i)).length+' annonce(s) à intégrer · '+[...indexed].filter(i=>!live.has(i)).length+' à retirer.';
    }
-   out.innerHTML='<p>'+Number(a.total)+' URL proposées dans le sitemap · '+urls.length+' annonces · '+Number(a.photos)+' photos · '+Number(a.catalog)+' pages thématiques ou locales · '+Number(a.pros)+' vitrines</p><p>'+check+'</p><h4>Métadonnées manquantes à la génération</h4>'+(a.missing.map(([u,t])=>'<p>'+safe(t)+' · '+safe(u)+'</p>').join('')||'<p>Aucune détectée.</p>')+'<a href="/sitemap.xml" target="_blank" rel="noopener">Voir le sitemap</a><h4>Audience Place Local · 30 jours</h4><p>Visiteurs quotidiens cumulés attribués à Google · '+(error?'indisponible':Number(g?.n||0))+'</p><strong>Annonces consultées</strong>'+list.filter(x=>x.kind==='listing').map(x=>'<p>'+safe(x.label)+' · '+Number(x.n)+' vues</p>').join('')+'<p>Le sitemap indique les pages proposées. Seule Search Console confirme leur indexation.</p>';
+   out.innerHTML='<p>'+Number(a.total)+' URL proposées dans le sitemap · '+urls.length+' annonces · '+Number(a.photos)+' photos · '+Number(a.catalog)+' pages thématiques ou locales · '+Number(a.pros)+' vitrines</p><p>'+check+'</p><h4>Métadonnées manquantes à la génération</h4>'+(a.missing.map(([u,t])=>'<p>'+safe(t)+' · '+safe(u)+'</p>').join('')||'<p>Aucune détectée.</p>')+'<a href="/sitemap.xml" target="_blank" rel="noopener">Voir le sitemap</a><h4>Audience Place Local · 30 jours</h4><p>Visiteurs quotidiens cumulés attribués à Google naturel présumé · '+(error?'indisponible':Number(g?.n||0))+'</p><strong>Annonces consultées</strong>'+list.filter(x=>x.kind==='listing').map(x=>'<p>'+safe(x.label)+' · '+Number(x.n)+' vues</p>').join('')+'<p>Le sitemap indique les pages proposées. Seule Search Console confirme leur indexation.</p>';
   }catch{out.textContent='Contrôle du sitemap indisponible. Réessayez en rouvrant la rubrique.'}
  }
 }
