@@ -73,6 +73,7 @@
     box.replaceChildren(...slot.original);
   }
   function render(box, slot) {
+    if(!allowed&&!slot.frame)return;
     const width = Math.floor(box.getBoundingClientRect().width);
     const size = !desktop.matches ? (width >= 300 ? 300 : 0) : width >= 160 ? 160 : width >= 120 ? 120 : 0;
     if (slot.frame && (!allowed || size !== slot.size)) reset(box,slot);

@@ -12,6 +12,7 @@
   <meta property="og:image" content="https://www.place-local.fr/assets/seconde-vie-appareils.png">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Place Local", "url": "https://www.place-local.fr/", "inLanguage": "fr-FR", "publisher": {"@type": "Organization", "name": "Place Local", "url": "https://www.place-local.fr/", "logo":"https://www.place-local.fr/assets/logo-place-locale.png", "areaServed":{"@type":"AdministrativeArea","name":"Auvergne-Rhône-Alpes"}, "sameAs": ["https://www.facebook.com/profile.php?id=61597303084458"]}}</script>
   <link rel="preconnect" href="https://mrxcbtighrkgbcuyyrof.supabase.co" crossorigin>
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" as="style">
 <link rel="stylesheet" href="styles.css?v=pl-mineral3">
@@ -25,7 +26,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
-<script defer src="assets/visits.js?v=channels2"></script><link rel="stylesheet" href="assets/saisons.css?v=pl-mineral3"><style>
+<script defer src="assets/visits.js?v=channels3"></script><link rel="stylesheet" href="assets/saisons.css?v=pl-mineral3"><style>
 #annonces .region-row{display:flex!important;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding:2px 0 8px;align-items:stretch}
 #annonces .region-row:empty{display:none!important}
 #annonces .region-row .listing-card{flex:0 0 calc((100% - 42px)/4);min-width:min(222px,88%);scroll-snap-align:start;height:auto;margin:0}
@@ -65,7 +66,7 @@
  body.page-home .search-city-suggestions button.city-suggestion span{font-size:14px}
  body.page-home .moment-controls button,body.page-home .moment-card .favorite-btn{min-width:44px;min-height:44px}
 }
-</style><link rel="stylesheet" href="assets/place-local.css?v=pl-mineral3"><style>
+</style><link rel="stylesheet" href="assets/place-local.css?v=dec30"><style>
 #proximite{width:90%;max-width:1180px;margin:38px auto 28px;color:#292422;text-align:left}
 #proximite h2{font-size:clamp(20px,2vw,26px);line-height:1.24;margin:0 0 14px;letter-spacing:-.035em}
 #proximite p{font-size:15px;line-height:1.58;margin:6px 0;color:#57524f}
@@ -80,8 +81,20 @@
 #proximite a:hover{color:#a6460a}
 @media(max-width:600px){#proximite a{line-height:3}#proximite summary{font-size:14px}}
 </style>
-<link rel="stylesheet" href="/assets/parcours.css?v=pl-mineral3"><script defer src="/assets/parcours.js?v=inline1"></script><script defer src="/assets/suivi.js?v=privacy1"></script><link rel="manifest" href="/place.webmanifest?v=orange-clair1"><script defer src="/assets/atelier.js?v=pl-mineral3"></script><script defer src="/assets/fidelite.js?v=pl-mineral3"></script><link rel="stylesheet" href="/assets/edition.css?v=pl-mineral3"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Place Local | Électroménager d’occasion en Auvergne-Rhône-Alpes"><meta name="twitter:description" content="Achetez et vendez votre électroménager d’occasion près de chez vous. Lave-linge, réfrigérateur, four et bien plus entre particuliers et professionnels."><meta name="twitter:image" content="https://www.place-local.fr/assets/seconde-vie-appareils.png"><link rel="stylesheet" href="/assets/membres.css?v=1"><script defer src="/assets/membres.js?v=1"></script><style>
+<link rel="stylesheet" href="/assets/parcours.css?v=pl-mineral3"><script defer src="/assets/parcours.js?v=inline1"></script><script defer src="/assets/suivi.js?v=privacy1"></script><link rel="manifest" href="/place.webmanifest?v=orange-clair1"><script defer src="/assets/atelier.js?v=pl-mineral3"></script><script defer src="/assets/fidelite.js?v=pl-mineral3"></script><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Place Local | Électroménager d’occasion en Auvergne-Rhône-Alpes"><meta name="twitter:description" content="Achetez et vendez votre électroménager d’occasion près de chez vous. Lave-linge, réfrigérateur, four et bien plus entre particuliers et professionnels."><meta name="twitter:image" content="https://www.place-local.fr/assets/seconde-vie-appareils.png"><link rel="stylesheet" href="/assets/membres.css?v=1"><script defer src="/assets/membres.js?v=1"></script><style>
 body.page-home #pl-season-space{height:88px}@media(max-width:760px){body.page-home #pl-season-space{height:46px}}
+@supports(content-visibility:auto){
+ .page-home #proximite,.page-home #fonctionnement,.page-home #offres,.page-home #pros,.page-home .cta-band{content-visibility:auto;contain-intrinsic-block-size:auto 350px}
+ .page-home #proximite{contain-intrinsic-block-size:auto 700px}
+}
+body.page-home .pl-season{contain:layout paint}
+body.page-home .pl-advice-row{contain:layout paint}
+body.page-home .pl-season .pl-bank{transform:translateZ(0)}
+body.page-home .pl-season .pl-confetti{will-change:transform}
+@media(max-width:760px){
+ body.page-home .pl-season .pl-burst{animation-timing-function:steps(20)}
+ body.page-home .pl-season .pl-confetti:nth-child(2n){display:none}
+}
 /* Dimensions connues avant l'initialisation du compte et du catalogue. */
 .page-home #accueil > #searchForm{margin-top:62px!important}
 .page-home #listingGrid:not(:has(article)),.page-home #wantedGrid:not(:has(article)){min-height:320px}
@@ -265,8 +278,8 @@ body.page-home #pl-season-space{height:88px}@media(max-width:760px){body.page-ho
 
     })();
   </script>
-  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="assets/offre-pro.js?v=3"></script>
-  <script defer src="assets/mobile-listings.js?v=phone1"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script defer src="/assets/annonces-seo.js"></script><script defer src="app.js?v=photos2"></script>
+  <script defer src="assets/offre-pro.js?v=3"></script>
+  <script defer src="assets/mobile-listings.js?v=phone1"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script defer src="/assets/annonces-seo.js"></script><script defer src="app.js?v=photos3"></script>
   <script defer src="appearance.js?v=pl-mineral3"></script>
-<script defer src="assets/regie.js?v=pl-mineral3"></script>
+<script defer src="assets/regie.js?v=dec30"></script>
 </body></html>

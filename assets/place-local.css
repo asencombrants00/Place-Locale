@@ -945,7 +945,7 @@ html:root body .pl-plus-symbol:after{
   content:"";position:absolute;width:8px;top:-8px;bottom:-8px;left:-18px;
   transform:skewX(-23deg);background:#fff9;z-index:2;animation:plMedalGleam 7s ease-in-out infinite
 }
-@keyframes plMedalGleam{0%,76%{left:-18px}91%,100%{left:44px}}
+@keyframes plMedalGleam{0%,76%{transform:translateX(0) skewX(-23deg)}91%,100%{transform:translateX(62px) skewX(-23deg)}}
 html:root body .pl-plus-badge .pl-plus-label{
   display:flex!important;flex-direction:column;justify-content:center;gap:1px;line-height:1;
   white-space:nowrap;overflow:hidden;color:#fff!important

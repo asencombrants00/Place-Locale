@@ -60,6 +60,13 @@ window.plSeoAdmin=(root,client)=>{
    const engines=add(result,'div','');
    fetch('/assets/indexnow-state.json',{cache:'no-store'}).then(r=>r.json()).then(i=>add(engines,'p','IndexNow · '+date(i.last_submission)+' · HTTP '+i.http_status+' · '+i.submitted+' URL soumises · '+i.remaining+' en attente. Ce statut ne confirme aucune indexation.')).catch(()=>add(engines,'p','État IndexNow indisponible.'));
    const perf=add(result,'div','');add(perf,'h4','Vitesse de l’accueil · Lighthouse');
+   const speed=v.speed||{};
+   for(const k of ['mobile','desktop']){
+    const m=speed[k];
+    if(m)add(perf,'p','PageSpeed · '+m.device+' · '+date(m.at)+' · '+m.score+'/100 · LCP '+m.lcp+' s · CLS '+m.cls);
+    if(speed[k+'Error'])add(perf,'p','PageSpeed '+k+' · '+date(speed.attempt)+' · '+speed[k+'Error']);
+   }
+   add(perf,'p','Contrôle PageSpeed prévu le lundi, sous réserve du quota Google. Dernier essai Lighthouse indépendant ci-dessous.');
    fetch('/assets/mesures-accueil.json',{cache:'no-store'}).then(r=>r.json()).then(data=>{
     for(const m of data) add(perf,'p',m.device+' · '+date(m.at)+' · '+m.score+'/100 · LCP '+m.lcp+' s · CLS '+m.cls+(m.cls>.1||m.lcp>=2.5||m.score<90?' · à optimiser':' · objectifs atteints sur ce test'));
    }).catch(()=>add(perf,'p','Pas encore de mesure enregistrée.'));

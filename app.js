@@ -1156,7 +1156,7 @@ function cardDate(value){
 }
 function photoPicker(item){
   if(!item.images || item.images.length<2)return '';
-  return '<button class="pl-photos" type="button" data-position="0" aria-label="Photo suivante, 1 sur '+item.images.length+'"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="15" rx="3"/><circle cx="12" cy="13" r="4"/><path d="M8 6l2-3h4l2 3"/></svg><span aria-live="polite">1/'+item.images.length+'</span></button>';
+  return '<button class="pl-photos" type="button" data-position="0" aria-label="Photo suivante, 1/'+item.images.length+'"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="15" rx="3"/><circle cx="12" cy="13" r="4"/><path d="M8 6l2-3h4l2 3"/></svg><span aria-live="polite">1/'+item.images.length+'</span></button>';
 }
 function flagButton(item){
   if(authSession?.user.id===item.sellerId)return '';
@@ -2409,7 +2409,7 @@ regionGrid.addEventListener('click', event => {
     img.src=plCard(images[i]);
     picker.dataset.position=String(i);
     picker.querySelector('span').textContent=(i+1)+'/'+images.length;
-    picker.setAttribute('aria-label','Photo suivante, '+(i+1)+' sur '+images.length);
+    picker.setAttribute('aria-label','Photo suivante, '+(i+1)+'/'+images.length);
     return;
   }
   const favorite = event.target.closest('[data-fav]');
@@ -2634,7 +2634,8 @@ new MutationObserver(records => records.forEach(record => record.addedNodes.forE
   };
   hide();
   document.addEventListener('DOMContentLoaded', hide);
-  new MutationObserver(hide).observe(document.documentElement, {childList:true, subtree:true});
+  const nav=document.querySelector('header .main-nav');
+  if(nav)new MutationObserver(hide).observe(nav, {childList:true, subtree:true});
 })();
 
 

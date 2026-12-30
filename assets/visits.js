@@ -29,7 +29,9 @@
     const main=document.querySelector('main');
     if(main){
       const skip=document.createElement('a');skip.className='pl-skip';skip.textContent='Aller au contenu';
-      skip.href=location.pathname+location.search+'#'+(main.id||'contenu');
+      if(!main.id)main.id='contenu';
+      main.tabIndex=-1;
+      skip.href=document.querySelector('base')?location.pathname+location.search+'#'+main.id:'#'+main.id;
       skip.onclick=e=>{e.preventDefault();main.tabIndex=-1;main.focus();main.scrollIntoView()};
       document.body.prepend(skip);
     }
