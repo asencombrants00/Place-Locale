@@ -41,50 +41,30 @@
   let page=0,query='',activeMember,request=0,detailRequest=0;
   const dialog=$('#memberCard');
   const banText=m=>!m.banned?'Actif':new Date(m.banned).getFullYear()>2150?'Banni définitivement':'Suspendu jusqu’au '+new Date(m.banned).toLocaleString('fr-FR',{timeZone:'Europe/Paris'})+' (Paris)';
-  let testerMailActive=false, testerMailBusy=false;
-  async function testerMailStatus(enable=null){
-    if(testerMailBusy)return;
-    const note=$('#testerMailSummary'),button=$('#testerMailToggle');
-    if(!note||!button)return;
-    testerMailBusy=true;button.disabled=true;
-    try{
-      const r=await client.rpc('pl_admin_tester_mail',{p_enable:enable});
-      if(r.error||!r.data)throw Error();
-      const d=r.data;testerMailActive=d.enabled===true;
-      note.textContent=(testerMailActive?'E-mails activés':'Envoi suspendu : valide le modèle reçu par e-mail avant de l’activer')+' · '+d.pending+' en attente · '+d.sent+' envoyé(s) · '+d.skipped+' ignoré(s) · '+d.review+' à vérifier.';
-      if(d.last_result&&d.last_result!=='approved'&&d.last_result!=='sent'&&d.last_result!=='paused')note.textContent+=' Dernier état : '+d.last_result+'.';
-      button.textContent=testerMailActive?'Suspendre les e-mails':'Valider le modèle et activer les e-mails';
-      button.disabled=false;
-    }catch{note.textContent='Statut indisponible. Actualisez.'}
-    finally{testerMailBusy=false}
-  }
-  $('#testerMailToggle')?.addEventListener('click',()=>{
-    const active=!testerMailActive;
-    if(!confirm(active?'As-tu lu et validé l’e-mail de prévisualisation ? Autoriser les e-mails de récompense testeur, déjà attribués et futurs, pour les membres éligibles ?':'Suspendre les futurs e-mails de récompense testeur ?'))return;
-    testerMailStatus(active);
-  });
-  $('#testerMailRefresh')?.addEventListener('click',()=>testerMailStatus());
   const mailState=$('#mailState');
   const mailDate=value=>new Date(value).toLocaleDateString('fr-FR',{timeZone:'Europe/Paris'});
   let lastDirectory='',memberRefresh=0;
   async function directory(quiet=false){
     const seq=++request;
-    const {data,error}=await client.rpc('pl_admin_registration_list',{q:query,page_no:page,mail_state:mailState.value});
+    const {data,error}=await client.rpc('pl_admin_directory_rows',{q:query,page_no:page,mail_state:mailState.value});
     if(seq!==request)return;
     const rows=data?.members||[],total=data?.total||0;
-    if(!error&&page&&!rows.length){page=Math.max(0,Math.ceil(total/20)-1);return directory()}
+    if(!error&&page&&!rows.length){page=Math.max(0,Math.ceil(total/50)-1);return directory()}
+    $('#profileBreakdown').textContent=error?'':(query?'Résultats de recherche · ':'')+data.profiles+' fiches profil, dont '+data.demos+' de démo · '+data.missing+' compte(s) sans fiche';
     const html=rows.map(m=>{
-      const label=m.verified_at?'E-mail confirmé le '+mailDate(m.verified_at):'E-mail en attente';
+      const label=m.demo?'Démo':m.verified_at?'E-mail confirmé le '+mailDate(m.verified_at):'E-mail en attente';
       const note=m.missing?'Profil manquant':m.mismatch?'Statut du profil différent':'';
-      return '<button type="button" class="member-row" data-member="'+safe(m.id)+'"><b>'+safe(m.name)+'</b><span>'+safe(m.email)+'</span><small><strong class="'+(m.verified_at?'mail-ok':'mail-pending')+'">'+safe(label)+'</strong>'+safe(note)+'<span>Inscription le '+safe(mailDate(m.created_at))+' · '+safe(banText(m))+' ›</span></small></button>';
+      const attr=m.demo?'data-demo="'+safe(m.id)+'" data-label="'+safe(m.label||'')+'"':'data-member="'+safe(m.id)+'"';
+      const handle=m.handle&&m.handle!==m.name?' · @'+m.handle:'';
+      return '<button type="button" class="member-row" '+attr+'><b>'+safe(m.name+handle)+'</b><span>'+safe(m.email)+'</span><small><strong class="'+(m.verified_at?'mail-ok':'mail-pending')+'">'+safe(label)+'</strong>'+safe(note)+'<span>'+safe(mailDate(m.created_at))+' · '+(m.demo?'Nom interne':safe(banText(m)))+' ›</span></small></button>';
     }).join('');
     if(html!==lastDirectory||!quiet){$('#memberRows').innerHTML=html;lastDirectory=html}
-    $('#memberResultCount').textContent=error?'':total+' compte'+(total===1?'':'s')+(total>20?' · '+(page*20+1)+' à '+(page*20+rows.length):'');
+    $('#memberResultCount').textContent=error?'':total+' résultat'+(total===1?'':'s')+(total>50?' · '+(page*50+1)+' à '+(page*50+rows.length):'');
     $('#directoryStatus').textContent=error?'Liste indisponible. Vérifiez votre session admin.':rows.length?'':'Aucun compte pour ces critères.';
     $('#previousPage').disabled=!page;
-    $('#pageNo').textContent=(page+1)+' / '+Math.max(1,Math.ceil(total/20));
-    $('#nextPage').disabled=(page+1)*20>=total;
-    if(!quiet&&!query&&page===0)testerMailStatus();
+    $('#pageNo').textContent=(page+1)+' / '+Math.max(1,Math.ceil(total/50));
+    $('#nextPage').disabled=(page+1)*50>=total;
+
   }
   $('#memberSearch').onsubmit=e=>{e.preventDefault();query=e.target.querySelector('input').value.trim();page=0;directory()};
   mailState.onchange=()=>$('#memberSearch').requestSubmit();
@@ -148,7 +128,7 @@
         try{
           const r=await client.rpc('pl_admin_tester_reward',{p_member:member.id,p_grant:true});
           if(r.error||!r.data?.awarded)throw Error();
-          render(r.data);testerMailStatus();
+          render(r.data);
         }catch{
           if(current()){note.textContent='Attribution non confirmée. Rouvrez la fiche pour vérifier avant de réessayer.';button.disabled=true}
         }
@@ -288,50 +268,29 @@
   };
   $('#release').onclick=()=>change('release');
 
-  let guestRequest=0;
-  async function loadGuests(){
-    if($('#adminDashboard').hidden)return;
-    const seq=++guestRequest;
-    const {data,error}=await client.rpc('pl_admin_guest_profiles');
-    if(seq!==guestRequest||$('#adminDashboard').hidden)return;
-    const root=$('#guestList');
-    root.replaceChildren();
-    if(error||!data){
-      $('#profileBreakdown').textContent='Profils indisponibles. Actualisez la page.';
-      $('#guestNumber').textContent='';
-      return;
-    }
-    const guests=data.guests;
-    $('#profileBreakdown').textContent=data.profiles+' fiches profil, dont '+guests.length+' sans connexion. '+data.missing+' compte(s) sans fiche.';
-    $('#guestNumber').textContent='('+guests.length+')';
-    for(const g of guests){
-      const f=document.createElement('form');
-      f.className='member-tools';
-      const identity=g.handle?'@'+g.handle:(g.name||'Profil sans pseudo');
-      f.innerHTML='<div style="width:100%;overflow-wrap:anywhere"><b></b> <span></span></div><input maxlength="60" placeholder="Nom interne"><button type="submit" class="btn btn-outline">Enregistrer</button><small role="status"></small>';
-      const input=f.querySelector('input'),btn=f.querySelector('button'),msg=f.querySelector('small');
-      const render=()=>{f.querySelector('b').textContent=g.label?g.label+' · '+identity:identity};
-      render();
-      f.querySelector('span').textContent=(g.email||'Adresse non renseignée')+' · '+g.ads+' annonce(s)';
-      input.setAttribute('aria-label','Nom interne de '+identity);
-      input.value=g.label||'';
-      input.oninput=()=>msg.textContent='';
-      f.onsubmit=async e=>{
-        e.preventDefault();
-        if(btn.disabled)return;
-        btn.disabled=input.disabled=true;
-        const label=input.value.trim();
-        try{
-          const r=await client.rpc('pl_admin_guest_label',{target:g.id,new_label:label});
-          if(r.error||!r.data)throw Error();
-          input.value=g.label=label;
-          render();msg.textContent='Enregistré dans la console.';
-        }catch{msg.textContent='Modification non confirmée. Actualisez la page.'}
-        finally{btn.disabled=input.disabled=false}
-      };
-      root.append(f);
-    }
-  }
+  const demoCard=$('#demoCard'),editDemo=$('#editDemo');
+  $('#memberRows').addEventListener('click',event=>{
+    const row=event.target.closest('button[data-demo]');
+    if(!row)return;
+    editDemo.dataset.target=row.dataset.demo;
+    editDemo.elements.label.value=row.dataset.label;
+    $('#demoWho').textContent=row.querySelector('b').textContent+' · '+row.querySelector('span').textContent;
+    editDemo.querySelector('small').textContent='';
+    demoCard.showModal();
+  });
+  editDemo.onsubmit=async event=>{
+    event.preventDefault();
+    const button=editDemo.querySelector('button'),target=editDemo.dataset.target;
+    if(button.disabled)return;
+    button.disabled=true;
+    try{
+      const r=await client.rpc('pl_admin_guest_label',{target,new_label:editDemo.elements.label.value.trim()});
+      if(r.error||!r.data)throw Error();
+      if(target===editDemo.dataset.target)demoCard.close();
+      await directory(true);
+    }catch{editDemo.querySelector('small').textContent='Modification non confirmée. Réessayez.'}
+    finally{button.disabled=false}
+  };
   let watching=false;
   function watchSignups(){
     if(watching)return;
@@ -377,8 +336,8 @@
     }
     document.addEventListener('visibilitychange',()=>document.hidden?clear():refresh());
     window.addEventListener('focus',refresh);
-    window.addEventListener('pagehide',()=>{clear();guestRequest++;$('#guestList').replaceChildren()});
-    window.addEventListener('pageshow',e=>{if(e.persisted)loadGuests()});
+    window.addEventListener('pagehide',()=>{clear();demoCard.close();lastDirectory='';$('#memberRows').replaceChildren()});
+    
     window.addEventListener('pageshow',event=>{if(event.persisted)refresh();});
     setInterval(refresh,5000);
     refresh();
@@ -571,7 +530,7 @@
       review.textContent='Nettoyage quotidien '+(data.enabled?'programmé':'désactivé')+'. Dernier succès '+last+'. Comptes sans connexion depuis deux ans à examiner · '+data.accounts+'. Conversations sans nouveau message depuis deux ans · '+data.threads+'.';
     }).catch(()=>{review.textContent='Contrôle indisponible.'});
     window.startJournal?.(client); window.directoryAdmin?.(client);
-    loadDesk();watchSignups();directory();reviewPhotos();loadGuests();
+    loadDesk();watchSignups();directory();reviewPhotos();
     window.plGrowth?.(client);identityQueue();
     const [reports,listings,media]=await Promise.all([
       client.rpc('pl_admin_list_reports'),client.rpc('pl_admin_list_listings'),client.rpc('pl_admin_report_media')

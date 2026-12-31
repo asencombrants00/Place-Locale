@@ -210,25 +210,27 @@
   <details class="g-box"><summary>Créer un lien de provenance</summary><p class="g-note">Un lien par groupe ou partenaire. Le nom saisi désigne le lien utilisé, même si ce lien est partagé ailleurs. Ne saisissez aucune donnée personnelle.</p><form id="originForm" class="g-between"><input aria-label="Nom de la source" style="padding:12px;max-width:100%;border:1px solid #ccc;border-radius:10px" placeholder="Ex. Groupe Vienne" required minlength="2" maxlength="90"><button>Créer le lien</button></form><input id="originUrl" readonly hidden style="width:100%;padding:12px;margin:12px 0" aria-label="Lien à copier"><button hidden id="copyOrigin" type="button">Copier le lien</button><small id="originMsg" role="status"></small></details><div id="growData"></div>
 </section>
 <section class="admin-card member-stats" id="members">
-        <div><h2>Comptes inscrits</h2><strong id="memberTotal" aria-live="polite">—</strong><span id="memberVerified"></span><p class="admin-note" id="memberInfo">Chargement…</p></div>
-        <div><h2>Les 10 plus récents</h2><ul id="memberRecent" aria-live="polite" aria-relevant="additions"></ul></div>
+        <div><h2>Comptes avec connexion</h2><strong id="memberTotal" aria-live="polite">—</strong><span id="memberVerified"></span><p class="admin-note" id="memberInfo">Chargement…</p></div>
+        <div><h2>Les 10 dernières inscriptions</h2><ul id="memberRecent" aria-live="polite" aria-relevant="additions"></ul></div>
       </section>
       <section class="admin-card" id="directory">
  <p id="profileBreakdown" class="admin-note"></p>
- <details id="guestPanel" style="margin-bottom:20px;padding:14px;border:1px solid #ddd;border-radius:14px">
- <summary style="cursor:pointer;font-weight:700">Profils sans connexion <span id="guestNumber"></span></summary>
- <p>Ces adresses figurent sur les fiches et ne servent pas à se connecter. Le nom interne reste privé. Laissez le champ vide pour revenir au pseudo. Aucun e-mail ne sera envoyé.</p>
- <div id="guestList"></div>
- </details>
- <h2>Tous les inscrits</h2>
- <p class="admin-note">La date de confirmation de l’adresse vient du service de connexion. Un profil approuvé peut encore être en attente de confirmation.</p>
+
+ <h2>Liste complète</h2>
+ <p class="admin-note">Les profils de démo sont inclus dans la liste. Leur adresse de fiche ne permet pas de se connecter.</p>
  <details style="margin:12px 0;padding:14px;border:1px solid #cad6dd;border-radius:14px"><summary style="cursor:pointer">Conservation des données</summary><p id="privacyReview" aria-live="polite">Vérification en cours…</p><p>Après deux ans, vérifiez l’activité réelle, les engagements à vie et les éventuels litiges avant toute suppression. Le nettoyage quotidien ne supprime ni les comptes ni les conversations.</p></details>
- <form id="memberSearch" class="member-tools"><input type="search" maxlength="100" aria-label="Nom ou e-mail" placeholder="Nom, pseudo ou e-mail"><select id="mailState" aria-label="Filtrer les inscriptions"><option value="all">Tous les comptes</option><option value="confirmed">E-mail confirmé</option><option value="pending">E-mail en attente</option><option value="mismatch">Statuts différents</option><option value="missing">Profil manquant</option></select><button type="button" class="btn btn-outline" id="resetMembers">Tout voir</button><button class="btn btn-primary">Chercher</button></form>
+ <form id="memberSearch" class="member-tools"><input type="search" maxlength="100" aria-label="Nom ou e-mail" placeholder="Nom, pseudo ou e-mail"><select id="mailState" aria-label="Filtrer les inscriptions"><option value="all">Tous les comptes et profils</option><option value="profiles">Fiches profil</option><option value="demo">Profils de démo</option><option value="confirmed">E-mail confirmé</option><option value="pending">E-mail en attente</option><option value="mismatch">Statuts différents</option><option value="missing">Profil manquant</option></select><button type="button" class="btn btn-outline" id="resetMembers">Tout voir</button><button class="btn btn-primary">Chercher</button></form>
  <p id="memberResultCount" class="admin-note"></p><div id="memberRows"></div>
  <div class="member-tools"><button class="btn btn-outline" id="previousPage">Précédent</button><span id="pageNo"></span><button class="btn btn-outline" id="nextPage">Suivant</button></div>
- <p role="status" id="directoryStatus"></p><section class="admin-card" id="testerMailPanel"><h3>E-mails de récompense testeur</h3><p id="testerMailSummary" role="status">Vérification…</p><button class="btn btn-outline" type="button" id="testerMailToggle" disabled>Valider le modèle et activer les e-mails</button><button class="btn btn-outline" type="button" id="testerMailRefresh">Actualiser</button></section>
+ <p role="status" id="directoryStatus"></p>
 
 </section>
+<dialog id="demoCard" style="margin:auto;border:0;border-radius:20px;padding:24px;width:min(440px,92vw);overflow-wrap:anywhere">
+ <form method="dialog"><button class="btn btn-outline" style="float:right">Fermer</button></form>
+ <h2>Profil de démo</h2><p id="demoWho"></p>
+ <form id="editDemo" class="member-tools"><label>Nom interne (visible uniquement dans la console)<input maxlength="60" style="display:block;width:100%" name="label" placeholder="Laisser vide pour utiliser le pseudo"></label>
+ <button class="btn btn-primary" type="submit">Enregistrer</button><small role="status"></small></form>
+</dialog>
 <dialog id="memberCard">
  <div class="admin-thread-head"><h2 id="profileTitle"></h2><button class="btn btn-outline" id="closeMember">Fermer</button></div>
  <p id="profileInfo"></p>
@@ -303,5 +305,5 @@
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=pl-mineral3"></script><script src="assets/secteurs-admin.js?v=33"></script><script src="assets/seo-admin.js?v=33"></script><link rel="stylesheet" href="/assets/parcours.css?v=pl-mineral3"><script src="/assets/pilotage.js?v=29"></script><script src="assets/growth.js?v=29"></script><script src="assets/journal-admin.js?v=une3"></script><script src="/assets/communes-ara.js"></script><script src="/assets/annuaire.js?v=local7"></script><script src="admin.js?v=profils3"></script>
-<script src="/assets/operations.js?v=2"></script><script src="/assets/console.js?v=inscrits2"></script><script src="assets/avis-admin.js?v=2"></script></body></html>
+  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=pl-mineral3"></script><script src="assets/secteurs-admin.js?v=33"></script><script src="assets/seo-admin.js?v=33"></script><link rel="stylesheet" href="/assets/parcours.css?v=pl-mineral3"><script src="/assets/pilotage.js?v=29"></script><script src="assets/growth.js?v=29"></script><script src="assets/journal-admin.js?v=une3"></script><script src="/assets/communes-ara.js"></script><script src="/assets/annuaire.js?v=local7"></script><script src="admin.js?v=liste25"></script>
+<script src="/assets/operations.js?v=2"></script><script src="/assets/console.js?v=liste25"></script><script src="assets/avis-admin.js?v=2"></script></body></html>
