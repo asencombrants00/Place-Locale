@@ -19,3 +19,9 @@ def local_title(device,city,postal,wanted,amount):
  name=label(device)
  condition='' if 'occasion' in fold(name) or 'reconditionn' in fold(name) else ' d’occasion'
  return ('Recherche : ' if wanted else 'Don : ' if amount=='Don' else '')+name+condition+' à '+city+(' ('+postal[:2]+')' if postal else '')
+
+def condition_label(row):
+ state=str(row.get('state') or '')
+ if row.get('listing_kind')=='sale' and state=='Fonctionnel' and re.search(r'\b(fuite|panne|défaut|dysfonctionnement)\b',row.get('description') or '',re.I):
+  return 'État à préciser avec le vendeur'
+ return state

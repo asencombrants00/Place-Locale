@@ -38,7 +38,7 @@
     $('#toggleArchived').textContent=showArchived?'Retour aux conversations':'Voir les archives';
     const total=conversations.reduce((n,c)=>n+unreadFor(c),0),badge=$('#unreadTotalBadge');
     badge.textContent=total>99?'99+':String(total);badge.hidden=total===0;
-    list.innerHTML=visible.length?visible.map(c=>'<div class="conversation-item"><button type="button" class="conversation-row '+(String(activeConversation)===String(c.id)?'active':'')+'" data-conversation="'+esc(c.id)+'"><img hidden class="pl-avatar" alt="" data-avatar="'+esc(c.buyer_id===user.id?c.seller_id:c.buyer_id)+'"><span class="conversation-row-main"><b>'+esc(c.listing_title||'Annonce Place Local')+'</b><small>'+esc(c.last_message||'Nouvelle conversation')+'</small></span>'+(unreadFor(c)?'<span class="unread-badge" aria-label="'+unreadFor(c)+' messages non lus">'+(unreadFor(c)>99?'99+':unreadFor(c))+'</span>':'')+'</button><div class="conversation-item-actions"><button type="button" data-manage-conversation="'+esc(c.id)+'" data-action="'+(showArchived?'restore':'archive')+'">'+(showArchived?'Restaurer':'Archiver')+'</button><button type="button" class="conversation-hide" data-manage-conversation="'+esc(c.id)+'" data-action="hide">Supprimer de ma liste</button></div></div>').join(''):'<p class="conversation-empty">'+(query||onlyUnread?'Aucun échange correspondant.':showArchived?'Aucune conversation archivée.':'Aucune conversation pour le moment.')+'</p>';
+    list.innerHTML=visible.length?visible.map(c=>'<div class="conversation-item"><button type="button" class="conversation-row '+(String(activeConversation)===String(c.id)?'active':'')+'" data-conversation="'+esc(c.id)+'"><img hidden class="pl-avatar" alt="" data-avatar="'+esc(c.buyer_id===user.id?c.seller_id:c.buyer_id)+'"><span class="conversation-row-main"><b>'+esc(c.listing_title||'Annonce Place Local')+'</b><small>'+esc(c.last_message||'Nouvelle conversation')+'</small></span>'+(unreadFor(c)?'<span class="unread-badge" aria-label="'+unreadFor(c)+' messages non lus">'+(unreadFor(c)>99?'99+':unreadFor(c))+'</span>':'')+'</button><div class="conversation-item-actions"><button type="button" data-manage-conversation="'+esc(c.id)+'" data-action="'+(showArchived?'restore':'archive')+'">'+(showArchived?'Restaurer':'Archiver')+'</button><button type="button" class="conversation-hide" data-manage-conversation="'+esc(c.id)+'" data-action="hide">Supprimer de ma liste</button></div></div>').join(''):'<p class="conversation-empty">'+(query||onlyUnread?'Aucun échange correspondant.':showArchived?'Aucune conversation archivée.':'Vos échanges apparaîtront ici. Contactez un membre depuis une annonce pour organiser un retrait.')+'</p>';
     window.plShowPhotos?.(list);
     const nav=document.querySelector('.main-nav a[href="messagerie.html"]');
     if(nav){let b=nav.querySelector('.nav-unread-badge');if(total){if(!b){b=document.createElement('span');b.className='nav-unread-badge';nav.appendChild(b);}b.textContent=total>99?'99+':String(total);}else if(b)b.remove();}
@@ -126,6 +126,12 @@
     }
     await openConversation(id);
     if(activeConversation!==id)return;
+    try{
+     if(sessionStorage.getItem('pl-essai')===listingId){
+      sessionStorage.removeItem('pl-essai');
+      if(!field.value){field.value='Bonjour, votre appareil est-il toujours disponible ? Pourriez-vous préciser son état et me dire si une démonstration est possible avant le retrait ? Merci.';field.dispatchEvent(new Event('input',{bubbles:true}))}
+     }
+    }catch{}
     if(params.get('intent')==='offer'){
       const proposal=$('#offerAmount').closest('details');
       if(proposal)proposal.open=true;

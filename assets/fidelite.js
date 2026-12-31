@@ -120,6 +120,16 @@ window.plMyAds=items=>{
  }catch{el('p','Statistiques indisponibles.',stats)}
  };
  if(x.status!=='published')continue;
+ const days=Math.floor((Date.now()-Date.parse(x.created_at))/86400000);
+ if(days>=7){
+  const review=el('div',null,host,'plLocal');
+  const key='pl-review-'+x.id+'-'+(days>=25?25:7);
+  try{review.hidden=sessionStorage.getItem(key)==='yes'}catch{}
+  el('strong',x.listing_kind==='wanted'?'Vous cherchez toujours cet appareil ?':'Cet appareil est-il toujours disponible ?',review);
+  el('p',days>=25?'Pensez à actualiser votre texte ou à retirer cette publication si elle n’est plus d’actualité.':'Vérifiez votre prix, votre description et vos conditions de retrait.',review);
+  action(review,'Toujours d’actualité',()=>{review.hidden=true;try{sessionStorage.setItem(key,'yes')}catch{}})
+ }
+
  const edit=group(host,'Modifier le texte'),f=inputs(edit,{title:'Titre',brand:'Marque',description:'Description'},x);
  window.plTools(f,x);action(edit,'Enregistrer',async()=>{await hub('edit',x.id,values(f));location.reload()});
  action(host,'Partager',()=>window.plShare(x.id,x.title,x.price,x.city));
@@ -131,8 +141,8 @@ window.plMyAds=items=>{
  });gift.dataset.plusGift='';gift.hidden=true;syncGiftControls();
  const b=action(host,'Utiliser une remontée gratuite',async()=>{if(confirm('Utiliser un crédit pour remonter cette annonce pendant 7 jours ?')){await rpc('pl_credit',{p_ad:x.id});location.reload()}});b.dataset.credit='';b.hidden=!state?.credits
  }
- if(x.listing_kind==='sale')action(host,'Marquer comme vendu',()=>{
- const d=window.plDialog('Félicitations pour votre vente !','<p>Avez-vous vendu votre appareil grâce à Place Local ? Votre réponse clôturera définitivement cette annonce.</p>');
+ if(x.listing_kind==='sale')action(host,Number(x.price)===0?'Marquer comme donné':'Marquer comme vendu',()=>{
+ const d=window.plDialog('Clôturer cette annonce','<p>Votre appareil a-t-il trouvé preneur grâce à Place Local ? Votre réponse clôturera définitivement cette annonce.</p>');
  for(const [k,t] of Object.entries({here:'Oui, grâce à Place Local',elsewhere:'Non, ailleurs',skip:'Je ne souhaite pas répondre'}))action(d,t,async()=>{await rpc('pl_sold',{p_ad:x.id,p_answer:k});window.plMeasure?.(Number(x.price)===0?'listing_donated':'listing_sold');location.reload()})
  })
  }

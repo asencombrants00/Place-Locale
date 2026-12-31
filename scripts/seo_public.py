@@ -108,7 +108,7 @@ def extend(rows,urls,old,devices,head,fits,slug,base,pages,locs,examples=()):
    extra='<section class="pl-box pl-v2"><h2>Où récupérer un appareil en Isère ?</h2>'
    for kind_id,label in [('sale','Appareils proposés'),('wanted','Appareils recherchés')]:
     entries=sorted((r for r in group if r['listing_kind']==kind_id),key=lambda r:r['city'])
-    if entries:extra+='<h3>'+label+'</h3>'+nav([(r['city']+' · '+r['title']+' · '+amount_label(r),urls[r['id']]) for r in entries[:24]])
+    if entries:extra+='<h3>'+label+'</h3>'+nav([(r['city']+' · '+public_name(r['title'])+' · '+amount_label(r),urls[r['id']]) for r in entries[:24]])
    extra+='<p>Avant de vous déplacer, confirmez la commune de retrait, les dimensions et la possibilité de tester l’appareil sur place. Pour un lave-linge, pensez aussi à demander les brides de transport.</p>'
    extra+=nav([('Trouver un réparateur','/annuaire/'),('Conseils pour vendre','/journal/vente/'),('Déposer une annonce','/deposer-une-annonce.html')])+'</section>'
    s=s.replace('</main>',extra+'</main>',1)
@@ -156,7 +156,7 @@ def extend(rows,urls,old,devices,head,fits,slug,base,pages,locs,examples=()):
    return (x['city']==r['city'])*4+int(bool(x.get('brand')) and x.get('brand')==r.get('brand'))*3+int((x['postal_code'] or '')[:2]==(r['postal_code'] or '')[:2])
   peers=sorted([x for x in sales if x['id']!=ident and x['category']==r['category']],key=score,reverse=True)
   advice='conseils/'+guide.get(r['category'],'eviter-arnaques')+'.html'
-  routes=back[ident][:4]+[('Professionnels et dépannage local',base+'annuaire/'),('Conseils pratiques',base+(advice if advice in pages else 'journal/'))]
+  routes=list(dict.fromkeys(back[ident]))[:4]+[('Professionnels et dépannage local',base+'annuaire/'),('Conseils pratiques',base+(advice if advice in pages else 'journal/'))]
   s=s.replace('</main>',nav(listinglinks(peers[:3]))+nav(routes)+'</main>',1)
   s=s.replace('</div>'+nav(listinglinks(peers[:3]))+nav(routes)+'</main>',nav(listinglinks(peers[:3]))+nav(routes)+'</div></main><template id="pl-route-links">'+nav(routes)+'</template>',1)
   f.write_text(s)

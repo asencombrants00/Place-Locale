@@ -81,7 +81,22 @@ document.addEventListener('DOMContentLoaded',()=>{
   el('p','Ces détails seront publics. N’indiquez ni adresse exacte ni coordonnées.',more);
   const match=el('p','',form);match.className='plNote';match.hidden=true;
   f.description.closest('label').after(more,match);
+  const prefs=document.createElement('fieldset');prefs.className='plLocal';
+  el('legend','Votre recherche',prefs);
+  const around=el('select','',el('label','Distance de déplacement ',prefs));
+  for(const n of ['Non précisée','5 km','10 km','20 km','30 km','50 km','100 km'])around.add(new Option(n,n));
+  const budget=el('select','',el('label','Budget ',prefs));
+  for(const n of ['Montant maximum','À discuter','Don uniquement'])budget.add(new Option(n,n));
+  const watch=el('input','',el('label','Me proposer aussi une alerte après publication ',prefs));watch.type='checkbox';
+  el('small','Vous pourrez choisir la réception par e-mail avant de confirmer l’alerte.',prefs);
+  more.after(prefs);
+  const budgetChange=()=>{if(!wanted())return;
+   if(budget.selectedIndex){if(!f.price.readOnly){budget.dataset.old=f.price.value;f.price.dataset.last=f.price.value};f.price.value='0';f.price.readOnly=true}
+   else if(f.price.readOnly){f.price.readOnly=false;f.price.value=budget.dataset.old||''}
+  };
+  budget.onchange=budgetChange;
   const update=()=>{
+   prefs.hidden=!wanted();if(wanted()&&budget.selectedIndex)budgetChange();
    more.hidden=wanted();
    match.hidden=true;
    if(wanted()||!f.category.value||!f.city.value||!f.title.value)return;
@@ -95,18 +110,18 @@ document.addEventListener('DOMContentLoaded',()=>{
   form.addEventListener('input',update);form.addEventListener('change',update);
   form.addEventListener('click',()=>setTimeout(update,0));update();
   form.addEventListener('input',()=>emit(wanted()?'request_started':'listing_started'),{once:true});
+  window.plWatchAfter=()=>wanted()&&watch.checked;
   window.plCompleteDescription=data=>{
-   if(wanted())return;
+   if(wanted()){
+    if(around.selectedIndex)data.description+='\nDéplacement maximum : '+around.value;
+    if(budget.selectedIndex)data.description+='\nBudget : '+budget.value;
+    return;
+   }
    const added=fields.filter(([x])=>x.value.trim()).map(([x,k])=>k+' : '+x.value.trim());
    if(added.length)data.description+='\n\n'+added.join('\n')
   }
  }
  one('#searchForm')?.addEventListener('submit',()=>{emit('search_performed');setTimeout(()=>{if(!window.plCatalogError&&Array.isArray(window.placeLocaleListings)&&one('#emptyState:not(.hidden)'))emit('search_zero_results')},300)});
- if(one('#messageInput')){
-  try{const id=sessionStorage.getItem('pl-essai');if(id&&id===new URLSearchParams(location.search).get('listing')){
-   sessionStorage.removeItem('pl-essai');const f=one('#messageInput');if(!f.value){f.value='Bonjour, votre appareil est-il toujours disponible ? Pourriez-vous préciser son état et me dire si une démonstration est possible avant le retrait ? Merci.';f.dispatchEvent(new Event('input',{bubbles:true}))}
-  }}catch{}
- }
  if(location.hash==='#offres'&&one('#accueil'))location.replace('/tarifs.html#offres');
 });
 })();

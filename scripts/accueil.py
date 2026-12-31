@@ -33,12 +33,12 @@ def styles(s):
 def amount_label(row):
     price=float(row.get('price') or 0)
     value=f'{price:.2f}'.rstrip('0').rstrip('.').replace('.',',')+' €'
-    if row['listing_kind']=='wanted':return 'Budget maximum de '+value if price else 'Budget à convenir'
+    if row['listing_kind']=='wanted':return 'Budget maximum de '+value if price else ('Don uniquement' if 'Don uniquement' in (row.get('description') or '') else 'Budget à convenir')
     return value if price else 'Don'
 
 def card(row,url):
     from seo_public import images
-    from intitules import label
+    from intitules import label,condition_label
     title=esc(label(row['title']))
     amount=amount_label(row)
     pics=images(row)
@@ -47,7 +47,7 @@ def card(row,url):
     return ('<article class="listing-card pl-stock-card"><div class="pl-card-meta">'+esc(row['city'])+'</div>'
       '<div class="listing-photo"><a href="'+esc(url)+'" aria-label="'+title+'">'+img+'</a></div>'
       '<div class="listing-info"><div class="listing-category">'+esc(row['category'])+'</div><h3><a href="'+esc(url)+'">'+title+'</a></h3>'
-      '<div class="listing-price">'+amount+'</div><div class="listing-details">'+esc(row.get('state') or '')+'</div></div></article>')
+      '<div class="listing-price">'+amount+'</div><div class="listing-details">'+esc(condition_label(row))+'</div></div></article>')
 
 def home(s):
     from seo_public import nav

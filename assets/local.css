@@ -23,3 +23,7 @@ body.page-home #offres-du-moment[hidden]:not(.has-moments){display:none!importan
 #localWelcome .plActions{gap:7px;margin:8px auto}
 #localWelcome .plActions a{padding:8px 12px;font-size:14px}
 @media(max-width:640px){.plActions{gap:8px}.plActions a,.plActions button{padding:10px 12px;font-size:14px}.plLocal{margin:15px auto}.plCards{gap:10px}.plLinks{font-size:13px}}
+.plLocal[hidden],.plActions[hidden],.plActions [hidden]{display:none!important}
+#publishPageForm .plLocal{width:100%;margin:12px auto;padding:16px;min-width:0}
+#publishPageForm .plLocal legend{font-weight:bold}
+#publishPageForm .plLocal input[type=checkbox]{display:inline-block;width:19px;height:19px;margin:0 6px}

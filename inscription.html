@@ -216,7 +216,7 @@ html body.page-signup .signup-card .signup-section-title{letter-spacing:-.025em;
 <label>Présentation publique · 15 à 3 000 caractères<textarea style="width:100%;padding:12px;border:1px solid #ded9d3;border-radius:12px;font:inherit" rows="4" name="presentation" minlength="15" maxlength="3000" placeholder="Vos services, spécialités et zone d’intervention"></textarea></label>
 <label style="display:flex;align-items:flex-start;gap:8px;margin:12px 0"><input type="checkbox" name="publish_directory" id="directoryIntent" style="width:20px;flex:none"> Je publie mon entreprise dans l’annuaire dès l’activation du compte. Nom commercial, métier, commune, SIRET et présentation seront publics et indexables. Je pourrai masquer ma fiche.</label>
             <div class="signup-price" style="display:block">
-              <b data-pro-label="title">Compte professionnel à vie</b><div hidden data-pro-bonus><span title="Statut Ambassadeur confirmé par Place Local" style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;margin:5px 0;padding:5px 9px;border-radius:12px;background:#f3f3f2;color:#1b1917;font:700 12px/1.3 system-ui;text-transform:none;letter-spacing:normal">Ambassadeur Place Local <span style="display:inline-flex;align-items:center;gap:4px;color:#823608"><i aria-hidden="true" style="font:800 12px/17px system-ui;text-align:center;width:17px;border-radius:50%;background:#ff6b10;color:#151515">✓</i> Vérifié</span></span></div>
+              <b data-pro-label="title">Compte professionnel à vie</b><div hidden data-pro-bonus><span title="Statut Ambassadeur confirmé par Place Local" style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;margin:5px 0;padding:5px 9px;border-radius:12px;background:#f3f3f2;color:#1b1917;font:700 12px/1.3 system-ui;text-transform:none;letter-spacing:normal">Ambassadeur Place Local <span style="display:inline-flex;align-items:center;gap:4px;color:#823608"><i aria-hidden="true" style="font:800 12px/17px system-ui;text-align:center;width:17px;border-radius:50%;background:#ff6b10;color:#151515">✓</i></span></span></div>
               <small data-pro-label="count">Une place par SIRET, après confirmation de l’e-mail.</small>
               <small data-pro-label="terms">Vous connaîtrez votre tarif avant tout paiement. Aucun débit automatique.</small>
             </div>
@@ -759,6 +759,7 @@ html body.page-signup .signup-card .signup-section-title{letter-spacing:-.025em;
             const card=document.querySelector('.signup-card');
             card.append(retry);
             if(professional){
+              window.plMeasure?.('pro_registered');
               const info=document.createElement('p');
               info.textContent='Après confirmation, ouvrez Mon compte. Si vous êtes ambassadeur, votre accès est gratuit à vie. Sinon, vous pourrez régler 7,99 € en une fois via Stripe.';
               card.append(info);

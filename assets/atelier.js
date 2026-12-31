@@ -57,7 +57,14 @@ document.addEventListener('DOMContentLoaded',()=>{
  const f=$('#publishPageForm');if(f)window.plTools(f);
  const host=$('#plPublished');if(host)try{
  const a=JSON.parse(sessionStorage.getItem('pl-new-sale'));sessionStorage.removeItem('pl-new-sale');
- if(a&&Date.now()-a.at<120000){host.hidden=false;host.append(btn('Partager mon annonce',()=>window.plShare(a.id,a.title,a.price,a.city)))}
+ if(a&&Date.now()-a.at<120000){host.hidden=false;
+ if(a.wanted){if(!Number(a.price))a.price=null;
+  host.querySelector('strong').textContent='Votre recherche est en ligne !';
+  host.querySelector('p').textContent='Les vendeurs peuvent vous proposer un appareil. Retirez votre demande dès que vous avez trouvé.';
+  if(a.watch)host.append(btn('Choisir mes alertes',()=>location.assign('/recherche.html?alerte=1&cat='+encodeURIComponent(a.category)+'&ville='+encodeURIComponent(a.city))))
+ }
+ host.append(btn(a.wanted?'Voir ma recherche':'Voir mon annonce',()=>location.assign('/annonce.html?id='+encodeURIComponent(a.id))));
+ host.append(btn(a.wanted?'Partager ma recherche':'Partager mon annonce',()=>window.plShare(a.id,a.title,a.price,a.city)))}
  }catch{}
 });
 })();

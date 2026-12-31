@@ -95,7 +95,7 @@ def build(rows,urls,devices,head,fits,slug,base,back,sections,xml):
   used.add(path)
   sales=[v for v in area if v[2]['listing_kind']=='sale']
   needs=[v for v in area if v[2]['listing_kind']=='wanted']
-  from intitules import label
+  from intitules import label,condition_label
   here=[r for d,k,r in sales if k==code]
   heading=device[1] if device else 'Électroménager'
   typ=heading+('' if device and device[2] in ('pieces','reconditionne') else ' d’occasion')
@@ -125,7 +125,7 @@ def build(rows,urls,devices,head,fits,slug,base,back,sections,xml):
   s=s.replace('</head>',ld(items(pairs))+'</head>')
   extra='<section class="pl-v2 pl-box" data-territory>'
   if here:
-   extra+='<h2>À retirer '+esc(place)+'</h2>'+nav([(label(r['title'])+' · '+amount_label(r)+' · '+str(r.get('state') or ''),urls[r['id']]) for r in here[:6]])
+   extra+='<h2>À retirer '+esc(place)+'</h2>'+nav([(label(r['title'])+' · '+amount_label(r)+' · '+condition_label(r),urls[r['id']]) for r in here[:6]])
    extra+='<p>Avant le retrait '+esc(place)+', demandez les dimensions et les accessoires inclus. Vous vendez un appareil ? <a href="/estimation.html">Estimez son prix</a> avant de publier.</p>'
   if device:
    extra+='<h2>Choisir son appareil '+esc(place)+'</h2><p>'+esc(device[3])+'</p>'
