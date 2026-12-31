@@ -66,9 +66,13 @@ window.plSeoAdmin=(root,client)=>{
     if(m)add(perf,'p','PageSpeed · '+m.device+' · '+date(m.at)+' · '+m.score+'/100 · LCP '+m.lcp+' s · CLS '+m.cls);
     if(speed[k+'Error'])add(perf,'p','PageSpeed '+k+' · '+date(speed.attempt)+' · '+speed[k+'Error']);
    }
-   add(perf,'p','Contrôle PageSpeed prévu le lundi, sous réserve du quota Google. Dernier essai Lighthouse indépendant ci-dessous.');
+   add(perf,'p','Contrôle PageSpeed prévu le lundi, sous réserve du quota Google. Dernier contrôle Lighthouse indépendant ci-dessous.');
    fetch('/assets/mesures-accueil.json',{cache:'no-store'}).then(r=>r.json()).then(data=>{
-    for(const m of data) add(perf,'p',m.device+' · '+date(m.at)+' · '+m.score+'/100 · LCP '+m.lcp+' s · CLS '+m.cls+(m.cls>.1||m.lcp>=2.5||m.score<90?' · à optimiser':' · objectifs atteints sur ce test'));
+    for(const m of data){
+      const samples=Array.isArray(m.scores)&&m.scores.length>1;
+      const label=samples?' · médiane de '+m.scores.length+' essais ('+m.scores.join(', ')+')':'';
+      add(perf,'p',m.device+' · '+date(m.at)+' · '+m.score+'/100'+label+' · LCP '+m.lcp+' s · CLS '+m.cls+(Number.isFinite(m.tbt)?' · Blocage '+m.tbt+' ms':'')+(m.cls>.1||m.lcp>=2.5||m.score<100?' · à optimiser (objectif 100/100)':' · objectifs atteints sur ce test'));
+    }
    }).catch(()=>add(perf,'p','Pas encore de mesure enregistrée.'));
    const psi=add(perf,'a','Relancer sur PageSpeed Insights ↗');psi.href='https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.place-local.fr%2F';psi.target='_blank';psi.rel='noopener';
    const ex=add(result,'details','');add(ex,'summary','Motifs d’exclusion');

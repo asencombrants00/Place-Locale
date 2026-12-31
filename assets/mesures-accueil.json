@@ -1,1 +1,1 @@
-[{"device": "Mobile", "at": "2026-12-30T18:40:38.660Z", "score": 76, "lcp": 2.351, "cls": 0.002}, {"device": "Ordinateur", "at": "2026-12-30T18:41:18.161Z", "score": 89, "lcp": 0.996, "cls": 0.0374}]
+[{"device": "Mobile", "at": "2026-12-31T10:31:06.432Z", "score": 66, "lcp": 1.196, "cls": 0.0004, "tbt": 2344, "scores": [64, 66, 66]}, {"device": "Ordinateur", "at": "2026-12-31T10:31:38.755Z", "score": 95, "lcp": 0.493, "cls": 0.0048, "tbt": 92}]
