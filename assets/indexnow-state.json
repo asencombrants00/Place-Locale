@@ -1,10 +1,10 @@
 {
-  "last_submission": "2026-12-31T13:21:23+00:00",
+  "last_submission": "2026-12-31T21:40:07+00:00",
   "http_status": 200,
-  "submitted": 9,
+  "submitted": 2,
   "remaining": 0,
   "urls": {
-    "https://www.place-local.fr/": "c9cf408ae85033d078328b9395318f75d21c363a5eb32459b6e6533bff2b8128",
+    "https://www.place-local.fr/": "5516a41058c1787376a4f2cfe69ea000d3e146d97249f6f5a09cb7a690368279",
     "https://www.place-local.fr/a-propos.html": "7bbf055f9e6fcad97875443ad1765288c8837f32cffb8e76513d3c5754860bc7",
     "https://www.place-local.fr/annonce/air-fryer-kitchenchef-saint-etienne-de-saint-geoirs-c0ed8862-0a3c-439b-b19b-c8df9e18cc85/": "fd7c86e9892df06d7d62b1a845261f3c3cab8eae4b42e7b27ff02d01306a79bd",
     "https://www.place-local.fr/annonce/air-fryer-saint-maurice-l-exil-8e38fbd0-1c7e-4915-8305-cb0f7da3d368/": "e23def9481402b033789fd26689af0558a65a4176c4c243ad508f7edeb13bab4",
@@ -29,7 +29,7 @@
     "https://www.place-local.fr/conseils/pourquoi-votre-machine-a-laver-sent-elle-mauvais-0aa03ba2.html": "e8aec403a114efe59e277d65cbe12632046437ad94b6ba32a9ab898b287a1b5f",
     "https://www.place-local.fr/conseils/prix-lave-linge-occasion.html": "65e856b89f6be9314713c444941a41703a33750989ff9fa4e1a9e24156b8ddde",
     "https://www.place-local.fr/conseils/trouver-reference-piece-detachee-electromenager.html": "eba293a2fc0802b5663f058fd88dab23e6dc1a9e6e53cabefffe842847b8cba7",
-    "https://www.place-local.fr/deposer-une-annonce.html": "99050eea57c10257caabdd84267608af02e96963c4091e5718cd3d413eac9175",
+    "https://www.place-local.fr/deposer-une-annonce.html": "e6c4ff8071c4fed1198a230ac4ebe6654d9f5268a62068618d398954c02fa257",
     "https://www.place-local.fr/electromenager-occasion/annonay/": "1daae54460d503fd9b25d2d72a4eac9340cf9f41bfa153a5034812fd15a74469",
     "https://www.place-local.fr/electromenager-occasion/pajay/": "fd9a8b5b89be6a4d537061cb57e877a18317eb0d5eb2de3d7668c659d18d5cb9",
     "https://www.place-local.fr/electromenager-occasion/saint-etienne-de-saint-geoirs/": "1b74b222d690120e48c53e13fcac31aa3d442abf82cff55ef9e36d3c19a5618a",
