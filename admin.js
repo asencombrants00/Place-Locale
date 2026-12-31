@@ -299,7 +299,7 @@
     const total=$('#memberTotal'), verified=$('#memberVerified'), recent=$('#memberRecent'), info=$('#memberInfo');
     let pending=false,last='';
     function clear(){
-      for(const k of ['visitors','views','online'])$('#'+k).textContent='—';last='';total.textContent='—';verified.textContent='';recent.replaceChildren();
+      for(const k of ['visitors','views','online'])$('#'+k).textContent='—';last='';total.textContent=verified.textContent=$('#memberPending').textContent=$('#memberUnlinked').textContent='—';recent.replaceChildren();
     }
     async function refresh(){
       if(pending||document.hidden||$('#adminDashboard').hidden)return;
@@ -309,8 +309,9 @@
         if(error||!data)throw error;
         if(document.hidden)return;
         const key=JSON.stringify(data);
-        const changed=last&&JSON.parse(last).confirmed!==data.confirmed;
-        if(!$('#directory').classList.contains('admin-folded')&&(changed||!last||JSON.parse(last).total!==data.total||Date.now()-memberRefresh>30000)){
+        const previous=last?JSON.parse(last):null;
+        const changed=previous&&(previous.confirmed!==data.confirmed||previous.unlinked!==data.unlinked);
+        if(!$('#directory').classList.contains('admin-folded')&&(changed||!last||previous.total!==data.total||Date.now()-memberRefresh>30000)){
           memberRefresh=Date.now();directory(true);
         }
         if(key!==last){
@@ -323,8 +324,10 @@
             return li;
           });
           for(const k of ['visitors','views','online'])$('#'+k).textContent=data.traffic?.[k]??'—';
-          total.textContent=data.total;
-          verified.textContent=data.confirmed+' e-mails confirmés · '+(data.total-data.confirmed)+' en attente';
+          total.textContent=Number.isInteger(data.unlinked)?data.total+data.unlinked:'—';
+          verified.textContent=data.confirmed;
+          $('#memberPending').textContent=data.total-data.confirmed;
+          $('#memberUnlinked').textContent=data.unlinked??'—';
           recent.replaceChildren(...rows);
           last=key;
         }

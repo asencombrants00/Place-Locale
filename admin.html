@@ -52,7 +52,12 @@
 @media(max-width:640px){.member-row{grid-template-columns:minmax(0,1fr)}#memberCard .btn{white-space:normal}}
 .member-stats{display:grid;grid-template-columns:1fr 2fr;gap:24px;margin:18px 0}
 #memberTotal{display:block;font:bold 48px Manrope,sans-serif;letter-spacing:-.05em}
-#memberVerified{font-size:14px;font-weight:600}
+#members .account-summary{min-width:0}
+#members .account-summary dl{margin:12px 0;font-size:14px}
+#members .account-summary dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #eee}
+#members .account-summary dd{margin:0;font-weight:750;font-variant-numeric:tabular-nums}
+#members #memberVerified{color:#17643e}
+#members #memberUnlinked{color:#92400e}
 #memberRecent{list-style:none;padding:0;max-height:196px;overflow:auto;margin:0}
 #memberRecent li{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;padding:10px 6px;border-bottom:1px solid #eee;overflow-wrap:anywhere}
 #memberRecent time{font-size:12px;color:#555;text-align:right}
@@ -210,7 +215,16 @@
   <details class="g-box"><summary>Créer un lien de provenance</summary><p class="g-note">Un lien par groupe ou partenaire. Le nom saisi désigne le lien utilisé, même si ce lien est partagé ailleurs. Ne saisissez aucune donnée personnelle.</p><form id="originForm" class="g-between"><input aria-label="Nom de la source" style="padding:12px;max-width:100%;border:1px solid #ccc;border-radius:10px" placeholder="Ex. Groupe Vienne" required minlength="2" maxlength="90"><button>Créer le lien</button></form><input id="originUrl" readonly hidden style="width:100%;padding:12px;margin:12px 0" aria-label="Lien à copier"><button hidden id="copyOrigin" type="button">Copier le lien</button><small id="originMsg" role="status"></small></details><div id="growData"></div>
 </section>
 <section class="admin-card member-stats" id="members">
-        <div><h2>Comptes avec connexion</h2><strong id="memberTotal" aria-live="polite">—</strong><span id="memberVerified"></span><p class="admin-note" id="memberInfo">Chargement…</p></div>
+        <div class="account-summary"><h2>Total des comptes</h2>
+          <div aria-live="polite" aria-atomic="true">
+            <strong id="memberTotal">—</strong>
+            <dl>
+              <div><dt>E-mails confirmés</dt> <dd id="memberVerified">—</dd></div>
+              <div><dt>En attente de confirmation</dt> <dd id="memberPending">—</dd></div>
+              <div><dt>Adresses non liées</dt> <dd id="memberUnlinked">—</dd></div>
+            </dl>
+          </div>
+          <p class="admin-note" id="memberInfo">Chargement…</p></div>
         <div><h2>Les 10 dernières inscriptions</h2><ul id="memberRecent" aria-live="polite" aria-relevant="additions"></ul></div>
       </section>
       <section class="admin-card" id="directory">
@@ -305,5 +319,5 @@
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=pl-mineral3"></script><script src="assets/secteurs-admin.js?v=33"></script><script src="assets/seo-admin.js?v=33"></script><link rel="stylesheet" href="/assets/parcours.css?v=pl-mineral3"><script src="/assets/pilotage.js?v=29"></script><script src="assets/growth.js?v=29"></script><script src="assets/journal-admin.js?v=une3"></script><script src="/assets/communes-ara.js"></script><script src="/assets/annuaire.js?v=local7"></script><script src="admin.js?v=liaison26"></script>
+  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=pl-mineral3"></script><script src="assets/secteurs-admin.js?v=33"></script><script src="assets/seo-admin.js?v=33"></script><link rel="stylesheet" href="/assets/parcours.css?v=pl-mineral3"><script src="/assets/pilotage.js?v=29"></script><script src="assets/growth.js?v=29"></script><script src="assets/journal-admin.js?v=une3"></script><script src="/assets/communes-ara.js"></script><script src="/assets/annuaire.js?v=local7"></script><script src="admin.js?v=comptes27"></script>
 <script src="/assets/operations.js?v=2"></script><script src="/assets/console.js?v=liste25"></script><script src="assets/avis-admin.js?v=2"></script></body></html>
