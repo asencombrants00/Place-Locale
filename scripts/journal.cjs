@@ -4,6 +4,7 @@ const template=fs.readFileSync('journal/index.html','utf8');
 const rows=JSON.parse(fs.readFileSync(0,'utf8'));
 const valid=s=>/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s);
 if(!Array.isArray(rows)||rows.some(r=>!valid(r.slug)))throw Error('Journal invalide');
+for(const entry of journal.plGuides)if(!rows.some(r=>r.slug===entry.slug))rows.push(entry);
 const known=rows.map(r=>r.slug);
 const prior=fs.readdirSync('conseils').filter(f=>f.endsWith('.html')).map(f=>f.slice(0,-5)).filter(valid);
 for(const slug of new Set(['',...known,...prior]))render(slug,'');
@@ -17,3 +18,5 @@ function render(slug,topic){
   fs.writeFileSync(topic?'journal/'+topic+'/index.html':slug?'conseils/'+slug+'.html':'journal/index.html',html);
 }
 
+
+process.stdout.write(JSON.stringify(known));

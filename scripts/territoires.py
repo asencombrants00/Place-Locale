@@ -127,6 +127,14 @@ def build(rows,urls,devices,head,fits,slug,base,back,sections,xml):
   if here:
    extra+='<h2>À retirer '+esc(place)+'</h2>'+nav([(label(r['title'])+' · '+amount_label(r)+' · '+str(r.get('state') or ''),urls[r['id']]) for r in here[:6]])
    extra+='<p>Avant le retrait '+esc(place)+', demandez les dimensions et les accessoires inclus. Vous vendez un appareil ? <a href="/estimation.html">Estimez son prix</a> avant de publier.</p>'
+  if device:
+   extra+='<h2>Choisir son appareil '+esc(place)+'</h2><p>'+esc(device[3])+'</p>'
+   from statistics import median
+   comparable=[r for _,_,r in sales if float(r.get('price') or 0)>0 and r['category']!='Pièces détachées' and r.get('state')=='Fonctionnel']
+   if len(comparable)>=10 and device[2] not in ('petit','pieces','reconditionne'):
+    money=median(float(r['price']) for r in comparable)
+    extra+='<p>Prix médian demandé pour les appareils déclarés fonctionnels dans ce secteur : '+format(money,'.2f').replace('.',',')+' € sur '+str(len(comparable))+' offres actives hors dons. Les prix de vente conclus peuvent varier.</p>'
+   else:extra+='<p>Pour préparer votre budget, comparez les modèles de même capacité et de même état. <a href="/estimation.html">Estimer un appareil</a></p>'
   if needs:extra+='<h2>Les recherches près de '+esc(name)+'</h2><div data-needs>'+nav(links(needs))+'</div>'
   extra+='<button type="button" class="pl-soft" data-wanted>Publier ma recherche</button>'
   extra+='<h2>Vente et don entre particuliers</h2><p>Pour donner un appareil '+esc(place)+', choisissez « Je donne ». Indiquez son état et les conditions de retrait. Pour un appareil en panne, comparez le coût du dépannage avec celui d’un remplacement.</p>'

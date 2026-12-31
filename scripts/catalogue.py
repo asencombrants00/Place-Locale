@@ -78,8 +78,8 @@ def publish_journal():
   if not isinstance(batch,list):raise ValueError('Journal indisponible')
   rows.extend(batch)
   if len(batch)<100:break
- subprocess.run(['node','scripts/journal.cjs'],input=json.dumps(rows),text=True,check=True)
- return ['conseils/'+r['slug']+'.html' for r in rows]+[str(f.parent)+'/' for f in Path('journal').glob('*/index.html')]
+ known=json.loads(subprocess.run(['node','scripts/journal.cjs'],input=json.dumps(rows),text=True,check=True,stdout=subprocess.PIPE).stdout)
+ return ['conseils/'+key+'.html' for key in known]+[str(f.parent)+'/' for f in Path('journal').glob('*/index.html')]
  
 def directory_pages():
  from annuaire import publish
@@ -120,7 +120,9 @@ def build(rows):
   if not re.fullmatch('annonce/[a-z0-9-]+-'+ident+'/',path):raise ValueError('path')
   urls[ident]=base+path
   from accueil import amount_label
-  desc=title+' · '+amount_label(row)+' · '+str(row.get('state') or '')+'. '+('Machine à café. ' if title.startswith('Cafetière') else '')+('Proposez votre appareil' if wanted else 'Contactez le vendeur')+' sur Place Local pour une remise en main propre.'
+  note=str(row.get('state') or '')
+  if not wanted and note=='Fonctionnel' and re.search(r'\b(fuite|panne|défaut|dysfonctionnement)\b',row.get('description') or '',re.I):note='État à préciser avec le vendeur'
+  desc=title+' · '+amount_label(row)+' · '+note+'. '+('Machine à café. ' if title.startswith('Cafetière') else '')+('Proposez votre appareil' if wanted else 'Contactez le vendeur')+' sur Place Local pour une remise en main propre.'
   s=head(get('annonce.html'),title,desc,path,None,ident in examples)
   s=s.replace('<body class="page-detail">','<body class="page-detail" data-ad-id="'+ident+'">')
   obj={'@context':'https://schema.org','@type':'WebPage','name':title,'url':base+path,'description':desc,'spatialCoverage':{'@type':'City','name':city}}

@@ -1,3 +1,115 @@
+const plGuides=[
+  {
+    "slug": "prix-lave-linge-occasion",
+    "category": "Budget",
+    "title": "Combien vaut un lave-linge d’occasion selon son âge et son état ?",
+    "description": "Un hublot de 8 kg et un modèle compact de 5 kg ne se comparent pas sur le seul critère de l’âge. Voici comment fixer un prix défendable.",
+    "body": "## Constituer un petit échantillon\nRelevez la référence et l’année d’achat sur la facture. Cherchez d’abord la même référence, puis élargissez à des modèles de capacité, d’ouverture et d’ancienneté voisines. Écartez les dons, les appareils en panne et les annonces sans prix si le vôtre fonctionne normalement.\n## Calculer un prix de départ\nExemple fictif avec cinq prix affichés de 90, 110, 125, 140 et 190 €. Une fois ces montants classés, la valeur centrale est 125 €. C’est un repère de négociation. Les prix de vente conclus peuvent être différents.\n## Que faire d’un défaut ?\nUn joint à remplacer, un bruit à l’essorage et une rayure sur la façade n’ont pas le même effet sur le choix de l’acheteur. Décrivez le symptôme, ajoutez une photo et joignez le montant du devis si vous en disposez. Choisissez un état cohérent avec le fonctionnement.\n## Préparer le retrait\nIndiquez les dimensions réelles, l’étage, la présence d’un ascenseur et les accessoires de transport disponibles. Ces détails permettent de comparer deux offres situées à des distances différentes.",
+    "photos": [],
+    "link": "/lave-linge-occasion/",
+    "cta": "Comparer les lave-linge",
+    "published_at": "2026-12-31T12:00:00Z"
+  },
+  {
+    "slug": "acheter-frigo-occasion-verifications",
+    "category": "Achat",
+    "title": "Réfrigérateur d’occasion, 10 vérifications avant de payer",
+    "description": "Gardez cette liste sur votre téléphone pour comparer deux frigos et préparer la remise en main propre.",
+    "body": "## Avant de partir\n1. Demandez une photo de la référence exacte pour retrouver la notice.\n2. Mesurez la niche en tenant compte des dégagements indiqués par le fabricant.\n3. Vérifiez le sens d’ouverture et l’espace nécessaire pour sortir les tiroirs.\n4. Mesurez la largeur du passage le plus étroit du trajet, y compris les portes et l’ascenseur.\n## Devant l’appareil\n5. Examinez les joints, notamment dans les angles.\n6. Faites l’inventaire des clayettes, bacs et balconnets.\n7. Demandez quelles températures ont été observées en fonctionnement normal. Une lumière allumée ne permet pas de confirmer la production de froid.\n8. Demandez si des bruits, du givre ou des écoulements ont été constatés. Un doute mérite un avis professionnel avant l’achat.\n## Pour le retour\n9. Vérifiez les consignes de transport et de remise en service propres à la référence.\n10. Confirmez le prix total, le lieu et l’aide au chargement avant de conclure.",
+    "photos": [],
+    "link": "/refrigerateur-occasion/",
+    "cta": "Voir les réfrigérateurs",
+    "published_at": "2026-12-31T12:00:00Z"
+  },
+  {
+    "slug": "lave-linge-essore-plus-reparer-remplacer",
+    "category": "Entretien",
+    "title": "Mon lave-linge n’essore plus, faut-il le remplacer ?",
+    "description": "Linge détrempé, cycle interrompu ou code d’erreur ? Commencez par réunir les informations utiles à un diagnostic.",
+    "body": "## Décrire le dernier cycle\nNotez le programme choisi, la vitesse affichée, la charge et la présence éventuelle d’eau dans le tambour. Photographiez le code affiché. Précisez si le problème apparaît sur toutes les charges ou seulement avec certaines pièces de linge.\n## Lire la notice de la bonne référence\nRecherchez dans la notice les options d’arrêt cuve pleine et de suppression d’essorage. Un code ne s’interprète pas de la même façon sur tous les modèles. En cas de fuite ou de signe de danger, renoncez à un nouvel essai et sollicitez un professionnel.\n## Comparer deux montants complets\nDemandez un devis incluant déplacement, diagnostic, pièce et intervention. Pour le remplacement, additionnez prix, retrait et éventuelle installation. Tenez compte des autres défauts connus ainsi que du délai de disponibilité.\n## Si vous cédez la machine\nÉcrivez ce que vous avez constaté, par exemple « Le programme s’arrête avant l’essorage, cause inconnue ». Sélectionnez « À réparer » et évitez d’annoncer une réparation facile sans diagnostic.",
+    "photos": [],
+    "link": "/annuaire/",
+    "cta": "Chercher un réparateur",
+    "published_at": "2026-12-31T12:00:00Z"
+  },
+  {
+    "slug": "electromenager-premier-appartement-lyon",
+    "category": "Marché local",
+    "title": "Premier appartement à Lyon, comment s’équiper d’occasion ?",
+    "description": "Avant de choisir un frigo ou un lave-linge, mesurez votre logement et prévoyez le coût du trajet jusque chez vous.",
+    "body": "## Faire l’inventaire avec le bailleur\nVérifiez les appareils déjà fournis, la place disponible et les raccordements. Dans un studio, mesurez aussi l’espace occupé par une porte ouverte. Une photo du coin cuisine et un croquis coté évitent des allers-retours.\n## Répartir un budget limité\nExemple de budget fictif de 300 €. Si vous réservez 45 € au transport et 25 € aux accessoires manquants, il reste 230 € pour les appareils. Donnez la priorité aux équipements que vous utiliserez dès la première semaine.\n## Choisir un secteur de retrait\nComparez une offre dans votre arrondissement et une offre à Villeurbanne ou à Bron en intégrant le trajet réel, le stationnement et les étages. Demandez au vendeur un créneau précis avant de réserver un véhicule.\n## Exemple de recherche\n« Je cherche un réfrigérateur de 55 cm de large maximum, fonctionnel, sur Lyon ou Villeurbanne. Je peux venir samedi avec un véhicule. » Ajoutez votre budget dans le champ dédié.",
+    "photos": [],
+    "link": "/recherche.html?lieu=Lyon&cp=69001",
+    "cta": "Chercher autour de Lyon",
+    "published_at": "2026-12-31T12:00:00Z"
+  },
+  {
+    "slug": "estimer-prix-refrigerateur-occasion",
+    "category": "Vente",
+    "title": "À quel prix vendre son réfrigérateur d’occasion ?",
+    "description": "Pour estimer un frigo, comparez le format, la capacité et l’équipement avant de regarder la marque.",
+    "body": "## Identifier le bon format\nDistinguez le réfrigérateur sous plan, le combiné avec congélateur et le modèle encastrable. Indiquez les volumes utiles des compartiments et l’emplacement du congélateur. La facture ou la notice peut fournir les chiffres exacts.\n## Comparer les offres autour de chez vous\nRelevez plusieurs prix de modèles comparables encore disponibles. Séparez les offres professionnelles comprenant des services et les ventes entre particuliers. Écartez les modèles pour pièces si le vôtre fonctionne.\n## Chiffrer les éléments manquants\nRecherchez le coût du bac cassé ou de la clayette manquante avec la référence exacte. Un acheteur pourra alors évaluer la dépense totale. Précisez les défauts de froid ou d’étanchéité dont vous avez connaissance.\n## Rendre le prix compréhensible\nPhotographiez l’appareil ouvert puis fermé, les accessoires et chaque défaut visible. Un titre comme « Réfrigérateur combiné, 260 L, deux tiroirs de congélation » donne déjà des critères de comparaison.",
+    "photos": [],
+    "link": "/estimation.html",
+    "cta": "Estimer mon réfrigérateur",
+    "published_at": "2026-12-31T12:00:00Z"
+  },
+  {
+    "slug": "trouver-reference-piece-detachee-electromenager",
+    "category": "Entretien",
+    "title": "Comment trouver la bonne pièce détachée pour son électroménager ?",
+    "description": "Deux appareils visuellement identiques peuvent utiliser des composants différents. Préparez une demande précise avant de vous déplacer.",
+    "body": "## Relever les indications utiles\nCherchez dans les documents d’achat ou sur l’étiquette accessible sans démontage la marque, le modèle et le code produit complet. Conservez les lettres et les zéros en fin de référence. Masquez vos données personnelles et le numéro de série individuel avant de publier une photo.\n## Comparer les versions\nDemandez la référence constructeur de la pièce et celle de l’appareil donneur. Pour un élément amovible comme un panier, mesurez aussi la largeur et les points d’appui. Une ressemblance visuelle ne suffit pas à confirmer la compatibilité.\n## Formuler la recherche\n« Je recherche le balconnet inférieur de porte pour mon réfrigérateur. Photo de l’emplacement et référence du modèle jointes. Merci de préciser les dimensions et l’état des fixations. »\n## En cas de doute\nDemandez à un réparateur de confirmer la référence et de prendre en charge les interventions techniques. Comparez le coût de la pièce et de la pose avant de confirmer l’achat.",
+    "photos": [],
+    "link": "/pieces-detachees/",
+    "cta": "Parcourir les pièces détachées",
+    "published_at": "2026-12-31T12:00:00Z"
+  },
+  {
+    "slug": "donner-electromenager-vienne-roussillon",
+    "category": "Marché local",
+    "title": "Où donner son électroménager autour de Vienne et de Roussillon ?",
+    "description": "Un déménagement approche en Isère ? Préparez le retrait de votre appareil en indiquant clairement son état et les contraintes de chargement.",
+    "body": "## Choisir entre don direct et structure de réemploi\nPour un retrait chez vous, publiez une annonce avec l’option « Je donne ». Si vous préférez confier l’appareil à une structure, recherchez une ressourcerie dans l’annuaire et confirmez les conditions d’acceptation avant de partir.\n## Délimiter le secteur\nPrécisez la commune de retrait, par exemple Vienne, Roussillon, Le Péage-de-Roussillon ou Saint-Maurice-l’Exil. Communiquez l’adresse exacte uniquement en privé après avoir fixé le rendez-vous.\n## Décrire un défaut sans ambiguïté\nUn appareil gratuit peut nécessiter une réparation. Indiquez la dernière utilisation, les symptômes observés et les éléments manquants. Si l’appareil est impropre au réemploi, renseignez-vous auprès de votre collectivité sur la collecte adaptée.\n## Éviter les rendez-vous manqués\nDonnez deux créneaux, demandez confirmation du véhicule et précisez si une aide est possible. Retirez l’annonce dès le départ de l’appareil.",
+    "photos": [],
+    "link": "/deposer-une-annonce.html?type=don",
+    "cta": "Proposer un don",
+    "published_at": "2026-12-31T12:00:00Z"
+  },
+  {
+    "slug": "electromenager-occasion-ou-reconditionne",
+    "category": "Achat",
+    "title": "Électroménager d’occasion ou reconditionné, comment choisir ?",
+    "description": "Comparez deux offres en posant les mêmes questions sur les contrôles, les accessoires et le coût total.",
+    "body": "## Examiner ce qui est indiqué\nPour un appareil d’occasion, demandez la date de dernière utilisation et les défauts constatés. Pour un appareil présenté comme reconditionné, demandez quels contrôles ont été réalisés et quelles pièces ont été remplacées.\n## Poser trois questions au vendeur\nQuel essai a été réalisé sur ce modèle précis ? Les accessoires nécessaires à l’usage sont-ils fournis ? Quels justificatifs et quelles conditions de suivi sont proposés après l’achat ?\n## Comparer le coût réel\nExemple fictif. Une machine proposée à 140 € avec 40 € de trajet et 20 € d’accessoires revient à 200 €. Une autre offre affichée à 190 € avec 10 € de retrait et tous les accessoires coûte autant. Départagez-les en examinant les contrôles réalisés et les défauts.\n## Préparer la remise\nRelisez la description avec le vendeur, vérifiez la référence et conservez les documents remis. Pour une offre professionnelle, demandez les conditions de vente et les garanties applicables par écrit.",
+    "photos": [],
+    "link": "/electromenager-reconditionne/",
+    "cta": "Voir les appareils reconditionnés",
+    "published_at": "2026-12-31T12:00:00Z"
+  },
+  {
+    "slug": "lave-vaisselle-ne-vidange-plus",
+    "category": "Entretien",
+    "title": "Lave-vaisselle qui ne vidange plus, que faire avant de le remplacer ?",
+    "description": "De l’eau reste dans la cuve en fin de programme ? Préparez les renseignements nécessaires au réparateur avant de décider.",
+    "body": "## Relever les symptômes\nNotez à quel moment le programme s’arrête, le code affiché et la quantité d’eau visible. Mentionnez un déménagement ou un changement d’installation récent. Ces éléments permettent de préciser la demande de dépannage.\n## Consulter la notice\nRecherchez les indications du fabricant pour votre référence exacte. Si un démontage paraît nécessaire, si l’eau s’échappe ou si un défaut électrique est suspecté, ne tentez pas un nouvel essai. Contactez un professionnel.\n## Demander un devis comparable\nDemandez le coût du diagnostic et du déplacement, puis le total prévisionnel avec pièce et main-d’œuvre. Si vous envisagez un remplacement encastrable, vérifiez la hauteur de niche et la compatibilité de la façade.\n## Proposer l’appareil à réparer\nPrécisez dans le titre que la vidange ne se termine pas. Ajoutez la référence, une photo des paniers et la liste des accessoires. Laissez la cause ouverte en l’absence de diagnostic.",
+    "photos": [],
+    "link": "/annuaire/",
+    "cta": "Consulter les professionnels",
+    "published_at": "2026-12-31T12:00:00Z"
+  },
+  {
+    "slug": "acheter-electromenager-occasion-grenoble",
+    "category": "Marché local",
+    "title": "Où acheter de l’électroménager d’occasion à Grenoble ?",
+    "description": "Organisez votre recherche autour de Grenoble en tenant compte du budget, du quartier de retrait et des dimensions de votre logement.",
+    "body": "## Commencer par les contraintes du logement\nMesurez la place disponible et le passage dans les escaliers. Pour un lave-linge, vérifiez notamment la profondeur disponible avec les raccordements. Pour un frigo, contrôlez le dégagement de la porte.\n## Comparer les secteurs de retrait\nCommencez par Grenoble. Selon votre moyen de transport, élargissez vers Saint-Martin-d’Hères, Fontaine ou Échirolles. Vérifiez le temps de trajet réel avant de retenir l’offre la moins chère.\n## Comparer particulier et professionnel\nDemandez les défauts connus, les accessoires, les conditions d’essai et les documents fournis. Consultez l’annuaire pour identifier les établissements de réemploi et vérifiez la disponibilité avant de vous déplacer.\n## Faire connaître un besoin précis\nIndiquez dans votre recherche la largeur maximale, l’état accepté et votre budget. Une alerte vous permettra de suivre les nouvelles offres sans répéter la recherche chaque jour.",
+    "photos": [],
+    "link": "/recherche.html?lieu=Grenoble&cp=38000",
+    "cta": "Voir les annonces autour de Grenoble",
+    "published_at": "2026-12-31T12:00:00Z"
+  }
+];
 const topics=[
  ['achat','Achat','Conseils d’achat'],['marche-local','Marché local','Marché local'],
  ['securite','Sécurité','Conseils de sécurité'],['vente','Vente','Conseils de vente'],
@@ -177,6 +289,8 @@ function journal(rows,slug,known,category){
       (photos.length?photo(photos[0],false):cover(a)?'<img src="'+cover(a)+'" alt="Examen du joint d’un lave-linge à hublot">':'')+paragraphs.join('')+photos.slice(1).map(p=>photo(p,true)).join('')+
       (a.slug==='frigo-hors-service-isere'?'<p><a href="https://quefairedemesdechets.ademe.fr/categories/electromenager-refrigerant/">Trouver un point de collecte avec l’ADEME ↗</a></p>':'')+
       (sectionFor(a)===topics[7]?pro:'')+
+      (plGuides.some(x=>x.slug===a.slug)?(()=>{const i=plGuides.findIndex(x=>x.slug===a.slug),guide=plGuides[i],next=plGuides[[2,4,0,7,1,8,9,3,5,6][i]];
+       return '<nav><a href="'+esc(guide.link)+'">'+esc(guide.cta)+' →</a> · <a href="/deposer-une-annonce.html?type=recherche">Publier une recherche</a></nav><p>À lire aussi · <a href="'+path(next)+'">'+esc(next.title)+'</a></p>'})():'')+
       '<nav><a href="/estimation.html">Estimer mon appareil</a> · <a href="/recherche.html">Voir les annonces</a> · <a href="/deposer-une-annonce.html">Vendre</a></nav></article>'+back;
   }
   const ld=a?{'@type':'Article',headline:title,mainEntityOfPage:url,articleSection:sectionFor(a)[2],
@@ -196,7 +310,7 @@ function journal(rows,slug,known,category){
   const extra=breadcrumb?'<script type="application/ld+json">'+JSON.stringify(breadcrumb).replace(/</g,'\\u003c')+'</script>':'';
   return {html,head:head+extra,label};
 }
-if(typeof module!=='undefined')module.exports=Object.assign(journal,{topics});
+if(typeof module!=='undefined')module.exports=Object.assign(journal,{topics,plGuides});
 else (async()=>{
   const main=document.querySelector('#jr');
   const legacy=topics.find(t=>t[0]===new URLSearchParams(location.search).get('rubrique'));
@@ -215,6 +329,7 @@ else (async()=>{
       rows.push(...data);
       if(data.length<100)break;
     }
+    for(const entry of plGuides)if(!rows.some(r=>r.slug===entry.slug))rows.push(entry);
     const result=journal(rows,slug,known,main.dataset.topic);
     if(main.innerHTML!==result.html)main.innerHTML=result.html;
     document.title=result.label;

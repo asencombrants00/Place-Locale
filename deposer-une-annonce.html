@@ -134,7 +134,7 @@
         next.focus();choose(next.dataset.kind);
       };
     });
-    choose(new URLSearchParams(location.search).get('type')==='recherche'?'wanted':'sale');
+    const selectedType=new URLSearchParams(location.search).get('type');choose(selectedType==='recherche'?'wanted':selectedType==='don'?'gift':'sale');
     const photos=document.getElementById('publishPhotos');
     const preview=document.createElement('div');photos.closest('.publish-grid').after(preview);
     const preparePhotos=plPhotoPicker(photos,preview);
