@@ -288,6 +288,50 @@
   };
   $('#release').onclick=()=>change('release');
 
+  let guestRequest=0;
+  async function loadGuests(){
+    if($('#adminDashboard').hidden)return;
+    const seq=++guestRequest;
+    const {data,error}=await client.rpc('pl_admin_guest_profiles');
+    if(seq!==guestRequest||$('#adminDashboard').hidden)return;
+    const root=$('#guestList');
+    root.replaceChildren();
+    if(error||!data){
+      $('#profileBreakdown').textContent='Profils indisponibles. Actualisez la page.';
+      $('#guestNumber').textContent='';
+      return;
+    }
+    const guests=data.guests;
+    $('#profileBreakdown').textContent=data.profiles+' fiches profil, dont '+guests.length+' sans connexion. '+data.missing+' compte(s) sans fiche.';
+    $('#guestNumber').textContent='('+guests.length+')';
+    for(const g of guests){
+      const f=document.createElement('form');
+      f.className='member-tools';
+      const identity=g.handle?'@'+g.handle:(g.name||'Profil sans pseudo');
+      f.innerHTML='<div style="width:100%;overflow-wrap:anywhere"><b></b> <span></span></div><input maxlength="60" placeholder="Nom interne"><button type="submit" class="btn btn-outline">Enregistrer</button><small role="status"></small>';
+      const input=f.querySelector('input'),btn=f.querySelector('button'),msg=f.querySelector('small');
+      const render=()=>{f.querySelector('b').textContent=g.label?g.label+' · '+identity:identity};
+      render();
+      f.querySelector('span').textContent=(g.email||'Adresse non renseignée')+' · '+g.ads+' annonce(s)';
+      input.setAttribute('aria-label','Nom interne de '+identity);
+      input.value=g.label||'';
+      input.oninput=()=>msg.textContent='';
+      f.onsubmit=async e=>{
+        e.preventDefault();
+        if(btn.disabled)return;
+        btn.disabled=input.disabled=true;
+        const label=input.value.trim();
+        try{
+          const r=await client.rpc('pl_admin_guest_label',{target:g.id,new_label:label});
+          if(r.error||!r.data)throw Error();
+          input.value=g.label=label;
+          render();msg.textContent='Enregistré dans la console.';
+        }catch{msg.textContent='Modification non confirmée. Actualisez la page.'}
+        finally{btn.disabled=input.disabled=false}
+      };
+      root.append(f);
+    }
+  }
   let watching=false;
   function watchSignups(){
     if(watching)return;
@@ -333,7 +377,8 @@
     }
     document.addEventListener('visibilitychange',()=>document.hidden?clear():refresh());
     window.addEventListener('focus',refresh);
-    window.addEventListener('pagehide',clear);
+    window.addEventListener('pagehide',()=>{clear();guestRequest++;$('#guestList').replaceChildren()});
+    window.addEventListener('pageshow',e=>{if(e.persisted)loadGuests()});
     window.addEventListener('pageshow',event=>{if(event.persisted)refresh();});
     setInterval(refresh,5000);
     refresh();
@@ -526,7 +571,7 @@
       review.textContent='Nettoyage quotidien '+(data.enabled?'programmé':'désactivé')+'. Dernier succès '+last+'. Comptes sans connexion depuis deux ans à examiner · '+data.accounts+'. Conversations sans nouveau message depuis deux ans · '+data.threads+'.';
     }).catch(()=>{review.textContent='Contrôle indisponible.'});
     window.startJournal?.(client); window.directoryAdmin?.(client);
-    loadDesk();watchSignups();directory();reviewPhotos();
+    loadDesk();watchSignups();directory();reviewPhotos();loadGuests();
     window.plGrowth?.(client);identityQueue();
     const [reports,listings,media]=await Promise.all([
       client.rpc('pl_admin_list_reports'),client.rpc('pl_admin_list_listings'),client.rpc('pl_admin_report_media')
