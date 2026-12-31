@@ -217,9 +217,9 @@
  <p id="profileBreakdown" class="admin-note"></p>
 
  <h2>Liste complète</h2>
- <p class="admin-note">Les profils de démo sont inclus dans la liste. Leur adresse de fiche ne permet pas de se connecter.</p>
+ <p class="admin-note">Une adresse non liée figure sur la fiche, mais elle ne permet pas de se connecter.</p>
  <details style="margin:12px 0;padding:14px;border:1px solid #cad6dd;border-radius:14px"><summary style="cursor:pointer">Conservation des données</summary><p id="privacyReview" aria-live="polite">Vérification en cours…</p><p>Après deux ans, vérifiez l’activité réelle, les engagements à vie et les éventuels litiges avant toute suppression. Le nettoyage quotidien ne supprime ni les comptes ni les conversations.</p></details>
- <form id="memberSearch" class="member-tools"><input type="search" maxlength="100" aria-label="Nom ou e-mail" placeholder="Nom, pseudo ou e-mail"><select id="mailState" aria-label="Filtrer les inscriptions"><option value="all">Tous les comptes et profils</option><option value="profiles">Fiches profil</option><option value="demo">Profils de démo</option><option value="confirmed">E-mail confirmé</option><option value="pending">E-mail en attente</option><option value="mismatch">Statuts différents</option><option value="missing">Profil manquant</option></select><button type="button" class="btn btn-outline" id="resetMembers">Tout voir</button><button class="btn btn-primary">Chercher</button></form>
+ <form id="memberSearch" class="member-tools"><input type="search" maxlength="100" aria-label="Nom ou e-mail" placeholder="Nom, pseudo ou e-mail"><select id="mailState" aria-label="Filtrer les inscriptions"><option value="all">Tous les comptes et profils</option><option value="profiles">Fiches profil</option><option value="demo">Adresses non liées</option><option value="confirmed">E-mail confirmé</option><option value="pending">E-mail en attente</option><option value="mismatch">Statuts différents</option><option value="missing">Profil manquant</option></select><button type="button" class="btn btn-outline" id="resetMembers">Tout voir</button><button class="btn btn-primary">Chercher</button></form>
  <p id="memberResultCount" class="admin-note"></p><div id="memberRows"></div>
  <div class="member-tools"><button class="btn btn-outline" id="previousPage">Précédent</button><span id="pageNo"></span><button class="btn btn-outline" id="nextPage">Suivant</button></div>
  <p role="status" id="directoryStatus"></p>
@@ -227,7 +227,7 @@
 </section>
 <dialog id="demoCard" style="margin:auto;border:0;border-radius:20px;padding:24px;width:min(440px,92vw);overflow-wrap:anywhere">
  <form method="dialog"><button class="btn btn-outline" style="float:right">Fermer</button></form>
- <h2>Profil de démo</h2><p id="demoWho"></p>
+ <h2>Adresse non liée</h2><p id="demoWho"></p><p>Cette adresse ne correspond à aucune identité de connexion sur ce compte. Le nom interne ne modifie ni le pseudo public ni les accès.</p>
  <form id="editDemo" class="member-tools"><label>Nom interne (visible uniquement dans la console)<input maxlength="60" style="display:block;width:100%" name="label" placeholder="Laisser vide pour utiliser le pseudo"></label>
  <button class="btn btn-primary" type="submit">Enregistrer</button><small role="status"></small></form>
 </dialog>
@@ -305,5 +305,5 @@
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=pl-mineral3"></script><script src="assets/secteurs-admin.js?v=33"></script><script src="assets/seo-admin.js?v=33"></script><link rel="stylesheet" href="/assets/parcours.css?v=pl-mineral3"><script src="/assets/pilotage.js?v=29"></script><script src="assets/growth.js?v=29"></script><script src="assets/journal-admin.js?v=une3"></script><script src="/assets/communes-ara.js"></script><script src="/assets/annuaire.js?v=local7"></script><script src="admin.js?v=liste25"></script>
+  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=pl-mineral3"></script><script src="assets/secteurs-admin.js?v=33"></script><script src="assets/seo-admin.js?v=33"></script><link rel="stylesheet" href="/assets/parcours.css?v=pl-mineral3"><script src="/assets/pilotage.js?v=29"></script><script src="assets/growth.js?v=29"></script><script src="assets/journal-admin.js?v=une3"></script><script src="/assets/communes-ara.js"></script><script src="/assets/annuaire.js?v=local7"></script><script src="admin.js?v=liaison26"></script>
 <script src="/assets/operations.js?v=2"></script><script src="/assets/console.js?v=liste25"></script><script src="assets/avis-admin.js?v=2"></script></body></html>

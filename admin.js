@@ -42,6 +42,7 @@
   const dialog=$('#memberCard');
   const banText=m=>!m.banned?'Actif':new Date(m.banned).getFullYear()>2150?'Banni définitivement':'Suspendu jusqu’au '+new Date(m.banned).toLocaleString('fr-FR',{timeZone:'Europe/Paris'})+' (Paris)';
   const mailState=$('#mailState');
+  if(new URLSearchParams(location.search).get('filtre')==='non-liees')mailState.value='demo';
   const mailDate=value=>new Date(value).toLocaleDateString('fr-FR',{timeZone:'Europe/Paris'});
   let lastDirectory='',memberRefresh=0;
   async function directory(quiet=false){
@@ -50,9 +51,9 @@
     if(seq!==request)return;
     const rows=data?.members||[],total=data?.total||0;
     if(!error&&page&&!rows.length){page=Math.max(0,Math.ceil(total/50)-1);return directory()}
-    $('#profileBreakdown').textContent=error?'':(query?'Résultats de recherche · ':'')+data.profiles+' fiches profil, dont '+data.demos+' de démo · '+data.missing+' compte(s) sans fiche';
+    $('#profileBreakdown').textContent=error?'':(query?'Résultats de recherche · ':'')+data.profiles+' fiches profil, dont '+data.demos+' avec adresse non liée · '+data.missing+' compte(s) sans fiche';
     const html=rows.map(m=>{
-      const label=m.demo?'Démo':m.verified_at?'E-mail confirmé le '+mailDate(m.verified_at):'E-mail en attente';
+      const label=m.demo?'Adresse non liée':m.verified_at?'E-mail confirmé le '+mailDate(m.verified_at):'E-mail en attente';
       const note=m.missing?'Profil manquant':m.mismatch?'Statut du profil différent':'';
       const attr=m.demo?'data-demo="'+safe(m.id)+'" data-label="'+safe(m.label||'')+'"':'data-member="'+safe(m.id)+'"';
       const handle=m.handle&&m.handle!==m.name?' · @'+m.handle:'';
