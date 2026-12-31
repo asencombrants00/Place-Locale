@@ -64,19 +64,32 @@
     testerMailStatus(active);
   });
   $('#testerMailRefresh')?.addEventListener('click',()=>testerMailStatus());
-  async function directory(){
+  const mailState=$('#mailState');
+  const mailDate=value=>new Date(value).toLocaleDateString('fr-FR',{timeZone:'Europe/Paris'});
+  let lastDirectory='',memberRefresh=0;
+  async function directory(quiet=false){
     const seq=++request;
-    const {data,error}=await client.rpc('pl_members',{q:query,page_no:page});
+    const {data,error}=await client.rpc('pl_admin_registration_list',{q:query,page_no:page,mail_state:mailState.value});
     if(seq!==request)return;
-    const rows=data?.members||[];
-    $('#directoryStatus').textContent=error?'Annuaire indisponible. Vérifiez votre session admin.':rows.length?'':'Aucun membre trouvé.';
-    $('#memberRows').innerHTML=rows.slice(0,20).map(m=>'<button type="button" class="member-row" data-member="'+safe(m.id)+'"><b>'+safe(m.name)+'</b><span>'+safe(m.email)+'</span><small>'+safe(banText(m))+' ›</small></button>').join('');
+    const rows=data?.members||[],total=data?.total||0;
+    if(!error&&page&&!rows.length){page=Math.max(0,Math.ceil(total/20)-1);return directory()}
+    const html=rows.map(m=>{
+      const label=m.verified_at?'E-mail confirmé le '+mailDate(m.verified_at):'E-mail en attente';
+      const note=m.missing?'Profil manquant':m.mismatch?'Statut du profil différent':'';
+      return '<button type="button" class="member-row" data-member="'+safe(m.id)+'"><b>'+safe(m.name)+'</b><span>'+safe(m.email)+'</span><small><strong class="'+(m.verified_at?'mail-ok':'mail-pending')+'">'+safe(label)+'</strong>'+safe(note)+'<span>Inscription le '+safe(mailDate(m.created_at))+' · '+safe(banText(m))+' ›</span></small></button>';
+    }).join('');
+    if(html!==lastDirectory||!quiet){$('#memberRows').innerHTML=html;lastDirectory=html}
+    $('#memberResultCount').textContent=error?'':total+' compte'+(total===1?'':'s')+(total>20?' · '+(page*20+1)+' à '+(page*20+rows.length):'');
+    $('#directoryStatus').textContent=error?'Liste indisponible. Vérifiez votre session admin.':rows.length?'':'Aucun compte pour ces critères.';
     $('#previousPage').disabled=!page;
-    $('#pageNo').textContent=page+1;
-    $('#nextPage').disabled=rows.length<=20;
-    if(!query&&page===0)testerMailStatus();
+    $('#pageNo').textContent=(page+1)+' / '+Math.max(1,Math.ceil(total/20));
+    $('#nextPage').disabled=(page+1)*20>=total;
+    if(!quiet&&!query&&page===0)testerMailStatus();
   }
   $('#memberSearch').onsubmit=e=>{e.preventDefault();query=e.target.querySelector('input').value.trim();page=0;directory()};
+  mailState.onchange=()=>$('#memberSearch').requestSubmit();
+  $('#resetMembers').onclick=()=>{$('#memberSearch').reset();$('#memberSearch').requestSubmit()};
+  window.addEventListener('hashchange',()=>{if(['#members','#directory'].includes(location.hash)&&!$('#adminDashboard').hidden)directory(true)});
   $('#previousPage').onclick=()=>{if(page>0){page--;directory()}};
   $('#nextPage').onclick=()=>{page++;directory()};
   $('#closeMember').onclick=()=>dialog.close();
@@ -292,18 +305,22 @@
         if(error||!data)throw error;
         if(document.hidden)return;
         const key=JSON.stringify(data);
+        const changed=last&&JSON.parse(last).confirmed!==data.confirmed;
+        if(!$('#directory').classList.contains('admin-folded')&&(changed||!last||JSON.parse(last).total!==data.total||Date.now()-memberRefresh>30000)){
+          memberRefresh=Date.now();directory(true);
+        }
         if(key!==last){
           const rows=data.recent.map(member=>{
             const li=document.createElement('li'), name=document.createElement('button'), time=document.createElement('time');
             name.dataset.member=member.id;name.textContent=member.member_name;
             time.dateTime=member.created_at;
-            time.textContent=new Date(member.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Paris'})+(member.confirmed?'':' · E-mail à confirmer');
+            time.textContent=new Date(member.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Paris'})+(member.confirmed?' · E-mail confirmé':' · E-mail en attente');
             li.append(name,time);
             return li;
           });
           for(const k of ['visitors','views','online'])$('#'+k).textContent=data.traffic?.[k]??'—';
           total.textContent=data.total;
-          verified.textContent=data.confirmed+' avec e-mail confirmé';
+          verified.textContent=data.confirmed+' e-mails confirmés · '+(data.total-data.confirmed)+' en attente';
           recent.replaceChildren(...rows);
           last=key;
         }
@@ -435,7 +452,7 @@
       if(c.claimed){
         const search=add('button','Chercher le pseudo déclaré (non vérifié) · '+c.claimed);
         search.type='button';search.className='btn btn-outline';
-        search.onclick=()=>{$('#memberSearch input').value=c.claimed;$('#memberSearch').requestSubmit();$('#directory').scrollIntoView()};
+        search.onclick=()=>{mailState.value='all';$('#memberSearch input').value=c.claimed;$('#memberSearch').requestSubmit();$('#directory').scrollIntoView()};
       }
       if(c.message)add('p','Message du membre ou visiteur\n'+c.message);
       else if(c.kind==='aide')add('p','Diagnostic automatique sans message');

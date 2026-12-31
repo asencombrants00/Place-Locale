@@ -9,7 +9,7 @@
    const cards=[...dash.children].filter(x=>x.matches('section,.admin-grid,.admin-card,.g-box'));
    const known=target&&cards.some(c=>c.contains(target));
    for(const c of cards){
-     const together=selected==='#traffic'&&c.matches('.g-box,#pilotage,#funnelBox');
+     const together=(selected==='#members'&&c.id==='directory')||selected==='#traffic'&&c.matches('.g-box,#pilotage,#funnelBox');
      c.classList.toggle('admin-folded',!!known&&!full&&!together&&!c.contains(target));
    }
    for(const a of tabs){

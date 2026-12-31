@@ -33,6 +33,9 @@
 .traffic-grid div{background:#f6f6f6;padding:16px;border-radius:16px;font-weight:600}
 .traffic-grid strong{display:block;font-size:32px;color:#b24b0b}
 #directory,#traffic{margin-bottom:20px}
+#directory .member-row small{display:grid;gap:4px;line-height:1.45}
+#directory .mail-ok{color:#146342}#directory .mail-pending{color:#934000}
+#directory .member-row small strong{font-weight:750}
 .member-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:15px 0}
 .member-tools input,.member-tools select{border:1px solid #ccc;padding:12px;border-radius:10px;flex:1;min-width:100px;max-width:100%;font-size:16px}
 .member-row,#memberRecent button{background:white;color:#171717;text-align:left;overflow-wrap:anywhere;cursor:pointer;border:none;font:inherit}
@@ -208,16 +211,17 @@
 </section>
 <section class="admin-card member-stats" id="members">
         <div><h2>Total des inscrits</h2><strong id="memberTotal" aria-live="polite">—</strong><span id="memberVerified"></span><p class="admin-note" id="memberInfo">Chargement…</p></div>
-        <div><h2>10 dernières inscriptions</h2><ul id="memberRecent" aria-live="polite" aria-relevant="additions"></ul></div>
+        <div><h2>Les 10 plus récents</h2><ul id="memberRecent" aria-live="polite" aria-relevant="additions"></ul></div>
       </section>
       <section class="admin-card" id="directory">
-<section class="admin-card" id="testerMailPanel"><h3>E-mails de récompense testeur</h3><p id="testerMailSummary" role="status">Vérification…</p><button class="btn btn-outline" type="button" id="testerMailToggle" disabled>Valider le modèle et activer les e-mails</button><button class="btn btn-outline" type="button" id="testerMailRefresh">Actualiser</button></section>
- <h2>Gérer les membres</h2>
+ <h2>Tous les inscrits</h2>
+ <p class="admin-note">La date de confirmation de l’adresse vient du service de connexion. Un profil approuvé peut encore être en attente de confirmation.</p>
  <details style="margin:12px 0;padding:14px;border:1px solid #cad6dd;border-radius:14px"><summary style="cursor:pointer">Conservation des données</summary><p id="privacyReview" aria-live="polite">Vérification en cours…</p><p>Après deux ans, vérifiez l’activité réelle, les engagements à vie et les éventuels litiges avant toute suppression. Le nettoyage quotidien ne supprime ni les comptes ni les conversations.</p></details>
- <form id="memberSearch" class="member-tools"><input type="search" maxlength="100" aria-label="Nom ou e-mail" placeholder="Nom, pseudo ou e-mail"><button class="btn btn-primary">Chercher</button></form>
- <div id="memberRows"></div>
+ <form id="memberSearch" class="member-tools"><input type="search" maxlength="100" aria-label="Nom ou e-mail" placeholder="Nom, pseudo ou e-mail"><select id="mailState" aria-label="Filtrer les inscriptions"><option value="all">Tous les comptes</option><option value="confirmed">E-mail confirmé</option><option value="pending">E-mail en attente</option><option value="mismatch">Statuts différents</option><option value="missing">Profil manquant</option></select><button type="button" class="btn btn-outline" id="resetMembers">Tout voir</button><button class="btn btn-primary">Chercher</button></form>
+ <p id="memberResultCount" class="admin-note"></p><div id="memberRows"></div>
  <div class="member-tools"><button class="btn btn-outline" id="previousPage">Précédent</button><span id="pageNo"></span><button class="btn btn-outline" id="nextPage">Suivant</button></div>
- <p role="status" id="directoryStatus"></p>
+ <p role="status" id="directoryStatus"></p><section class="admin-card" id="testerMailPanel"><h3>E-mails de récompense testeur</h3><p id="testerMailSummary" role="status">Vérification…</p><button class="btn btn-outline" type="button" id="testerMailToggle" disabled>Valider le modèle et activer les e-mails</button><button class="btn btn-outline" type="button" id="testerMailRefresh">Actualiser</button></section>
+
 </section>
 <dialog id="memberCard">
  <div class="admin-thread-head"><h2 id="profileTitle"></h2><button class="btn btn-outline" id="closeMember">Fermer</button></div>
@@ -293,5 +297,5 @@
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=pl-mineral3"></script><script src="assets/secteurs-admin.js?v=33"></script><script src="assets/seo-admin.js?v=33"></script><link rel="stylesheet" href="/assets/parcours.css?v=pl-mineral3"><script src="/assets/pilotage.js?v=29"></script><script src="assets/growth.js?v=29"></script><script src="assets/journal-admin.js?v=une3"></script><script src="/assets/communes-ara.js"></script><script src="/assets/annuaire.js?v=local7"></script><script src="admin.js?v=cover1"></script>
-<script src="/assets/operations.js?v=2"></script><script src="/assets/console.js?v=1"></script><script src="assets/avis-admin.js?v=2"></script></body></html>
+  <script src="/assets/annonces-seo.js"></script><script src="app.js?v=pl-mineral3"></script><script src="assets/secteurs-admin.js?v=33"></script><script src="assets/seo-admin.js?v=33"></script><link rel="stylesheet" href="/assets/parcours.css?v=pl-mineral3"><script src="/assets/pilotage.js?v=29"></script><script src="assets/growth.js?v=29"></script><script src="assets/journal-admin.js?v=une3"></script><script src="/assets/communes-ara.js"></script><script src="/assets/annuaire.js?v=local7"></script><script src="admin.js?v=inscrits2"></script>
+<script src="/assets/operations.js?v=2"></script><script src="/assets/console.js?v=inscrits2"></script><script src="assets/avis-admin.js?v=2"></script></body></html>
