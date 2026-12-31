@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; connect-src https://mrxcbtighrkgbcuyyrof.supabase.co; base-uri 'none'; form-action 'none'">
+<title>Activer mon compte | Place Local</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px 14px;background:#faf8f5;color:#25221f;font:16px/1.5 system-ui,sans-serif}
+main{background:white;max-width:480px;margin:3vh auto;padding:clamp(20px,5vw,36px);border:1px solid #eee6de;border-radius:22px}
+h1{font-size:27px;line-height:1.2}label{display:block;margin:18px 0;font-weight:600}input[type=password]{width:100%;margin-top:5px;border:1px solid #a49183;border-radius:10px;padding:12px;font:inherit}small{color:#655548}button{background:#ff7016;color:#241d19;border:none;border-radius:12px;padding:14px 18px;font:inherit;font-weight:bold;width:100%}button:disabled{opacity:.55}a{color:#943b06}input[type=checkbox]{accent-color:#e35c0e;width:18px;height:18px}#msg{font-weight:600}
+</style><script defer src="/assets/activation.js"></script></head>
+<body><main><img src="/assets/logo-place-locale.png" width="82" alt="Place Local">
+<h1>Activer mon compte</h1>
+<form id="activation" hidden method="post">
+<p>Si vous ne reconnaissez pas le profil et les annonces indiqués dans l’e-mail, fermez cette page.</p>
+<label><input required type="checkbox" name="accept"> Je reconnais ce profil et j’accepte de le rattacher à mon adresse e-mail.</label>
+<label>Mot de passe<input type="password" minlength="12" maxlength="72" name="password" autocomplete="new-password" required></label>
+<small>12 caractères minimum avec une majuscule, une minuscule, un chiffre et un symbole parmi ! @ # $ % ^ &amp; *</small>
+<label>Confirmer le mot de passe<input type="password" minlength="12" maxlength="72" name="repeat" autocomplete="new-password" required></label>
+<button>Activer mon compte</button></form>
+<p id="msg" role="status">Ouvrez le lien personnel envoyé par Place Local pour activer votre compte.</p>
+<a href="/connexion.html">Me connecter</a></main></body></html>

@@ -274,11 +274,27 @@
     const row=event.target.closest('button[data-demo]');
     if(!row)return;
     editDemo.dataset.target=row.dataset.demo;
+    editDemo.dataset.email=row.querySelector('span').textContent;
+    $('#inviteResult').textContent='';
+    $('#inviteProfile').disabled=false;
     editDemo.elements.label.value=row.dataset.label;
     $('#demoWho').textContent=row.querySelector('b').textContent+' · '+row.querySelector('span').textContent;
     editDemo.querySelector('small').textContent='';
     demoCard.showModal();
   });
+  $('#inviteProfile').onclick=async()=>{
+    const {target,email:expected}=editDemo.dataset;
+    const button=$('#inviteProfile'),msg=$('#inviteResult');
+    if(button.disabled||!confirm('Envoyer un e-mail d’activation à '+expected+' pour ce profil et ses annonces ?'))return;
+    button.disabled=true;
+    try{
+      const {data,error}=await client.functions.invoke('profile-activation',{body:{action:'invite',target,expected}});
+      if(error||!data?.ok)throw Error();
+      if(target===editDemo.dataset.target)msg.textContent='Envoi accepté. Le destinataire doit maintenant confirmer son adresse.';
+    }catch{
+      if(target===editDemo.dataset.target){msg.textContent='Envoi non confirmé. Vérifiez le profil et la session. Un seul envoi est possible par période de 30 minutes.';button.disabled=false}
+    }
+  };
   editDemo.onsubmit=async event=>{
     event.preventDefault();
     const button=editDemo.querySelector('button'),target=editDemo.dataset.target;
