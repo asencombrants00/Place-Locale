@@ -117,7 +117,8 @@ def build(rows):
   if ident in old:path=old[ident].removeprefix(base)
   if not re.fullmatch('annonce/[a-z0-9-]+-'+ident+'/',path):raise ValueError('path')
   urls[ident]=base+path
-  desc=title+' · '+('Budget maximum ' if wanted else '')+str(row['price'])+' €. '+('Proposez votre appareil' if wanted else 'Contactez le vendeur')+' sur Place Local pour une remise en main propre.'
+  from accueil import amount_label
+  desc=title+' · '+amount_label(row)+'. '+('Proposez votre appareil' if wanted else 'Contactez le vendeur')+' sur Place Local pour une remise en main propre.'
   s=head(get('annonce.html'),title,desc,path,None,ident in examples)
   s=s.replace('<body class="page-detail">','<body class="page-detail" data-ad-id="'+ident+'">')
   obj={'@context':'https://schema.org','@type':'WebPage','name':title,'url':base+path,'description':desc,'spatialCoverage':{'@type':'City','name':city}}
@@ -135,6 +136,7 @@ def build(rows):
   if ident not in urls and re.fullmatch(re.escape(base)+r'annonce/[a-z0-9-]+/',url):
    put(url[len(base):]+'index.html','<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Annonce indisponible | Place Local</title><link rel="stylesheet" href="/assets/parcours.css?v=orange-clair1"><link rel="stylesheet" href="/assets/saisons.css?v=orange-clair1"><div class="pl-advice-row"><a class="pl-advice" href="/journal/"><img src="/assets/frigo-conseils.svg" width="34" height="38" alt="">Besoin de conseils ?</a></div><nav class="pl-discover" aria-label="Le Journal et les professionnels"><a href="/journal/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h16v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9h2m2-4v12m3-8h8m-8 4h3v3h-3zm6 0h2m-2 3h2"/></svg><span>Le Journal Place Local</span></a><a href="/annuaire/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10v10h16V10M2 9l2-5h16l2 5c0 3-5 3-5 0 0 3-5 3-5 0 0 3-5 3-5 0 0 3-5 3-5 0ZM9 20v-6h6v6"/></svg><span>Annuaire des professionnels</span></a></nav><main class="pl-v2 pl-box"><h1>Cette annonce n’est plus disponible.</h1><a href="/recherche.html">Voir les annonces actuelles</a></main></html>')
  put(manifest,'window.plSEO='+js(urls)+';\n')
+ rows=[r for r in rows if r['id'] not in examples]
  links=[]
  for line in devices.splitlines():
   folder,name,key,tip=line.split('|');path=folder+'/'
@@ -159,7 +161,6 @@ def build(rows):
  from seo_public import extend
  extend(rows,urls,old,devices,head,fits,slug,base,pages,locs,examples)
  from accueil import card,home
- rows=[r for r in rows if r['id'] not in examples]
  # Public fallback only. Never include contact or account fields.
  for file in ('index.html','annonces.html','recherche.html'):
   text=get(file)

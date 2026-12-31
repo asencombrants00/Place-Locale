@@ -30,12 +30,16 @@ def styles(s):
         if count!=1:raise ValueError('Homepage style slot: '+path)
     return s
 
+def amount_label(row):
+    price=float(row.get('price') or 0)
+    value=f'{price:.2f}'.rstrip('0').rstrip('.').replace('.',',')+' €'
+    if row['listing_kind']=='wanted':return 'Budget maximum de '+value if price else 'Budget à convenir'
+    return value if price else 'Don'
+
 def card(row,url):
     from seo_public import images
     title=esc(row['title'].strip())
-    price=float(row.get('price') or 0)
-    amount=('%g'%price).replace('.',',')+' €' if price else 'Don'
-    if row['listing_kind']=='wanted':amount='Budget de '+amount if price else 'Budget à convenir'
+    amount=amount_label(row)
     pics=images(row)
     src=re.sub(r'\.pl-full\.(jpg|webp)$',r'.pl-card.\1',pics[0]) if pics else None
     img='<img src="'+esc(src)+'" width="568" height="498" loading="lazy" decoding="async" alt="'+title+'">' if src else '<span class="photo-placeholder">'+esc(row['category'])+'</span>'
@@ -48,9 +52,16 @@ def home(s):
     from seo_public import nav
     active=season()
     if active:s=re.sub('data-current="[a-z-]*"','data-current="'+active+'"',s,count=1)
+    current=re.search('data-current="([a-z-]+)"',s)
+    if current:
+        s=re.sub('(<body data-pl-catalog class="page-home")(?: data-season="[^"]+")?',lambda m:m[1]+' data-season="'+current[1]+'"',s)
+    s=s.replace('display=swap','display=optional').replace('app.js?v=flux1','app.js?v=flux2')
+    line=re.search('<div class="topline">.*?</div>',s)
+    if line:
+        s=s[:line.start()]+'<div class="pl-advice-row">'+line[0].replace('class="topline"','class="topline pl-ticker"')+'<a class="pl-advice" href="/journal/"><img src="/assets/frigo-conseils.svg" width="34" height="38" alt="">Besoin de conseils ?</a></div>'+s[line.end():]
     pairs=[]
     for path,title in [('secteur/isere-38/electromenager/','Électroménager d’occasion en Isère'),('electromenager-occasion/roussillon-38/','Annonces à Roussillon'),('electromenager-occasion/saint-maurice-l-exil/','Annonces à Saint-Maurice-l’Exil'),('petit-electromenager-occasion/','Petit électroménager'),('journal/','Le Journal Place Local')]:
         if '<loc>https://www.place-local.fr/'+path+'</loc>' in Path('sitemap.xml').read_text():
             pairs.append((title,'/'+path))
     s=re.sub('<!--local-nav-->.*?<!--/local-nav-->',lambda m:'<!--local-nav-->'+nav(pairs)+'<!--/local-nav-->',s,flags=re.S)
-    return styles(s)
+    return styles(s).replace('font-family:Manrope;', 'font-family:Manrope,system-ui,sans-serif;')

@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 from html import escape as esc, unescape
 from urllib.parse import urlencode,parse_qs,urlsplit
 import json,re,math
+from accueil import amount_label
 from seo_public import ld,items,nav
 
 NEAR="Serrières|Annonay|Davézieux|Roussillon|Le Péage-de-Roussillon|Salaise-sur-Sanne|Saint-Maurice-l'Exil|Clonas-sur-Varèze|Saint-Clair-du-Rhône|Chavanay|Pélussin|Sablons|Condrieu|Vienne".split('|')
@@ -113,7 +114,7 @@ def build(rows,urls,devices,head,fits,slug,base,back,sections,xml):
   hero=crumb+'<h1>'+esc(typ)+' <em>'+esc(place)+'</em></h1><p>'+esc(intro)+'</p><div class="pl-foot pl-v2"><a class="pl-go" href="/'+path+'#annonces">Voir les annonces '+esc(place)+'</a><a class="pl-soft" href="/deposer-une-annonce.html">Vendre mon électroménager</a></div>'
   s=re.sub(r'(<div class="search-hero-copy">.*?)<h1>.*?</p>',lambda m:m[1]+hero,s,count=1,flags=re.S)
   def links(group):
-   return [(r['title']+' · '+str(r['price'])+' € · '+r['city']+(' · '+str(round(d))+' km' if k!=code else ''),urls[r['id']]) for d,k,r in group[:16]]
+   return [(r['title']+' · '+amount_label(r)+' · '+r['city']+(' · '+str(round(d))+' km' if k!=code else ''),urls[r['id']]) for d,k,r in group[:16]]
   pairs=links(sales)
   s=s.replace('id="listingGrid" role="tabpanel" aria-labelledby="plSale"></div>', 'id="listingGrid" role="tabpanel" aria-labelledby="plSale">'+nav(pairs)+'</div>')
   s=s.replace('</head>',ld(items(pairs))+'</head>')
@@ -142,7 +143,7 @@ def build(rows,urls,devices,head,fits,slug,base,back,sections,xml):
   ('Quel prix demander pour mon appareil ?','Comparez des modèles équivalents, du même âge et dans un état proche. Le simulateur propose une fourchette dès trois prix comparables.'),
   ('Comment organiser le retrait ?','Convenez du lieu et de l’heure par la messagerie. Vérifiez les dimensions, l’accès et le moyen de transport avant votre déplacement.')]
   extra+=''.join('<details><summary>'+esc(q)+'</summary><p>'+esc(a)+'</p></details>' for q,a in faq)
-  extra+=nav([('Estimer mon appareil','/estimation.html'),('Conseils pour vendre','/conseils/vendre-localement.html')])+'</section>'
+  extra+=nav([('Estimer mon appareil','/estimation.html'),('Conseils pour vendre','/journal/vente/')])+'</section>'
   s=s.replace('</main>',extra+'</main>',1)
   f=Path(path+'index.html');f.parent.mkdir(parents=True,exist_ok=True);f.write_text(s)
   if indexable:

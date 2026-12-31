@@ -1316,9 +1316,33 @@ function showReport(item,trigger){
 }
 
 const photoCache=new Map();
+// Observe the visible card, because the portrait itself starts hidden.
+const plVisiblePortraits=typeof IntersectionObserver==='function'
+  ? new IntersectionObserver(entries=>{
+      const batch=[];
+      for(const entry of entries){
+        if(!entry.isIntersecting)continue;
+        plVisiblePortraits.unobserve(entry.target);
+        if(entry.target.isConnected)batch.push(...entry.target.querySelectorAll('img[data-avatar]'));
+      }
+      if(batch.length)void plLoadPortraits(batch);
+    },{rootMargin:'120px'}) : null;
 window.plShowPhotos=async root=>{
   if(!db||!root)return;
   const imgs=[...root.querySelectorAll('img[data-avatar]')];
+  if(plVisiblePortraits && document.body.classList.contains('page-home') &&
+     (root.id==='listingGrid'||root.id==='wantedGrid')){
+    const immediate=[];
+    for(const img of imgs){
+      const card=img.closest('.listing-card');
+      if(card)plVisiblePortraits.observe(card);
+      else immediate.push(img);
+    }
+    return plLoadPortraits(immediate);
+  }
+  return plLoadPortraits(imgs);
+};
+async function plLoadPortraits(imgs){
   const ids=[...new Set(imgs.map(el=>el.dataset.avatar).filter(id=>id&&!photoCache.has(id)))];
   try{
     for(let i=0;i<ids.length;i+=20){
