@@ -147,6 +147,7 @@
     try{
       const {error}=await client.rpc('pl_send_message',{p_conversation_id:id,p_body:body});
       if(error)throw error;
+      try{if(!sessionStorage.getItem('pl-sent-'+id)){sessionStorage.setItem('pl-sent-'+id,'1');window.plMeasure?.('seller_contacted')}}catch{}
       if(drafts.get(id)===raw)drafts.delete(id);
       if(id===activeConversation){
         if(field.value===raw)field.value='';

@@ -33,7 +33,8 @@ def images(r):
 def extend(rows,urls,old,devices,head,fits,slug,base,pages,locs,examples=()):
  from accueil import amount_label
  def local(url):return Path(url.removeprefix(base)+'index.html')
- def listinglinks(group):return [(r['title'].strip()+' · '+r['city'],urls[r['id']]) for r in group[:16]]
+ from intitules import label as public_name
+ def listinglinks(group):return [(public_name(r['title'])+' · '+r['city'],urls[r['id']]) for r in group[:16]]
  def xml(name,paths,photos=False):
   root=ET.Element('urlset',xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
   if photos:root.set('xmlns:image','http://www.google.com/schemas/sitemap-image/1.1')

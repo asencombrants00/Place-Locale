@@ -95,11 +95,16 @@ def build(rows,urls,devices,head,fits,slug,base,back,sections,xml):
   used.add(path)
   sales=[v for v in area if v[2]['listing_kind']=='sale']
   needs=[v for v in area if v[2]['listing_kind']=='wanted']
+  from intitules import label
+  here=[r for d,k,r in sales if k==code]
   heading=device[1] if device else 'Électroménager'
   typ=heading+('' if device and device[2] in ('pieces','reconditionne') else ' d’occasion')
   title=typ+' '+place+(' · Isère (38)' if code.startswith('38') else ' ('+code[:2]+')')
   around=sorted((t for t in cities if t[1]!=code and abs(c[4]-t[4])<.36 and abs(c[3]-t[3])<.6),key=lambda t:km(c,t))[:6]
   desc=typ+' '+place+' et près de '+', '.join(t[0] for t in around[:2])+'. Consultez les ventes locales et déposez gratuitement votre annonce entre particuliers.'
+  if here:
+   detail=' · '.join(label(r['title'])+' à '+amount_label(r) if amount_label(r)!='Don' else label(r['title'])+' à donner' for r in here[:2])
+   desc=typ+' '+place+' : '+detail+'. Retrait en main propre. Consultez les annonces et publiez votre recherche.'
   s=head(template,title,desc,path,'CollectionPage',not indexable).replace('assets/visits.js?v=29','assets/visits.js?v=31')
   attrs='data-geo="'+code+'" data-place="'+esc(name)+'" data-cp="'+cps[0]+'"'
   if device:attrs+=' data-scope="'+device[2]+'" data-device="'+esc(heading)+'"'
@@ -114,11 +119,14 @@ def build(rows,urls,devices,head,fits,slug,base,back,sections,xml):
   hero=crumb+'<h1>'+esc(typ)+' <em>'+esc(place)+'</em></h1><p>'+esc(intro)+'</p><div class="pl-foot pl-v2"><a class="pl-go" href="/'+path+'#annonces">Voir les annonces '+esc(place)+'</a><a class="pl-soft" href="/deposer-une-annonce.html">Vendre mon électroménager</a></div>'
   s=re.sub(r'(<div class="search-hero-copy">.*?)<h1>.*?</p>',lambda m:m[1]+hero,s,count=1,flags=re.S)
   def links(group):
-   return [(r['title']+' · '+amount_label(r)+' · '+r['city']+(' · '+str(round(d))+' km' if k!=code else ''),urls[r['id']]) for d,k,r in group[:16]]
+   return [(label(r['title'])+' · '+amount_label(r)+' · '+r['city']+(' · '+str(round(d))+' km' if k!=code else ''),urls[r['id']]) for d,k,r in group[:16]]
   pairs=links(sales)
   s=s.replace('id="listingGrid" role="tabpanel" aria-labelledby="plSale"></div>', 'id="listingGrid" role="tabpanel" aria-labelledby="plSale">'+nav(pairs)+'</div>')
   s=s.replace('</head>',ld(items(pairs))+'</head>')
   extra='<section class="pl-v2 pl-box" data-territory>'
+  if here:
+   extra+='<h2>À retirer '+esc(place)+'</h2>'+nav([(label(r['title'])+' · '+amount_label(r)+' · '+str(r.get('state') or ''),urls[r['id']]) for r in here[:6]])
+   extra+='<p>Avant le retrait '+esc(place)+', demandez les dimensions et les accessoires inclus. Vous vendez un appareil ? <a href="/estimation.html">Estimez son prix</a> avant de publier.</p>'
   if needs:extra+='<h2>Les recherches près de '+esc(name)+'</h2><div data-needs>'+nav(links(needs))+'</div>'
   extra+='<button type="button" class="pl-soft" data-wanted>Publier ma recherche</button>'
   extra+='<h2>Vente et don entre particuliers</h2><p>Pour donner un appareil '+esc(place)+', choisissez « Je donne ». Indiquez son état et les conditions de retrait. Pour un appareil en panne, comparez le coût du dépannage avec celui d’un remplacement.</p>'

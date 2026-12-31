@@ -38,7 +38,8 @@ def amount_label(row):
 
 def card(row,url):
     from seo_public import images
-    title=esc(row['title'].strip())
+    from intitules import label
+    title=esc(label(row['title']))
     amount=amount_label(row)
     pics=images(row)
     src=re.sub(r'\.pl-full\.(jpg|webp)$',r'.pl-card.\1',pics[0]) if pics else None
@@ -60,8 +61,12 @@ def home(s):
     if line:
         s=s[:line.start()]+'<div class="pl-advice-row">'+line[0].replace('class="topline"','class="topline pl-ticker"')+'<a class="pl-advice" href="/journal/"><img src="/assets/frigo-conseils.svg" width="34" height="38" alt="">Besoin de conseils ?</a></div>'+s[line.end():]
     pairs=[]
+    for link in re.findall(r'<loc>https://www.place-local.fr/(electromenager-occasion/[a-z0-9-]+/)</loc>',Path('sitemap.xml').read_text()):
+        raw=Path(link+'index.html').read_text()
+        place=re.search('data-place="([^"]+)"',raw)
+        if place and len(pairs)<12:pairs.append(('Électroménager · '+__import__('html').unescape(place[1]),'/'+link))
     for path,title in [('secteur/isere-38/electromenager/','Électroménager d’occasion en Isère'),('electromenager-occasion/roussillon-38/','Annonces à Roussillon'),('electromenager-occasion/saint-maurice-l-exil/','Annonces à Saint-Maurice-l’Exil'),('petit-electromenager-occasion/','Petit électroménager'),('journal/','Le Journal Place Local')]:
         if '<loc>https://www.place-local.fr/'+path+'</loc>' in Path('sitemap.xml').read_text():
-            pairs.append((title,'/'+path))
+            if not any(href=='/'+path for _,href in pairs):pairs.append((title,'/'+path))
     s=re.sub('<!--local-nav-->.*?<!--/local-nav-->',lambda m:'<!--local-nav-->'+nav(pairs)+'<!--/local-nav-->',s,flags=re.S)
     return styles(s).replace('font-family:Manrope;', 'font-family:Manrope,system-ui,sans-serif;')

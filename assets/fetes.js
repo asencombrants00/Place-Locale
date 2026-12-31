@@ -178,7 +178,7 @@
       let line=document.querySelector('.topline');
       if(!line){line=document.createElement('div');line.className='topline';bar.after(line)}
       line.classList.add('pl-ticker');
-      const phrase='Les bonnes affaires, près de chez vous. <strong>Place Local <b>♥</b></strong>';
+      const phrase='Auvergne-Rhône-Alpes · Dépôt gratuit pour les particuliers · Remise en main propre';
       line.innerHTML='<div class="pl-belt">'+repeat(6,i=>'<span '+(i?'aria-hidden="true"':'')+'>'+phrase+'</span>')+'</div>';
       addJournalLink(line);
     }else{

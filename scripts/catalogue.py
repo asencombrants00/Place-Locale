@@ -112,13 +112,15 @@ def build(rows):
   if re.search(r'@|(?:\d[ .-]*){9}|https?://',device+city,re.I):device=row['category'];city=postal
   wanted=row['listing_kind']=='wanted'
   if row.get('capacity_kg') and 'kg' not in device.lower() and slug(row['category'])=='lavage':device+=' '+str(row['capacity_kg'])+' kg'
-  title=('Recherche · ' if wanted else '')+device+' à '+city+(' ('+postal[:2]+')' if postal else '')
+  from intitules import local_title
+  from accueil import amount_label
+  title=local_title(device,city,postal,wanted,amount_label(row))
   path='annonce/'+slug(device+' '+city)[:78]+'-'+ident+'/'
   if ident in old:path=old[ident].removeprefix(base)
   if not re.fullmatch('annonce/[a-z0-9-]+-'+ident+'/',path):raise ValueError('path')
   urls[ident]=base+path
   from accueil import amount_label
-  desc=title+' · '+amount_label(row)+'. '+('Proposez votre appareil' if wanted else 'Contactez le vendeur')+' sur Place Local pour une remise en main propre.'
+  desc=title+' · '+amount_label(row)+' · '+str(row.get('state') or '')+'. '+('Machine à café. ' if title.startswith('Cafetière') else '')+('Proposez votre appareil' if wanted else 'Contactez le vendeur')+' sur Place Local pour une remise en main propre.'
   s=head(get('annonce.html'),title,desc,path,None,ident in examples)
   s=s.replace('<body class="page-detail">','<body class="page-detail" data-ad-id="'+ident+'">')
   obj={'@context':'https://schema.org','@type':'WebPage','name':title,'url':base+path,'description':desc,'spatialCoverage':{'@type':'City','name':city}}
@@ -128,6 +130,9 @@ def build(rows):
   detail=(row.get('description') or '').strip()
   if detail and not re.search(r'@|(?:\d[ .-]*){9}|https?://|\b(?:rue|avenue|boulevard|impasse|chemin)\b',detail,re.I):
    s=s.replace('</h1><p>'+safe(desc)+'</p>','</h1><p>'+safe(desc)+'</p><p class="detail-description">'+safe(detail)+'</p>',1)
+  if not wanted:
+   intro='Électroménager d’occasion à '+city+' · '+row['category']+'. Retrait en main propre.'
+   s=s.replace('</main>','<aside class="plLocal"><h2>'+safe(intro)+'</h2><p>Annonce du vendeur : '+safe(device)+'. Demandez confirmation de l’état et des accessoires avant de vous déplacer.</p></aside></main>',1)
   if ident in examples:
    s=s.replace('data-ad-id=', 'data-example="true" data-ad-id=',1)
    s=re.sub(r'<script id="prerender-schema".*?</script>','',s,flags=re.S)
@@ -153,7 +158,7 @@ def build(rows):
   put(path+'index.html',s)
  cats=get('categories.html')
  if 'DEVICE_LINKS' in cats:put('categories.html',cats.replace('DEVICE_LINKS','<div class="pl-foot">'+' '.join(links)+'</div>'))
- pages=['','annonces.html','recherche.html','categories.html','fonctionnement.html','professionnels.html','confidentialite.html','deposer-une-annonce.html','estimation.html','journal/']+publish_journal()+directory_pages()
+ pages=['','tarifs.html','a-propos.html','securite.html','annonces.html','recherche.html','categories.html','fonctionnement.html','professionnels.html','confidentialite.html','deposer-une-annonce.html','estimation.html','journal/']+publish_journal()+directory_pages()
  sm=ET.Element('urlset',xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
  for u in [base+p for p in pages]+sorted(urls.values())+locs:ET.SubElement(ET.SubElement(sm,'url'),'loc').text=u
  ET.indent(sm)

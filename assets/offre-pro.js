@@ -52,7 +52,7 @@ window.plOffrePro = function (client) {
           price: '7,99 €',
           note: 'tarif standard hors offre',
           count: 'Compteur indisponible. Vérifiez votre statut dans Mon compte après confirmation.',
-          summary: 'Tarif standard de 7,99 € en une fois. Offre de lancement selon disponibilité.',
+          summary: 'Tarif standard de 7,99 € en une fois. Offre Ambassadeur selon disponibilité.',
           terms: 'Hors offre, le tarif est de 7,99 € en une fois. Aucun débit automatique.'
         };
         document.querySelectorAll('[data-pro-label]').forEach(el => {

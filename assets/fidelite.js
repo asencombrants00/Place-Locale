@@ -133,7 +133,7 @@ window.plMyAds=items=>{
  }
  if(x.listing_kind==='sale')action(host,'Marquer comme vendu',()=>{
  const d=window.plDialog('Félicitations pour votre vente !','<p>Avez-vous vendu votre appareil grâce à Place Local ? Votre réponse clôturera définitivement cette annonce.</p>');
- for(const [k,t] of Object.entries({here:'Oui, grâce à Place Local',elsewhere:'Non, ailleurs',skip:'Je ne souhaite pas répondre'}))action(d,t,async()=>{await rpc('pl_sold',{p_ad:x.id,p_answer:k});location.reload()})
+ for(const [k,t] of Object.entries({here:'Oui, grâce à Place Local',elsewhere:'Non, ailleurs',skip:'Je ne souhaite pas répondre'}))action(d,t,async()=>{await rpc('pl_sold',{p_ad:x.id,p_answer:k});window.plMeasure?.(Number(x.price)===0?'listing_donated':'listing_sold');location.reload()})
  })
  }
 };

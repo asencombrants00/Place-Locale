@@ -14,7 +14,7 @@ async function rpc(op='read',id=null,c={},mail=false){
 }
 const labels={q:'Appareil ou mots-clés',brand:'Marque',category:'Catégorie',state:'État',city:'Commune',cp:'Code postal',radius:'Rayon (km)',min:'Prix minimum (€)',max:'Prix maximum (€)',capacity_kg:'Capacité minimum (kg)',width_cm:'Largeur maximum (cm)',height_cm:'Hauteur maximum (cm)',depth_cm:'Profondeur maximum (cm)'};
 function editor(c={},row){
- const d=window.plDialog('Ne manquez plus les bonnes affaires', '<form><p>Recevez les nouvelles ventes dans vos notifications Place Local.</p>'+Object.entries(labels).map(([k,v],i)=> (i===7?'<details><summary>Budget et dimensions</summary>':'')+'<label>'+v+'<input '+(i>=6?'type="number" step="0.01" min="0" max="9999999"':k==='cp'?'pattern="[0-9]{5}" inputmode="numeric"':'maxlength="85"')+' name="'+k+'" value="'+esc(c[k])+'"></label>').join('')+'</details><small>Sans rayon, seule la commune choisie est prise en compte.</small><label><input name="mail" type="checkbox" '+(row?.mail?'checked':'')+'> Je souhaite aussi recevoir ces alertes par e-mail. Modifiable dans Mon compte.</label><output role="status"></output><button class="pl-go">Enregistrer mon alerte</button></form>');
+ const d=window.plDialog('Soyez informé des nouvelles annonces', '<form><p>Recevez les annonces correspondantes dans vos notifications. Cochez l’option e-mail pour les recevoir aussi par courrier électronique.</p>'+Object.entries(labels).map(([k,v],i)=> (i===7?'<details><summary>Budget et dimensions</summary>':'')+'<label>'+v+'<input '+(i>=6?'type="number" step="0.01" min="0" max="9999999"':k==='cp'?'pattern="[0-9]{5}" inputmode="numeric"':'maxlength="85"')+' name="'+k+'" value="'+esc(c[k])+'"></label>').join('')+'</details><small>Sans rayon, seule la commune choisie est prise en compte.</small><label><input name="mail" type="checkbox" '+(row?.mail?'checked':'')+'> Je souhaite aussi recevoir ces alertes par e-mail. Modifiable dans Mon compte.</label><output role="status"></output><button class="pl-go">Enregistrer mon alerte</button></form>');
  const f=d.querySelector('form'),out=f.querySelector('output');
  f.onsubmit=async e=>{
   e.preventDefault();const obj=Object.fromEntries(new FormData(f));delete obj.mail;
@@ -32,7 +32,7 @@ function editor(c={},row){
     obj.city=choices[0].nom;obj.cp=obj.cp||choices[0].codesPostaux[0]
    }
    const data=await rpc('save',row?.id||null,obj,f.elements.mail.checked);
-   show(data);f.innerHTML='<p role="status">Alerte enregistrée. Retrouvez-la dans Mon compte.</p><button class="pl-go" type="button">Terminer</button>';f.querySelector('button').onclick=()=>d.close()
+   if(!row)window.plMeasure?.('alert_created');show(data);f.innerHTML='<p role="status">Alerte enregistrée. Retrouvez-la dans Mon compte.</p><button class="pl-go" type="button">Terminer</button>';f.querySelector('button').onclick=()=>d.close()
   }catch(err){out.textContent=err.message;submit.disabled=false}
  }
 }
@@ -79,9 +79,16 @@ document.addEventListener('click',async e=>{
 window.plEmpty=n=>{
  const box=$('#plAlternatives');if(!box)return;
  $('#plAlertLink').hidden=!n;
- if(!n){
- $('#emptyState h3').textContent='Vous ne trouvez pas votre bonheur ?';
- $('#emptyState p').textContent='Publiez gratuitement votre recherche et laissez les vendeurs de votre région vous proposer leurs appareils.';
+ if(!n && !window.plCatalogError){
+ const town=val('locationInput')||document.body.dataset.place,what=val('searchInput')||val('categoryFilter')||document.body.dataset.device;
+ const wanted=document.querySelector('[data-kind=wanted][aria-selected=true]'),budget=val('priceMax'),part=what==='Pièces détachées';
+ $('#emptyState h3').textContent=(wanted?'Aucune demande':budget?'Aucun appareil dans votre budget':'Aucun résultat')+(what?' pour « '+what+' »':'')+(town?' à '+town:'')+' pour le moment.';
+ $('#emptyState p').textContent=wanted?'Vous avez un appareil à proposer ? Rendez-le visible dans votre secteur.':part?'Indiquez la référence de votre appareil et la pièce recherchée.':'Publiez votre besoin et votre budget. Les vendeurs du secteur pourront vous proposer leur appareil.';
+ const btn=$('#emptyState [data-wanted]'),watch=$('#emptyState [data-watch]');
+ if(btn)btn.hidden=!!wanted;
+ if(watch)watch.hidden=!!wanted;
+ let offer=$('#plOfferLink');if(!offer){offer=document.createElement('a');offer.id='plOfferLink';offer.href='/deposer-une-annonce.html';offer.textContent='Vendre ou donner';box.before(offer)}
+ offer.hidden=!wanted;
  box.innerHTML=(val('distanceFilter')?'<button class="pl-soft" data-wider>Voir les communes plus éloignées</button>':'')+(val('priceMin')||val('priceMax')?'<button class="pl-soft" data-budget>Retirer le budget</button>':'')+(val('searchInput')||val('plBrand')?'<button class="pl-soft" data-similar>Voir les appareils similaires</button>':'')
  }
 };
@@ -107,7 +114,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
  }
  if($('#plAlternatives')){
   await window.placeLocaleReady;
-  window.plEmpty($('#listingGrid').children.length);
+  if(!window.plCatalogError)window.plEmpty($('#listingGrid').children.length);
   const a=window.plReadAction();
   const query=new URLSearchParams(location.search);
   if(!a&&query.has('alerte')&&query.get('cat')){const c={category:query.get('cat'),city:query.get('ville')};if(await login())editor(c);else window.plAsk('alert',null,c)}

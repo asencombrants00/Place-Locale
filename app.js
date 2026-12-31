@@ -416,11 +416,11 @@ function renderPlaceLocaleNavigation() {
   const connected = !!authSession?.user;
   const currentFile = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   const items = [
-    { label:'Recherche', href:'recherche.html' },
+    { label:'Acheter', href:'recherche.html' },
     { label:'Les annonces', href:'annonces.html' },
     { label:'Catégories', href:'categories.html' },
-    { label:'Comment ça marche ?', href:'fonctionnement.html' },
-    { label:'Professionnels', href:'professionnels.html' }
+    { label:'Les recherches', href:'/#demandes' },
+    { label:'Espace Pro', href:'professionnels.html' }
   ];
 
   if (!document.querySelector('.pl-jumps a[href="favoris.html"]')) {
@@ -598,6 +598,7 @@ async function loadListings() {
   }
   const data=Array.from(unique.values());
   if (error) {
+    window.plCatalogError=true;
     window.plIssue?.('ads',error);console.error('Chargement des annonces :', error);
     const count = $('#resultsCount');
     const empty = $('#emptyState');
@@ -608,9 +609,12 @@ async function loadListings() {
     if (heading) heading.textContent = 'Les annonces ne sont pas disponibles';
     if (paragraph) paragraph.textContent = 'Le serveur n’a pas pu transmettre les annonces. Réessayez dans quelques instants.';
     empty?.classList.remove('hidden');
+    if(empty){for(const x of empty.querySelectorAll('.pl-v2,.plActions'))x.hidden=true;
+    if(!empty.querySelector('[data-retry]')){const b=document.createElement('button');b.dataset.retry='1';b.textContent='Réessayer';b.onclick=()=>location.reload();empty.append(b)}}
     return;
   }
 
+  window.plCatalogError=false;
   // Accepte les différentes valeurs de statut déjà présentes en base.
   // Les annonces brouillon/refusées/suspendues ne sont jamais affichées publiquement.
   const publicStatuses = new Set(['published']);
@@ -751,12 +755,24 @@ function pinIcon() {
 
 function ambassadorBadge(item){
   if(item.plus)return '<span class="pl-plus-badge" title="Membre Place Local +"><span class="pl-plus-symbol" aria-hidden="true"><span>+</span></span><span class="pl-plus-label"><span>Membre</span><strong>Place Local <b>+</b></strong></span></span>'+ambassadorBadge({...item,plus:false});
-  if(!item.ambassador&&['verified','pro'].includes(item.badge))return '<span style="display:inline-block;font:700 12px system-ui;border-radius:9px;padding:6px 9px;margin:6px 0;background:#e6f4f0;color:#12534a">'+(item.badge==='pro'?'◆ Professionnel':'✓ Particulier vérifié')+'</span>';
-  return item.ambassador ? '<span title="Statut Ambassadeur confirmé par Place Local" style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;margin:5px 0;padding:5px 9px;border-radius:12px;background:#f3f3f2;color:#1b1917;font:700 12px/1.3 system-ui;text-transform:none;letter-spacing:normal">Ambassadeur Place Local <span style="display:inline-flex;align-items:center;gap:4px;color:#823608"><i aria-hidden="true" style="font:800 12px/17px system-ui;text-align:center;width:17px;border-radius:50%;background:#ff6b10;color:#151515">✓</i> Vérifié</span></span>' : '';
+  if(!item.ambassador&&['verified','pro'].includes(item.badge))return '<span style="display:inline-block;font:700 12px system-ui;border-radius:9px;padding:6px 9px;margin:6px 0;background:#e6f4f0;color:#12534a">'+(item.badge==='pro'?'◆ Professionnel':'Particulier')+'</span>';
+  return item.ambassador ? '<span title="Statut Ambassadeur confirmé par Place Local" style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;margin:5px 0;padding:5px 9px;border-radius:12px;background:#f3f3f2;color:#1b1917;font:700 12px/1.3 system-ui;text-transform:none;letter-spacing:normal">Ambassadeur Place Local <span style="display:inline-flex;align-items:center;gap:4px;color:#823608"><i aria-hidden="true" style="font:800 12px/17px system-ui;text-align:center;width:17px;border-radius:50%;background:#ff6b10;color:#151515">✓</i></span></span>' : '';
 }
 window.plAmbassadorBadge=ambassadorBadge;
+function localName(value){
+ const t=value.trim().replace(/machine [aà] caf[eé]\b/iu,'machine à café').replace(/machine [aà] caf[eé](?=\s|$)/iu,'machine à café');
+ if(/machine à café/i.test(t)&&!/(cafetiere|piece|joint|filtre|reservoir|pompe|dosette|accessoire|capsule)/.test(normalize(t)))return ('Cafetière '+t.replace(/machine à café/i,'').trim()).trim();
+ return t;
+}
+function plSearchText(value){
+ return normalize(value).replace(/[’'–-]/g,' ').replace(/\b(?:machines? a cafe|cafetieres?)\b/g,'cafetiere').replace(/\b(?:machines? a laver|lave linge)\b/g,'lave linge').replace(/\b(?:frigos?|refrigerateurs?)\b/g,'refrigerateur').replace(/\belectromenagers?\b/g,'electromenager').replace(/\b(?:de|d|a|le|la|les)\b/g,' ').replace(/\s+/g,' ').trim()
+}
+function plMatches(item,q){
+ const source=plSearchText([item.title,item.brand,item.category,item.description,item.city,item.postalCode,'électroménager occasion',!item.wanted&&item.price===0?'don gratuit':''].join(' '));
+ return plSearchText(q).split(' ').every(w=>source.includes(w))
+}
 function deviceLabel(item){
-  const title=item.title.trim() || item.category || 'Électroménager';
+  const title=localName(item.title) || item.category || 'Électroménager';
   const brand=String(item.brand||'').trim();if(/^(toutes marques|peu importe|autre|sans marque)$/i.test(brand))return title;
   return brand && !normalize(title).includes(normalize(brand)) ? title+' '+brand : title;
 }
@@ -1002,12 +1018,7 @@ function render() {
   let results = listings.filter(item =>
     (window.plDeviceMatch?.(item)??true) && (window.plMatch?.(item)??true) &&
     (!resultKind || item.wanted===(resultKind==="wanted")) &&
-    (!q || normalize([
-      item.title,
-      item.brand,
-      item.category,
-      item.description
-    ].join(' ')).includes(q)) &&
+    (!q || plMatches(item,q)) &&
     (!loc || selectedSearchCity || normalize([
       item.city,
       item.postalCode,
@@ -1106,7 +1117,7 @@ function render() {
           ${escapeHTML(item.category)} · ${escapeHTML(item.brand)}
         </div>
 
-        <h3><a href="${window.plSEO?.[item.id]||'annonce.html?id='+encodeURIComponent(item.id)}">${item.wanted?'Recherche · ':''}${escapeHTML(item.title)}</a></h3>
+        <h3><a href="${window.plSEO?.[item.id]||'annonce.html?id='+encodeURIComponent(item.id)}">${item.wanted?'Recherche · ':''}${escapeHTML(localName(item.title))}</a></h3>
 
         <div class="listing-price">
           ${listingAmount(item)}
@@ -1148,7 +1159,7 @@ function render() {
     more.hidden=limit>=results.length;
     more.textContent='Afficher la suite · '+Math.min(limit,results.length)+' sur '+results.length;
     more.onclick=()=>{more.dataset.limit=String(limit+24);render();grid.querySelectorAll('article')[limit]?.querySelector('h3 a')?.focus()};
-  }else grid.innerHTML=renderCards(wantedGrid?results.slice(0,4):results);
+  }else grid.innerHTML=renderCards(wantedGrid?results.slice(0,8):results);
   if(wantedGrid){
     wantedGrid.innerHTML=renderCards(requests.slice(0,4));
     $('#wantedCount').textContent=requests.length+' recherche'+(requests.length>1?'s':'');
@@ -1158,6 +1169,7 @@ function render() {
     if(!results.length && $('#emptyState h3'))$('#emptyState h3').textContent=listings.some(x=>!x.wanted)?'Aucune vente avec ces critères.':'Aucune vente pour le moment.';
   }
 
+  window.plLocalResults?.(results,requests);
   window.plShowPhotos?.(grid);
   if(wantedGrid)window.plShowPhotos?.(wantedGrid);
   updateAccountInterface();
@@ -1432,7 +1444,7 @@ async function renderListingDetail() {
     missing.id = 'missing-listing';
     missing.content = 'noindex';
     document.head.appendChild(missing);
-    root.innerHTML = `<section class="detail-not-found"><h1>Annonce introuvable</h1><p>Cette annonce n'est plus disponible ou son adresse est incorrecte.</p><a class="detail-primary" href="recherche.html">Retour aux annonces</a></section>`;
+    root.innerHTML = `<section class="detail-not-found"><h1>Cet appareil n’est plus disponible</h1><p>Cette annonce n'est plus disponible ou son adresse est incorrecte.</p><a class="detail-primary" href="recherche.html">Voir les annonces</a> <a href="/deposer-une-annonce.html?type=recherche">Publier ma recherche</a></section>`;
     const closed=()=>window.plClosed?.(root,id,listings).catch(()=>{});
     if(window.plClosed)closed();else document.addEventListener('DOMContentLoaded',closed,{once:true});
     return;
@@ -1453,7 +1465,7 @@ async function renderListingDetail() {
     }
     node.content = value;
   };
-  const seoDescription=[device+where, item.category, item.state, listingAmount(item)].filter(Boolean).join(' · ')+(item.wanted?'. Proposez votre appareil sur Place Local.':'. Contactez le vendeur sur Place Local pour une remise en main propre.');
+  const seoDescription=(document.body.dataset.adId&&document.querySelector('#prerender-schema')&&document.querySelector('meta[name=description]')?.content)||[device+where, item.category, item.state, listingAmount(item)].filter(Boolean).join(' · ')+(item.wanted?'. Proposez votre appareil sur Place Local.':'. Contactez le vendeur sur Place Local pour une remise en main propre.');
   const seoUrl = window.plSEO?.[item.id] || 'https://www.place-local.fr/annonce.html?id=' + encodeURIComponent(item.id);
   seoMeta('name', 'description', seoDescription);
   seoMeta('property', 'og:title', seoTitle);
@@ -1489,6 +1501,7 @@ async function renderListingDetail() {
       page.mainEntity=product;
     }
   }
+  if(page.mainEntity?.offers && item.city)page.mainEntity.offers.availableAtOrFrom={'@type':'Place',address:{'@type':'PostalAddress',addressLocality:item.city,postalCode:item.postalCode,addressCountry:'FR'}};
   if (item.city) page.spatialCoverage = {'@type':'City',name:item.city};
   if (item.date && !isNaN(Date.parse(item.date))) page.datePublished = new Date(item.date).toISOString();
   const cover = item.images?.[0];
@@ -1524,7 +1537,7 @@ async function renderListingDetail() {
         ${gallery}
         <div class="detail-description-block">
           <div class="detail-eyebrow">${urgentStamp(item)} ${item.wanted?'Recherche · ':''}${escapeHTML(item.category || 'Électroménager')} · Publiée le ${escapeHTML(dateLabel)}</div>
-          <h1>${escapeHTML(item.title)}</h1>
+          <h1>${escapeHTML(seoTitle.replace(/ \| Place Local$/, ""))}</h1><p>Intitulé du membre · ${escapeHTML(item.title)}</p>
           <div class="detail-price">${listingAmount(item)}</div>
           ${window.plTags?.(item,true)||''}${window.plCompare?.(item)||''}
           <div class="detail-specs">
@@ -1556,6 +1569,7 @@ async function renderListingDetail() {
     </div>`;
 
   if(window.plAdTools)window.plAdTools(root,item);else document.addEventListener('DOMContentLoaded',()=>window.plAdTools?.(root,item),{once:true});
+  window.plLocalDetail?.(root,item);
   window.plRelated?.(item,listings,root);
   const routes=document.getElementById('pl-route-links');if(routes)root.append(routes.content.cloneNode(true));
   if(params.get('ajout')==='1'&&authSession?.user&&sessionStorage.getItem('pl-fav-go')===item.id){
@@ -2330,7 +2344,7 @@ function showFavorites() {
 
       <div class="listing-info">
         ${ambassadorBadge(item)}
-        <h3><a href="${window.plSEO?.[item.id]||'annonce.html?id='+encodeURIComponent(item.id)}">${item.wanted?'Recherche · ':''}${escapeHTML(item.title)}</a></h3>
+        <h3><a href="${window.plSEO?.[item.id]||'annonce.html?id='+encodeURIComponent(item.id)}">${item.wanted?'Recherche · ':''}${escapeHTML(localName(item.title))}</a></h3>
 
         <div class="listing-price">
           ${listingAmount(item)}
