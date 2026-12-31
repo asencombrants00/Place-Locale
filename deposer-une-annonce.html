@@ -104,6 +104,11 @@
       if(gift&&!fields.price.readOnly){fields.price.dataset.last=fields.price.value;fields.price.value='0'}
       if(!gift&&fields.price.readOnly)fields.price.value=fields.price.dataset.last||'';
       fields.price.readOnly=gift;
+      const priceLabel=fields.price.closest('label');
+      priceLabel.hidden=gift;
+      if(gift)priceLabel.style.setProperty('display','none','important');
+      else priceLabel.style.removeProperty('display');
+      priceLabel.nextElementSibling.style.gridColumn=gift?'1 / -1':'';
       fields.listing_kind.value=wanted?'wanted':'sale';
       for(const tab of tabs){
         const on=tab.dataset.kind===kind;
@@ -114,7 +119,7 @@
       document.getElementById('kindHint').textContent=wanted?'Décrivez ce que vous cherchez. Les membres près de chez vous pourront vous proposer leur appareil.':'Décrivez votre appareil et fixez votre prix pour le vendre près de chez vous.';
       setLabel(fields.title,wanted?'Quel appareil recherchez-vous ?':'Titre de l’annonce');
       fields.title.placeholder=wanted?'Ex. : Lave-linge 8 kg près de Lyon':'Ex. : Lave-linge Bosch en très bon état';
-      setLabel(fields.price,wanted?'Budget maximum (€)':'Prix (€)');
+      setLabel(fields.price,gift?'':wanted?'Budget maximum (€)':'Prix (€)');
       setLabel(fields.brand,wanted?'Marque souhaitée':'Marque');
       fields.brand.required=true;
       const heading=document.querySelector('main h1');if(heading)heading.textContent=wanted?'Dites-nous ce que vous recherchez.':gift?'Donner un appareil':'Vendre un appareil';

@@ -396,6 +396,15 @@ function installPlaceLocaleNavigationStyles() {
   document.head.appendChild(style);
 }
 
+const jumpLayout = window.matchMedia('(min-width:1181px)');
+function placeShortcuts(group){
+  const origin=document.getElementById('jumpOrigin');
+  const account=document.querySelector('#pl-main-nav .pl-nav-outline');
+  if(!origin||!group)return;
+  if(jumpLayout.matches&&account)account.before(group);
+  else origin.after(group);
+}
+jumpLayout.addEventListener('change',()=>placeShortcuts(document.querySelector('.pl-jumps')));
 function renderPlaceLocaleNavigation() {
   const header = $('header.header') || $('header');
   if (!header) return;
@@ -443,6 +452,7 @@ function renderPlaceLocaleNavigation() {
 
   nav.setAttribute('aria-label', 'Navigation principale');
   nav.id = 'pl-main-nav';
+  const shortcuts=document.querySelector('.pl-jumps');
   nav.innerHTML = items.map(item => {
     const classes = ['pl-nav-link'];
     if (item.style === 'outline') classes.push('pl-nav-outline');
@@ -451,6 +461,7 @@ function renderPlaceLocaleNavigation() {
     return `<a class="${classes.join(' ')}" href="${item.href}"${active}>${item.label}</a>`;
   }).join('');
 
+  placeShortcuts(shortcuts);
   // Le bouton mobile reste disponible ; les anciens raccourcis d'en-tête
   // sont remplacés par les entrées communes du menu ci-dessus.
   let mobileButton = $('#mobileMenu', header);

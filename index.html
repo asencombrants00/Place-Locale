@@ -1993,7 +1993,21 @@ body.page-home .pl-stock-card .listing-photo a:focus-visible{outline:3px solid #
  html:root body.page-home #annonces #listingGrid{min-height:300px}
  html:root body.page-home #localWelcome>form>img{display:none}
 }
-</style><link rel="stylesheet" href="/assets/local.css?v=1"><script defer src="/assets/local.js?v=1"></script></head>
+</style><link rel="stylesheet" href="/assets/local.css?v=1"><script defer src="/assets/local.js?v=1"></script><style>
+@media(min-width:1181px){
+ html:root body.page-home main #accueil .pm-wrap{grid-column:1/-1!important;width:100%;max-width:920px;margin-inline:auto;justify-self:center}
+ html:root body.page-home main #accueil .pm-wrap #searchForm{width:100%!important;margin-inline:auto!important;box-sizing:border-box}
+ html body.page-home .header #pl-main-nav .pl-jumps{display:flex;flex:1 1 232px;min-width:184px;align-items:center;justify-content:center;gap:clamp(4px,1vw,16px);margin:0 auto}
+ html body.page-home .header #pl-main-nav .pl-jumps a{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-height:48px;color:#241f19;background:transparent;padding:3px 4px;font:700 12px/1.3 Manrope,system-ui,sans-serif}
+ html body.page-home .header #pl-main-nav .pl-jumps a:is(:hover,:focus-visible){background:#fff1e7;color:#9b4009;border-radius:10px}
+ html body.page-home .header #pl-main-nav .pl-jumps svg{width:22px;height:22px;color:#a6480c}
+ html body.page-home .header #pl-main-nav .pl-jumps+.pl-nav-outline{margin-left:0!important}
+}
+@media(min-width:1051px) and (max-width:1180px){
+ html:root body.page-home main #accueil .pm-wrap{grid-column:1/-1!important;max-width:920px;justify-self:center}
+ html:root body.page-home main #accueil .pl-jumps{grid-area:2/1/3/-1}
+}
+</style></head>
 <body data-pl-catalog class="page-home" data-season="nouvel-an"><div id="pl-season-space" aria-hidden="true" data-current="nouvel-an"></div><script defer src="assets/fetes.js?v=local31"></script>
   <div class="pl-advice-row"><div class="topline pl-ticker"><span>La seconde vie des appareils commence près de chez vous.</span><span>100 % Auvergne-Rhône-Alpes <b>↗</b></span></div><a class="pl-advice" href="/journal/"><img src="/assets/frigo-conseils.svg" width="34" height="38" alt="">Besoin de conseils ?</a></div><nav class="pl-discover" aria-label="Le Journal et les professionnels"><a href="/journal/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h16v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9h2m2-4v12m3-8h8m-8 4h3v3h-3zm6 0h2m-2 3h2"/></svg><span>Le Journal Place Local</span></a><a href="/annuaire/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10v10h16V10M2 9l2-5h16l2 5c0 3-5 3-5 0 0 3-5 3-5 0 0 3-5 3-5 0 0 3-5 3-5 0ZM9 20v-6h6v6"/></svg><span>Annuaire des professionnels</span></a></nav>
   <header class="header">
@@ -2004,7 +2018,7 @@ body.page-home .pl-stock-card .listing-photo a:focus-visible{outline:3px solid #
   <div class="winter-corners" aria-hidden="true"></div><main>
     <section class="hero" id="accueil">
       <div class="pm-wrap"><div class="pm-switch"><button type="button" class="pm-btn" aria-pressed="true">Articles</button><button type="button" class="pm-btn" aria-pressed="false">Membres</button></div><form class="search-panel" id="searchForm" action="/recherche.html" method="get"><div class="search-field"><label for="searchInput">Quel appareil ?</label><div><span>⌕</span><input id="searchInput" name="q" placeholder="Ex. : lave-linge Bosch" autocomplete="off"></div></div><div class="search-divider"></div><div class="search-field location-field search-city-autocomplete"><label for="locationInput">Ville ou code postal</label><div><svg class="location-pin-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></svg><input id="locationInput" name="lieu" placeholder="Ville ou code postal" autocomplete="off" aria-autocomplete="list" aria-controls="searchCitySuggestions"></div></div><button class="btn btn-primary search-submit">Rechercher <span>→</span></button></form></div>
-      <nav aria-label="Accès rapide" class="pl-jumps"><a href="#annonces"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l1 14H3L4 7Zm5 2V6a3 3 0 0 1 6 0v3"/></svg>Ventes</a><a href="#demandes"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17l4 4 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z"/></svg>Recherches</a><a href="favoris.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5z"/></svg>Favoris</a></nav>
+      <span id="jumpOrigin" hidden></span><nav aria-label="Accès rapide" class="pl-jumps"><a href="#annonces"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l1 14H3L4 7Zm5 2V6a3 3 0 0 1 6 0v3"/></svg>Ventes</a><a href="#demandes"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17l4 4 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z"/></svg>Recherches</a><a href="favoris.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5z"/></svg>Favoris</a></nav>
       <div style="grid-column:1/-1;width:100%;min-width:0"><div class="plActions" style="margin:3px auto"><a href="/deposer-une-annonce.html">Vendre ou donner</a><a href="/deposer-une-annonce.html?type=recherche">Publier ma recherche</a><a href="/estimation.html">Estimer mon appareil</a></div><p class="plNote">Dépôt gratuit pour les particuliers · Sans commission · Remise en main propre</p></div><div class="pl-home-hero-panel">
         <div class="pl-home-hero-copy">
           <h1 id="siteHomeHeadline">L’électroménager d’occasion <em>près de chez vous.</em></h1>
@@ -2122,7 +2136,7 @@ body.page-home .pl-stock-card .listing-photo a:focus-visible{outline:3px solid #
     })();
   </script>
   <script defer src="assets/offre-pro.js?v=local31"></script>
-  <script defer src="assets/mobile-listings.js?v=phone1"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script defer src="/assets/annonces-seo.js"></script><script defer src="app.js?v=local31"></script>
+  <script defer src="assets/mobile-listings.js?v=phone1"></script><script defer src="assets/catalog-plus.js?v=loc2"></script><script defer src="/assets/annonces-seo.js"></script><script defer src="app.js?v=nav31b"></script>
   <script defer src="appearance.js?v=pl-mineral3"></script>
 <script defer src="assets/regie.js?v=dec30"></script>
 </body></html>
