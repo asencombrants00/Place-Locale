@@ -82,15 +82,27 @@ Deno.serve(async (req) => {
     const accountType = String(
       body.account_type ?? body.type ?? "",
     );
-    const name = String(body.name ?? "").trim();
+    const company = typeof body.name==="string" ? body.name.trim() : "";
     const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "";
     if (!/^[a-z0-9._-]{3,24}$/.test(username)) {
       return send({ok:false, error:"Choisissez un nom d’utilisateur de 3 à 24 caractères (lettres, chiffres, point, tiret ou tiret bas)."}, 400);
     }
-    const phone = String(body.phone ?? "").trim();
-    const city = String(body.city ?? "").trim();
-    const postalCode = String(body.postal_code ?? "").trim();
-    const department = String(body.department ?? "").trim();
+    const name=accountType==="professionnel"?company:username;
+    const first_name=typeof body.first_name==="string"?body.first_name.trim():"";
+    const last_name=typeof body.last_name==="string"?body.last_name.trim():"";
+    const validName=(v:string)=>/^[\p{L}][\p{L}\p{M} ’'‐‑.\-]{0,79}$/u.test(v);
+    if(!validName(first_name)||(last_name&&!validName(last_name)))
+      return send({ok:false,error:"Vérifiez votre prénom et votre nom de famille. Si le prénom ne s’affiche pas, actualisez la page."},400);
+    const phone=typeof body.phone==="string"?body.phone.replace(/[\s().-]/g,'').replace(/^00/,'+').replace(/^\+330/,'+33'):"";
+    if(!/^(?:0[1-9]\d{8}|\+33[1-9]\d{8}|\+(?!33)[1-9]\d{7,14})$/.test(phone))
+      return send({ok:false,error:"Indiquez un numéro de téléphone complet."},400);
+    const city=typeof body.city==="string"?body.city.trim():"";
+    const postalCode=typeof body.postal_code==="string"?body.postal_code.trim():"";
+    const department=typeof body.department==="string"?body.department.trim():"";
+    if(!city||city.length>90||!department||department.length>60||!/^\d{5}$/.test(postalCode)||! /^(01|03|07|15|26|38|42|43|63|69|73|74)\d{3}$/.test(String(body.insee||'')))
+      return send({ok:false,error:"Sélectionnez une commune dans les suggestions."},400);
+    if(body.terms_accepted!==true||body.information_accuracy_confirmed!==true)
+      return send({ok:false,error:"Les deux cases obligatoires doivent être cochées."},400);
     const siret = String(body.siret ?? "").replace(/\s/g, "");
 
     if (email === "placelocal@proton.me") {
@@ -153,6 +165,8 @@ Deno.serve(async (req) => {
         user_metadata: {
           name,
           username,
+          first_name,
+          last_name,
           phone,
           city,
           postal_code: postalCode,

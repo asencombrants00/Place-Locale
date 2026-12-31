@@ -154,9 +154,17 @@ html body.page-signup .signup-card .signup-section-title{letter-spacing:-.025em;
           <div id="plPortraits" role="group" aria-label="Image de profil obligatoire" tabindex="-1"></div>
           <div class="signup-section-title">Mes informations</div>
 
-          <label id="nameFieldLabel">
-            Nom et prénom
-            <input name="name" id="signupName" type="text" required maxlength="120" autocomplete="name" placeholder="Votre nom et prénom">
+          <p class="signup-privacy-note">Tous les champs de votre compte sont obligatoires, sauf le nom de famille. Sur vos annonces, les autres membres verront votre pseudo.</p>
+          <div class="signup-grid">
+            <label>Prénom
+              <input name="first_name" type="text" autocomplete="given-name" required maxlength="80" placeholder="Votre prénom">
+            </label>
+            <label>Nom de famille (facultatif)
+              <input name="last_name" type="text" autocomplete="family-name" maxlength="80" placeholder="Votre nom de famille">
+            </label>
+          </div>
+          <label id="nameFieldLabel" class="pl-skip">Nom de l’entreprise
+            <input name="name" id="signupName" type="text" disabled minlength="2" maxlength="100" autocomplete="organization" placeholder="Nom de votre entreprise">
           </label>
 
           <label>
@@ -173,7 +181,8 @@ html body.page-signup .signup-card .signup-section-title{letter-spacing:-.025em;
 
           <label>
             Téléphone
-            <input name="phone" type="tel" required autocomplete="tel" placeholder="06 00 00 00 00">
+            <input name="phone" type="tel" required maxlength="28" autocomplete="tel" placeholder="06 00 00 00 00">
+            <small>Votre numéro est masqué par défaut.</small>
           </label>
 
           <div class="signup-divider"></div>
@@ -446,30 +455,15 @@ html body.page-signup .signup-card .signup-section-title{letter-spacing:-.025em;
         signupType.value = type;
         heading.textContent=professional?'Créer mon compte professionnel':'Créez votre compte gratuitement';
         subtitle.textContent=professional?'Renseignez les informations de votre entreprise.':'Retrouvez vos favoris, contactez les vendeurs et publiez vos annonces en quelques instants.';
-        for(const n of ['name','phone','city','postal_code','department','passwordConfirm']){
-          const input=form.elements[n];input.disabled=!professional;input.required=professional;
-          input.closest('.city-autocomplete,.signup-grid,label')?.classList.toggle('pl-skip',!professional);
-        }
-        form.querySelectorAll(':scope > .signup-section-title,:scope > .signup-divider,:scope > .signup-grid').forEach(el=>el.classList.toggle('pl-skip',!professional));
-
-        
+        form.elements.name.disabled=!professional;
+        form.elements.name.required=professional;
+        document.getElementById('nameFieldLabel').classList.toggle('pl-skip',!professional);
         individualButton.classList.toggle('active', !professional);
         professionalButton.classList.toggle('active', professional);
         professionalFields.classList.toggle('hidden', !professional);
         siretInput.disabled = !professional;
         siretInput.required = professional;
         for(const k of ['trade','presentation','publish_directory']){form.elements[k].required=professional;form.elements[k].disabled=!professional}
-
-        const nameLabel = document.getElementById('nameFieldLabel');
-        const nameInput = document.getElementById('signupName');
-
-        nameLabel.firstChild.textContent = professional
-          ? 'Nom de l’entreprise'
-          : 'Nom et prénom';
-
-        nameInput.placeholder = professional
-          ? 'Nom de votre entreprise'
-          : 'Votre nom et prénom';
 
         submit.textContent = professional
           ? 'Créer mon compte professionnel →'
@@ -640,7 +634,15 @@ html body.page-signup .signup-card .signup-section-title{letter-spacing:-.025em;
         const data = Object.fromEntries(new FormData(form));
         const professional = isProfessional();
 
-        if (professional && (!selectedCity || !data.postal_code || !data.department)) {
+        const validName = value => /^[\p{L}][\p{L}\p{M} ’'‐‑.\-]{0,79}$/u.test(value);
+        if (!validName(data.first_name.trim()) || (data.last_name.trim() && !validName(data.last_name.trim()))) {
+          showMessage('Vérifiez votre prénom et votre nom. Utilisez des lettres, des espaces, des apostrophes ou des tirets.');return;
+        }
+        const phone=data.phone.replace(/[\s().-]/g,'').replace(/^00/,'+').replace(/^\+330/,'+33');
+        if(!/^(?:0[1-9]\d{8}|\+33[1-9]\d{8}|\+(?!33)[1-9]\d{7,14})$/.test(phone)){
+          showMessage('Saisissez un numéro complet, par exemple 06 12 34 56 78 ou +33 6 12 34 56 78.');return;
+        }
+        if (!selectedCity || !data.postal_code || !data.department) {
           showMessage('Sélectionnez votre commune dans les suggestions.');
           return;
         }
@@ -657,7 +659,7 @@ html body.page-signup .signup-card .signup-section-title{letter-spacing:-.025em;
           return;
         }
 
-        if (professional && data.password !== data.passwordConfirm) {
+        if (data.password !== data.passwordConfirm) {
           showMessage('Les deux mots de passe ne correspondent pas.');
           return;
         }
@@ -700,10 +702,10 @@ html body.page-signup .signup-card .signup-section-title{letter-spacing:-.025em;
                 account_type: professional ? 'professionnel' : 'particulier',
                 name: professional ? data.name.trim() : username,
                 username: username,
-                phone: professional ? data.phone.trim() : '',
-                city: professional ? data.city.trim() : '',
-                postal_code:professional?data.postal_code:'',
-                department:professional?data.department:'',
+                first_name:data.first_name.trim(),last_name:data.last_name.trim(),phone,
+                city:data.city.trim(),
+                postal_code:data.postal_code,
+                department:data.department,
                 trade:data.trade,presentation:data.presentation,insee:selectedCity,publish_directory:document.getElementById('directoryIntent').checked,
                 siret: professional ? data.siret.trim() : '',
                 terms_accepted: true,
