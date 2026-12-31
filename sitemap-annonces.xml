@@ -36,4 +36,13 @@
       <image:loc>https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/listing-photos/65be68c1-6b50-4564-bcc4-6e6f55b33e73/11ce6d5d-4365-46e5-80ae-aacfadd616cb/1.jpg.pl-full.webp</image:loc>
     </image:image>
   </url>
+  <url>
+    <loc>https://www.place-local.fr/annonce/machine-a-cafe-malongo-pajay-1b8493ed-0ea3-43cd-9173-495127265ffd/</loc>
+    <image:image>
+      <image:loc>https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/listing-photos/7202671a-e18d-4f50-bab0-316302ae0d2e/1b8493ed-0ea3-43cd-9173-495127265ffd/petit-electromenager-malongo-pajay-1.pl-full.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://mrxcbtighrkgbcuyyrof.supabase.co/storage/v1/object/public/listing-photos/7202671a-e18d-4f50-bab0-316302ae0d2e/1b8493ed-0ea3-43cd-9173-495127265ffd/petit-electromenager-malongo-pajay-2.pl-full.webp</image:loc>
+    </image:image>
+  </url>
 </urlset>
